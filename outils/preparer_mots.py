@@ -29,7 +29,10 @@ URL = "https://dl.fbaipublicfiles.com/fasttext/vectors-crawl/cc.fr.300.vec.gz"
 LIGNES_A_LIRE = 300000     # la base est triée par fréquence : on lit seulement le début
 NB_MOTS = 60000            # mots gardés au maximum (doit rester < 65 535)
 TRES_COURANT = 40000       # un mot absent du dictionnaire est gardé seulement s'il est dans les 40 000 premiers
-NB_VOISINS = 2000          # pour chaque mot secret, les N mots les plus proches font décoller l'avion
+NB_VOISINS = 2000          # pour chaque mot secret, les N mots les plus proches font vraiment décoller l'avion
+NB_REDUITS = 20000         # mots courants dont on garde un "sens compressé" (petits décollages)
+DIMS_REDUITES = 64         # taille du sens compressé (64 nombres au lieu de 300)
+SEUIL_VAGUE = 80           # un mot plus proche que 80 % des mots fait un petit décollage
 
 RACINE = Path(__file__).resolve().parent.parent
 BRUT = RACINE / "donnees-brutes"           # fichiers téléchargés (jamais publiés, voir .gitignore)
@@ -140,12 +143,41 @@ def main():
         if k < 3:
             print(f"  {s} → " + ", ".join(mots[j] for j in voisins[k][:12]))
 
+    # ----- "Sens" compressé des mots les plus courants -----
+    # Pour les mots hors des 2 000 plus proches (ex. "nature" pour "chat"), le jeu calcule lui-même
+    # une proximité approximative. On réduit chaque mot de 300 à 64 nombres (méthode "ACP"),
+    # puis on arrondit chaque nombre entre -127 et 127 (1 octet) pour que le fichier reste léger.
+    base = v[:8000]
+    _, _, axes = np.linalg.svd(base - base.mean(0), full_matrices=False)
+    axes = axes[:DIMS_REDUITES]
+
+    def reduire(m):
+        r = m @ axes.T
+        r = r / np.linalg.norm(r, axis=-1, keepdims=True)
+        return np.round(r * 127).astype(np.int8)
+
+    reduits = reduire(v[:NB_REDUITS])
+    approx = reduits.astype(np.float32) / 127
+    seuils = []  # par secret : [proximité "vaguement lié" (80e centile), proximité du 2000e voisin]
+    for k, s in enumerate(secrets):
+        vs = reduire(v[index[s]]).astype(np.float32) / 127
+        sims = approx @ vs
+        dernier = reduire(v[voisins[k][-1]]).astype(np.float32) / 127
+        # haut de l'échelle des petits décollages : le 2000e voisin, ou le 97e centile s'il est plus haut
+        haut = max(float(dernier @ vs), float(np.percentile(sims, 97)))
+        seuils.append([round(float(np.percentile(sims, SEUIL_VAGUE)), 4), round(haut, 4)])
+    print(f"Sens compressé : {NB_REDUITS} mots × {DIMS_REDUITES} nombres")
+
     donnees = {
         "source": "fastText cc.fr.300 (Meta) — CC BY-SA 3.0 ; filtrage avec Lexique 3.83 (lexique.org) — CC BY-SA 4.0",
         "mots": "\n".join(mots),
         "secrets": [index[s] for s in secrets],
         "nbVoisins": NB_VOISINS,
         "voisins": base64.b64encode(voisins.astype("<u2").tobytes()).decode("ascii"),
+        "nbReduits": NB_REDUITS,
+        "dims": DIMS_REDUITES,
+        "reduits": base64.b64encode(reduits.tobytes()).decode("ascii"),
+        "seuils": seuils,
     }
     SORTIE.parent.mkdir(parents=True, exist_ok=True)
     SORTIE.write_text(

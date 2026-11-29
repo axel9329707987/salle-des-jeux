@@ -503,68 +503,75 @@ const AvionsCiel = (() => {
   function osc(ac, type, freq) { const o = ac.createOscillator(); o.type = type; o.frequency.value = freq; return o; }
   function filtre(ac, type, freq, q = 1) { const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; return f; }
   function gain(ac, v) { const g = ac.createGain(); g.gain.value = v; return g; }
-  // "Tremolo" : fait vibrer le volume d'un son (ex. le battement d'une hélice)
+  // "Tremolo" : fait onduler doucement le volume d'un son (onde sinus = sans grésillement)
   function tremolo(ac, cible, freq, profondeur) {
-    const lfo = osc(ac, "square", freq), g = gain(ac, profondeur);
+    const lfo = osc(ac, "sine", freq), g = gain(ac, profondeur);
     lfo.connect(g).connect(cible.gain);
     return lfo;
   }
 
+  // Le "son de base" de tous les moteurs : une onde grave, très filtrée (on n'entend que le grondement).
+  // C'est le son d'origine de Plein Ciel ; chaque avion le modifie un peu.
+  function grondement(ac, sortie, { base = 50, filtreHz = 260, volume = 1 } = {}) {
+    const o = osc(ac, "sawtooth", base), f = filtre(ac, "lowpass", filtreHz, 0.7), g = gain(ac, volume);
+    o.connect(f).connect(g).connect(sortie);
+    return { o, f, g };
+  }
+
   const SONS = {
-    // Hélice : grondement + battement rapide des pales
+    // Hélice : le son d'origine + un léger "vrombissement" des pales
     helice(ac, sortie) {
-      const o = osc(ac, "sawtooth", 55), f = filtre(ac, "lowpass", 320), pales = gain(ac, 0.6);
-      const lfo = tremolo(ac, pales, 26, 0.4);
-      o.connect(f).connect(pales).connect(sortie);
-      return { sources: [o, lfo], regler(t, v, vy) {
-        o.frequency.setTargetAtTime(48 + v * 0.13 + Math.max(-10, Math.min(35, vy * 0.004)), t, 0.2);
-        lfo.frequency.setTargetAtTime(14 + v * 0.08, t, 0.2);
+      const m = grondement(ac, sortie, { volume: 0.9 });
+      const pales = tremolo(ac, m.g, 18, 0.12);
+      return { sources: [m.o, pales], regler(t, v, vy) {
+        m.o.frequency.setTargetAtTime(50 + v * 0.12 + Math.max(-15, Math.min(40, vy * 0.004)), t, 0.2);
+        pales.frequency.setTargetAtTime(10 + v * 0.06, t, 0.3);
       } };
     },
-    // Planeur : pas de moteur, juste le souffle du vent qui varie
+    // Planeur : grondement très léger + souffle de vent doux (bruit très filtré)
     planeur(ac, sortie) {
-      const b = bruitBlanc(ac), f = filtre(ac, "bandpass", 500, 0.8), g = gain(ac, 1.6);
-      const rafale = osc(ac, "sine", 0.25), rg = gain(ac, 250);
-      rafale.connect(rg).connect(f.frequency);
+      const m = grondement(ac, sortie, { base: 40, filtreHz: 160, volume: 0.35 });
+      const b = bruitBlanc(ac), f = filtre(ac, "lowpass", 380, 0.5), g = gain(ac, 0.35);
+      const rafale = tremolo(ac, g, 0.3, 0.15);
       b.connect(f).connect(g).connect(sortie);
-      return { sources: [b, rafale], regler(t, v, vy) {
-        f.frequency.setTargetAtTime(350 + v * 3 + Math.abs(vy) * 0.05, t, 0.3);
+      return { sources: [m.o, b, rafale], regler(t, v, vy) {
+        m.o.frequency.setTargetAtTime(38 + v * 0.06, t, 0.4);
+        f.frequency.setTargetAtTime(260 + v * 1.2 + Math.min(300, Math.abs(vy) * 0.03), t, 0.4);
       } };
     },
-    // Biplan : vieux moteur qui pétarade (pout-pout-pout)
+    // Biplan : grondement plus grave qui "toussote" doucement (vieux moteur)
     biplan(ac, sortie) {
-      const o = osc(ac, "square", 34), f = filtre(ac, "lowpass", 240), g = gain(ac, 0.5);
-      const lfo = tremolo(ac, g, 9, 0.5);
-      o.connect(f).connect(g).connect(sortie);
-      return { sources: [o, lfo], regler(t, v) {
-        o.frequency.setTargetAtTime(30 + v * 0.06, t, 0.2);
-        lfo.frequency.setTargetAtTime(5 + v * 0.05, t, 0.2);
+      const m = grondement(ac, sortie, { base: 38, filtreHz: 200, volume: 1 });
+      const toux = tremolo(ac, m.g, 6, 0.3);
+      return { sources: [m.o, toux], regler(t, v, vy) {
+        m.o.frequency.setTargetAtTime(36 + v * 0.08 + Math.max(-10, Math.min(25, vy * 0.003)), t, 0.25);
+        toux.frequency.setTargetAtTime(4 + v * 0.03, t, 0.3);
       } };
     },
-    // Jet : souffle du réacteur + sifflement de turbine
+    // Jet : grondement + souffle sourd + sifflement très discret
     jet(ac, sortie) {
-      const b = bruitBlanc(ac), f = filtre(ac, "highpass", 900), gb = gain(ac, 0.9);
-      const sif = osc(ac, "sine", 600), gs = gain(ac, 0.12);
+      const m = grondement(ac, sortie, { base: 55, filtreHz: 300, volume: 0.7 });
+      const b = bruitBlanc(ac), f = filtre(ac, "lowpass", 600, 0.5), gb = gain(ac, 0.3);
+      const sif = osc(ac, "sine", 700), gs = gain(ac, 0.03);
       b.connect(f).connect(gb).connect(sortie);
       sif.connect(gs).connect(sortie);
-      return { sources: [b, sif], regler(t, v, vy) {
-        f.frequency.setTargetAtTime(700 + v * 3 + Math.max(0, vy) * 0.05, t, 0.3);
-        sif.frequency.setTargetAtTime(500 + v * 2.5 + Math.max(-100, Math.min(400, vy * 0.03)), t, 0.3);
+      return { sources: [m.o, b, sif], regler(t, v, vy) {
+        m.o.frequency.setTargetAtTime(52 + v * 0.13 + Math.max(-15, Math.min(40, vy * 0.004)), t, 0.2);
+        f.frequency.setTargetAtTime(400 + v * 2 + Math.max(0, Math.min(500, vy * 0.04)), t, 0.3);
+        sif.frequency.setTargetAtTime(600 + v * 1.5, t, 0.4);
       } };
     },
-    // Raie abyssale : un chant grave et ondulant, comme une baleine
+    // Raie abyssale : chant grave et doux qui ondule (pas de moteur)
     raie(ac, sortie) {
-      const a = osc(ac, "sine", 160), b2 = osc(ac, "sine", 163.5), h = osc(ac, "triangle", 480);
-      const vib = osc(ac, "sine", 0.35), vg = gain(ac, 18);
+      const a = osc(ac, "sine", 110), b2 = osc(ac, "sine", 111.5);
+      const vib = osc(ac, "sine", 0.3), vg = gain(ac, 10);
       vib.connect(vg); vg.connect(a.frequency); vg.connect(b2.frequency);
-      const g = gain(ac, 0.8), gh = gain(ac, 0.12);
+      const g = gain(ac, 0.9);
       a.connect(g); b2.connect(g); g.connect(sortie);
-      h.connect(gh).connect(sortie);
-      return { sources: [a, b2, h, vib], regler(t, v, vy) {
-        const base = 120 + v * 0.25 + Math.max(-40, Math.min(80, vy * 0.008));
+      return { sources: [a, b2, vib], regler(t, v, vy) {
+        const base = 95 + v * 0.12 + Math.max(-20, Math.min(50, vy * 0.005));
         a.frequency.setTargetAtTime(base, t, 0.6);
-        b2.frequency.setTargetAtTime(base * 1.02, t, 0.6);
-        h.frequency.setTargetAtTime(base * 3, t, 0.6);
+        b2.frequency.setTargetAtTime(base * 1.015, t, 0.6);
       } };
     },
   };
@@ -572,8 +579,8 @@ const AvionsCiel = (() => {
   // Scintillement en plus pour les avions à halo (légendaires)
   function scintillement(ac, sortie) {
     const notes = [1319, 1568, 1976].map((f) => osc(ac, "triangle", f));
-    const g = gain(ac, 0.05);
-    const lfo = tremolo(ac, g, 7, 0.05);
+    const g = gain(ac, 0.015);
+    const lfo = tremolo(ac, g, 5, 0.01);
     notes.forEach((n) => n.connect(g));
     g.connect(sortie);
     return { sources: [...notes, lfo], regler() {} };
@@ -588,7 +595,7 @@ const AvionsCiel = (() => {
     return {
       regler(vitesse, vy = 0, muet = false) {
         const t = ac.currentTime;
-        volume.gain.setTargetAtTime(muet ? 0 : 0.045 * Math.min(1, vitesse / 190), t, 0.2);
+        volume.gain.setTargetAtTime(muet ? 0 : 0.035 * Math.min(1, vitesse / 190), t, 0.2);
         couches.forEach((c) => c.regler(t, vitesse, vy));
       },
       arreter() {

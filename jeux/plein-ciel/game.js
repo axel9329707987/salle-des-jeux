@@ -62,6 +62,37 @@ function chercherMot(texte) {
   return INDEX_SANS_ACCENT.has(k) ? INDEX_SANS_ACCENT.get(k) : -1;
 }
 
+// "Sens compressé" des 20 000 mots les plus courants : 64 nombres entre -127 et 127 par mot
+const NB_REDUITS = DONNEES_MOTS.nbReduits;
+const DIMS = DONNEES_MOTS.dims;
+const REDUITS = (() => {
+  const binaire = atob(DONNEES_MOTS.reduits);
+  const t = new Int8Array(binaire.length);
+  for (let i = 0; i < binaire.length; i++) t[i] = binaire.charCodeAt(i) << 24 >> 24; // octet → nombre signé
+  return t;
+})();
+
+// Proximité approximative entre deux mots courants (≈ entre -1 et 1)
+function proximiteReduite(a, b) {
+  if (a >= NB_REDUITS || b >= NB_REDUITS) return null;
+  let s = 0;
+  for (let d = 0; d < DIMS; d++) s += REDUITS[a * DIMS + d] * REDUITS[b * DIMS + d];
+  return s / (127 * 127);
+}
+
+const ALTITUDE_PETIT_VOL = 150; // altitude d'un mot "vaguement lié" (nature, chose, vie…)
+
+// Altitude d'un mot qui n'est PAS dans les 2 000 plus proches :
+// petit décollage (150 à 600 m) s'il est plus proche que 80 % des mots, sinon il reste au sol.
+function altitudeLointaine(n) {
+  const s = proximiteReduite(n, S.secret);
+  if (s === null) return 0;
+  const [vague, dernier] = DONNEES_MOTS.seuils[S.k];
+  if (s <= vague) return 0;
+  const t = limiter((s - vague) / Math.max(0.01, dernier - vague), 0, 1);
+  return Math.round(ALTITUDE_PETIT_VOL + (ALTITUDE_MIN_VOL - ALTITUDE_PETIT_VOL) * t);
+}
+
 // Rang 1 → 18 500 m, rang 2 000 → 600 m (échelle logarithmique)
 function altitudePourRang(rang) {
   if (rang === null) return 0;
@@ -120,7 +151,7 @@ function proposer(texte, estIndice = false) {
   }
 
   const rang = S.rangs.has(n) ? S.rangs.get(n) : null;
-  const altitude = altitudePourRang(rang);
+  const altitude = rang !== null ? altitudePourRang(rang) : altitudeLointaine(n);
   const avant = S.altitude;
   const ancienRecord = S.record;
   S.essais.push({ mot, rang, altitude, indice: estIndice });
@@ -129,12 +160,14 @@ function proposer(texte, estIndice = false) {
 
   const delta = altitude - avant;
   let msg;
-  if (rang === null) {
+  if (altitude === 0) {
     msg = avant === 0 ? `« ${mot} » est bien trop loin… l'avion reste sur la piste.`
                       : `« ${mot} » est bien trop loin : retour à la piste !`;
     Son.descente();
   } else if (avant === 0) {
-    msg = `Décollage ! « ${mot} » t'emmène à ${fmt(altitude)} m.`;
+    msg = rang === null
+      ? `Petit saut ! « ${mot} » a un vague rapport : ${fmt(altitude)} m.`
+      : `Décollage ! « ${mot} » t'emmène à ${fmt(altitude)} m.`;
     Son.decollage();
   } else if (delta > 0) {
     msg = `Ça monte ! « ${mot} » : +${fmt(delta)} m.`;
@@ -145,7 +178,7 @@ function proposer(texte, estIndice = false) {
   } else {
     msg = `« ${mot} » : même altitude.`;
   }
-  if (rang !== null && altitude > ancienRecord && S.essais.length > 1) { msg += " 🏆 Nouveau record !"; Son.record(); }
+  if (altitude > 0 && altitude > ancienRecord && S.essais.length > 1) { msg += " 🏆 Nouveau record !"; Son.record(); }
   if (rang !== null && rang <= 10) msg += " 🔥 Tu y es presque !";
   if (estIndice) msg = "💡 Indice : " + msg;
 
@@ -825,7 +858,7 @@ function majCarnet() {
   for (const e of [dernier, ...tries]) {
     const ligne = document.createElement("div");
     ligne.className = "ligne" + (e.enTete ? " derniere" : "") + (e.altitude === 0 ? " au-sol" : "");
-    const detail = e.rang === 0 ? "🎯 trouvé" : e.rang === null ? "au sol" : `${fmt(e.altitude)} m`;
+    const detail = e.rang === 0 ? "🎯 trouvé" : e.altitude === 0 ? "au sol" : `${fmt(e.altitude)} m`;
     ligne.innerHTML = `
       <span class="num">${e.indice ? "💡" : "#" + e.num}</span>
       <span class="mot"></span>

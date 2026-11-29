@@ -279,6 +279,32 @@ button { font-family: inherit; }
   box-shadow: 0 2px 4px rgba(0,0,0,0.6); z-index: 3;
 }
 
+/* ----- Les Jumelles Paillette ----- */
+#rl-jumelles {
+  position: absolute; right: 24px; top: 34px; z-index: 6; display: flex; align-items: flex-end;
+  animation: arriveeJumelles 0.9s cubic-bezier(.3,1.4,.5,1);
+}
+#rl-jumelles .perso { width: 112px; margin-left: -20px; }
+#rl-jumelles .perso svg { width: 112px; height: 112px; }
+#rl-jumelles.danse .perso:nth-child(1) svg { animation: danse 0.4s ease-in-out infinite alternate; }
+#rl-jumelles.danse .perso:nth-child(2) svg { animation: danse 0.4s ease-in-out infinite alternate-reverse; }
+#rl-jumelles.encourage .perso svg { animation: sautille 0.5s ease-in-out infinite alternate; }
+#rl-jumelles.depart { animation: departJumelles 0.8s ease-in forwards; }
+#rl-jumelles .bulle { left: auto; right: 60%; top: -40px; border-radius: 14px 14px 2px 14px; }
+@keyframes arriveeJumelles { from { transform: translateX(160%) rotate(12deg); } }
+@keyframes departJumelles { to { transform: translateX(170%) rotate(-10deg); opacity: 0; } }
+@keyframes danse { from { transform: rotate(-12deg) translateY(0); } to { transform: rotate(12deg) translateY(-10px); } }
+@keyframes sautille { to { transform: translateY(-8px); } }
+#rl-serie {
+  position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%); width: 210px; text-align: center;
+  background: linear-gradient(90deg, #ff4fd8, #ffd000); color: #2a0a20; font-family: Impact, sans-serif; letter-spacing: 1px;
+  border-radius: 10px; padding: 4px 8px; box-shadow: 0 0 18px #ff4fd8; animation: pop 0.4s, clignote 1s infinite alternate 0.4s;
+}
+#rl-serie small { font-family: "Segoe UI", sans-serif; letter-spacing: 0; font-size: 0.7rem; }
+@keyframes clignote { to { box-shadow: 0 0 30px #ffd000; } }
+.confetti { position: absolute; font-size: 1.4rem; pointer-events: none; z-index: 7; animation: confetti 1.4s ease-out forwards; }
+@keyframes confetti { to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
+
 /* ===================== POKER ===================== */
 #pk-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 10px; }
 .pk-ovale {

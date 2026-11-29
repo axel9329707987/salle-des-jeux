@@ -10,6 +10,73 @@ const couleurNumero = (n) => (n === 0 ? "vert" : ROUGES.has(n) ? "rouge" : "noir
 
 const RL = { mises: {}, derniereMises: {}, angle: 0, tourne: false, historique: [], selecteur: null, init: false };
 
+// ===================== LES JUMELLES PAILLETTE =====================
+// Elles arrivent parfois, t'encouragent, et si tu gagnes elles lancent une "série chaude" :
+// au tour suivant, si tu devais perdre, Brandy a 35 % de chances de souffler un bisou sur la bille (on relance).
+const CHANCE_ARRIVEE = 0.35;   // chance qu'elles débarquent à chaque lancer
+const CHANCE_SOUFFLE = 0.35;   // chance que Brandy sauve un tour perdant pendant une série chaude
+const JUM = { presentes: false, toursRestants: 0, serie: false };
+
+const REPLIQUES_JUMELLES = {
+  arrivee: ["COUCOU ! On a senti que t'allais gagner !", "Les Jumelles Paillette sont dans la place !!!", "On a vu de la lumière, on est entrées !"],
+  pendant: ["ALLEZ LE ROUGE ! …C'est quoi le rouge déjà ?", "Tourne, petite bille, tourne !", "On a mis tout notre argent de poche sur toi !", "Brenda, arrête de crier. — C'EST TOI QUI CRIES !"],
+  gagne: ["OUIIIII ! On t'avait dit !", "C'EST NOUS QUI PORTONS CHANCE !", "Série chaude ! Brandy, prépare ton souffle !"],
+  perd: ["Oh non… c'est la faute à Gérard.", "Pas grave ! L'important c'est les paillettes.", "On t'aime quand même. Un peu moins, mais quand même."],
+  souffle: ["💋 *mwah* Un bisou porte-bonheur sur la bille !", "Petit bisou à la vanille… et hop, la bille repart !"],
+  depart: ["Bon, on a un mariage à gâcher. Bisous !", "On revient plus tard, on doit recoller nos faux ongles."],
+};
+
+function parleJumelle(type) {
+  const qui = Math.random() < 0.5 ? "brenda" : "brandy";
+  parler($(`#jumelle-${type === "souffle" ? "brandy" : qui}`), choisir(REPLIQUES_JUMELLES[type]), "", 3200);
+}
+
+function arriveeJumelles() {
+  JUM.presentes = true;
+  JUM.toursRestants = hasard(3, 5);
+  dessinerPerso($("#jumelle-brenda"), "brenda");
+  dessinerPerso($("#jumelle-brandy"), "brandy");
+  const z = $("#rl-jumelles");
+  z.className = "";
+  void z.offsetWidth;
+  z.classList.add("encourage");
+  [523, 659, 784, 659, 784, 1047].forEach((f, i) => Son.note(f, f, 0.15, "square", 0.05, i * 0.09));
+  setTimeout(() => parleJumelle("arrivee"), 500);
+  setTimeout(() => parler($("#rl-gerard"), choisir(GERARD.jumelles)), 1600);
+}
+
+function departJumelles() {
+  JUM.presentes = false;
+  JUM.serie = false;
+  parleJumelle("depart");
+  majSerie();
+  const z = $("#rl-jumelles");
+  setTimeout(() => { z.classList.add("depart"); }, 1500);
+  setTimeout(() => { z.className = "cache"; }, 2400);
+}
+
+function majSerie() { $("#rl-serie").classList.toggle("cache", !JUM.serie); }
+
+function confettis(n = 24) {
+  const z = $("#rl-jumelles");
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.textContent = choisir(["✨", "💖", "⭐", "🎉", "💅"]);
+    c.style.left = `${hasard(20, 160)}px`;
+    c.style.top = `${hasard(10, 60)}px`;
+    c.style.setProperty("--dx", `${hasard(-260, 120)}px`);
+    c.style.setProperty("--dy", `${hasard(-160, 200)}px`);
+    z.appendChild(c);
+    setTimeout(() => c.remove(), 1500);
+  }
+}
+
+// Gain total si le numéro n sort, avec les mises actuelles
+function gainPour(n) {
+  return Object.entries(RL.mises).reduce((s, [cle, mise]) => s + mise * multiplicateur(cle, n), 0);
+}
+
 // Une mise gagne-t-elle avec le numéro n ? Renvoie le multiplicateur (0 si perdu)
 function multiplicateur(cle, n) {
   if (cle.startsWith("n:")) return +cle.slice(2) === n ? 36 : 0;
@@ -112,10 +179,19 @@ async function lancerRoulette() {
   $("#rl-message").textContent = "Rien ne va plus !";
   parler($("#rl-gerard"), choisir(GERARD.roulette));
   if (Math.random() < 0.12) setTimeout(() => { peter($("#rl-gerard")); parler($("#rl-gerard"), choisir(GERARD.pet)); }, 1800);
+  // Les Jumelles débarquent (parfois), ou encouragent si elles sont déjà là
+  if (!JUM.presentes && Math.random() < CHANCE_ARRIVEE) arriveeJumelles();
+  else if (JUM.presentes) { $("#rl-jumelles").className = "encourage"; setTimeout(() => parleJumelle("pendant"), 900); }
   majRoulette();
 
   // Tirage du numéro, puis on fait tourner la roue pour qu'il s'arrête sous le pointeur
-  const n = ORDRE_ROUE[Math.floor(Math.random() * 37)];
+  let n = ORDRE_ROUE[Math.floor(Math.random() * 37)];
+  // Série chaude : si ce numéro te fait perdre, Brandy peut souffler sur la bille (nouveau tirage)
+  RL.souffle = false;
+  if (JUM.presentes && JUM.serie && gainPour(n) < total && Math.random() < CHANCE_SOUFFLE) {
+    n = ORDRE_ROUE[Math.floor(Math.random() * 37)];
+    RL.souffle = true;
+  }
   const k = ORDRE_ROUE.indexOf(n);
   const a = 360 / 37;
   const cible = ((-k * a) % 360 + 360) % 360;
@@ -165,6 +241,28 @@ function resultatRoulette(n) {
     msg.textContent = `${n} ${couleurNumero(n).toUpperCase()} · −${dollars(mise - gain)}`;
     parler($("#rl-gerard"), choisir(GERARD.perd));
     Son.perte();
+  }
+  // Réaction des Jumelles
+  if (JUM.presentes) {
+    const z = $("#rl-jumelles");
+    if (RL.souffle) {
+      parleJumelle("souffle");
+      [1568, 1976, 2349, 3136].forEach((f, i) => Son.note(f, f, 0.3, "sine", 0.08, i * 0.07)); // petit carillon magique
+      toast("💋 Brandy a soufflé un bisou sur la bille ! Nouveau tirage.");
+    }
+    if (gain > mise) {
+      JUM.serie = true;
+      z.className = "danse";
+      confettis();
+      if (!RL.souffle) setTimeout(() => parleJumelle("gagne"), 300);
+    } else {
+      JUM.serie = false;
+      z.className = "";
+      if (!RL.souffle) setTimeout(() => parleJumelle("perd"), 300);
+    }
+    majSerie();
+    JUM.toursRestants--;
+    if (JUM.toursRestants <= 0 && !JUM.serie) setTimeout(departJumelles, 2500);
   }
   RL.mises = {};
   majRoulette();

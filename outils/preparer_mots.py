@@ -4,7 +4,9 @@ Prépare les données du jeu « Plein Ciel » (jeux/plein-ciel/donnees.js).
 Ce script tourne UNE fois sur ton PC (pas sur le site) :
   1. il télécharge le début de la base de vecteurs de mots fastText (Meta, licence CC BY-SA 3.0),
      où chaque mot est représenté par 300 nombres qui décrivent son "sens" ;
-  2. il garde les mots français les plus courants ;
+  2. il garde les vrais mots français (vérifiés avec le dictionnaire Lexique 3.83, lexique.org,
+     à télécharger dans donnees-brutes/lexique/) + les mots absents du dictionnaire mais très
+     courants (youtube, wifi…) ;
   3. pour chaque mot secret, il calcule les mots les plus proches (classement) ;
   4. il écrit tout dans un petit fichier JavaScript utilisé par le jeu.
 
@@ -24,12 +26,14 @@ from pathlib import Path
 import numpy as np
 
 URL = "https://dl.fbaipublicfiles.com/fasttext/vectors-crawl/cc.fr.300.vec.gz"
-LIGNES_A_LIRE = 70000      # la base est triée par fréquence : on lit seulement le début
-NB_MOTS = 35000            # mots gardés dans le dictionnaire du jeu
+LIGNES_A_LIRE = 300000     # la base est triée par fréquence : on lit seulement le début
+NB_MOTS = 60000            # mots gardés au maximum (doit rester < 65 535)
+TRES_COURANT = 40000       # un mot absent du dictionnaire est gardé seulement s'il est dans les 40 000 premiers
 NB_VOISINS = 2000          # pour chaque mot secret, les N mots les plus proches font décoller l'avion
 
 RACINE = Path(__file__).resolve().parent.parent
 BRUT = RACINE / "donnees-brutes"           # fichiers téléchargés (jamais publiés, voir .gitignore)
+LEXIQUE = BRUT / "lexique" / "Lexique383" / "Lexique383.tsv"  # dictionnaire Lexique 3.83 (lexique.org, CC BY-SA)
 SORTIE = RACINE / "jeux" / "plein-ciel" / "donnees.js"
 
 # Mots à deviner : des noms communs assez connus et variés.
@@ -65,29 +69,48 @@ def nettoyer(mot):
 MOT_VALIDE = re.compile(r"^[a-zàâäçéèêëîïôöùûüÿœæ]+(-[a-zàâäçéèêëîïôöùûüÿœæ]+)*$")
 
 
+def charger_dictionnaire():
+    """Tous les mots du dictionnaire Lexique (en minuscules)."""
+    mots = set()
+    with LEXIQUE.open(encoding="utf-8") as f:
+        f.readline()  # en-tête
+        for ligne in f:
+            mots.add(ligne.split("\t", 1)[0].lower())
+    return mots
+
+
 def charger_vecteurs():
     BRUT.mkdir(exist_ok=True)
-    cache_mots, cache_vec = BRUT / "mots.json", BRUT / "vecteurs.npy"
+    cache_mots, cache_vec = BRUT / "mots_v2.json", BRUT / "vecteurs_v2.npy"
     if cache_mots.exists() and cache_vec.exists():
         print("Vecteurs déjà téléchargés, on les réutilise.")
         return json.loads(cache_mots.read_text("utf-8")), np.load(cache_vec)
 
-    print(f"Téléchargement du début de {URL} …")
-    mots, vecteurs = [], []
+    dictionnaire = charger_dictionnaire()
+    print(f"Dictionnaire : {len(dictionnaire)} mots")
+    print(f"Téléchargement du début de {URL} (peut prendre plusieurs minutes) …")
+    mots, vecteurs, deja = [], [], set()
     with urllib.request.urlopen(URL) as reponse:
         texte = io.TextIOWrapper(gzip.GzipFile(fileobj=reponse), encoding="utf-8", errors="ignore")
         texte.readline()  # 1re ligne = "nombre_de_mots dimension"
         for i, ligne in enumerate(texte):
-            if i >= LIGNES_A_LIRE:
+            if i >= LIGNES_A_LIRE or len(mots) >= NB_MOTS:
                 break
-            morceaux = ligne.rstrip().split(" ")
-            mot = morceaux[0]
-            if len(morceaux) != 301 or not MOT_VALIDE.match(mot) or len(mot) < 2 or len(mot) > 22:
+            if i % 25000 == 0:
+                print(f"  {i} lignes lues, {len(mots)} mots gardés")
+            espace = ligne.find(" ")
+            mot = ligne[:espace].lower()  # "Satan" → "satan" ; la forme la plus fréquente arrive en premier
+            if mot in deja or not MOT_VALIDE.match(mot) or len(mot) < 2 or len(mot) > 22:
                 continue
+            # Vrai mot français, OU mot absent du dictionnaire mais très courant (youtube, wifi…)
+            if mot not in dictionnaire and i >= TRES_COURANT:
+                continue
+            morceaux = ligne.rstrip().split(" ")
+            if len(morceaux) != 301:
+                continue
+            deja.add(mot)
             mots.append(mot)
             vecteurs.append(np.asarray(morceaux[1:], dtype=np.float32))
-            if i % 10000 == 0:
-                print(f"  {i} lignes lues, {len(mots)} mots gardés")
     v = np.vstack(vecteurs)
     json.dump(mots, cache_mots.open("w", encoding="utf-8"), ensure_ascii=False)
     np.save(cache_vec, v)
@@ -118,7 +141,7 @@ def main():
             print(f"  {s} → " + ", ".join(mots[j] for j in voisins[k][:12]))
 
     donnees = {
-        "source": "fastText cc.fr.300 (Meta) — CC BY-SA 3.0",
+        "source": "fastText cc.fr.300 (Meta) — CC BY-SA 3.0 ; filtrage avec Lexique 3.83 (lexique.org) — CC BY-SA 4.0",
         "mots": "\n".join(mots),
         "secrets": [index[s] for s in secrets],
         "nbVoisins": NB_VOISINS,
@@ -127,7 +150,8 @@ def main():
     SORTIE.parent.mkdir(parents=True, exist_ok=True)
     SORTIE.write_text(
         "// Fichier GÉNÉRÉ par outils/preparer_mots.py — ne pas modifier à la main.\n"
-        "// Données de mots : fastText cc.fr.300 par Meta, licence CC BY-SA 3.0.\n"
+        "// Données de mots : fastText cc.fr.300 par Meta (CC BY-SA 3.0),\n"
+        "// filtrées avec le dictionnaire Lexique 3.83 de lexique.org (CC BY-SA 4.0).\n"
         "const DONNEES_MOTS = " + json.dumps(donnees, ensure_ascii=False) + ";\n",
         encoding="utf-8",
     )

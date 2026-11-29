@@ -54,8 +54,11 @@ MOTS.forEach((m, i) => { if (!INDEX_SANS_ACCENT.has(cle(m))) INDEX_SANS_ACCENT.s
 
 function chercherMot(texte) {
   const t = texte.toLowerCase().trim();
-  if (INDEX_EXACT.has(t)) return INDEX_EXACT.get(t);
   const k = cle(t);
+  // Tapé sans accent ("demon") → on prend la forme la plus courante ("démon"),
+  // car beaucoup de joueurs ne tapent pas les accents.
+  if (t === k && INDEX_SANS_ACCENT.has(k)) return INDEX_SANS_ACCENT.get(k);
+  if (INDEX_EXACT.has(t)) return INDEX_EXACT.get(t);
   return INDEX_SANS_ACCENT.has(k) ? INDEX_SANS_ACCENT.get(k) : -1;
 }
 
@@ -843,26 +846,15 @@ function majCredits(anim = false) {
 // ===================== 7. SONS =====================
 
 const Son = {
-  ctx: null, muet: false, moteurGain: null, moteurOsc: null,
+  ctx: null, muet: false, sonMoteur: null,
   init() {
     if (this.ctx) return;
     this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    // Ronronnement du moteur : une onde grave filtrée, dont le volume suit la vitesse
-    this.moteurOsc = this.ctx.createOscillator();
-    this.moteurOsc.type = "sawtooth";
-    this.moteurOsc.frequency.value = 55;
-    const filtre = this.ctx.createBiquadFilter();
-    filtre.type = "lowpass"; filtre.frequency.value = 260;
-    this.moteurGain = this.ctx.createGain();
-    this.moteurGain.gain.value = 0;
-    this.moteurOsc.connect(filtre).connect(this.moteurGain).connect(this.ctx.destination);
-    this.moteurOsc.start();
+    // Le bruit de moteur dépend de l'avion équipé (voir plateforme/avions.js)
+    this.sonMoteur = AvionsCiel.creerSonMoteur(this.ctx, this.ctx.destination, MON_AVION);
   },
   moteur(vitesse, vy) {
-    if (!this.ctx) return;
-    const t = this.ctx.currentTime;
-    this.moteurGain.gain.setTargetAtTime(this.muet ? 0 : 0.035 * (vitesse / 190), t, 0.2);
-    this.moteurOsc.frequency.setTargetAtTime(50 + vitesse * 0.12 + limiter(vy * 0.004, -15, 40), t, 0.2);
+    if (this.sonMoteur) this.sonMoteur.regler(vitesse, vy, this.muet);
   },
   note(f1, f2, duree, type = "sine", vol = 0.15, delai = 0) {
     if (!this.ctx || this.muet) return;

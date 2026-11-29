@@ -105,6 +105,19 @@ function carteObjet(o) {
     const avion = o.emplacement === "avion" ? o : Plateforme.equipe("avion");
     const trainee = o.emplacement === "trainee" ? o : CATALOGUE.find((x) => x.id === "trainee-rose");
     APERCUS.push(AvionsCiel.creerApercu(canvas, avion, trainee));
+    if (o.emplacement === "avion") {
+      const ecoute = document.createElement("button");
+      ecoute.className = "btn-ecouter";
+      ecoute.textContent = "🔊";
+      ecoute.title = "Écouter le moteur";
+      ecoute.onclick = () => {
+        if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+        AvionsCiel.ecouter(audio, o);
+        ecoute.classList.add("joue");
+        setTimeout(() => ecoute.classList.remove("joue"), 2600);
+      };
+      apercu.appendChild(ecoute);
+    }
   }
   appliquerObjetSur(o, apercu); // couleurs de l'objet sur l'aperçu seulement
 

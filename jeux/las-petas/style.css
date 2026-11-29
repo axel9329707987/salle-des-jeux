@@ -239,49 +239,99 @@ button { font-family: inherit; }
 }
 
 /* ===================== ROULETTE ===================== */
-.roulette-tapis { border-radius: 40px; }
-.roulette-haut { display: grid; grid-template-columns: 140px 260px 1fr; gap: 20px; align-items: center; justify-items: center; }
-.roue-conteneur { position: relative; width: 250px; height: 250px; }
-#roue { width: 250px; height: 250px; transition: transform 5.5s cubic-bezier(.12,.6,.15,1); filter: drop-shadow(0 8px 18px rgba(0,0,0,0.6)); }
-.roue-pointeur { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); color: var(--jaune); font-size: 1.5rem; z-index: 2; text-shadow: 0 0 10px var(--jaune); }
-#bille {
-  position: absolute; left: calc(50% - 7px); top: 6px; width: 14px; height: 14px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff, #bbb); box-shadow: 0 2px 4px rgba(0,0,0,0.6); opacity: 0;
+.rl-scene {
+  position: relative; height: 470px; border-radius: 24px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #2a1a14, #0a0608 75%);
+  border: 2px solid #3a2410; box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 0 80px rgba(0,0,0,0.6);
 }
-#bille.tombe { animation: bille 0.6s ease-in forwards; }
-@keyframes bille { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(8px); } }
-.roulette-infos { justify-self: stretch; text-align: center; }
+#rl-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rl-scene #rl-gerard { position: absolute; left: 14px; bottom: 10px; z-index: 4; }
+.rl-panneau {
+  position: absolute; right: 14px; top: 14px; z-index: 4; width: 170px; text-align: center; padding: 10px;
+  background: rgba(10, 6, 8, 0.6); border: 1px solid rgba(232, 196, 106, 0.35); border-radius: 14px; backdrop-filter: blur(4px);
+}
 .rl-resultat {
-  font-family: Impact, sans-serif; font-size: 3rem; width: 90px; height: 90px; line-height: 90px; margin: 0 auto 10px;
-  border-radius: 50%; background: #1a1822; border: 3px solid var(--jaune);
+  font-family: Georgia, serif; font-weight: bold; font-size: 2.6rem; width: 84px; height: 84px; line-height: 80px; margin: 6px auto 10px;
+  border-radius: 50%; background: #1a1822; border: 3px solid #e8c46a; color: #fff; box-shadow: 0 0 20px rgba(232,196,106,0.3);
 }
-.rl-resultat.rouge { background: #c8102e; }
-.rl-resultat.noir { background: #111; }
-.rl-resultat.vert { background: #0a8a45; }
-.rl-historique-titre { color: var(--gris); font-size: 0.8rem; }
+.rl-resultat.rouge { background: radial-gradient(circle at 35% 30%, #e0233f, #8c0b1d); }
+.rl-resultat.noir { background: radial-gradient(circle at 35% 30%, #3a3640, #0c0a10); }
+.rl-resultat.vert { background: radial-gradient(circle at 35% 30%, #1bb563, #06612f); }
+.rl-resultat.tombe { animation: resultat 0.6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes resultat { from { transform: scale(0.2) rotate(-90deg); } }
+.rl-historique-titre { color: #c9b48a; font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; }
 #rl-historique { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
-#rl-historique span { width: 28px; height: 28px; line-height: 28px; border-radius: 50%; font-size: 0.8rem; font-weight: bold; }
-#rl-plateau { margin: 18px auto 0; display: grid; grid-template-columns: 50px repeat(12, 1fr) 56px; gap: 3px; max-width: 900px; }
-.case {
-  position: relative; min-height: 44px; display: flex; align-items: center; justify-content: center;
-  font-family: Impact, sans-serif; font-size: 1.05rem; cursor: pointer; border-radius: 4px;
-  border: 1px solid rgba(255,255,255,0.35); color: #fff; user-select: none; transition: filter 0.1s;
+#rl-historique span {
+  width: 26px; height: 26px; line-height: 24px; border-radius: 50%; font-size: 0.75rem; font-weight: bold; font-family: Georgia, serif;
+  border: 1px solid rgba(255,255,255,0.4); color: #fff;
 }
-.case:hover { filter: brightness(1.35); }
-.case.rouge { background: #c8102e; }
-.case.noir { background: #16141c; }
-.case.vert { background: #0a8a45; }
-.case.exterieur { background: rgba(0,0,0,0.18); font-size: 0.9rem; }
-.case.gagnante { box-shadow: 0 0 0 3px var(--jaune), 0 0 18px var(--jaune); z-index: 2; }
+.rl-annonce {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 4; margin: 0; white-space: nowrap;
+  font-size: 1.6rem; padding: 6px 20px; border-radius: 30px; background: rgba(8, 6, 8, 0.55); backdrop-filter: blur(3px);
+}
+.rl-annonce:empty { display: none; }
+
+/* ----- Tapis de mise façon casino ----- */
+.rl-tapis-mise {
+  margin-top: 18px; padding: 22px 22px 18px; border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.08), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(0,0,0,0.04) 0 2px, transparent 2px 4px),
+    linear-gradient(#11683f, #0b4d2e);
+  border: 14px solid var(--bois); box-shadow: inset 0 0 50px rgba(0,0,0,0.55), 0 16px 40px rgba(0,0,0,0.6), 0 0 0 3px #2e1609;
+}
+#rl-plateau {
+  display: grid; grid-template-columns: 62px repeat(12, 1fr) 64px; grid-template-rows: repeat(3, 54px) 46px 46px;
+  max-width: 980px; margin: 0 auto; border: 2px solid rgba(255, 246, 222, 0.85);
+}
+.case {
+  position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none;
+  border: 1px solid rgba(255, 246, 222, 0.75); color: #fffaf0;
+  font-family: Georgia, "Times New Roman", serif; font-weight: bold; font-size: 1.25rem; letter-spacing: 0.5px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.6); transition: background 0.15s, box-shadow 0.15s;
+}
+.case.rouge, .case.noir, .case.vert { background: transparent; }
+.case .num {
+  display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.35), 0 2px 4px rgba(0,0,0,0.4);
+}
+.case.rouge .num { background: radial-gradient(circle at 35% 30%, #e0233f, #a50d22); }
+.case.noir .num { background: radial-gradient(circle at 35% 30%, #3a3640, #0f0d13); }
+.case.zero { clip-path: polygon(40% 0, 100% 0, 100% 100%, 40% 100%, 0 50%); background: rgba(27, 181, 99, 0.25); }
+.case.zero .num { background: radial-gradient(circle at 35% 30%, #1bb563, #087a3d); margin-left: 14px; }
+.case.exterieur { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1.5px; }
+.case .losange { width: 34px; height: 34px; transform: rotate(45deg) scaleY(0.7); border: 2px solid rgba(255,246,222,0.8); }
+.case .losange.rouge { background: #c8102e; }
+.case .losange.noir { background: #111; }
+.case:hover, .case.survol { background: rgba(255, 246, 222, 0.16); box-shadow: inset 0 0 0 2px rgba(255, 225, 77, 0.8); }
+.case.gagnante { background: rgba(255, 225, 77, 0.28); box-shadow: inset 0 0 0 3px #ffe14d, 0 0 22px rgba(255,225,77,0.8); z-index: 2; animation: gagnante 0.8s ease-in-out infinite alternate; }
+@keyframes gagnante { to { background: rgba(255, 225, 77, 0.12); } }
+
+/* Jetons posés : une petite pile en relief */
 .case .pile {
-  position: absolute; right: -4px; top: -8px; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 13px;
-  background: var(--jaune); color: #241600; font-size: 0.7rem; line-height: 26px; text-align: center; border: 2px dashed #b88a00;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.6); z-index: 3;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -58%); z-index: 3; pointer-events: none;
+  width: 34px; height: 34px; border-radius: 50%; line-height: 34px; text-align: center;
+  font-family: Impact, sans-serif; font-size: 0.68rem; color: #fff; text-shadow: 0 1px 2px #000;
+  background:
+    radial-gradient(circle, var(--jc) 0 46%, #fffaf0 47% 52%, var(--jc) 53%),
+    repeating-conic-gradient(var(--jc) 0 22deg, #fffaf0 22deg 32deg);
+  box-shadow: 0 2px 0 #00000080, 0 4px 0 color-mix(in srgb, var(--jc) 70%, #000), 0 6px 0 #00000080, 0 8px 6px rgba(0,0,0,0.5);
+  animation: poseJeton 0.25s cubic-bezier(.3,1.6,.5,1);
+}
+@keyframes poseJeton { from { transform: translate(-50%, -140%) scale(1.2); opacity: 0; } }
+
+/* Jetons à choisir (et au blackjack) : vrais jetons de casino */
+.jeton {
+  background:
+    radial-gradient(circle, var(--jc) 0 44%, #fffaf0 45% 50%, var(--jc) 51%),
+    repeating-conic-gradient(var(--jc) 0 22deg, #fffaf0 22deg 32deg) !important;
+  border: 3px solid color-mix(in srgb, var(--jc) 70%, #000) !important;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--jc) 50%, #000), 0 6px 10px rgba(0,0,0,0.5) !important;
 }
 
 /* ----- Les Jumelles Paillette ----- */
 #rl-jumelles {
-  position: absolute; right: 24px; top: 34px; z-index: 6; display: flex; align-items: flex-end;
+  position: absolute; right: 200px; bottom: 6px; z-index: 6; display: flex; align-items: flex-end;
   animation: arriveeJumelles 0.9s cubic-bezier(.3,1.4,.5,1);
 }
 #rl-jumelles .perso { width: 112px; margin-left: -20px; }
@@ -402,8 +452,10 @@ button { font-family: inherit; }
 .choix-liste { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
 
 @media (max-width: 760px) {
-  .roulette-haut { grid-template-columns: 1fr; }
-  #rl-plateau { grid-template-columns: 34px repeat(12, 1fr) 40px; font-size: 0.8rem; }
+  #rl-plateau { grid-template-columns: 34px repeat(12, 1fr) 40px; grid-template-rows: repeat(3, 40px) 36px 36px; }
+  .case .num { width: 26px; height: 26px; font-size: 0.85rem; }
+  .rl-panneau { width: 120px; }
+  #rl-jumelles { right: 130px; }
   .pk-ovale { height: 640px; border-radius: 60px; }
   #pk-siege-1 { left: 0; } #pk-siege-3 { right: 0; }
   .pk-centre { width: 90%; }

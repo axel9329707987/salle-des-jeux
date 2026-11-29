@@ -22,6 +22,7 @@ function allerA(nom) {
   $$(".ecran").forEach((e) => e.classList.remove("actif"));
   $(`#ecran-${nom}`).classList.add("actif");
   ecranActuel = nom;
+  if (nom !== "roulette") Roue3D.arreter(); // la 3D ne tourne que quand on la regarde
   ECRANS[nom]();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }

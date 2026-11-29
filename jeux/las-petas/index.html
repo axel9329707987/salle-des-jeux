@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lost Vegas</title>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <!-- ===== Barre du haut (toujours visible) ===== -->
@@ -59,19 +59,15 @@
     <!-- ===== ROULETTE ===== -->
     <section class="ecran table-jeu" id="ecran-roulette">
       <button class="retour" data-aller="casino">← Retour au hall</button>
-      <div class="tapis roulette-tapis">
-        <div class="roulette-haut">
-          <div class="perso" id="rl-gerard"></div>
-          <div class="roue-conteneur">
-            <div class="roue-pointeur">▼</div>
-            <svg id="roue" viewBox="-110 -110 220 220"></svg>
-            <div id="bille"></div>
-          </div>
-          <div class="roulette-infos">
-            <div id="rl-resultat" class="rl-resultat">—</div>
-            <div class="rl-historique-titre">Derniers numéros</div>
-            <div id="rl-historique"></div>
-          </div>
+      <!-- La roue en 3D (dessinée par js/roulette3d.js) avec les personnages par-dessus -->
+      <div class="rl-scene">
+        <canvas id="rl-3d"></canvas>
+        <div class="perso" id="rl-gerard"></div>
+        <div class="rl-panneau">
+          <div class="rl-historique-titre">Résultat</div>
+          <div id="rl-resultat" class="rl-resultat">—</div>
+          <div class="rl-historique-titre">Derniers numéros</div>
+          <div id="rl-historique"></div>
         </div>
         <!-- Les Jumelles Paillette (apparaissent parfois) -->
         <div id="rl-jumelles" class="cache">
@@ -79,8 +75,11 @@
           <div class="perso" id="jumelle-brandy"></div>
           <div id="rl-serie" class="cache">🔥 SÉRIE CHAUDE<br><small>Si tu perds, Brandy souffle un bisou sur la bille (35 %)</small></div>
         </div>
+        <div id="rl-message" class="message-table rl-annonce"></div>
+      </div>
+      <!-- Le tapis de mise -->
+      <div class="rl-tapis-mise">
         <div id="rl-plateau"></div>
-        <div id="rl-message" class="message-table"></div>
         <div class="zone-mise" id="rl-commandes"></div>
       </div>
     </section>
@@ -146,18 +145,20 @@
   <div id="toasts"></div>
   <div id="fenetre" class="cache"><div id="fenetre-contenu"></div></div>
 
-  <script src="../../plateforme/plateforme.js?v=13"></script>
-  <script src="js/outils.js?v=13"></script>
-  <script src="js/sons.js?v=13"></script>
-  <script src="js/etat.js?v=13"></script>
-  <script src="js/cartes.js?v=13"></script>
-  <script src="js/personnages.js?v=13"></script>
-  <script src="js/mise.js?v=13"></script>
-  <script src="js/blackjack.js?v=13"></script>
-  <script src="js/roulette.js?v=13"></script>
-  <script src="js/poker.js?v=13"></script>
-  <script src="js/boutiques.js?v=13"></script>
-  <script src="js/bar.js?v=13"></script>
-  <script src="js/ville.js?v=13"></script>
+  <script src="../../plateforme/plateforme.js?v=15"></script>
+  <script src="js/outils.js?v=15"></script>
+  <script src="js/sons.js?v=15"></script>
+  <script src="js/etat.js?v=15"></script>
+  <script src="js/cartes.js?v=15"></script>
+  <script src="js/personnages.js?v=15"></script>
+  <script src="js/mise.js?v=15"></script>
+  <script src="js/blackjack.js?v=15"></script>
+  <script src="../../plateforme/lib/three.min.js?v=149"></script>
+  <script src="js/roulette.js?v=15"></script>
+  <script src="js/roulette3d.js?v=15"></script>
+  <script src="js/poker.js?v=15"></script>
+  <script src="js/boutiques.js?v=15"></script>
+  <script src="js/bar.js?v=15"></script>
+  <script src="js/ville.js?v=15"></script>
 </body>
 </html>

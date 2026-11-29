@@ -100,8 +100,8 @@ function multiplicateur(cle, n) {
 
 function ouvrirRoulette() {
   dessinerPerso($("#rl-gerard"), "gerard");
+  Roue3D.demarrer($("#rl-3d"));
   if (!RL.init) {
-    dessinerRoue();
     construirePlateau();
     RL.init = true;
   }
@@ -109,42 +109,31 @@ function ouvrirRoulette() {
   majRoulette();
 }
 
-// ----- La roue (SVG généré) -----
-function dessinerRoue() {
-  const a = 360 / 37;
-  let s = `<circle r="108" fill="#3a1d0c"/><circle r="104" fill="#5a2d14"/>`;
-  ORDRE_ROUE.forEach((n, i) => {
-    const debut = (i * a - a / 2 - 90) * Math.PI / 180, fin = (i * a + a / 2 - 90) * Math.PI / 180;
-    const p = (r, ang) => `${(Math.cos(ang) * r).toFixed(2)},${(Math.sin(ang) * r).toFixed(2)}`;
-    const coul = { vert: "#0a8a45", rouge: "#c8102e", noir: "#16141c" }[couleurNumero(n)];
-    s += `<path d="M${p(100, debut)} A100,100 0 0,1 ${p(100, fin)} L${p(68, fin)} A68,68 0 0,0 ${p(68, debut)} Z" fill="${coul}" stroke="#d9b36b" stroke-width="0.6"/>`;
-    s += `<text transform="rotate(${i * a}) translate(0,-86)" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="8.5" font-family="Impact" font-weight="bold">${n}</text>`;
-  });
-  s += `<circle r="68" fill="#7a3f1c" stroke="#d9b36b" stroke-width="1.5"/><circle r="50" fill="#5a2d14"/>`;
-  for (let i = 0; i < 8; i++) s += `<rect x="-2" y="-48" width="4" height="40" fill="#d9b36b" transform="rotate(${i * 45})"/>`;
-  s += `<circle r="12" fill="#d9b36b"/><text text-anchor="middle" dominant-baseline="middle" font-size="12">💨</text>`;
-  $("#roue").innerHTML = s;
-}
-
-// ----- Le plateau de mises -----
+// ----- Le plateau de mises (comme sur un vrai tapis de casino) -----
 function construirePlateau() {
   const p = $("#rl-plateau");
-  let html = `<div class="case vert" data-cle="n:0" style="grid-row:1/4;grid-column:1">0</div>`;
+  const num = (n) => `<span class="num">${n}</span>`;
+  let html = `<div class="case zero vert" data-cle="n:0" style="grid-row:1/4;grid-column:1">${num(0)}</div>`;
   for (let col = 0; col < 12; col++) {
     for (let ligne = 0; ligne < 3; ligne++) {
       const n = col * 3 + (3 - ligne);
-      html += `<div class="case ${couleurNumero(n)}" data-cle="n:${n}" style="grid-row:${ligne + 1};grid-column:${col + 2}">${n}</div>`;
+      html += `<div class="case ${couleurNumero(n)}" data-cle="n:${n}" style="grid-row:${ligne + 1};grid-column:${col + 2}">${num(n)}</div>`;
     }
   }
-  ["c3", "c2", "c1"].forEach((c, ligne) => (html += `<div class="case exterieur" data-cle="${c}" style="grid-row:${ligne + 1};grid-column:14">2:1</div>`));
-  ["1<sup>re</sup> 12", "2<sup>e</sup> 12", "3<sup>e</sup> 12"].forEach((t, i) =>
+  ["c3", "c2", "c1"].forEach((c, ligne) => (html += `<div class="case exterieur" data-cle="${c}" style="grid-row:${ligne + 1};grid-column:14">2 : 1</div>`));
+  ["1re douzaine", "2e douzaine", "3e douzaine"].forEach((t, i) =>
     (html += `<div class="case exterieur" data-cle="d${i + 1}" style="grid-row:4;grid-column:${2 + i * 4}/span 4">${t}</div>`));
-  [["1-18", "1-18"], ["pair", "PAIR"], ["rouge", "♦ ROUGE"], ["noir", "♠ NOIR"], ["impair", "IMPAIR"], ["19-36", "19-36"]].forEach(([cle, t], i) =>
-    (html += `<div class="case exterieur ${cle === "rouge" ? "rouge" : cle === "noir" ? "noir" : ""}" data-cle="${cle}" style="grid-row:5;grid-column:${2 + i * 2}/span 2">${t}</div>`));
+  [["1-18", "1 à 18"], ["pair", "Pair"], ["rouge", `<span class="losange rouge"></span>`], ["noir", `<span class="losange noir"></span>`], ["impair", "Impair"], ["19-36", "19 à 36"]].forEach(([cle, t], i) =>
+    (html += `<div class="case exterieur" data-cle="${cle}" style="grid-row:5;grid-column:${2 + i * 2}/span 2">${t}</div>`));
   p.innerHTML = html;
   p.querySelectorAll(".case").forEach((c) => {
     c.onclick = () => miserRoulette(c.dataset.cle);
     c.oncontextmenu = (e) => { e.preventDefault(); retirerMiseRoulette(c.dataset.cle); };
+    // Survol d'une mise extérieure : on allume tous les numéros qu'elle couvre
+    if (!c.dataset.cle.startsWith("n:")) {
+      c.onmouseenter = () => p.querySelectorAll('.case[data-cle^="n:"]').forEach((x) => x.classList.toggle("survol", multiplicateur(c.dataset.cle, +x.dataset.cle.slice(2)) > 0));
+      c.onmouseleave = () => p.querySelectorAll(".case.survol").forEach((x) => x.classList.remove("survol"));
+    }
   });
 }
 
@@ -174,8 +163,7 @@ async function lancerRoulette() {
   RL.derniereMises = { ...RL.mises };
   Etat.modifier(-total);
   $$("#rl-plateau .case").forEach((c) => c.classList.remove("gagnante"));
-  $("#bille").classList.remove("tombe");
-  $("#rl-message").className = "message-table";
+  $("#rl-message").className = "message-table rl-annonce";
   $("#rl-message").textContent = "Rien ne va plus !";
   parler($("#rl-gerard"), choisir(GERARD.roulette));
   if (Math.random() < 0.12) setTimeout(() => { peter($("#rl-gerard")); parler($("#rl-gerard"), choisir(GERARD.pet)); }, 1800);
@@ -184,27 +172,16 @@ async function lancerRoulette() {
   else if (JUM.presentes) { $("#rl-jumelles").className = "encourage"; setTimeout(() => parleJumelle("pendant"), 900); }
   majRoulette();
 
-  // Tirage du numéro, puis on fait tourner la roue pour qu'il s'arrête sous le pointeur
+  // Tirage du numéro
   let n = ORDRE_ROUE[Math.floor(Math.random() * 37)];
-  // Série chaude : si ce numéro te fait perdre, Brandy peut souffler sur la bille (nouveau tirage)
+  // Série chaude : si ce numéro te fait perdre, Brandy peut souffler un bisou sur la bille (nouveau tirage)
   RL.souffle = false;
   if (JUM.presentes && JUM.serie && gainPour(n) < total && Math.random() < CHANCE_SOUFFLE) {
     n = ORDRE_ROUE[Math.floor(Math.random() * 37)];
     RL.souffle = true;
   }
-  const k = ORDRE_ROUE.indexOf(n);
-  const a = 360 / 37;
-  const cible = ((-k * a) % 360 + 360) % 360;
-  const actuel = ((RL.angle % 360) + 360) % 360;
-  RL.angle += 360 * 6 + ((cible - actuel + 360) % 360);
-  $("#roue").style.transform = `rotate(${RL.angle}deg)`;
-  // Tic-tic-tic qui ralentit
-  let t = 0, intervalle = 40;
-  while (t < 5200) { setTimeout(() => Son.tic(), t); t += intervalle; intervalle *= 1.07; }
-  await attendre(5600);
-  $("#bille").classList.add("tombe");
-  Son.carte();
-  await attendre(400);
+  // La roue 3D lance la bille, qui finira dans la case n
+  await Roue3D.lancer(n);
   resultatRoulette(n);
 }
 
@@ -214,7 +191,7 @@ function resultatRoulette(n) {
   RL.historique = RL.historique.slice(0, 12);
   const res = $("#rl-resultat");
   res.textContent = n;
-  res.className = "rl-resultat " + couleurNumero(n);
+  res.className = "rl-resultat tombe " + couleurNumero(n);
 
   let gain = 0;
   for (const [cle, mise] of Object.entries(RL.mises)) {
@@ -229,15 +206,15 @@ function resultatRoulette(n) {
   const msg = $("#rl-message");
   if (gain > 0) Etat.modifier(gain);
   if (gain > mise) {
-    msg.className = "message-table gagne";
+    msg.className = "message-table rl-annonce gagne";
     msg.textContent = `${n} ${couleurNumero(n).toUpperCase()} · +${dollars(gain - mise)}`;
     parler($("#rl-gerard"), choisir(GERARD.gagne));
     gain - mise > 10000 ? Son.gros() : Son.gain();
   } else if (gain === mise) {
-    msg.className = "message-table";
+    msg.className = "message-table rl-annonce";
     msg.textContent = `${n} · Tu récupères ta mise`;
   } else {
-    msg.className = "message-table perdu";
+    msg.className = "message-table rl-annonce perdu";
     msg.textContent = `${n} ${couleurNumero(n).toUpperCase()} · −${dollars(mise - gain)}`;
     parler($("#rl-gerard"), choisir(GERARD.perd));
     Son.perte();
@@ -273,9 +250,12 @@ function majRoulette() {
   $$("#rl-plateau .case").forEach((c) => {
     c.querySelector(".pile")?.remove();
     const v = RL.mises[c.dataset.cle];
-    if (v) c.insertAdjacentHTML("beforeend", `<span class="pile">${texteJeton(v)}</span>`);
+    // couleur du jeton = le plus gros jeton qui rentre dans la mise
+    const j = [...JETONS].reverse().find((x) => x.v <= v) || JETONS[0];
+    if (v) c.insertAdjacentHTML("beforeend", `<span class="pile" style="--jc:${j.c}">${texteJeton(v)}</span>`);
   });
-  $("#rl-historique").innerHTML = RL.historique.map((n) => `<span class="rl-resultat ${couleurNumero(n)}" style="font-size:.8rem;border-width:1px;margin:0">${n}</span>`).join("");
+  const fond = { rouge: "#b80f26", noir: "#16141c", vert: "#0b8a46" };
+  $("#rl-historique").innerHTML = RL.historique.map((n) => `<span style="background:${fond[couleurNumero(n)]}">${n}</span>`).join("");
 
   const zone = $("#rl-commandes");
   const total = totalMisesRL();

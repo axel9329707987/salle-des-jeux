@@ -1,0 +1,128 @@
+/* ===== Page d'accueil de la plateforme ===== */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0; min-height: 100vh;
+  color: #d8e6e3;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
+.cache { display: none !important; }
+
+header {
+  max-width: 1000px; margin: 0 auto; padding: 18px 20px 6px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+header h1 { margin: 0; color: #c9a24a; font-size: 2rem; }
+#titre-joueur { color: #8aa5a2; font-style: italic; }
+#credits {
+  font-size: 1.3rem; font-weight: bold; color: #ffd76a;
+  background: rgba(0,0,0,0.35); border: 1px solid #c9a24a; border-radius: 30px; padding: 8px 18px;
+}
+#credits.bump { animation: bump 0.4s; }
+@keyframes bump { 50% { transform: scale(1.15); } }
+
+nav { max-width: 1000px; margin: 10px auto; padding: 0 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+.onglet {
+  flex: 1; min-width: 130px; padding: 10px; font-size: 1rem; cursor: pointer;
+  background: rgba(5,20,28,0.7); color: #d8e6e3;
+  border: 1px solid #1d3a44; border-radius: 10px;
+}
+.onglet.actif { border-color: #c9a24a; color: #ffd76a; background: rgba(40,30,10,0.6); }
+
+main { max-width: 1000px; margin: 0 auto; padding: 0 20px 30px; }
+.intro { color: #8aa5a2; }
+
+/* ----- Cartes de jeux ----- */
+.grille-jeux { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.carte-jeu {
+  display: block; text-decoration: none; color: inherit;
+  background: rgba(5,20,28,0.75); border: 1px solid #1d3a44; border-radius: 14px; padding: 16px;
+  transition: transform 0.15s, border-color 0.15s;
+}
+a.carte-jeu:hover { transform: translateY(-4px); border-color: #c9a24a; }
+.carte-jeu h3 { margin: 10px 0 6px; }
+.carte-jeu p { color: #8aa5a2; margin: 6px 0; font-size: 0.92rem; }
+.carte-jeu .gains { color: #ffd76a; }
+.carte-jeu.bientot { opacity: 0.45; }
+.vignette {
+  height: 110px; border-radius: 10px; font-size: 3.5rem;
+  display: flex; align-items: center; justify-content: center;
+  background: #0d1a20;
+}
+.vignette.maree { background: linear-gradient(#0b3a4a, #02080d); }
+.btn, button.action {
+  display: inline-block; margin-top: 8px; padding: 8px 18px; border-radius: 8px; cursor: pointer;
+  background: linear-gradient(#a8441c, #6e2410); color: #fff3e0; border: 1px solid #ff8a50; font-size: 0.95rem;
+}
+button.action:disabled { opacity: 0.4; cursor: default; }
+button.action.secondaire { background: linear-gradient(#345563, #1b313a); border-color: #6c98a8; }
+#stats { margin-top: 20px; color: #8aa5a2; font-size: 0.9rem; }
+
+/* ----- Cartes d'objets ----- */
+.grille-objets { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.carte-objet {
+  background: rgba(5,20,28,0.8); border: 2px solid var(--couleur-rarete); border-radius: 12px;
+  padding: 10px; text-align: center;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--couleur-rarete) 30%, transparent);
+}
+.carte-objet h4 { margin: 8px 0 2px; font-size: 0.95rem; }
+.carte-objet .rarete { color: var(--couleur-rarete); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+.carte-objet .equipe { color: #3ddc84; font-size: 0.85rem; margin-top: 8px; }
+
+/* Aperçus */
+.apercu {
+  height: 70px; border-radius: 8px; background: #0d1a20;
+  display: flex; align-items: center; justify-content: center; gap: 5px; overflow: hidden;
+}
+.apercu svg { width: 140px; }
+.apercu-fond { background: radial-gradient(ellipse at top, var(--fond-haut), var(--fond-bas) 80%); }
+.apercu-titre { font-family: Georgia, serif; font-size: 1.1rem; color: #ffd76a; font-style: italic; }
+
+h2.emplacement { color: #c9a24a; margin: 22px 0 10px; font-size: 1.2rem; }
+
+/* ----- Coffres ----- */
+#grille-coffres { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.carte-coffre {
+  background: rgba(5,20,28,0.8); border: 1px solid #c9a24a; border-radius: 14px; padding: 18px; text-align: center;
+}
+.carte-coffre .icone { font-size: 4rem; }
+.chances { list-style: none; padding: 0; text-align: left; margin: 12px auto; max-width: 200px; }
+.chances li { display: flex; justify-content: space-between; padding: 2px 0; }
+
+/* ----- Ouverture de coffre ----- */
+#ouverture {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(0,5,8,0.88);
+  display: flex; align-items: center; justify-content: center;
+}
+#ouverture-contenu { text-align: center; }
+.coffre-anim { font-size: 7rem; animation: secouer 0.25s infinite; }
+@keyframes secouer {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-8deg) scale(1.05); }
+  75% { transform: rotate(8deg) scale(1.05); }
+}
+.revelation { animation: reveler 0.6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes reveler { from { transform: scale(0.2); opacity: 0; } }
+.revelation .carte-objet { width: 240px; margin: 0 auto; transform: scale(1.15); }
+.revelation .grosse-rarete {
+  font-family: Georgia, serif; font-size: 2rem; margin-bottom: 20px;
+  color: var(--couleur-rarete); text-shadow: 0 0 20px var(--couleur-rarete);
+}
+.revelation .note { margin-top: 26px; color: #ffd76a; min-height: 1.2em; }
+.rayons {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--couleur-rarete) 35%, transparent), transparent 60%);
+}
+
+/* ----- Divers ----- */
+footer { text-align: center; padding: 20px; }
+#btn-reset { background: none; border: none; color: #55707a; cursor: pointer; text-decoration: underline; }
+#toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+  background: #0b1e27; border: 1px solid #c9a24a; border-radius: 10px; padding: 10px 20px;
+  transition: transform 0.3s; z-index: 60;
+}
+#toast.visible { transform: translateX(-50%) translateY(0); }

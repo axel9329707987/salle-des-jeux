@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Salle des Jeux</title>
+  <link rel="stylesheet" href="plateforme/cosmetiques.css">
+  <link rel="stylesheet" href="plateforme/accueil.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="nom-plateforme">La Salle des Jeux</h1>
+      <div id="titre-joueur"></div>
+    </div>
+    <div id="credits">💰 <span id="nb-credits">0</span> crédits</div>
+  </header>
+
+  <!-- Onglets -->
+  <nav>
+    <button class="onglet actif" data-page="jeux">🎮 Jeux</button>
+    <button class="onglet" data-page="boutique">🛒 Boutique</button>
+    <button class="onglet" data-page="coffres">🎁 Coffres</button>
+    <button class="onglet" data-page="inventaire">🎒 Inventaire</button>
+  </nav>
+
+  <main>
+    <!-- ===== JEUX ===== -->
+    <section id="page-jeux" class="page">
+      <p class="intro">Gagne des parties pour remporter des crédits, puis dépense-les dans la boutique ou les coffres !</p>
+      <div class="grille-jeux">
+        <a class="carte-jeu" href="jeux/derniere-maree/index.html">
+          <div class="vignette maree">🌊</div>
+          <h3>La Dernière Marée</h3>
+          <p>Un duel au tromblon contre le Capitaine Noyé. Braise ou fumée ? À toi de deviner.</p>
+          <p class="gains">💰 10 / 20 / 30 par marée gagnée + 50 de bonus si tu gagnes tout</p>
+          <span class="btn">Jouer</span>
+        </a>
+        <div class="carte-jeu bientot">
+          <div class="vignette">❔</div>
+          <h3>Bientôt…</h3>
+          <p>Un nouveau jeu arrive ici.</p>
+        </div>
+      </div>
+      <div id="stats"></div>
+    </section>
+
+    <!-- ===== BOUTIQUE ===== -->
+    <section id="page-boutique" class="page cache">
+      <p class="intro">Les objets légendaires ne s'achètent pas : on ne les trouve que dans les coffres.</p>
+      <div id="grille-boutique" class="grille-objets"></div>
+    </section>
+
+    <!-- ===== COFFRES ===== -->
+    <section id="page-coffres" class="page cache">
+      <p class="intro">Ouvre un coffre pour gagner un objet au hasard. Si tu l'as déjà, tu récupères des crédits.</p>
+      <div id="grille-coffres"></div>
+    </section>
+
+    <!-- ===== INVENTAIRE ===== -->
+    <section id="page-inventaire" class="page cache">
+      <div id="inventaire"></div>
+    </section>
+  </main>
+
+  <footer>
+    <button id="btn-reset">Réinitialiser ma progression</button>
+  </footer>
+
+  <!-- Message rapide en bas de l'écran -->
+  <div id="toast"></div>
+
+  <!-- Fenêtre d'ouverture de coffre -->
+  <div id="ouverture" class="cache">
+    <div id="ouverture-contenu"></div>
+  </div>
+
+  <script src="plateforme/plateforme.js"></script>
+  <script src="plateforme/accueil.js"></script>
+</body>
+</html>

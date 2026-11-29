@@ -1,0 +1,58 @@
+/* =====================================================================
+   COSMÉTIQUES — partagé par l'accueil et les jeux
+   Les couleurs viennent de variables CSS (--t-bois, --lanterne…)
+   que plateforme.js remplit selon les objets équipés.
+   ===================================================================== */
+
+:root {
+  --t-bois: #6b3f1f; --t-canon: #7d8a93; --t-anneau: #c9a24a; --t-lueur: transparent;
+  --lanterne: #ffc857; --lanterne-clair: #fff3c4; --lanterne-fonce: #b86b1a;
+  --fond-haut: #0b2a3a; --fond-bas: #02080d;
+}
+
+/* ----- Fond de page ----- */
+body {
+  background: radial-gradient(ellipse at top, var(--fond-haut), var(--fond-bas) 75%);
+  background-attachment: fixed;
+}
+
+/* ----- Tromblon (dessin SVG avec classes .bois .canon .anneau) ----- */
+.tromblon .bois   { fill: var(--t-bois); }
+.tromblon .canon  { fill: var(--t-canon); }
+.tromblon .anneau { fill: var(--t-anneau); }
+.tromblon { filter: drop-shadow(0 6px 6px rgba(0,0,0,0.6)) drop-shadow(0 0 8px var(--t-lueur)); }
+
+/* ----- Lanternes de vie ----- */
+.lanterne {
+  width: 18px; height: 24px; border-radius: 6px 6px 8px 8px;
+  border: 2px solid #5b4a24; background: #1b1a14;
+  display: inline-block;
+}
+.lanterne.allumee {
+  background: radial-gradient(circle at 50% 60%, var(--lanterne-clair), var(--lanterne) 50%, var(--lanterne-fonce));
+  box-shadow: 0 0 10px var(--lanterne);
+}
+
+/* ----- Effets LÉGENDAIRES ----- */
+
+/* Tromblon spectral : translucide, il pulse */
+.tromblon-spectral .tromblon { animation: spectre 1.6s ease-in-out infinite alternate; }
+@keyframes spectre {
+  from { opacity: 0.6; }
+  to   { opacity: 1; }
+}
+
+/* Lanternes prismatiques : changent de couleur en boucle */
+.lanternes-prisme .lanterne.allumee { animation: prisme 3s linear infinite; }
+@keyframes prisme { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+
+/* Aurore : fond animé vert/violet */
+.fond-aurore {
+  background: linear-gradient(160deg, #0b3a3a, #1d1145, #0a4a3a, #2a0f3f, #02080d) !important;
+  background-size: 400% 400% !important;
+  animation: aurore 18s ease infinite;
+}
+@keyframes aurore {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}

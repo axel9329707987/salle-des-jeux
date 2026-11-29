@@ -1,0 +1,46 @@
+# La Salle des Jeux
+
+Une petite plateforme de jeux : on gagne des crédits en jouant, puis on les dépense
+dans la boutique ou dans des coffres pour débloquer des objets cosmétiques.
+
+## Lancer
+
+Double-clique sur `index.html` (à la racine). Utilise **Edge ou Chrome** : avec Firefox,
+les crédits risquent de ne pas passer de l'accueil au jeu quand on ouvre les fichiers directement.
+Une fois le site mis en ligne, ça marche partout.
+
+## Organisation des fichiers
+
+```
+index.html                  ← page d'accueil (jeux, boutique, coffres, inventaire)
+plateforme/
+  plateforme.js             ← crédits, catalogue d'objets, coffres, sauvegarde  ⭐
+  cosmetiques.css           ← l'apparence des objets (couleurs, effets légendaires)
+  accueil.js / accueil.css  ← le fonctionnement et le style de l'accueil
+jeux/
+  derniere-maree/           ← le 1er jeu
+    index.html, style.css, game.js
+```
+
+## Modifier facilement
+
+- **Prix, raretés, chances des coffres, crédits de départ** : en haut de `plateforme/plateforme.js`.
+- **Nouvel objet** : ajoute une ligne dans `CATALOGUE` (plateforme.js). Il apparaît tout seul
+  dans la boutique et les coffres.
+- **Crédits gagnés dans La Dernière Marée** : `GAINS_MAREE` et `BONUS_VICTOIRE` en haut de `game.js`.
+
+## Ajouter un nouveau jeu
+
+1. Crée un dossier `jeux/mon-jeu/` avec son `index.html`.
+2. Dans ce `index.html`, avant ton script, ajoute :
+   `<script src="../../plateforme/plateforme.js"></script>`
+3. Quand le joueur gagne : `Plateforme.ajouterCredits(20);`
+   À la fin d'une partie : `Plateforme.enregistrerPartie(true ou false);`
+4. Dans `index.html` (accueil), copie la carte de La Dernière Marée et change le lien.
+
+## Bon à savoir
+
+- Les crédits sont sauvegardés **dans le navigateur** de chaque ordinateur (localStorage).
+  Changer d'ordi ou vider l'historique = repartir de zéro.
+- Pas d'argent réel : les crédits ne s'achètent pas, ils se gagnent seulement en jouant.
+- Déboguer : **F12** → onglet **Console**.

@@ -239,6 +239,37 @@ $("btn-reset").onclick = () => {
   }
 };
 
+// ----- Fenêtre Sauvegarde -----
+$("btn-sauvegarde").onclick = () => {
+  $("mon-code").value = Plateforme.exporterCode();
+  $("code-a-importer").value = "";
+  $("fenetre-sauvegarde").classList.remove("cache");
+};
+$("btn-fermer-sauvegarde").onclick = () => $("fenetre-sauvegarde").classList.add("cache");
+
+$("btn-copier").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("mon-code").value);
+  } catch (e) {
+    $("mon-code").select(); // si la copie auto est bloquée, on sélectionne le texte (Ctrl+C)
+    document.execCommand("copy");
+  }
+  toast("Code copié ! Garde-le précieusement.");
+};
+
+$("btn-importer").onclick = () => {
+  const code = $("code-a-importer").value;
+  if (!code.trim()) { toast("Colle d'abord ton code."); return; }
+  if (!confirm("Remplacer ta progression actuelle par celle de ce code ?")) return;
+  const r = Plateforme.importerCode(code);
+  toast(r.message);
+  if (r.ok) {
+    $("fenetre-sauvegarde").classList.add("cache");
+    note(784, 0.2); note(1047, 0.3, 0.1);
+    afficherTout();
+  }
+};
+
 // Si on revient sur l'accueil (bouton "précédent"), on recharge les crédits à jour
 window.addEventListener("pageshow", () => { Plateforme.donnees = null; afficherTout(); });
 

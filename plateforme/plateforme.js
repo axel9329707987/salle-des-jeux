@@ -143,6 +143,55 @@ const Plateforme = {
     this.charger();
   },
 
+  // --- Code de sauvegarde (pour changer de PC) ---
+  // Le code contient : crédits, objets possédés, objets équipés et stats.
+  // Les objets sont rangés par leur POSITION dans CATALOGUE :
+  // ⚠️ ajoute toujours les nouveaux objets À LA FIN du catalogue,
+  //    et n'en supprime jamais, sinon les anciens codes seront faux.
+  exporterCode() {
+    const d = this.charger();
+    let possedes = 0n; // un "BigInt" : un nombre géant où chaque bit = un objet possédé
+    CATALOGUE.forEach((o, i) => { if (d.inventaire.includes(o.id)) possedes |= 1n << BigInt(i); });
+    const equipes = Object.keys(EMPLACEMENTS).map((e) => CATALOGUE.findIndex((o) => o.id === d.equipe[e]));
+    const s = d.stats;
+    const contenu = [1, d.credits, possedes, ...equipes, s.parties, s.victoires, s.creditsGagnes, s.coffresOuverts]
+      .map((n) => n.toString(36))
+      .join(".");
+    return `SDJ-${btoa(contenu).replace(/=+$/, "")}-${empreinte(contenu)}`;
+  },
+
+  importerCode(code) {
+    const morceaux = code.trim().split("-");
+    if (morceaux.length !== 3 || morceaux[0] !== "SDJ") return { ok: false, message: "Ce n'est pas un code de sauvegarde valide." };
+    let contenu;
+    try { contenu = atob(morceaux[1]); } catch (e) { return { ok: false, message: "Code abîmé : vérifie que tu l'as copié en entier." }; }
+    if (empreinte(contenu) !== morceaux[2]) return { ok: false, message: "Code abîmé ou modifié : il ne peut pas être utilisé." };
+
+    const v = contenu.split(".");
+    const nb = Object.keys(EMPLACEMENTS).length;
+    if (v[0] !== "1" || v.length !== 3 + nb + 4) return { ok: false, message: "Code d'une version inconnue." };
+    const entier = (t) => parseInt(t, 36);
+    const possedes = [...v[2]].reduce((acc, c) => acc * 36n + BigInt(parseInt(c, 36)), 0n);
+
+    const d = {
+      credits: entier(v[1]),
+      inventaire: CATALOGUE.filter((o, i) => o.defaut || (possedes >> BigInt(i)) & 1n).map((o) => o.id),
+      equipe: {},
+      stats: {
+        parties: entier(v[3 + nb]), victoires: entier(v[4 + nb]),
+        creditsGagnes: entier(v[5 + nb]), coffresOuverts: entier(v[6 + nb]),
+      },
+    };
+    Object.keys(EMPLACEMENTS).forEach((e, i) => {
+      const o = CATALOGUE[entier(v[3 + i])];
+      const parDefaut = CATALOGUE.find((x) => x.defaut && x.emplacement === e);
+      d.equipe[e] = o && o.emplacement === e && d.inventaire.includes(o.id) ? o.id : parDefaut.id;
+    });
+    this.donnees = d;
+    this.sauver();
+    return { ok: true, message: "Sauvegarde récupérée !" };
+  },
+
   // --- Crédits ---
   credits() { return this.charger().credits; },
 
@@ -236,6 +285,18 @@ const Plateforme = {
     }
   },
 };
+
+// Calcule une "empreinte" de 6 caractères à partir d'un texte.
+// Si quelqu'un modifie son code (ex. pour se rajouter des crédits), l'empreinte ne correspond plus.
+// (Ça bloque les petits malins, pas un vrai hacker qui lirait ce fichier.)
+function empreinte(texte) {
+  let h = 2166136261;
+  for (const c of texte + "|maree-noyee") {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(36).toUpperCase().padStart(6, "0").slice(-6);
+}
 
 // Applique UN objet (ses couleurs et sa classe spéciale) sur un élément HTML.
 // Utilisé aussi par l'accueil pour les petits aperçus.

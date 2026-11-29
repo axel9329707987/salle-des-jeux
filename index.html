@@ -13,7 +13,10 @@
       <h1 id="nom-plateforme">La Salle des Jeux</h1>
       <div id="titre-joueur"></div>
     </div>
-    <div id="credits">💰 <span id="nb-credits">0</span> crédits</div>
+    <div class="entete-droite">
+      <button id="btn-sauvegarde" title="Garder ta progression sur un autre PC">💾 Sauvegarde</button>
+      <div id="credits">💰 <span id="nb-credits">0</span> crédits</div>
+    </div>
   </header>
 
   <!-- Onglets -->
@@ -73,6 +76,26 @@
   <!-- Fenêtre d'ouverture de coffre -->
   <div id="ouverture" class="cache">
     <div id="ouverture-contenu"></div>
+  </div>
+
+  <!-- Fenêtre du code de sauvegarde -->
+  <div id="fenetre-sauvegarde" class="cache">
+    <div class="boite">
+      <h2>💾 Sauvegarde</h2>
+      <p>Tu changes de PC ? Copie ton code et garde-le (dans tes notes, un message à toi-même…).
+        Sur l'autre PC, colle-le dans « Récupérer » pour retrouver tes crédits et tes objets.</p>
+
+      <h3>Ton code</h3>
+      <textarea id="mon-code" readonly rows="3"></textarea>
+      <button id="btn-copier" class="action">Copier le code</button>
+
+      <h3>Récupérer une sauvegarde</h3>
+      <textarea id="code-a-importer" rows="3" placeholder="Colle ton code ici (SDJ-…)"></textarea>
+      <button id="btn-importer" class="action secondaire">Récupérer</button>
+      <p class="attention">⚠️ Ça remplace la progression actuelle de ce navigateur.</p>
+
+      <button id="btn-fermer-sauvegarde" class="fermer" title="Fermer">✕</button>
+    </div>
   </div>
 
   <script src="plateforme/plateforme.js"></script>

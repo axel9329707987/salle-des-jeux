@@ -52,6 +52,10 @@ git push
 
 Le site se met à jour tout seul en 1 à 2 minutes.
 
+⚠️ Si tu as modifié un fichier `.js` ou `.css`, augmente d'abord le numéro `?v=3` → `?v=4`
+dans `index.html` ET dans `jeux/derniere-maree/index.html`. Sinon, les joueurs déjà venus
+gardent l'ancienne version en mémoire pendant quelques minutes et le site peut bugger.
+
 ## Bon à savoir
 
 - Les crédits sont sauvegardés **dans le navigateur** de chaque ordinateur (localStorage).

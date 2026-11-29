@@ -1,211 +1,177 @@
-/* ===== PLEIN CIEL — styles ===== */
+/* ===== PLEIN CIEL — styles =====
+   Palette propre au jeu : nuit violette, rose, magenta, corail. */
 
 :root {
-  --texte: #eef4fb;
-  --texte-doux: #9fb3c8;
-  --carte: rgba(10, 22, 40, 0.82);
-  --bord: #2b4a6e;
-  --accent: #ffb547;
-  --ciel-haut: #070d24;
-  --ciel-milieu: #3d7fd1;
-  --ciel-bas: #b9e2ff;
+  --nuit: #0b0414;
+  --nuit-2: #160926;
+  --texte: #f6ecff;
+  --texte-doux: #b9a3d6;
+  --rose: #ff5fa8;
+  --magenta: #d94bff;
+  --corail: #ff8a5c;
+  --lilas: #c9a8ff;
+  --verre: rgba(28, 12, 48, 0.72);
+  --bord: rgba(201, 168, 255, 0.22);
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; color: var(--texte); font-family: "Segoe UI", system-ui, sans-serif; }
-h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
+body {
+  margin: 0; min-height: 100vh; color: var(--texte);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(217, 75, 255, 0.18), transparent 55%),
+    radial-gradient(ellipse at 90% 30%, rgba(255, 95, 168, 0.12), transparent 50%),
+    linear-gradient(var(--nuit-2), var(--nuit));
+  background-attachment: fixed;
+}
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; letter-spacing: 0.5px; }
 .cache { display: none !important; }
 
-#jeu { max-width: 960px; margin: 0 auto; padding: 10px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+#jeu { max-width: 980px; margin: 0 auto; padding: 10px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
 
+/* ----- En-tête ----- */
 header { display: flex; justify-content: space-between; align-items: center; }
-header h1 { margin: 4px 0; color: var(--accent); font-size: 1.5rem; }
-#retour { color: var(--accent); text-decoration: none; min-width: 150px; }
-#retour:hover { text-decoration: underline; }
+header h1 {
+  margin: 4px 0; font-size: 1.7rem;
+  background: linear-gradient(90deg, var(--corail), var(--rose), var(--magenta));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 12px rgba(255, 95, 168, 0.45));
+}
+#retour { color: var(--lilas); text-decoration: none; min-width: 150px; }
+#retour:hover { color: var(--rose); }
 .entete-droite { display: flex; gap: 10px; align-items: center; justify-content: flex-end; min-width: 150px; }
-#credits { color: #ffd76a; font-weight: bold; }
+#credits { color: #ffd1a8; font-weight: bold; }
 #credits.bump { animation: bump 0.5s; }
 @keyframes bump { 50% { transform: scale(1.3); } }
 #btn-son { background: none; border: 1px solid var(--bord); color: var(--texte); border-radius: 8px; font-size: 1.1rem; padding: 3px 9px; cursor: pointer; }
 
-/* =================== LE CIEL =================== */
+/* ----- Le ciel ----- */
 #ciel {
-  position: relative; height: 440px; overflow: hidden;
-  border-radius: 18px; border: 2px solid var(--bord);
-  background: linear-gradient(to top, var(--ciel-bas) 0%, var(--ciel-milieu) 45%, #1b3a7a 75%, var(--ciel-haut) 100%);
-  box-shadow: 0 10px 40px rgba(0,0,0,0.45);
+  position: relative; height: 480px; border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--bord);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 20px 60px rgba(120, 30, 160, 0.35), inset 0 0 80px rgba(0,0,0,0.5);
+  background: var(--nuit);
 }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-#etoiles { position: absolute; inset: 0 0 70% 0; }
-.etoile { position: absolute; width: 2px; height: 2px; background: white; border-radius: 50%; animation: scintille 3s ease-in-out infinite alternate; }
-@keyframes scintille { from { opacity: 0.2; } to { opacity: 1; } }
-
-#soleil {
-  position: absolute; right: 7%; top: 30%; width: 70px; height: 70px; border-radius: 50%;
-  background: radial-gradient(circle, #fff7d1, #ffd36b 60%, rgba(255,200,80,0) 72%);
-  box-shadow: 0 0 60px 20px rgba(255, 210, 110, 0.35);
-}
-
-/* Nuages (créés par game.js) — ils défilent vers la gauche */
-#nuages { position: absolute; inset: 0; pointer-events: none; }
-.nuage {
-  position: absolute; left: 100%;
-  width: 90px; height: 28px; border-radius: 30px;
-  background: rgba(255,255,255,0.9);
-  animation: defiler linear infinite;
-}
-.nuage::before, .nuage::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
-.nuage::before { width: 44px; height: 40px; left: 14px; top: -20px; }
-.nuage::after  { width: 34px; height: 30px; left: 46px; top: -13px; }
-.nuage.loin { opacity: 0.45; transform: scale(0.6); }
-@keyframes defiler { from { left: 105%; } to { left: -25%; } }
-#ciel.au-sol .nuage { animation-duration: 90s !important; } /* au sol : ça bouge à peine */
-
-/* Altimètre */
-#altimetre { position: absolute; left: 0; top: 0; bottom: 0; width: 70px; pointer-events: none; }
-.graduation {
-  position: absolute; left: 0; width: 100%; transform: translateY(50%);
-  font-size: 0.72rem; color: rgba(255,255,255,0.85); text-shadow: 0 1px 2px rgba(0,0,0,0.6);
-  border-bottom: 1px dashed rgba(255,255,255,0.35); padding-left: 6px;
-}
-
-#marque-record {
-  position: absolute; left: 0; right: 0; height: 0;
-  border-top: 2px dashed rgba(255, 213, 90, 0.85);
-  transition: bottom 1.6s cubic-bezier(.3,.8,.3,1);
-  pointer-events: none; opacity: 0;
-}
-#marque-record span { position: absolute; right: 8px; top: -22px; font-size: 1rem; }
-#marque-record.visible { opacity: 1; }
-
-/* Trajet */
-#trajet { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-#ligne-trajet { fill: none; stroke: rgba(255,255,255,0.75); stroke-width: 2.5; stroke-dasharray: 6 6; stroke-linecap: round; }
-.point-trajet { fill: #fff; stroke: #1b3a7a; stroke-width: 2; }
-.point-trajet.indice { fill: #ffd36b; }
-.etiquette-trajet { fill: #fff; font-size: 11px; paint-order: stroke; stroke: rgba(10,25,60,0.8); stroke-width: 3px; }
-
-/* L'avion */
-#avion {
-  position: absolute; left: 58%; width: 130px; margin-left: -65px;
-  transition: bottom 1.8s cubic-bezier(.45,.05,.3,1);
-  z-index: 3;
-}
-#avion svg { width: 100%; display: block; transition: transform 0.6s; transform-origin: 60% 50%; }
-#avion.monte svg { transform: rotate(-14deg); }
-#avion.descend svg { transform: rotate(11deg); }
-#avion .helice { transform-origin: 120px 34px; animation: helice 0.12s linear infinite; }
-#ciel.au-sol #avion .helice { animation-duration: 0.5s; }
-@keyframes helice { 0% { transform: scaleY(1); } 50% { transform: scaleY(0.15); } 100% { transform: scaleY(1); } }
-#avion .roues { transition: opacity 0.6s; }
-#ciel:not(.au-sol) #avion .roues { opacity: 0; } /* on rentre le train d'atterrissage en vol */
-#ciel:not(.au-sol) #avion { animation: flotter 2.6s ease-in-out infinite; }
-@keyframes flotter { 50% { translate: 0 -6px; } }
-.echarpe { animation: echarpe 0.4s ease-in-out infinite alternate; transform-origin: 67px 21px; }
-@keyframes echarpe { to { transform: rotate(8deg); } }
-
-/* Sol + piste */
-#sol {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 50px; z-index: 2;
-  background: linear-gradient(#5fb04a, #3d7d31);
-  border-top: 3px solid #7fcf60;
-}
-#piste {
-  position: absolute; left: 0; right: 0; top: 14px; height: 22px; background: #4a4f57;
-  background-image: repeating-linear-gradient(90deg, transparent 0 30px, #f2f2f2 30px 60px);
-  background-size: 120px 3px; background-repeat: repeat-x; background-position: 0 center;
-  animation: piste 0.8s linear infinite;
-}
-@keyframes piste { to { background-position: -120px center; } }
-#ciel.au-sol #piste { animation-play-state: paused; }
-
-/* Messages */
 #radio {
-  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-  max-width: 80%; padding: 8px 16px; border-radius: 20px; z-index: 4;
-  background: rgba(5, 15, 35, 0.75); border: 1px solid rgba(255,255,255,0.25);
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  max-width: 78%; padding: 8px 18px; border-radius: 22px; z-index: 2;
+  background: rgba(15, 5, 28, 0.7); border: 1px solid rgba(255, 95, 168, 0.35);
+  box-shadow: 0 0 20px rgba(255, 95, 168, 0.2);
+  backdrop-filter: blur(4px);
   font-size: 0.95rem; text-align: center;
 }
-#radio.nouveau { animation: radio 0.4s; }
-@keyframes radio { from { transform: translateX(-50%) translateY(-8px); opacity: 0; } }
+#radio.nouveau { animation: radio 0.45s cubic-bezier(.3,1.5,.5,1); }
+@keyframes radio { from { transform: translateX(-50%) translateY(-12px) scale(0.95); opacity: 0; } }
+
+#hud { position: absolute; right: 16px; bottom: 16px; z-index: 2; text-align: right; pointer-events: none; }
 #altitude-affichage {
-  position: absolute; right: 14px; bottom: 60px; z-index: 4;
-  font-family: Consolas, monospace; font-size: 1.6rem; font-weight: bold;
-  color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+  font-family: Consolas, monospace; font-size: 2rem; font-weight: bold; color: #fff;
+  text-shadow: 0 0 14px rgba(255, 95, 168, 0.8), 0 2px 4px rgba(0,0,0,0.7);
+}
+#zone-nom { color: var(--lilas); font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase; }
+
+#zone-banniere {
+  position: absolute; left: 0; right: 0; top: 38%; z-index: 2; pointer-events: none;
+  text-align: center; font-family: Georgia, serif; font-size: 2.2rem; letter-spacing: 10px;
+  text-transform: uppercase; color: #fff; opacity: 0;
+  text-shadow: 0 0 24px var(--rose), 0 0 50px var(--magenta);
+}
+#zone-banniere.visible { animation: banniere 2.8s ease-out; }
+@keyframes banniere {
+  0% { opacity: 0; letter-spacing: 30px; }
+  25% { opacity: 1; letter-spacing: 10px; }
+  70% { opacity: 1; }
+  100% { opacity: 0; letter-spacing: 6px; }
 }
 
-/* Victoire : flash doré */
-#ciel.victoire::after {
-  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
-  background: radial-gradient(circle at 58% 10%, rgba(255,230,140,0.9), transparent 60%);
-  animation: eclat 1.5s ease-out forwards;
+/* ----- Commandes ----- */
+#commandes, #carnet {
+  background: var(--verre); border: 1px solid var(--bord); border-radius: 16px;
+  backdrop-filter: blur(6px);
 }
-@keyframes eclat { from { opacity: 1; } to { opacity: 0; } }
-
-/* =================== COMMANDES =================== */
-#commandes { background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 12px 14px; }
+#commandes { padding: 12px 14px; }
 #formulaire { display: flex; gap: 8px; }
 #saisie {
-  flex: 1; font-size: 1.2rem; padding: 10px 14px; border-radius: 10px;
-  border: 2px solid var(--bord); background: #06101f; color: var(--texte); outline: none;
+  flex: 1; font-size: 1.2rem; padding: 11px 16px; border-radius: 12px;
+  border: 1px solid var(--bord); background: rgba(8, 2, 16, 0.8); color: var(--texte); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-#saisie:focus { border-color: var(--accent); }
-#saisie.erreur { animation: secoue 0.35s; border-color: #ff6b6b; }
-@keyframes secoue { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+#saisie:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(255, 95, 168, 0.2), 0 0 24px rgba(255, 95, 168, 0.25); }
+#saisie.erreur { animation: secoue 0.35s; border-color: #ff4d6d; }
+@keyframes secoue { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
 .outils { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 10px; color: var(--texte-doux); font-size: 0.92rem; }
-#gain { color: #ffd76a; }
-.outils .btn { margin-left: auto; }
-.outils .btn + .btn { margin-left: 0; }
+#gain { color: #ffd1a8; }
+.outils .btn:first-of-type { margin-left: auto; }
 
 .btn {
-  display: inline-block; text-decoration: none; cursor: pointer; font-size: 1rem;
-  padding: 9px 18px; border-radius: 10px; color: #2a1600; font-weight: bold;
-  background: linear-gradient(#ffcf6b, #f29b2b); border: 1px solid #ffdf9a;
-  transition: transform 0.1s, filter 0.1s;
+  display: inline-block; text-decoration: none; cursor: pointer; font-size: 1rem; font-weight: bold;
+  padding: 10px 20px; border-radius: 12px; color: #fff; border: none;
+  background: linear-gradient(135deg, var(--corail), var(--rose) 55%, var(--magenta));
+  box-shadow: 0 4px 18px rgba(255, 95, 168, 0.35);
+  transition: transform 0.12s, box-shadow 0.2s, filter 0.2s;
 }
-.btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
-.btn:disabled { opacity: 0.45; cursor: default; }
-.btn.secondaire { background: linear-gradient(#3d6a9e, #24456d); color: var(--texte); border-color: #5c8cc4; }
-.btn.discret { background: none; color: var(--texte-doux); border-color: var(--bord); font-weight: normal; }
-.btn.gros { font-size: 1.1rem; padding: 12px 24px; }
+.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(255, 95, 168, 0.5); }
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+.btn:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.btn.secondaire { background: rgba(201, 168, 255, 0.12); border: 1px solid var(--bord); box-shadow: none; color: var(--texte); }
+.btn.discret { background: none; color: var(--texte-doux); border: 1px solid var(--bord); box-shadow: none; font-weight: normal; }
+.btn.gros { font-size: 1.1rem; padding: 13px 26px; }
 
-/* =================== CARNET DE VOL =================== */
-#carnet { background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 6px 14px 12px; }
+/* ----- Carnet de vol ----- */
+#carnet { padding: 6px 14px 12px; }
 #carnet h2 { font-size: 1.1rem; margin: 8px 0; }
 #carnet h2 small { color: var(--texte-doux); font-weight: normal; font-size: 0.85rem; }
 #liste { display: flex; flex-direction: column; gap: 4px; max-height: 340px; overflow-y: auto; }
 .ligne {
-  display: grid; grid-template-columns: 40px 1fr 2fr 90px; gap: 10px; align-items: center;
-  padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.03);
+  display: grid; grid-template-columns: 40px 1fr 2fr 96px; gap: 10px; align-items: center;
+  padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.03);
 }
-.ligne.derniere { outline: 1px solid var(--accent); background: rgba(255,181,71,0.1); }
+.ligne.derniere { background: rgba(255, 95, 168, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 95, 168, 0.5); animation: entree 0.4s; }
+@keyframes entree { from { transform: translateX(-12px); opacity: 0; } }
 .ligne .num { color: var(--texte-doux); font-size: 0.85rem; }
 .ligne .mot { font-weight: bold; }
-.ligne .barre { height: 10px; border-radius: 5px; background: rgba(255,255,255,0.08); overflow: hidden; }
-.ligne .barre div { height: 100%; border-radius: 5px; background: linear-gradient(90deg, #4aa3ff, #9b6bff, #ffb547); }
-.ligne .alt { text-align: right; font-family: Consolas, monospace; }
-.ligne.au-sol .mot { color: var(--texte-doux); font-weight: normal; }
-.vide { color: var(--texte-doux); font-style: italic; padding: 6px; }
-.credit-source { color: #5d7591; font-size: 0.75rem; text-align: center; margin: 0; }
-
-/* =================== ÉCRANS =================== */
-.ecran { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(3, 8, 20, 0.82); }
-.carte {
-  max-width: 540px; margin: 16px; padding: 24px 28px; text-align: center;
-  background: #0b1a33; border: 1px solid var(--accent); border-radius: 16px;
-  box-shadow: 0 0 50px rgba(120, 180, 255, 0.15);
+.ligne .barre { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.07); overflow: hidden; }
+.ligne .barre div {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--magenta), var(--rose), var(--corail));
+  box-shadow: 0 0 10px rgba(255, 95, 168, 0.6);
 }
-.carte h1 { color: var(--accent); margin-top: 0; }
-.regles { text-align: left; color: var(--texte-doux); line-height: 1.6; }
-.petit { font-size: 0.88rem; color: var(--texte-doux); }
-.gain-credits { color: #ffd76a; font-weight: bold; font-size: 1.1rem; }
-#fin-voisins { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 18px; }
-#fin-voisins span { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 3px 10px; font-size: 0.9rem; }
+.ligne .alt { text-align: right; font-family: Consolas, monospace; color: var(--lilas); }
+.ligne.au-sol .mot, .ligne.au-sol .alt { color: #6f5a8a; font-weight: normal; }
+.vide { color: var(--texte-doux); font-style: italic; padding: 6px; }
+.credit-source { color: #6a5684; font-size: 0.75rem; text-align: center; margin: 0; }
+
+/* ----- Écrans ----- */
+.ecran {
+  position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  background: rgba(6, 1, 12, 0.8); backdrop-filter: blur(5px);
+}
+.carte {
+  max-width: 540px; margin: 16px; padding: 26px 30px; text-align: center;
+  background: linear-gradient(160deg, #22103a, #12061f);
+  border: 1px solid rgba(255, 95, 168, 0.4); border-radius: 20px;
+  box-shadow: 0 0 60px rgba(217, 75, 255, 0.25);
+  animation: apparition 0.5s cubic-bezier(.3,1.4,.5,1);
+}
+@keyframes apparition { from { transform: scale(0.9) translateY(20px); opacity: 0; } }
+.carte h1 {
+  margin-top: 0; font-size: 2.1rem;
+  background: linear-gradient(90deg, var(--corail), var(--rose), var(--magenta));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.logo { font-size: 3rem; color: var(--rose); text-shadow: 0 0 30px var(--rose); animation: flotte 3s ease-in-out infinite; }
+@keyframes flotte { 50% { transform: translateY(-8px) rotate(-6deg); } }
+.regles { text-align: left; color: var(--texte-doux); line-height: 1.7; }
+.gain-credits { color: #ffd1a8; font-weight: bold; font-size: 1.15rem; }
+#fin-voisins { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 20px; }
+#fin-voisins span { background: rgba(255, 95, 168, 0.12); border: 1px solid rgba(255, 95, 168, 0.25); border-radius: 14px; padding: 3px 11px; font-size: 0.9rem; }
 .boutons-fin { display: flex; gap: 10px; justify-content: center; }
 
 @media (max-width: 640px) {
-  #ciel { height: 360px; }
-  #avion { width: 100px; margin-left: -50px; }
-  .ligne { grid-template-columns: 30px 1fr 1fr 70px; }
+  #ciel { height: 400px; }
+  .ligne { grid-template-columns: 30px 1fr 1fr 74px; }
   #retour { min-width: 0; font-size: 0.85rem; }
+  #zone-banniere { font-size: 1.4rem; letter-spacing: 5px; }
 }

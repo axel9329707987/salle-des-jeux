@@ -4,17 +4,17 @@
 
 const BIENS = {
   // ----- Voitures -----
-  twingo:   { type: "voiture", nom: "Twingo Rouillée", prix: 1500, emoji: "🚗", couleur: "#b8a06a", forme: "petite", desc: "Démarre une fois sur deux. Sent le fromage. Le klaxon fait « pouet »." },
-  tuning:   { type: "voiture", nom: "Tuning Fluo 3000", prix: 12000, emoji: "🏎️", couleur: "#39ff88", forme: "tuning", desc: "Néons sous la caisse, aileron plus grand que la voiture, 0 contrôle technique." },
-  limo:     { type: "voiture", nom: "Limousine à Paillettes", prix: 75000, emoji: "🚙", couleur: "#ff4fd8", forme: "limo", desc: "Jacuzzi à l'arrière. Le chauffeur s'appelle Bernard et il déteste son métier." },
-  moutarde: { type: "voiture", nom: "Supercar Jaune Moutarde", prix: 240000, emoji: "🏁", couleur: "#ffd000", forme: "sport", desc: "Fait 0 à 100 en 3 secondes. Et 100 à 0 contre un poteau." },
-  char:     { type: "voiture", nom: "Char d'Assaut Doré", prix: 1200000, emoji: "🛡️", couleur: "#d4af37", forme: "char", desc: "Pour se garer où on veut. Littéralement." },
+  twingo:   { type: "voiture", nom: "Twingo Rouillée", prix: 1500, emoji: "🚗", couleur: "#b8a06a", forme: "petite", desc: "A joué dans Fast & Furious. Dans la casse, en arrière-plan. Démarre une fois sur deux." },
+  tuning:   { type: "voiture", nom: "DeLorean du Pauvre", prix: 12000, emoji: "🏎️", couleur: "#39ff88", forme: "tuning", desc: "Atteint 88 km/h. Ne remonte pas le temps, mais remonte les odeurs d'essence. Doc n'est pas inclus." },
+  limo:     { type: "voiture", nom: "Limousine de Very Bad Trip", prix: 75000, emoji: "🚙", couleur: "#ff4fd8", forme: "limo", desc: "Vendue avec un tigre dans le coffre et un marié disparu. Le jacuzzi sent bizarre." },
+  moutarde: { type: "voiture", nom: "Batmobile d'Occasion", prix: 240000, emoji: "🦇", couleur: "#ffd000", forme: "sport", desc: "L'ancien proprio était riche, orphelin et dormait la tête en bas. Repeinte en jaune pour la discrétion." },
+  char:     { type: "voiture", nom: "Char d'Assaut Doré", prix: 1200000, emoji: "🛡️", couleur: "#d4af37", forme: "char", desc: "Comme dans un vieux James Bond : pour se garer où on veut. Sur qui on veut." },
   // ----- Maisons -----
-  caravane: { type: "maison", nom: "Caravane qui Fuit", prix: 4000, emoji: "🚐", couleur: "#d9d0b8", forme: "caravane", desc: "Vue sur le parking. Douche intégrée quand il pleut." },
-  studio:   { type: "maison", nom: "Studio au-dessus du Kebab", prix: 30000, emoji: "🥙", couleur: "#c26b3c", forme: "studio", desc: "9 m². Odeur de sauce blanche incluse, à vie." },
-  villa:    { type: "maison", nom: "Villa Flamant Rose", prix: 180000, emoji: "🦩", couleur: "#ff8fc8", forme: "villa", desc: "Piscine en forme de flamant. Les flamants en plastique sont fournis (et vivants ?)." },
-  manoir:   { type: "maison", nom: "Manoir à Toboggan", prix: 700000, emoji: "🏰", couleur: "#7a5ccf", forme: "manoir", desc: "Un toboggan géant de la chambre à la piscine. Assurance refusée." },
-  ile:      { type: "maison", nom: "Île Privée en forme de Fesse", prix: 3000000, emoji: "🍑", couleur: "#ffb38a", forme: "ile", desc: "Visible depuis l'espace. Les satellites rigolent." },
+  caravane: { type: "maison", nom: "Caravane de Breaking Bad", prix: 4000, emoji: "🚐", couleur: "#d9d0b8", forme: "caravane", desc: "Ancien « labo de chimie ». Odeur bizarre. Ne pose pas de questions, ne touche pas aux cristaux bleus." },
+  studio:   { type: "maison", nom: "Studio au-dessus du Kebab", prix: 30000, emoji: "🥙", couleur: "#c26b3c", forme: "studio", desc: "9 m². Le précédent locataire a disparu. La sauce blanche, elle, est restée." },
+  villa:    { type: "maison", nom: "Villa de Scarface", prix: 180000, emoji: "🦩", couleur: "#ff8fc8", forme: "villa", desc: "Grand escalier parfait pour une sortie dramatique. Quelques impacts de balles dans les murs (déco d'origine)." },
+  manoir:   { type: "maison", nom: "Hôtel Overlook (Shining)", prix: 700000, emoji: "🏨", couleur: "#7a5ccf", forme: "manoir", desc: "Isolé, calme, idéal pour écrire un roman. Ne va pas dans la chambre 237. Évite les jumelles." },
+  ile:      { type: "maison", nom: "Île de Jurassic Park (soldée)", prix: 3000000, emoji: "🦖", couleur: "#ffb38a", forme: "ile", desc: "Les dinosaures sont presque tous partis. Presque. Le parc a coûté 3 milliards, toi tu l'as à 3 millions." },
 };
 
 // ----- Dessins (SVG) -----
@@ -94,10 +94,10 @@ function dessinMaison(b) {
       break;
     case "ile":
       s += `<rect x="0" y="70" width="240" height="50" fill="#1e88e5"/>`;
-      s += `<ellipse cx="96" cy="80" rx="46" ry="26" fill="${c}"/><ellipse cx="144" cy="80" rx="46" ry="26" fill="${c}"/>`;
-      s += `<path d="M120 60 L120 96" stroke="#d98a6a" stroke-width="3"/>`;
+      s += `<ellipse cx="120" cy="84" rx="96" ry="22" fill="#e8c98a"/><path d="M40 84 Q60 50 90 60 Q110 30 130 58 Q160 44 196 84 Z" fill="#3f8f3a"/>`;
+      s += `<path d="M100 60 L118 20 L136 60 Z" fill="#6b4a3a"/><path d="M112 22 Q118 6 126 20" stroke="#ff6d00" stroke-width="4" fill="none"/><text x="56" y="80" font-size="22">🦕</text>`;
       s += `<path d="M150 66 L154 30" stroke="#6b3f1f" stroke-width="5"/><path d="M154 30 Q170 24 182 34 M154 30 Q140 20 128 30 M154 30 Q160 14 172 14" stroke="#2e9a4a" stroke-width="5" fill="none"/>`;
-      s += `<text x="70" y="70" font-size="16">🏖️</text>`;
+      s += `<path d="M20 112 L220 112" stroke="#fff" stroke-width="2" stroke-dasharray="6 10" opacity="0.5"/>`;
       break;
   }
   return s + `</svg>`;
@@ -107,7 +107,7 @@ function dessinMaison(b) {
 function vitrine(conteneur, type) {
   const remise = type === "maison" && Etat.bonus("remise") ? 0.8 : 1;
   conteneur.innerHTML = "";
-  if (remise < 1) conteneur.insertAdjacentHTML("beforeend", `<p class="astuce" style="grid-column:1/-1">🦚 Recommandation de la Baronne : −20 % sur ton prochain achat ici !</p>`);
+  if (remise < 1) conteneur.insertAdjacentHTML("beforeend", `<p class="astuce" style="grid-column:1/-1">🥂 Recommandation de Lady Gatsby : −20 % sur ton prochain achat ici !</p>`);
   for (const [id, b] of Object.entries(BIENS)) {
     if (b.type !== type) continue;
     const prix = Math.round(b.prix * remise);
@@ -167,11 +167,54 @@ function ouvrirChezToi() {
   ]);
 }
 
+// ----- Le rayon organes de Momo (humour noir, c'est un jeu !) -----
+const PRIX_REIN = 15000;
+const REPLIQUES_REIN = [
+  "Momo : « Un rein ? Parfait. Allonge-toi sur la table de pique-nique. Je reviens avec ma cuillère. »",
+  "Momo : « T'inquiète, j'ai fait médecine. Enfin, j'ai regardé Grey's Anatomy. Deux saisons. »",
+];
+
+function ouvrirRayonOrganes(zone) {
+  const d = Etat.charger();
+  const reins = d.reins ?? 2;
+  const bloc = document.createElement("div");
+  bloc.className = "article";
+  bloc.style.maxWidth = "520px";
+  bloc.style.margin = "0 auto 22px";
+  bloc.innerHTML = `<div style="font-size:2.6rem">🔪 ${reins === 0 ? "💀" : ""}</div>
+    <div style="font-family:Impact,sans-serif;letter-spacing:1px;color:var(--rouge)">REINS : ${"● ".repeat(reins)}${"○ ".repeat(2 - reins)}</div>
+    <h3>Le rayon organes</h3>
+    <p>${reins === 2 ? "Tu as deux reins. Franchement, qui a besoin de deux reins ?"
+      : reins === 1 ? "Plus qu'un rein. Momo te regarde comme un boucher regarde un jambon."
+      : "Tu n'as plus de reins. Momo : « Techniquement, t'es déjà mort. Mais riche. »"}</p>
+    <div class="prix">${dollars(PRIX_REIN)} le rein · cash, sans questions</div>`;
+  const btn = document.createElement("button");
+  btn.className = "btn rouge";
+  btn.textContent = reins > 0 ? "🔪 Vendre un rein" : "Plus rien à vendre (à part ton âme)";
+  btn.disabled = reins === 0;
+  btn.onclick = () => fenetre("🔪 Vendre un rein ?", `<p>${choisir(REPLIQUES_REIN)}</p><p style="color:var(--gris)">Ce n'est pas remboursable. Littéralement.</p>`, [
+    { texte: "Oui, coupe", classe: "rouge", action: () => {
+      d.reins = reins - 1;
+      Etat.sauver();
+      Etat.modifier(PRIX_REIN);
+      Son.caisse();
+      debloquer("rein");
+      if (d.reins === 0) debloquer("deux-reins");
+      toast(d.reins === 0 ? "Tu as vendu tes deux reins. Tu fais pipi dans un sac maintenant. Mais quel sac." : `+${dollars(PRIX_REIN)}. Ça pique un peu.`);
+      ouvrirGages();
+    } },
+    { texte: "Non, j'y tiens", classe: "sombre" },
+  ]);
+  bloc.appendChild(btn);
+  zone.appendChild(bloc);
+}
+
 function ouvrirGages() {
   const biens = Etat.biens();
   const zone = $("#gages");
   zone.innerHTML = `<p class="astuce">Momo rachète tes biens à 60 % de leur prix. « C'est une affaire. Pour moi. »</p>`;
-  if (!biens.length) { zone.insertAdjacentHTML("beforeend", `<div class="vide">Tu n'as rien à vendre. Momo te regarde avec pitié.</div>`); return; }
+  ouvrirRayonOrganes(zone);
+  if (!biens.length) { zone.insertAdjacentHTML("beforeend", `<div class="vide">Tu n'as rien à vendre. À part tes organes, bien sûr.</div>`); return; }
   const v = document.createElement("div");
   v.className = "vitrine";
   for (const id of biens) {

@@ -171,7 +171,7 @@ async function finDeMainBJ() {
     if ((resultat === "gagne" || resultat === "bj") && Etat.bonus("portebonheur")) {
       Etat.utiliserBonus("portebonheur");
       gain += main.mise;
-      toast("🍀 Le porte-bonheur de Rocco double ton gain !");
+      toast("🍀 M. Loup a réglé le problème : ton gain est doublé !");
     }
     if (gain) Etat.modifier(gain);
     bilan += gain - main.mise;

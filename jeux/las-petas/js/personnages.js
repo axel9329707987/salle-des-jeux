@@ -96,43 +96,43 @@ function portrait(o) {
 // ----- Les personnages -----
 const PERSOS = {
   gerard: {
-    nom: "Gérard", role: "Croupier depuis 1987 (et pas lavé depuis)",
+    nom: "Gérard « Ace » Rotin", role: "Croupier. A enterré trois tricheurs. Dans le désert. Vivants.",
     dessin: { coiffure: "chauve", cheveux: "#3a2414", moustache: "#2a1a10", vetement: "#0d5a36", chemise: "#fff", noeud: "#d4142f", sueur: true, joues: true, groNez: true },
   },
   tony: {
-    nom: "Tony Deux-Dents", role: "Bluffeur compulsif",
+    nom: "Tony Montagne", role: "« Dis bonjour à mon p'tit jeton ! » — bluffeur compulsif",
     dessin: { coiffure: "casquette", cheveux: "#c8102e", bouche: "dent-or", chaine: true, barbe: true, vetement: "#1d1d1d", cureDent: true, mechant: true },
   },
   josette: {
-    nom: "Mamie Josette", role: "Prudente, mais redoutable",
+    nom: "Mamie Corleone", role: "Te fera une offre que tu ne pourras pas refuser",
     dessin: { coiffure: "permanente", cheveux: "#b48cff", lunettes: "rondes", bouche: "rouge", perles: true, vetement: "#6b2d5c", peau: "#f5d3b8", joues: true },
   },
   kevin: {
-    nom: "Kévin Tapis", role: "Fait tapis. Toujours.",
+    nom: "Kévin Bellefortune", role: "Le Loup de la rue de la Gare. Fait tapis. Toujours.",
     dessin: { coiffure: "crete", cheveux: "#39ff88", lunettes: "soleil", verres: "#ff2e4d", bouche: "ricane", piercing: true, vetement: "#ffe14d" },
   },
   baronne: {
-    nom: "Baronne Von Pschitt", role: "Riche, ruinée trois fois, toujours riche",
+    nom: "Lady Gatsby", role: "Organise des fêtes géantes pour un mec qui ne vient jamais",
     dessin: { coiffure: "plumes", lunettes: "monocle", bouche: "rouge", perles: true, vetement: "#2b0f3a", peau: "#f7dcc8", nezRouge: false },
   },
   rocco: {
-    nom: "Rocco le Requin", role: "Homme d'affaires (ne pose pas de questions)",
+    nom: "M. Loup, le Nettoyeur", role: "« Je règle les problèmes. » Ne demande pas lesquels.",
     dessin: { coiffure: "plaque", cheveux: "#111", lunettes: "soleil", bouche: "dent-or", chaine: true, vetement: "#26263a", chemise: "#c8102e", mechant: true },
   },
   sandra: {
-    nom: "Sandra Full-House", role: "Ex-championne de poker",
+    nom: "Rain Woman", role: "Compte les cartes. Et les grains de riz. Et tes dettes.",
     dessin: { coiffure: "visiere", cheveux: "#e8b04a", bouche: "ricane", vetement: "#0a8a45", chemise: "#fff", peau: "#e8b48f", ombre: "#c98d68" },
   },
   brenda: {
-    nom: "Brenda Paillette", role: "Supportrice officielle (personne ne l'a engagée)",
+    nom: "Brenda Paillette", role: "Jumelle n°1 · « Viens jouer avec nous… pour toujours… »",
     dessin: { coiffure: "brushing", cheveux: "#ffd75e", maquillage: "#ff7ad9", iris: "#2f9be0", bouche: "rouge", vetement: "#ff4fd8", paillettes: true, pompons: "#ffe14d", joues: true, peau: "#f8d7bf", ombre: "#e8b89a", sourcils: "#b8862a" },
   },
   brandy: {
-    nom: "Brandy Paillette", role: "Souffle des bisous porte-bonheur (parfum vanille)",
+    nom: "Brandy Paillette", role: "Jumelle n°2 · souffle des bisous porte-bonheur (parfum vanille)",
     dessin: { coiffure: "brushing", cheveux: "#ffe58a", maquillage: "#b07aff", iris: "#3cbf7a", bouche: "rouge", vetement: "#ffd000", paillettes: true, pompons: "#ff4fd8", joues: true, grainDeBeaute: true, peau: "#f6d0b4", ombre: "#e2b190", sourcils: "#b8862a" },
   },
   jeanmi: {
-    nom: "Jean-Mi", role: "Personne ne sait ce qu'il fait là",
+    nom: "Jean-Mi", role: "S'est réveillé ici après un enterrement de vie de garçon. En 2009.",
     dessin: { coiffure: "bob", cheveux: "#8a7a3a", bouche: "dents", louche: true, nezRouge: true, vetement: "#6a5acd", barbe: true },
   },
 };
@@ -144,15 +144,35 @@ function dessinerPerso(conteneur, id) {
 
 // ----- Répliques de Gérard le croupier -----
 const GERARD = {
-  accueil: ["Bienvenue au Gaz Palace. Pas de remboursement, pas de pitié, pas de déodorant.", "Assieds-toi. Et ne touche pas à mes cartes, elles sont collantes.", "Ah, un nouveau pigeon. Pardon, un nouveau client."],
-  gagne: ["Ouais bon, ça va, t'emballe pas.", "La chance du débutant. Ça va pas durer.", "Tiens, ton fric. Il sent un peu le fromage, c'est normal.", "Tu triches ? Je dis rien, mais je te regarde."],
-  perd: ["Merci pour ta contribution à ma retraite.", "Ha ! La maison gagne toujours. Surtout la mienne.", "Aïe. Tu veux un mouchoir ? Il est déjà utilisé.", "C'est pas grave, l'argent ne fait pas le bonheur. Mais il fait le mien."],
-  blackjack: ["BLACKJACK ?! Mais t'es qui toi ?!", "Bon. Bravo. J'ai l'air content ? Non."],
-  bust: ["Ça a sauté ! Comme mes boutons de chemise.", "Plus de 21, bravo l'artiste."],
-  croupierBust: ["Ah. J'ai sauté. Ça arrive aux meilleurs. Rarement.", "Oups. *se gratte la moustache*"],
-  egalite: ["Égalité. On est pareils toi et moi. Enfin, moi je sens moins fort.", "Personne gagne. Comme dans la vie."],
-  pet: ["Pardon. C'est la moquette qui grince.", "C'était pas moi, c'était le tapis vert.", "Hmm. Le chili de midi.", "Ne respire pas trop fort, c'est un conseil.", "Ça porte bonheur. Paraît-il."],
-  roulette: ["Les jeux sont faits, rien ne va plus… sauf mon transit.", "Ça tourne, ça tourne… comme mon estomac.", "Faites vos jeux ! Et retenez votre respiration."],
-  jumelles: ["Oh non. Les Jumelles Paillette. Pitié, pas encore elles.", "Qui a laissé entrer les pompons ?!"],
-  pitie: ["Pfff. Tiens, 300 balles. Et dis pas que Gérard a pas de cœur.", "T'es tellement pauvre que ça me met mal à l'aise. Prends ça et disparais."],
+  accueil: [
+    "Bienvenue au Royale with Cheese. Ici, la maison gagne toujours. La maison, c'est moi.",
+    "Assieds-toi. Le dernier qui a triché, on l'a retrouvé dans le désert. Enfin… une partie.",
+    "Ce qui se passe à Lost Vegas reste à Lost Vegas. Surtout ton argent.",
+    "Ah, un nouveau pigeon. Pardon. Un nouveau client. C'est pareil, mais avec des plumes en moins à la fin.",
+  ],
+  gagne: [
+    "Profite. Le dernier qui a gagné autant a « glissé » dans l'escalier. Six fois.",
+    "Bien joué. Tu viens d'entrer sur la liste de M. Loup.",
+    "La chance du débutant. Comme dans Titanic : ça commence bien, et après…",
+    "Tiens, ton fric. Compte-le vite, avant qu'on te le reprenne.",
+  ],
+  perd: [
+    "Merci pour ton don. Ma troisième ex-femme te remercie.",
+    "C'est pas grave. Momo rachète les reins. Tu en as deux, non ?",
+    "Houston, on a un problème. Ton compte en banque.",
+    "L'argent ne fait pas le bonheur. Le tien fait le mien.",
+    "Ton argent ? Il est parti rejoindre les tricheurs. Dans le désert.",
+  ],
+  blackjack: ["Blackjack. Félicitations : tu viens de gagner le droit de vérifier sous ta voiture en sortant.", "BLACKJACK ?! … Je vais devoir passer un coup de fil."],
+  bust: ["22. Le nombre d'années que tu vas passer à rembourser.", "T'as sauté. Comme le dernier qui m'a regardé de travers. Du 12e étage."],
+  croupierBust: ["J'ai sauté. Si tu le racontes à quelqu'un, je te retrouverai.", "Hmm. C'est le sabot qui est maudit. Comme ton avenir."],
+  egalite: ["Égalité. Personne ne meurt aujourd'hui. Profites-en.", "Match nul. Comme ta vie sentimentale."],
+  pet: ["Pardon. Le chili de midi.", "C'était pas moi, c'était le tapis vert.", "Ne respire pas trop fort. Conseil d'ami."],
+  roulette: [
+    "Les jeux sont faits, rien ne va plus… comme ton mariage.",
+    "Ça tourne… comme le dernier type qu'on a jeté dans la bétonnière.",
+    "Faites vos jeux ! Et priez, si vous croyez à quelque chose.",
+  ],
+  jumelles: ["Oh non. Les jumelles. Pourquoi elles me rappellent un hôtel dans la neige ?", "Qui a laissé entrer les jumelles ?! La dernière fois, il y a eu du sang dans l'ascenseur."],
+  pitie: ["Tiens, 300 balles. C'est un prêt. Avec des intérêts. En doigts.", "T'es tellement pauvre que ça me met mal à l'aise. Prends ça et ne dis rien à M. Loup."],
 };

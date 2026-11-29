@@ -18,12 +18,12 @@ const CHANCE_SOUFFLE = 0.35;   // chance que Brandy sauve un tour perdant pendan
 const JUM = { presentes: false, toursRestants: 0, serie: false };
 
 const REPLIQUES_JUMELLES = {
-  arrivee: ["COUCOU ! On a senti que t'allais gagner !", "Les Jumelles Paillette sont dans la place !!!", "On a vu de la lumière, on est entrées !"],
-  pendant: ["ALLEZ LE ROUGE ! …C'est quoi le rouge déjà ?", "Tourne, petite bille, tourne !", "On a mis tout notre argent de poche sur toi !", "Brenda, arrête de crier. — C'EST TOI QUI CRIES !"],
+  arrivee: ["Viens jouer avec nous… pour toujours… et à jamais… sur le ROUGE !", "Les Jumelles Paillette sont dans la place !!!", "Coucou ! On a pris l'ascenseur. Il y avait un peu de sang dedans, c'est normal ?"],
+  pendant: ["ALLEZ LE ROUGE ! …Redrum ! REDRUM ! …ah non, ça c'est autre chose.", "Tourne, petite bille, tourne !", "On a misé notre héritage sur toi ! Enfin, celui de notre ex.", "Brenda, arrête de crier. — C'EST TOI QUI CRIES !"],
   gagne: ["OUIIIII ! On t'avait dit !", "C'EST NOUS QUI PORTONS CHANCE !", "Série chaude ! Brandy, prépare ton souffle !"],
-  perd: ["Oh non… c'est la faute à Gérard.", "Pas grave ! L'important c'est les paillettes.", "On t'aime quand même. Un peu moins, mais quand même."],
+  perd: ["Oh non… c'est la faute à Gérard. Il a un regard de tueur. Littéralement.", "Pas grave ! L'important c'est les paillettes.", "On t'aime quand même. Un peu moins, mais quand même."],
   souffle: ["💋 *mwah* Un bisou porte-bonheur sur la bille !", "Petit bisou à la vanille… et hop, la bille repart !"],
-  depart: ["Bon, on a un mariage à gâcher. Bisous !", "On revient plus tard, on doit recoller nos faux ongles."],
+  depart: ["On doit y aller, on a un mariage à gâcher. Bisous !", "On revient… on revient toujours. Chambre 237. Bisous !"],
 };
 
 function parleJumelle(type) {

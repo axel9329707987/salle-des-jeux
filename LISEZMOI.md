@@ -24,11 +24,11 @@ jeux/
   plein-ciel/               ← le 2e jeu (devine le mot, l'avion monte)
     index.html, style.css, game.js
     donnees.js              ← GÉNÉRÉ par outils/preparer_mots.py (ne pas modifier à la main)
-  las-petas/                ← le 3e jeu (casino + ville, humour lourd)
+  las-petas/                ← le 3e jeu : Lost Vegas (casino + ville, humour noir et refs de films)
     index.html, style.css
     js/etat.js              ← argent du jeu, biens, succès (et leurs crédits)
     js/cartes.js            ← paquet, évaluation des mains de poker
-    js/personnages.js       ← portraits et répliques (Gérard, Tony, Mamie Josette, Kévin…)
+    js/personnages.js       ← portraits et répliques (Gérard, Tony Montagne, Mamie Corleone, Kévin Bellefortune…)
     js/blackjack.js, roulette.js, poker.js, bar.js, boutiques.js, ville.js
 outils/
   preparer_mots.py          ← recalcule les mots de Plein Ciel (liste des mots secrets dedans)

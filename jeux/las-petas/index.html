@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Las Pétas</title>
-  <link rel="stylesheet" href="style.css?v=11">
+  <title>Lost Vegas</title>
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <!-- ===== Barre du haut (toujours visible) ===== -->
   <header id="hud">
     <a href="../../index.html" class="lien-salle">← Salle des jeux</a>
-    <div class="logo-petas" id="logo">LAS PÉTAS</div>
+    <div class="logo-petas" id="logo">LOST VEGAS</div>
     <div class="hud-droite">
       <div class="hud-bloc"><span class="hud-label">Cash</span><span id="hud-argent">0 $</span></div>
       <div class="hud-bloc"><span class="hud-label">Patrimoine</span><span id="hud-patrimoine">0 $</span></div>
@@ -25,7 +25,7 @@
     <!-- ===== LA VILLE ===== -->
     <section class="ecran" id="ecran-ville">
       <div class="ciel-nuit"><div class="lune"></div></div>
-      <h2 class="titre-ecran">Bienvenue à Las Pétas <small>la ville qui ne dort jamais (à cause de l'odeur)</small></h2>
+      <h2 class="titre-ecran">Bienvenue à Lost Vegas <small>ce qui se passe à Lost Vegas… reste dans tes dettes</small></h2>
       <div id="rue"></div>
       <p class="astuce" id="astuce-ville"></p>
     </section>
@@ -33,7 +33,7 @@
     <!-- ===== LE CASINO (hall) ===== -->
     <section class="ecran" id="ecran-casino">
       <button class="retour" data-aller="ville">← Sortir dans la rue</button>
-      <h2 class="titre-ecran neon-jaune">GAZ PALACE <small>casino &amp; flatulences depuis 1987</small></h2>
+      <h2 class="titre-ecran neon-jaune">ROYALE WITH CHEESE <small>casino · « tu sais comment on appelle un quarter pounder au casino ? »</small></h2>
       <div id="hall"></div>
     </section>
 
@@ -48,7 +48,7 @@
             <div class="cartes" id="bj-cartes-croupier"></div>
           </div>
         </div>
-        <div class="tapis-texte">LE BLACKJACK PAIE 3 CONTRE 2 · LE CROUPIER RESTE À 17 · GÉRARD NE SE LAVE PAS LES MAINS</div>
+        <div class="tapis-texte">LE BLACKJACK PAIE 3 CONTRE 2 · LE CROUPIER RESTE À 17 · LES TRICHEURS FINISSENT DANS LE DÉSERT</div>
         <div id="bj-mains-joueur"></div>
         <div id="bj-message" class="message-table"></div>
         <div id="bj-actions" class="actions"></div>
@@ -108,7 +108,7 @@
     <!-- ===== LE BAR ===== -->
     <section class="ecran" id="ecran-bar">
       <button class="retour" data-aller="casino">← Retour au hall</button>
-      <h2 class="titre-ecran neon-rouge">LE ROT ROYAL <small>bar à cocktails douteux</small></h2>
+      <h2 class="titre-ecran neon-rouge">CHEZ LE DUDE <small>« le Dude ne juge pas. Le Dude boit des White Russians. »</small></h2>
       <div id="bar-carte"></div>
       <div id="bar-clients"></div>
     </section>
@@ -116,14 +116,14 @@
     <!-- ===== CONCESSION ===== -->
     <section class="ecran" id="ecran-concession">
       <button class="retour" data-aller="ville">← Retour dans la rue</button>
-      <h2 class="titre-ecran neon-vert">BAGNOLES &amp; CO <small>« zéro kilomètre, ou presque »</small></h2>
+      <h2 class="titre-ecran neon-vert">GARAGE MCFLY <small>« des voitures de cinéma, d'occasion, de cinquième main »</small></h2>
       <div class="vitrine" id="vitrine-voitures"></div>
     </section>
 
     <!-- ===== AGENCE IMMO ===== -->
     <section class="ecran" id="ecran-immo">
       <button class="retour" data-aller="ville">← Retour dans la rue</button>
-      <h2 class="titre-ecran neon-jaune">IMMO LOUCHE <small>« les vices cachés sont offerts »</small></h2>
+      <h2 class="titre-ecran neon-jaune">IMMO LOUCHE <small>« maisons de films d'horreur, prix d'horreur »</small></h2>
       <div class="vitrine" id="vitrine-maisons"></div>
     </section>
 
@@ -137,7 +137,7 @@
     <!-- ===== PRÊTEUR SUR GAGES ===== -->
     <section class="ecran" id="ecran-gages">
       <button class="retour" data-aller="ville">← Retour dans la rue</button>
-      <h2 class="titre-ecran neon-rouge">MOMO GAGES <small>« je rachète tout, même ta dignité »</small></h2>
+      <h2 class="titre-ecran neon-rouge">MOMO GAGES &amp; ORGANES <small>« je rachète tout. Même ce qui est à l'intérieur de toi. »</small></h2>
       <div id="gages"></div>
     </section>
   </main>
@@ -146,18 +146,18 @@
   <div id="toasts"></div>
   <div id="fenetre" class="cache"><div id="fenetre-contenu"></div></div>
 
-  <script src="../../plateforme/plateforme.js?v=11"></script>
-  <script src="js/outils.js?v=11"></script>
-  <script src="js/sons.js?v=11"></script>
-  <script src="js/etat.js?v=11"></script>
-  <script src="js/cartes.js?v=11"></script>
-  <script src="js/personnages.js?v=11"></script>
-  <script src="js/mise.js?v=11"></script>
-  <script src="js/blackjack.js?v=11"></script>
-  <script src="js/roulette.js?v=11"></script>
-  <script src="js/poker.js?v=11"></script>
-  <script src="js/boutiques.js?v=11"></script>
-  <script src="js/bar.js?v=11"></script>
-  <script src="js/ville.js?v=11"></script>
+  <script src="../../plateforme/plateforme.js?v=13"></script>
+  <script src="js/outils.js?v=13"></script>
+  <script src="js/sons.js?v=13"></script>
+  <script src="js/etat.js?v=13"></script>
+  <script src="js/cartes.js?v=13"></script>
+  <script src="js/personnages.js?v=13"></script>
+  <script src="js/mise.js?v=13"></script>
+  <script src="js/blackjack.js?v=13"></script>
+  <script src="js/roulette.js?v=13"></script>
+  <script src="js/poker.js?v=13"></script>
+  <script src="js/boutiques.js?v=13"></script>
+  <script src="js/bar.js?v=13"></script>
+  <script src="js/ville.js?v=13"></script>
 </body>
 </html>

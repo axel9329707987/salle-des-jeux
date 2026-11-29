@@ -1,5 +1,5 @@
 // =====================================================================
-//  OUTILS — petites fonctions utilisées partout dans Las Pétas
+//  OUTILS — petites fonctions utilisées partout dans Lost Vegas
 // =====================================================================
 
 const $ = (sel) => document.querySelector(sel);

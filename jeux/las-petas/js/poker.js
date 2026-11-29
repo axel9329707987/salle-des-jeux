@@ -1,13 +1,13 @@
 // =====================================================================
-//  POKER — Texas Hold'em contre Tony, Mamie Josette et Kévin
+//  POKER — Texas Hold'em contre Tony Montagne, Mamie Corleone et Kévin Bellefortune
 //  Chacun reçoit 2 cartes, 5 cartes communes au milieu (flop, turn, river),
 //  4 tours d'enchères. La meilleure main de 5 cartes gagne.
 // =====================================================================
 
 const TABLES_POKER = [
-  { id: "radins", nom: "Table des Radins", icone: "🪙", blindes: [5, 10], cave: 500, desc: "Pour les fauchés et les lâches." },
-  { id: "flambeurs", nom: "Table des Flambeurs", icone: "💸", blindes: [50, 100], cave: 5000, desc: "Ça commence à sentir la sueur." },
-  { id: "nababs", nom: "Table des Nababs", icone: "💎", blindes: [500, 1000], cave: 50000, desc: "Ici on mise des villas pour rigoler." },
+  { id: "radins", nom: "Table des Radins", icone: "🪙", blindes: [5, 10], cave: 500, desc: "Pour les fauchés, les lâches, et ceux qui ont déjà vendu un rein." },
+  { id: "flambeurs", nom: "Table des Flambeurs", icone: "💸", blindes: [50, 100], cave: 5000, desc: "Ça sent la sueur, la peur et le divorce." },
+  { id: "nababs", nom: "Table des Nababs", icone: "💎", blindes: [500, 1000], cave: 50000, desc: "Ici on mise des villas. Et parfois des membres de la famille." },
 ];
 
 // Caractère des adversaires : agressivité, bluff, prudence, folie (tapis au hasard)
@@ -19,37 +19,36 @@ const STYLES_POKER = {
 
 const REPLIQUES_POKER = {
   tony: {
-    relance: ["Je relance. T'as les fesses qui serrent ?", "Allez, on rigole un peu.", "Je sens que t'as rien. Moi non plus d'ailleurs."],
-    suit: ["Je suis. Pour voir.", "Ouais ouais, je paie.", "Je paie, mais je te surveille."],
-    couche: ["Pff, je me couche. Mais c'est stratégique.", "Tu bluffes, je le sais. Je me couche quand même."],
-    tapis: ["TAPIS ! Et j'ai rien. Ou peut-être tout.", "Tapis. Regarde-moi dans la dent."],
-    parole: ["Parole. *mâchouille son cure-dent*", "Check, comme on dit chez les riches."],
-    gagne: ["Hé hé hé. Deux dents, zéro pitié.", "Ça, c'est le métier."],
-    elimine: ["Je reviens, je vais vendre ma deuxième dent."],
-    revient: ["Me revoilà. J'ai vendu la voiture de mon cousin."],
+    relance: ["DIS BONJOUR À MON P'TIT JETON !", "Je relance. Le monde est à moi. Enfin, le pot.", "Tu veux jouer au dur ? OK. Relance."],
+    suit: ["Je suis. Je fais jamais confiance à personne, même pas à moi.", "Je paie. Pour voir ta tête quand tu perdras."],
+    couche: ["Je me couche. Mais tu sais ce qui arrive aux gens qui me volent ?", "Ok. Tu gagnes celle-là. Profite, c'est peut-être ta dernière."],
+    tapis: ["TAPIS ! Le monde est à moi !", "Tout. Je mets tout. Comme en 1983."],
+    parole: ["Parole. *te fixe sans cligner des yeux*", "Check. Je t'ai à l'œil, cucaracha."],
+    gagne: ["Tu vois ? Tony gagne toujours. Les autres finissent dans la piscine.", "Ça, c'est le business."],
+    elimine: ["Je reviens. Avec mes amis. Et leurs amis."],
+    revient: ["Me revoilà. J'ai « emprunté » de l'argent. Pose pas de questions."],
   },
   josette: {
-    relance: ["Je relance, mon petit. Ne fais pas cette tête.", "Mamie a du jeu, je te préviens."],
-    suit: ["Je suis, je suis… j'ai le temps, j'ai 84 ans.", "Allez, je paie. C'est la retraite qui régale."],
-    couche: ["Je me couche. Comme tous les soirs à 20h.", "Trop risqué pour mon cœur."],
-    tapis: ["Tapis. J'ai déjà fait mon testament de toute façon."],
-    parole: ["Parole. *prrrt* Oh pardon, c'est le fauteuil.", "Parole, mon chou."],
-    gagne: ["Merci mon chéri, ça paiera mes bigoudis.", "On ne sous-estime pas une mamie."],
-    elimine: ["Je vais chercher ma pension et je reviens."],
-    revient: ["Coucou ! La pension est tombée."],
+    relance: ["Je relance. C'est une offre que tu ne peux pas refuser, mon chéri.", "Mamie relance. Laisse le flingue, prends les cannolis."],
+    suit: ["Je suis. À mon âge, on a tout le temps… enfin, non, justement.", "Je paie. Avec la pension de feu mon mari. Paix à son âme. Ou pas."],
+    couche: ["Je me couche. Mais je n'oublie jamais un visage.", "Pas cette fois. Mais un jour, peut-être, je te demanderai un service."],
+    tapis: ["Tapis. De toute façon, mon testament est déjà écrit. Et tu n'es pas dedans."],
+    parole: ["Parole, mon petit. Va dormir avec les poissons… je plaisante. Peut-être.", "Check. Mes petits-fils sont dans la salle. Tous les douze."],
+    gagne: ["Merci mon chéri. C'est rien de personnel, c'est juste les affaires.", "On ne trahit jamais la famille. Ni Mamie."],
+    elimine: ["Je reviens. Ma famille va… discuter avec toi."],
+    revient: ["Coucou ! J'ai vendu le cheval. Enfin, sa tête."],
   },
   kevin: {
-    relance: ["RELANCE MON FRÈRE !", "Wesh, on joue ou quoi ?", "J'augmente. Parce que je peux."],
-    suit: ["Ok je suis, mais je vais faire tapis bientôt.", "Je paie, c'est cadeau."],
-    couche: ["Je me couche ?! C'est la première fois de ma vie.", "Bon ok, là même moi je sens que c'est nul."],
-    tapis: ["TAAAAPIS !!!", "Tapis. Évidemment. T'attendais quoi ?", "TAPIS. Aucune idée de ce que j'ai."],
-    parole: ["Parole… j'aime pas ce mot.", "Je check mais c'est pour mieux te piéger."],
-    gagne: ["EZ. Trop facile.", "Moi j'appelle ça du talent."],
-    elimine: ["Attends, je prends la CB de ma daronne."],
-    revient: ["C'est bon, j'ai la CB. ON REPART."],
+    relance: ["VENDS-MOI CE STYLO ! …Pardon. RELANCE !", "Je relance. Je ne quitterai PAS cette table !", "J'augmente. Le fric ne dort jamais."],
+    suit: ["Je paie. C'est l'argent de mes clients de toute façon.", "Je suis. Easy money."],
+    couche: ["Je me couche ?! Mon coach de vie va me tuer.", "Ok, retraite stratégique. Mais je reviens plus fort, genre Rocky 4."],
+    tapis: ["TAAAAPIS !!! TO THE MOON !", "Tapis. Évidemment. J'ai investi tout l'argent de ma mère.", "TAPIS. Je sais pas ce que j'ai, mais j'ai la foi."],
+    parole: ["Parole. Je check comme on check son portefeuille crypto : en pleurant.", "Check. Je prépare un coup de génie."],
+    gagne: ["EZ. Je suis le Loup de la rue de la Gare !", "Et ça, c'est du talent. Ou une erreur de la banque."],
+    elimine: ["Attends, j'appelle ma daronne, elle a une carte bleue."],
+    revient: ["C'est bon, j'ai hypothéqué l'appart de ma mère. ON REPART !"],
   },
 };
-
 const PK = {
   table: null, joueurs: [], board: [], paquet: [], pot: 0,
   donneur: 0, miseActuelle: 0, relanceMin: 0, tour: -1, relancesDuTour: 0,
@@ -68,7 +67,7 @@ function ouvrirPoker() {
       <p>Blindes ${dollars(t.blindes[0])} / ${dollars(t.blindes[1])}</p>
       <p>Cave : <strong>${dollars(t.cave)}</strong></p><p>${t.desc}</p>
       <button class="btn" data-table="${t.id}" ${Etat.argent() < t.cave ? "disabled" : ""}>S'asseoir</button>
-    </div>`).join("") + `<p class="astuce" style="grid-column:1/-1">Tes adversaires : Tony Deux-Dents (bluffeur), Mamie Josette (prudente) et Kévin Tapis (devine).</p>`;
+    </div>`).join("") + `<p class="astuce" style="grid-column:1/-1">Tes adversaires : Tony Montagne (bluffeur), Mamie Corleone (prudente, rancunière) et Kévin Bellefortune (devine).</p>`;
   zone.querySelectorAll("[data-table]").forEach((b) => (b.onclick = () => sAsseoir(TABLES_POKER.find((t) => t.id === b.dataset.table))));
 }
 
@@ -79,9 +78,9 @@ function sAsseoir(table) {
   const tapisBot = () => Math.round(table.cave * (0.8 + Math.random() * 0.8) / table.blindes[1]) * table.blindes[1];
   PK.joueurs = [
     { id: "toi", nom: "Toi", tapis: table.cave },
-    { id: "tony", nom: "Tony Deux-Dents", tapis: tapisBot() },
-    { id: "josette", nom: "Mamie Josette", tapis: tapisBot() },
-    { id: "kevin", nom: "Kévin Tapis", tapis: tapisBot() },
+    { id: "tony", nom: "Tony Montagne", tapis: tapisBot() },
+    { id: "josette", nom: "Mamie Corleone", tapis: tapisBot() },
+    { id: "kevin", nom: "Kévin Bellefortune", tapis: tapisBot() },
   ];
   PK.donneur = Math.floor(Math.random() * 4);
   sauverJetonsPoker();
@@ -135,7 +134,7 @@ async function boucleDuPoker() {
     if (PK.joueurs[0].tapis <= 0) {
       PK.table = null;
       sauverJetonsPoker();
-      fenetre("💀 Plus de jetons", "<p>Tu t'es fait plumer. Kévin fait la danse de la victoire.</p>", [{ texte: "Retour au casino", action: () => allerA("casino") }]);
+      fenetre("💀 Plus de jetons", "<p>Tu t'es fait plumer. Kévin crie « TO THE MOON » et Mamie Corleone te fait un petit signe… de la main qui tient le couteau à gâteau.</p>", [{ texte: "Retour au casino", action: () => allerA("casino") }]);
       return;
     }
     if (PK.quitterDemande) { encaisserEtPartir(); return; }
@@ -187,7 +186,7 @@ async function jouerUneMain() {
       Son.carte(); majPK(); await attendre(110);
     }
   }
-  // Bonus du bar : l'œil de lynx de Sandra montre une carte d'un adversaire
+  // Bonus du bar : l'œil de lynx de Rain Woman montre une carte d'un adversaire
   if (Etat.utiliserBonus("lynx")) {
     const cible = PK.joueurs[hasard(1, 3)];
     cible.lynx = hasard(0, 1);

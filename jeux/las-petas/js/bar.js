@@ -1,41 +1,41 @@
 // =====================================================================
-//  BAR « LE ROT ROYAL » — paie un verre aux habitués, ils te le rendent (parfois)
+//  BAR « CHEZ LE DUDE » — paie un verre aux habitués, ils te le rendent (parfois)
 // =====================================================================
 
 const BOISSONS = [
-  { id: "biere",  nom: "Bière tiède (le fût date de 1987)", prix: 20, niveau: 1 },
-  { id: "kraken", nom: "Kraken Pétillant (ça mord la langue)", prix: 150, niveau: 2 },
-  { id: "mojito", nom: "Mojito Radioactif (brille dans le noir)", prix: 800, niveau: 3 },
-  { id: "champ",  nom: "Champagne servi dans une botte", prix: 5000, niveau: 4 },
+  { id: "biere",  nom: "Bière tiède retrouvée sur le toit (Very Bad Trip)", prix: 20, niveau: 1 },
+  { id: "kraken", nom: "White Russian du Dude (le tapis est offert)", prix: 150, niveau: 2 },
+  { id: "mojito", nom: "Martini au shaker, pas à la cuillère", prix: 800, niveau: 3 },
+  { id: "champ",  nom: "Milkshake à 5 000 $ (dans le film il coûtait 5 $ : inflation)", prix: 5000, niveau: 4 },
 ];
 
 // Chaque habitué : niveau de boisson minimum pour qu'il te rende service, et ce qu'il fait
 const HABITUES = {
   baronne: {
     minimum: 3,
-    refus: ["Une boisson à ce prix-là ? Je ne suis pas une poubelle, darling.", "Hmm. Mon chien boit mieux que ça."],
+    refus: ["Une boisson à ce prix-là ? Old sport, je ne suis pas une poubelle.", "Hmm. Même le jardinier qui s'est noyé dans ma piscine buvait mieux que ça."],
     effet() {
       Etat.donnerBonus("remise");
-      return "Délicieux. Dis à Immo Louche que tu viens de ma part : −20 % sur ta prochaine maison. 🦚";
+      return "Délicieux, old sport. Dis à Immo Louche que tu viens de ma part : −20 % sur ta prochaine maison. Les cadavres dans la cave sont offerts. 🥂";
     },
   },
   rocco: {
     minimum: 2,
-    refus: ["Tu me prends pour un clochard ? Reviens avec un vrai verre.", "Ça, c'est pas un verre. C'est une insulte."],
+    refus: ["C'est quoi ça ? Je suis le Nettoyeur, pas une poubelle.", "Avec ce verre-là, je nettoie rien. Même pas tes taches."],
     effet() {
       Etat.donnerBonus("portebonheur");
-      return "T'es réglo, toi. Tiens, ce trèfle porte-bonheur : ta prochaine main gagnée au blackjack paiera double. Pose pas de questions. 🍀";
+      return "Je suis M. Loup. Je règle les problèmes. Ta prochaine main gagnée au blackjack paiera double. Et si quelqu'un te demande : tu ne m'as jamais vu. 🍀";
     },
   },
   sandra: {
     minimum: 2,
-    refus: ["Merci, mais à ce prix-là je préfère l'eau du robinet des toilettes.", "Sérieux ? Même Kévin paie mieux que ça."],
+    refus: ["Un verre à 20 $. Définitivement nul. Définitivement nul.", "J'ai compté : ce verre vaut 0,003 % de ce que tu me dois. Non."],
     effet() {
       Etat.donnerBonus("lynx");
       return choisir([
-        "Petit tuyau : Kévin fait tapis avec n'importe quoi. Et à la prochaine main, je te souffle une carte d'un adversaire. 👁️",
-        "Mamie Josette ne relance QUE quand elle a du lourd. Et à ta prochaine main de poker, je te montre une carte adverse. 👁️",
-        "Tony bluffe une fois sur trois. Prochaine main : je t'indique une de ses cartes, ou celle d'un autre. 👁️",
+        "Kévin fait tapis avec n'importe quoi. Définitivement. Et à la prochaine main, je te souffle une carte d'un adversaire. 👁️",
+        "Mamie Corleone ne relance QUE quand elle a du lourd. Et quand elle t'embrasse, c'est que tu vas mourir. Prochaine main : je te montre une carte adverse. 👁️",
+        "Tony Montagne bluffe une fois sur trois. Exactement 33,3 %. Prochaine main : je t'indique une carte adverse. 👁️",
       ]);
     },
   },
@@ -47,23 +47,23 @@ const HABITUES = {
         const gain = hasard(2, 10) * 100 * boisson.niveau * boisson.niveau;
         Etat.modifier(gain);
         Son.gros();
-        return `J'ai trouvé un ticket à gratter dans ma chaussette ! Tiens, il est gagnant : ${dollars(gain)}. Je sais pas lire de toute façon. 🎟️`;
+        return `J'ai trouvé ça dans la poche du marié. Le marié, on l'a perdu en 2009. Tiens, ${dollars(gain)}. 🎟️`;
       }
       setTimeout(() => peter($("#client-jeanmi .perso")), 400);
       return choisir([
-        "Merci. Tu savais que les pigeons peuvent pas vomir ? Moi si.",
-        "*rot monumental* Pardon. C'était de l'amour.",
-        "J'ai un plan pour devenir riche : vendre de l'air. Déjà en bouteille. Tu investis ?",
-        "Je suis ici depuis 1994. Je sais plus où est la sortie.",
+        "Merci. Tu sais s'il y a un tigre dans les toilettes ? Parce que je crois qu'il y a un tigre dans les toilettes.",
+        "Je me suis réveillé avec une dent en moins et un bébé. C'est pas le mien. Enfin je crois.",
+        "J'ai un plan pour devenir riche : compter les cartes. Le dernier qui a essayé, on l'a retrouvé dans un coffre de voiture.",
+        "Je suis ici depuis 2009. Ma femme croit que je suis mort. Je la laisse y croire.",
       ]);
     },
   },
 };
 
 function ouvrirBar() {
-  $("#bar-carte").innerHTML = `<h3>🍸 La carte du Rot Royal</h3>` +
+  $("#bar-carte").innerHTML = `<h3>🎳 La carte de Chez le Dude</h3>` +
     BOISSONS.map((b) => `<div class="boisson"><span>${b.nom}</span><span class="p">${dollars(b.prix)}</span></div>`).join("") +
-    `<div class="actions"><button class="btn vert petit" id="btn-tournee">🍻 Tournée générale (4 Krakens : ${dollars(600)})</button></div>`;
+    `<div class="actions"><button class="btn vert petit" id="btn-tournee">🍻 Tournée générale (4 White Russians : ${dollars(600)})</button></div>`;
   $("#btn-tournee").onclick = tourneeGenerale;
 
   const zone = $("#bar-clients");
@@ -80,7 +80,7 @@ function ouvrirBar() {
     for (const b of BOISSONS) {
       const btn = document.createElement("button");
       btn.className = "btn sombre petit";
-      btn.textContent = `${["🍺", "🐙", "☢️", "🥂"][b.niveau - 1]} ${dollars(b.prix)}`;
+      btn.textContent = `${["🍺", "🥛", "🍸", "🥤"][b.niveau - 1]} ${dollars(b.prix)}`;
       btn.title = `Offrir : ${b.nom}`;
       btn.disabled = Etat.argent() < b.prix;
       btn.onclick = () => offrirVerre(id, b);
@@ -92,10 +92,10 @@ function ouvrirBar() {
 
 function phraseAccueil(id) {
   return {
-    baronne: "Tu as une tête de pauvre, mais je suis d'humeur généreuse ce soir.",
-    rocco: "Tu veux un conseil ? Paie d'abord.",
-    sandra: "J'ai gagné trois championnats. Puis j'ai tout perdu ici. Un verre ?",
-    jeanmi: "Salut. T'as pas vu mes chaussures ?",
+    baronne: "Old sport ! Tu as une tête de pauvre, mais ce soir je fais la fête. Comme tous les soirs. Seule.",
+    rocco: "Je suis M. Loup. Je règle les problèmes. Toi, t'as l'air d'en être un.",
+    sandra: "Il y a 312 cure-dents par terre. Et 7 personnes ici qui veulent te tuer. Un verre ?",
+    jeanmi: "Salut. T'as pas vu le marié ? Grand, brun, disparu depuis 2009 ?",
   }[id];
 }
 
@@ -119,7 +119,7 @@ function tourneeGenerale() {
   const kraken = BOISSONS[1];
   Object.keys(HABITUES).forEach((id, i) => setTimeout(() => offrirVerre(id, kraken, true), i * 500));
   debloquer("tournee");
-  toast("🍻 Tournée générale ! Tout le bar t'aime (pendant 5 minutes).");
+  toast("🍻 Tournée générale ! Le Dude approuve. Le tapis aussi.");
   setTimeout(majBoutonsBar, 2200);
 }
 

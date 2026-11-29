@@ -4,27 +4,29 @@
 //     ni avec les crédits de la Salle des jeux (qui se gagnent avec les succès).
 // =====================================================================
 
-const CLE_LAS_PETAS = "las-petas-v1";
+const CLE_LAS_PETAS = "las-petas-v1"; // (le jeu s'appelait Las Pétas avant : on garde la même sauvegarde)
 const ARGENT_DE_DEPART = 1000;
 
 // ----- Succès : chacun rapporte des crédits de la Salle des jeux (une seule fois) -----
 const SUCCES = [
-  { id: "bj-naturel",   nom: "Blackjack !",              desc: "Faire un blackjack d'entrée (As + figure).", credits: 10 },
-  { id: "bj-5cartes",   nom: "Le Mille-Pattes",          desc: "Gagner une main de blackjack avec 5 cartes ou plus.", credits: 20 },
-  { id: "rl-plein",     nom: "En plein dans le mille",   desc: "Gagner sur un numéro plein à la roulette.", credits: 25 },
-  { id: "rl-zero",      nom: "Zéro pointé",              desc: "Gagner sur le 0.", credits: 40 },
-  { id: "pk-pot",       nom: "Premier pot",              desc: "Remporter un pot au poker.", credits: 10 },
-  { id: "pk-couleur",   nom: "Grosse main",              desc: "Gagner au poker avec une couleur ou mieux.", credits: 25 },
-  { id: "pk-bluff",     nom: "Menteur professionnel",    desc: "Faire coucher toute la table avec une main pourrie.", credits: 20 },
-  { id: "pk-elimine",   nom: "Nettoyeur",                desc: "Éliminer un adversaire au poker.", credits: 20 },
-  { id: "voiture",      nom: "Permis B(ling)",           desc: "Acheter ta première voiture.", credits: 15 },
-  { id: "maison",       nom: "Propriétaire",             desc: "Acheter ta première maison.", credits: 20 },
-  { id: "pari-gagne",   nom: "Quitte ou double",         desc: "Miser un de tes biens… et gagner.", credits: 40 },
-  { id: "pari-perdu",   nom: "Sans domicile fixe",       desc: "Perdre un de tes biens au casino.", credits: 10 },
-  { id: "tournee",      nom: "Tournée générale",         desc: "Payer un verre à tous les clients du bar.", credits: 15 },
-  { id: "ruine",        nom: "Fond du trou",             desc: "Tomber à 0 $ (bravo…).", credits: 5 },
-  { id: "millionnaire", nom: "Millionnaire",             desc: "Avoir 1 000 000 $ en poche.", credits: 50 },
-  { id: "ile",          nom: "Roi des Fesses",           desc: "Acheter l'Île Privée en forme de Fesse.", credits: 60 },
+  { id: "bj-naturel",   nom: "Casino Royale",              desc: "Faire un blackjack d'entrée (As + figure).", credits: 10 },
+  { id: "bj-5cartes",   nom: "Rain Man",          desc: "Gagner une main de blackjack avec 5 cartes ou plus.", credits: 20 },
+  { id: "rl-plein",     nom: "Dans le mille, Émile",   desc: "Gagner sur un numéro plein à la roulette.", credits: 25 },
+  { id: "rl-zero",      nom: "Zero Dark Thirty",              desc: "Gagner sur le 0.", credits: 40 },
+  { id: "pk-pot",       nom: "Dis bonjour à mon p'tit pot",              desc: "Remporter un pot au poker.", credits: 10 },
+  { id: "pk-couleur",   nom: "Ocean's Eleven",              desc: "Gagner au poker avec une couleur ou mieux.", credits: 25 },
+  { id: "pk-bluff",     nom: "Arrête-moi si tu peux",    desc: "Faire coucher toute la table avec une main pourrie.", credits: 20 },
+  { id: "pk-elimine",   nom: "Léon",                desc: "Éliminer un adversaire au poker.", credits: 20 },
+  { id: "voiture",      nom: "Fast & Fauché",           desc: "Acheter ta première voiture.", credits: 15 },
+  { id: "maison",       nom: "Maman, j'ai acheté une maison",             desc: "Acheter ta première maison.", credits: 20 },
+  { id: "pari-gagne",   nom: "Le monde est à toi",         desc: "Miser un de tes biens… et gagner.", credits: 40 },
+  { id: "pari-perdu",   nom: "Into the Wild",       desc: "Perdre un de tes biens au casino.", credits: 10 },
+  { id: "tournee",      nom: "Le Dude approuve",         desc: "Payer un verre à tous les clients du bar.", credits: 15 },
+  { id: "ruine",        nom: "Titanic",             desc: "Tomber à 0 $ (bravo…).", credits: 5 },
+  { id: "millionnaire", nom: "Le Loup de Lost Vegas",             desc: "Avoir 1 000 000 $ en poche.", credits: 50 },
+  { id: "ile",          nom: "Bienvenue à Jurassic Park", desc: "Acheter l'île de Jurassic Park.", credits: 60 },
+  { id: "rein",         nom: "Rein ne va plus",        desc: "Vendre un rein à Momo.", credits: 15 },
+  { id: "deux-reins",   nom: "Dialyse Royale",         desc: "Vendre tes DEUX reins. Champion.", credits: 30 },
 ];
 
 const Etat = {
@@ -98,12 +100,13 @@ function debloquer(id) {
 // Statut selon le patrimoine (affiché en haut)
 function statut() {
   const p = Etat.patrimoine();
+  if (Etat.charger().reins === 0) return "💀 Sans reins (mais digne)";
   if (p < 200) return "🪣 Clochard";
   if (p < 5000) return "🐀 Petit joueur";
   if (p < 50000) return "😎 Flambeur";
   if (p < 500000) return "💼 Gros bonnet";
   if (p < 2000000) return "🦈 Requin";
-  return "👑 Empereur de Las Pétas";
+  return "👑 Parrain de Lost Vegas";
 }
 
 function majHUD(variation = 0) {

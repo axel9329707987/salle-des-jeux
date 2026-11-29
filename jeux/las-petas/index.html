@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Las Pétas</title>
+  <link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+  <!-- ===== Barre du haut (toujours visible) ===== -->
+  <header id="hud">
+    <a href="../../index.html" class="lien-salle">← Salle des jeux</a>
+    <div class="logo-petas" id="logo">LAS PÉTAS</div>
+    <div class="hud-droite">
+      <div class="hud-bloc"><span class="hud-label">Cash</span><span id="hud-argent">0 $</span></div>
+      <div class="hud-bloc"><span class="hud-label">Patrimoine</span><span id="hud-patrimoine">0 $</span></div>
+      <div class="hud-bloc"><span class="hud-label">Statut</span><span id="hud-statut">—</span></div>
+      <button id="btn-son" title="Son">🔊</button>
+    </div>
+  </header>
+
+  <main id="ecrans">
+    <!-- Chaque écran est une <section class="ecran">, un seul visible à la fois (voir ville.js) -->
+
+    <!-- ===== LA VILLE ===== -->
+    <section class="ecran" id="ecran-ville">
+      <div class="ciel-nuit"><div class="lune"></div></div>
+      <h2 class="titre-ecran">Bienvenue à Las Pétas <small>la ville qui ne dort jamais (à cause de l'odeur)</small></h2>
+      <div id="rue"></div>
+      <p class="astuce" id="astuce-ville"></p>
+    </section>
+
+    <!-- ===== LE CASINO (hall) ===== -->
+    <section class="ecran" id="ecran-casino">
+      <button class="retour" data-aller="ville">← Sortir dans la rue</button>
+      <h2 class="titre-ecran neon-jaune">GAZ PALACE <small>casino &amp; flatulences depuis 1987</small></h2>
+      <div id="hall"></div>
+    </section>
+
+    <!-- ===== BLACKJACK ===== -->
+    <section class="ecran table-jeu" id="ecran-blackjack">
+      <button class="retour" data-aller="casino">← Retour au hall</button>
+      <div class="tapis">
+        <div class="croupier-zone">
+          <div class="perso" id="bj-gerard"></div>
+          <div class="main-zone">
+            <div class="main-titre">Gérard <span id="bj-total-croupier"></span></div>
+            <div class="cartes" id="bj-cartes-croupier"></div>
+          </div>
+        </div>
+        <div class="tapis-texte">LE BLACKJACK PAIE 3 CONTRE 2 · LE CROUPIER RESTE À 17 · GÉRARD NE SE LAVE PAS LES MAINS</div>
+        <div id="bj-mains-joueur"></div>
+        <div id="bj-message" class="message-table"></div>
+        <div id="bj-actions" class="actions"></div>
+        <div id="bj-mise" class="zone-mise"></div>
+      </div>
+    </section>
+
+    <!-- ===== ROULETTE ===== -->
+    <section class="ecran table-jeu" id="ecran-roulette">
+      <button class="retour" data-aller="casino">← Retour au hall</button>
+      <div class="tapis roulette-tapis">
+        <div class="roulette-haut">
+          <div class="perso" id="rl-gerard"></div>
+          <div class="roue-conteneur">
+            <div class="roue-pointeur">▼</div>
+            <svg id="roue" viewBox="-110 -110 220 220"></svg>
+            <div id="bille"></div>
+          </div>
+          <div class="roulette-infos">
+            <div id="rl-resultat" class="rl-resultat">—</div>
+            <div class="rl-historique-titre">Derniers numéros</div>
+            <div id="rl-historique"></div>
+          </div>
+        </div>
+        <div id="rl-plateau"></div>
+        <div id="rl-message" class="message-table"></div>
+        <div class="zone-mise" id="rl-commandes"></div>
+      </div>
+    </section>
+
+    <!-- ===== POKER ===== -->
+    <section class="ecran table-jeu" id="ecran-poker">
+      <button class="retour" id="pk-quitter">← Quitter la table (récupérer tes jetons)</button>
+      <div id="pk-choix"></div>
+      <div id="pk-table" class="cache">
+        <div class="pk-ovale">
+          <div class="pk-centre">
+            <div class="cartes" id="pk-board"></div>
+            <div id="pk-pot">Pot : 0 $</div>
+            <div id="pk-info" class="message-table"></div>
+          </div>
+          <div class="pk-siege" id="pk-siege-0"></div>
+          <div class="pk-siege" id="pk-siege-1"></div>
+          <div class="pk-siege" id="pk-siege-2"></div>
+          <div class="pk-siege" id="pk-siege-3"></div>
+        </div>
+        <div id="pk-actions" class="actions"></div>
+      </div>
+    </section>
+
+    <!-- ===== LE BAR ===== -->
+    <section class="ecran" id="ecran-bar">
+      <button class="retour" data-aller="casino">← Retour au hall</button>
+      <h2 class="titre-ecran neon-rouge">LE ROT ROYAL <small>bar à cocktails douteux</small></h2>
+      <div id="bar-carte"></div>
+      <div id="bar-clients"></div>
+    </section>
+
+    <!-- ===== CONCESSION ===== -->
+    <section class="ecran" id="ecran-concession">
+      <button class="retour" data-aller="ville">← Retour dans la rue</button>
+      <h2 class="titre-ecran neon-vert">BAGNOLES &amp; CO <small>« zéro kilomètre, ou presque »</small></h2>
+      <div class="vitrine" id="vitrine-voitures"></div>
+    </section>
+
+    <!-- ===== AGENCE IMMO ===== -->
+    <section class="ecran" id="ecran-immo">
+      <button class="retour" data-aller="ville">← Retour dans la rue</button>
+      <h2 class="titre-ecran neon-jaune">IMMO LOUCHE <small>« les vices cachés sont offerts »</small></h2>
+      <div class="vitrine" id="vitrine-maisons"></div>
+    </section>
+
+    <!-- ===== CHEZ TOI ===== -->
+    <section class="ecran" id="ecran-chez-toi">
+      <button class="retour" data-aller="ville">← Retour dans la rue</button>
+      <h2 class="titre-ecran neon-vert">CHEZ TOI</h2>
+      <div id="chez-toi"></div>
+    </section>
+
+    <!-- ===== PRÊTEUR SUR GAGES ===== -->
+    <section class="ecran" id="ecran-gages">
+      <button class="retour" data-aller="ville">← Retour dans la rue</button>
+      <h2 class="titre-ecran neon-rouge">MOMO GAGES <small>« je rachète tout, même ta dignité »</small></h2>
+      <div id="gages"></div>
+    </section>
+  </main>
+
+  <!-- Messages rapides + fenêtres -->
+  <div id="toasts"></div>
+  <div id="fenetre" class="cache"><div id="fenetre-contenu"></div></div>
+
+  <script src="../../plateforme/plateforme.js?v=8"></script>
+  <script src="js/outils.js?v=8"></script>
+  <script src="js/sons.js?v=8"></script>
+  <script src="js/etat.js?v=8"></script>
+  <script src="js/cartes.js?v=8"></script>
+  <script src="js/personnages.js?v=8"></script>
+  <script src="js/mise.js?v=8"></script>
+  <script src="js/blackjack.js?v=8"></script>
+  <script src="js/roulette.js?v=8"></script>
+  <script src="js/poker.js?v=8"></script>
+  <script src="js/boutiques.js?v=8"></script>
+  <script src="js/bar.js?v=8"></script>
+  <script src="js/ville.js?v=8"></script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+// =====================================================================
+//  POKER — Texas Hold'em contre Tony, Mamie Josette et Kévin
+//  Chacun reçoit 2 cartes, 5 cartes communes au milieu (flop, turn, river),
+//  4 tours d'enchères. La meilleure main de 5 cartes gagne.
+// =====================================================================
+
+const TABLES_POKER = [
+  { id: "radins", nom: "Table des Radins", icone: "🪙", blindes: [5, 10], cave: 500, desc: "Pour les fauchés et les lâches." },
+  { id: "flambeurs", nom: "Table des Flambeurs", icone: "💸", blindes: [50, 100], cave: 5000, desc: "Ça commence à sentir la sueur." },
+  { id: "nababs", nom: "Table des Nababs", icone: "💎", blindes: [500, 1000], cave: 50000, desc: "Ici on mise des villas pour rigoler." },
+];
+
+// Caractère des adversaires : agressivité, bluff, prudence, folie (tapis au hasard)
+const STYLES_POKER = {
+  tony:    { agress: 0.7, bluff: 0.35, prudence: 0.2, folie: 0.02 },
+  josette: { agress: 0.25, bluff: 0.05, prudence: 0.7, folie: 0 },
+  kevin:   { agress: 0.9, bluff: 0.3, prudence: 0.05, folie: 0.09 },
+};
+
+const REPLIQUES_POKER = {
+  tony: {
+    relance: ["Je relance. T'as les fesses qui serrent ?", "Allez, on rigole un peu.", "Je sens que t'as rien. Moi non plus d'ailleurs."],
+    suit: ["Je suis. Pour voir.", "Ouais ouais, je paie.", "Je paie, mais je te surveille."],
+    couche: ["Pff, je me couche. Mais c'est stratégique.", "Tu bluffes, je le sais. Je me couche quand même."],
+    tapis: ["TAPIS ! Et j'ai rien. Ou peut-être tout.", "Tapis. Regarde-moi dans la dent."],
+    parole: ["Parole. *mâchouille son cure-dent*", "Check, comme on dit chez les riches."],
+    gagne: ["Hé hé hé. Deux dents, zéro pitié.", "Ça, c'est le métier."],
+    elimine: ["Je reviens, je vais vendre ma deuxième dent."],
+    revient: ["Me revoilà. J'ai vendu la voiture de mon cousin."],
+  },
+  josette: {
+    relance: ["Je relance, mon petit. Ne fais pas cette tête.", "Mamie a du jeu, je te préviens."],
+    suit: ["Je suis, je suis… j'ai le temps, j'ai 84 ans.", "Allez, je paie. C'est la retraite qui régale."],
+    couche: ["Je me couche. Comme tous les soirs à 20h.", "Trop risqué pour mon cœur."],
+    tapis: ["Tapis. J'ai déjà fait mon testament de toute façon."],
+    parole: ["Parole. *prrrt* Oh pardon, c'est le fauteuil.", "Parole, mon chou."],
+    gagne: ["Merci mon chéri, ça paiera mes bigoudis.", "On ne sous-estime pas une mamie."],
+    elimine: ["Je vais chercher ma pension et je reviens."],
+    revient: ["Coucou ! La pension est tombée."],
+  },
+  kevin: {
+    relance: ["RELANCE MON FRÈRE !", "Wesh, on joue ou quoi ?", "J'augmente. Parce que je peux."],
+    suit: ["Ok je suis, mais je vais faire tapis bientôt.", "Je paie, c'est cadeau."],
+    couche: ["Je me couche ?! C'est la première fois de ma vie.", "Bon ok, là même moi je sens que c'est nul."],
+    tapis: ["TAAAAPIS !!!", "Tapis. Évidemment. T'attendais quoi ?", "TAPIS. Aucune idée de ce que j'ai."],
+    parole: ["Parole… j'aime pas ce mot.", "Je check mais c'est pour mieux te piéger."],
+    gagne: ["EZ. Trop facile.", "Moi j'appelle ça du talent."],
+    elimine: ["Attends, je prends la CB de ma daronne."],
+    revient: ["C'est bon, j'ai la CB. ON REPART."],
+  },
+};
+
+const PK = {
+  table: null, joueurs: [], board: [], paquet: [], pot: 0,
+  donneur: 0, miseActuelle: 0, relanceMin: 0, tour: -1, relancesDuTour: 0,
+  enCours: false, attente: null, finMain: false, quitterDemande: false,
+};
+
+// ----- Choix de la table -----
+function ouvrirPoker() {
+  if (PK.table) { $("#pk-choix").classList.add("cache"); $("#pk-table").classList.remove("cache"); majPK(); return; }
+  $("#pk-table").classList.add("cache");
+  const zone = $("#pk-choix");
+  zone.classList.remove("cache");
+  zone.innerHTML = TABLES_POKER.map((t) => `
+    <div class="carte-lieu" style="--c1:${t.id === "radins" ? "#0a8a45" : t.id === "flambeurs" ? "#c8102e" : "#8e24aa"}">
+      <div class="icone">${t.icone}</div><h3>${t.nom}</h3>
+      <p>Blindes ${dollars(t.blindes[0])} / ${dollars(t.blindes[1])}</p>
+      <p>Cave : <strong>${dollars(t.cave)}</strong></p><p>${t.desc}</p>
+      <button class="btn" data-table="${t.id}" ${Etat.argent() < t.cave ? "disabled" : ""}>S'asseoir</button>
+    </div>`).join("") + `<p class="astuce" style="grid-column:1/-1">Tes adversaires : Tony Deux-Dents (bluffeur), Mamie Josette (prudente) et Kévin Tapis (devine).</p>`;
+  zone.querySelectorAll("[data-table]").forEach((b) => (b.onclick = () => sAsseoir(TABLES_POKER.find((t) => t.id === b.dataset.table))));
+}
+
+function sAsseoir(table) {
+  if (!Etat.payer(table.cave)) return;
+  Son.init();
+  PK.table = table;
+  const tapisBot = () => Math.round(table.cave * (0.8 + Math.random() * 0.8) / table.blindes[1]) * table.blindes[1];
+  PK.joueurs = [
+    { id: "toi", nom: "Toi", tapis: table.cave },
+    { id: "tony", nom: "Tony Deux-Dents", tapis: tapisBot() },
+    { id: "josette", nom: "Mamie Josette", tapis: tapisBot() },
+    { id: "kevin", nom: "Kévin Tapis", tapis: tapisBot() },
+  ];
+  PK.donneur = Math.floor(Math.random() * 4);
+  sauverJetonsPoker();
+  $("#pk-choix").classList.add("cache");
+  $("#pk-table").classList.remove("cache");
+  boucleDuPoker();
+}
+
+async function quitterPoker() {
+  if (!PK.table) { allerA("casino"); return; }
+  if (PK.enCours) {
+    PK.quitterDemande = true;
+    toast("Tu quitteras la table à la fin de cette main.");
+    if (PK.attente) PK.attente({ type: "couche" });
+    return;
+  }
+  encaisserEtPartir();
+}
+
+// Les jetons posés sur la table sont notés dans la sauvegarde après chaque main :
+// si on ferme la page en pleine partie, on les récupère au prochain lancement.
+function sauverJetonsPoker() {
+  Etat.charger().jetonsPoker = PK.table ? PK.joueurs[0].tapis : 0;
+  Etat.sauver();
+}
+function rendreJetonsOublies() {
+  const j = Etat.charger().jetonsPoker;
+  if (j > 0) {
+    Etat.charger().jetonsPoker = 0;
+    Etat.modifier(j);
+    toast(`Tu avais quitté la table de poker : Gérard te rend tes ${dollars(j)} de jetons.`);
+  }
+}
+
+function encaisserEtPartir() {
+  const moi = PK.joueurs[0];
+  if (moi.tapis > 0) { Etat.modifier(moi.tapis); toast(`Tu repars avec ${dollars(moi.tapis)}.`); }
+  Etat.charger().jetonsPoker = 0;
+  Etat.sauver();
+  PK.table = null;
+  PK.quitterDemande = false;
+  allerA("casino");
+}
+
+// ----- La boucle : une main après l'autre -----
+async function boucleDuPoker() {
+  while (PK.table) {
+    await jouerUneMain();
+    if (!PK.table) return;
+    sauverJetonsPoker();
+    if (PK.joueurs[0].tapis <= 0) {
+      PK.table = null;
+      sauverJetonsPoker();
+      fenetre("💀 Plus de jetons", "<p>Tu t'es fait plumer. Kévin fait la danse de la victoire.</p>", [{ texte: "Retour au casino", action: () => allerA("casino") }]);
+      return;
+    }
+    if (PK.quitterDemande) { encaisserEtPartir(); return; }
+    await attendreBouton("Main suivante");
+  }
+}
+
+function attendreBouton(texte) {
+  return new Promise((ok) => {
+    const zone = $("#pk-actions");
+    zone.innerHTML = "";
+    const b = document.createElement("button");
+    b.className = "btn"; b.textContent = texte;
+    b.onclick = () => ok();
+    zone.appendChild(b);
+  });
+}
+
+const suivant = (i) => (i + 1) % PK.joueurs.length;
+
+async function jouerUneMain() {
+  const [pb, gb] = PK.table.blindes;
+  // Les adversaires ruinés reviennent avec de l'argent frais
+  for (const p of PK.joueurs) {
+    if (p.id !== "toi" && p.tapis <= 0) {
+      p.tapis = Math.round(PK.table.cave * (0.8 + Math.random() * 0.8) / gb) * gb;
+      direPK(p, "revient", 100);
+    }
+  }
+  PK.enCours = true;
+  PK.board = [];
+  PK.paquet = nouveauPaquet(1);
+  PK.pot = 0;
+  PK.relanceMin = gb;
+  for (const p of PK.joueurs) Object.assign(p, { cartes: [], mise: 0, totale: 0, couche: false, toutDedans: false, aAgi: false, action: "", mainNom: "", gagnant: false, montre: false, lynx: -1 });
+  PK.donneur = suivant(PK.donneur);
+  info("");
+
+  // Blindes
+  const ipb = suivant(PK.donneur), igb = suivant(ipb);
+  miserPK(PK.joueurs[ipb], Math.min(pb, PK.joueurs[ipb].tapis)); PK.joueurs[ipb].action = "P. blinde";
+  miserPK(PK.joueurs[igb], Math.min(gb, PK.joueurs[igb].tapis)); PK.joueurs[igb].action = "G. blinde";
+  PK.miseActuelle = gb;
+
+  // Distribution
+  for (let tour = 0; tour < 2; tour++) {
+    for (let k = 1; k <= 4; k++) {
+      PK.joueurs[(PK.donneur + k) % 4].cartes.push(PK.paquet.pop());
+      Son.carte(); majPK(); await attendre(110);
+    }
+  }
+  // Bonus du bar : l'œil de lynx de Sandra montre une carte d'un adversaire
+  if (Etat.utiliserBonus("lynx")) {
+    const cible = PK.joueurs[hasard(1, 3)];
+    cible.lynx = hasard(0, 1);
+    toast(`👁️ Œil de lynx : tu aperçois une carte de ${cible.nom}.`);
+  }
+  majPK();
+
+  // 4 tours d'enchères
+  await tourDEncheres(suivant(igb));
+  for (const nb of [3, 1, 1]) {
+    if (PK.joueurs.filter((p) => !p.couche).length < 2) break;
+    for (const p of PK.joueurs) { p.mise = 0; p.aAgi = false; if (!p.toutDedans && !p.couche) p.action = ""; }
+    PK.miseActuelle = 0; PK.relanceMin = gb;
+    PK.paquet.pop(); // carte "brûlée"
+    for (let i = 0; i < nb; i++) { PK.board.push(PK.paquet.pop()); Son.carte(); majPK(); await attendre(250); }
+    await attendre(300);
+    const peuventMiser = PK.joueurs.filter((p) => !p.couche && !p.toutDedans).length;
+    if (peuventMiser >= 2) await tourDEncheres(suivant(PK.donneur));
+    else await attendre(700); // tout le monde est à tapis : on déroule les cartes
+  }
+  await abattage();
+  PK.enCours = false;
+  PK.tour = -1;
+  majPK();
+}
+
+// ----- Un tour d'enchères -----
+async function tourDEncheres(debut) {
+  let i = debut;
+  PK.relancesDuTour = 0;
+  for (let securite = 0; securite < 60; securite++) {
+    const enJeu = PK.joueurs.filter((p) => !p.couche);
+    if (enJeu.length === 1) return;
+    const peuvent = enJeu.filter((p) => !p.toutDedans);
+    if (peuvent.every((p) => p.aAgi && p.mise === PK.miseActuelle)) return;
+    if (peuvent.length === 1 && peuvent[0].mise >= PK.miseActuelle && enJeu.length > 1 && peuvent[0].aAgi) return;
+    if (peuvent.length === 0) return;
+
+    const p = PK.joueurs[i];
+    if (!p.couche && !p.toutDedans && !(p.aAgi && p.mise === PK.miseActuelle)) {
+      PK.tour = i;
+      majPK();
+      const action = p.id === "toi" ? await actionDuJoueur(p) : await actionAdversaire(p);
+      appliquerAction(p, action);
+      majPK();
+      await attendre(p.id === "toi" ? 150 : 350);
+    }
+    i = suivant(i);
+  }
+}
+
+function miserPK(p, montant) {
+  montant = Math.min(montant, p.tapis);
+  p.tapis -= montant; p.mise += montant; p.totale += montant;
+  PK.pot += montant;
+  if (p.tapis === 0) p.toutDedans = true;
+  if (montant > 0) Son.jeton();
+}
+
+function appliquerAction(p, a) {
+  const aSuivre = PK.miseActuelle - p.mise;
+  if (a.type === "couche") { p.couche = true; p.action = "Couché"; direPK(p, "couche"); }
+  else if (a.type === "parole" && aSuivre === 0) { p.action = "Parole"; direPK(p, "parole", 0.35); }
+  else if (a.type === "suit" || (a.type === "parole" && aSuivre > 0)) {
+    miserPK(p, aSuivre);
+    p.action = p.toutDedans ? "TAPIS" : `Suit ${dollars(aSuivre)}`;
+    direPK(p, "suit", 0.3);
+  } else { // relance ou tapis
+    const cible = a.type === "tapis" ? p.mise + p.tapis : Math.min(a.montant, p.mise + p.tapis);
+    if (cible <= PK.miseActuelle) { miserPK(p, aSuivre); p.action = p.toutDedans ? "TAPIS" : "Suit"; }
+    else {
+      const ecart = cible - PK.miseActuelle;
+      if (ecart >= PK.relanceMin) PK.relanceMin = ecart;
+      PK.miseActuelle = cible;
+      miserPK(p, cible - p.mise);
+      PK.relancesDuTour++;
+      for (const q of PK.joueurs) if (q !== p) q.aAgi = false; // les autres doivent répondre
+      p.action = p.toutDedans ? "TAPIS !" : `Relance à ${dollars(cible)}`;
+      direPK(p, p.toutDedans ? "tapis" : "relance", p.toutDedans ? 1 : 0.6);
+    }
+  }
+  p.aAgi = true;
+}
+
+// ----- Les décisions des adversaires -----
+async function actionAdversaire(p) {
+  await attendre(500 + Math.random() * 700);
+  const st = STYLES_POKER[p.id];
+  const aSuivre = PK.miseActuelle - p.mise;
+  const adversaires = PK.joueurs.filter((q) => !q.couche && q !== p).length;
+  let chances = chancesDeGagner(p.cartes, PK.board, adversaires, 160) + (Math.random() - 0.5) * 0.1;
+  const cote = aSuivre / (PK.pot + aSuivre);
+  const peutRelancer = PK.relancesDuTour < 4;
+
+  if (Math.random() < st.folie && peutRelancer) return { type: "tapis" };
+  if (aSuivre === 0) {
+    if (peutRelancer && (chances > 0.62 - st.agress * 0.15 || Math.random() < st.bluff * 0.3)) return relanceAdversaire(p, chances);
+    return { type: "parole" };
+  }
+  const exigence = cote + st.prudence * 0.12 - st.agress * 0.05 + (aSuivre >= p.tapis ? 0.08 : 0);
+  if (chances < exigence) {
+    if (peutRelancer && Math.random() < st.bluff * 0.12) return relanceAdversaire(p, chances);
+    return { type: "couche" };
+  }
+  if (peutRelancer && chances > 0.7 - st.agress * 0.12 && Math.random() < 0.35 + st.agress * 0.4) return relanceAdversaire(p, chances);
+  return { type: "suit" };
+}
+
+function relanceAdversaire(p, chances) {
+  const gb = PK.table.blindes[1];
+  const taille = PK.pot * (0.5 + Math.random() * 0.6 + (chances > 0.8 ? 0.6 : 0));
+  let cible = PK.miseActuelle + Math.max(PK.relanceMin, Math.round(taille / gb) * gb);
+  if (cible >= p.mise + p.tapis * 0.85) return { type: "tapis" };
+  return { type: "relance", montant: cible };
+}
+
+// ----- L'action du joueur : on attend un clic -----
+function actionDuJoueur(p) {
+  if (PK.quitterDemande) return Promise.resolve({ type: "couche" }); // il a demandé à partir : il se couche
+  return new Promise((ok) => {
+    PK.attente = (a) => { PK.attente = null; ok(a); };
+    const aSuivre = PK.miseActuelle - p.mise;
+    const max = p.mise + p.tapis;
+    const min = Math.min(max, PK.miseActuelle + PK.relanceMin);
+    const zone = $("#pk-actions");
+    zone.innerHTML = `
+      <button class="btn rouge" data-a="couche">Se coucher</button>
+      <button class="btn vert" data-a="suit">${aSuivre === 0 ? "Parole" : aSuivre >= p.tapis ? `Suivre (TAPIS ${dollars(p.tapis)})` : `Suivre ${dollars(aSuivre)}`}</button>
+      ${max > PK.miseActuelle && aSuivre < p.tapis ? `
+        <span class="relance">
+          <input type="range" id="pk-relance-val" min="${min}" max="${max}" step="${PK.table.blindes[1]}" value="${min}">
+          <button class="btn" data-a="relance">Relancer à <span id="pk-relance-txt">${dollars(min)}</span></button>
+        </span>
+        <button class="btn sombre petit" data-pot="0.5">½ pot</button>
+        <button class="btn sombre petit" data-pot="1">Pot</button>
+        <button class="btn rouge" data-a="tapis">TAPIS (${dollars(p.tapis)})</button>` : ""}`;
+    const curseur = $("#pk-relance-val");
+    const majTexte = () => ($("#pk-relance-txt").textContent = dollars(+curseur.value));
+    if (curseur) curseur.oninput = majTexte;
+    zone.querySelectorAll("[data-pot]").forEach((b) => (b.onclick = () => {
+      curseur.value = Math.max(min, Math.min(max, PK.miseActuelle + Math.round(PK.pot * +b.dataset.pot)));
+      majTexte();
+    }));
+    zone.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => {
+      if (!PK.attente) return; // ce n'est plus ton tour
+      const t = b.dataset.a;
+      if (t === "suit") PK.attente({ type: aSuivre === 0 ? "parole" : "suit" });
+      else if (t === "relance") PK.attente({ type: "relance", montant: +curseur.value });
+      else PK.attente({ type: t });
+    }));
+  });
+}
+
+// ----- Abattage : qui gagne quoi -----
+async function abattage() {
+  const enJeu = PK.joueurs.filter((p) => !p.couche);
+  const moi = PK.joueurs[0];
+
+  if (enJeu.length === 1) {
+    const g = enJeu[0];
+    g.tapis += PK.pot;
+    g.gagnant = true;
+    info(`${g.nom} ramasse ${dollars(PK.pot)}`);
+    if (g === moi) {
+      debloquer("pk-pot");
+      const force = meilleureMain(moi.cartes.concat(PK.board));
+      if (PK.board.length >= 3 && categorie(force.score) === 0) debloquer("pk-bluff");
+      Son.gain();
+    } else direPK(g, "gagne", 0.7);
+    PK.pot = 0;
+    majPK();
+    return;
+  }
+
+  // On retourne les cartes
+  for (const p of enJeu) {
+    p.montre = true;
+    p.score = meilleureMain(p.cartes.concat(PK.board)).score;
+    p.mainNom = nomMain(p.score);
+  }
+  majPK();
+  await attendre(900);
+
+  // Pots annexes : chaque niveau de mise forme un pot, que seuls ceux qui ont mis assez peuvent gagner
+  const niveaux = [...new Set(enJeu.map((p) => p.totale))].sort((a, b) => a - b);
+  let precedent = 0;
+  const gains = new Map();
+  niveaux.forEach((niveau, idx) => {
+    let montant = 0;
+    for (const p of PK.joueurs) montant += Math.max(0, Math.min(p.totale, niveau) - precedent);
+    if (idx === niveaux.length - 1) for (const p of PK.joueurs) montant += Math.max(0, p.totale - niveau); // reste éventuel
+    const eligibles = enJeu.filter((p) => p.totale >= niveau);
+    const meilleur = Math.max(...eligibles.map((p) => p.score));
+    const gagnants = eligibles.filter((p) => p.score === meilleur);
+    const part = Math.floor(montant / gagnants.length);
+    gagnants.forEach((g, k) => gains.set(g, (gains.get(g) || 0) + part + (k === 0 ? montant - part * gagnants.length : 0)));
+    precedent = niveau;
+  });
+
+  const textes = [];
+  for (const [g, montant] of gains) {
+    if (montant <= 0) continue;
+    g.tapis += montant;
+    g.gagnant = true;
+    textes.push(`${g.nom} gagne ${dollars(montant)} (${g.mainNom})`);
+    if (g === moi) {
+      debloquer("pk-pot");
+      if (categorie(g.score) >= 5) debloquer("pk-couleur");
+    } else direPK(g, "gagne", 0.8);
+  }
+  PK.pot = 0;
+  info(textes.join(" · "));
+  if (moi.gagnant) Son.gros(); else if (!moi.couche) Son.perte();
+
+  // Éliminations
+  for (const p of PK.joueurs) {
+    if (p.id !== "toi" && p.tapis <= 0) {
+      setTimeout(() => direPK(p, "elimine", 1), 600);
+      if (moi.gagnant) debloquer("pk-elimine");
+    }
+  }
+  majPK();
+}
+
+// ----- Affichage -----
+function info(texte) { $("#pk-info").textContent = texte; }
+
+function direPK(p, type, chance = 1) {
+  if (p.id === "toi" || Math.random() > chance) return;
+  const el = $(`#pk-siege-${PK.joueurs.indexOf(p)} .perso`);
+  if (!el) return;
+  const idx = PK.joueurs.indexOf(p);
+  parler(el, choisir(REPLIQUES_POKER[p.id][type]), idx === 3 ? "gauche" : "");
+  if (p.id === "josette" && type === "parole") peter(el);
+}
+
+function majPK() {
+  if (!PK.table) return;
+  $("#pk-board").innerHTML = PK.board.map((c) => carteHTML(c)).join("");
+  $("#pk-pot").textContent = `Pot : ${dollars(PK.pot)}`;
+  const finie = !PK.enCours;
+  PK.joueurs.forEach((p, i) => {
+    const siege = $(`#pk-siege-${i}`);
+    // On garde le portrait (et sa bulle) s'il existe déjà
+    if (!siege.querySelector(".pk-joueur")) {
+      siege.innerHTML = `<div class="pk-joueur">${p.id !== "toi" ? `<div class="perso"></div>` : ""}
+        <div class="cartes petites"></div><div class="pk-plaque"><div class="nom"></div><div class="tapis-joueur"></div></div>
+        <div class="pk-main-nom"></div><div class="pk-mise-pose"></div></div>`;
+      if (p.id !== "toi") dessinerPerso(siege.querySelector(".perso"), p.id);
+    }
+    const bloc = siege.querySelector(".pk-joueur");
+    bloc.className = "pk-joueur" + (PK.tour === i && PK.enCours ? " actif" : "") + (p.couche ? " couche" : "") + (p.gagnant && finie ? " gagnant" : "");
+    const visible = (k) => p.id === "toi" || p.montre || p.lynx === k;
+    const cartesEl = bloc.querySelector(".cartes");
+    cartesEl.classList.toggle("petites", p.id !== "toi");
+    cartesEl.innerHTML = (p.cartes || []).map((c, k) => carteHTML(c, !visible(k))).join("");
+    bloc.querySelector(".nom").innerHTML = `${p.nom}${i === PK.donneur ? '<span class="bouton-donneur">D</span>' : ""}`;
+    bloc.querySelector(".tapis-joueur").textContent = dollars(p.tapis);
+    bloc.querySelector(".pk-main-nom").textContent = p.mainNom || "";
+    bloc.querySelector(".pk-mise-pose").innerHTML = p.action ? `<span class="pk-action">${p.action}</span> ${p.mise ? dollars(p.mise) : ""}` : (p.mise ? dollars(p.mise) : "");
+  });
+  if (PK.tour !== 0 || finie) {
+    if (PK.enCours) $("#pk-actions").innerHTML = `<span style="color:var(--gris)">${PK.joueurs[PK.tour] ? PK.joueurs[PK.tour].nom + " réfléchit…" : ""}</span>`;
+  }
+}

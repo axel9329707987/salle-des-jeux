@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plein Ciel</title>
+  <link rel="stylesheet" href="../../plateforme/cosmetiques.css?v=3">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+  <main id="jeu">
+    <!-- ===== En-tête ===== -->
+    <header>
+      <a id="retour" href="../../index.html">← Salle des jeux</a>
+      <h1>Plein Ciel</h1>
+      <div class="entete-droite">
+        <span id="credits">💰 0</span>
+        <button id="btn-son" title="Couper / remettre le son">🔊</button>
+      </div>
+    </header>
+
+    <!-- ===== Le ciel ===== -->
+    <section id="ciel">
+      <div id="etoiles"></div>
+      <div id="soleil"></div>
+      <div id="nuages"></div>
+
+      <!-- Trajet de l'avion : un point par mot proposé -->
+      <svg id="trajet"><polyline id="ligne-trajet" points=""/><g id="points-trajet"></g></svg>
+
+      <!-- Altimètre (graduations créées par game.js) -->
+      <div id="altimetre"></div>
+      <div id="marque-record" title="Ton record"><span>🏆</span></div>
+
+      <!-- L'avion -->
+      <div id="avion">
+        <svg viewBox="0 0 130 64" aria-label="Avion">
+          <!-- Dérive (queue) -->
+          <path d="M14 30 L6 8 L24 10 L34 30 Z" fill="#e8dcc0" stroke="#5a3b22" stroke-width="2.5"/>
+          <!-- Fuselage -->
+          <path d="M10 32 Q14 22 40 21 L96 22 Q112 24 114 34 Q112 44 96 45 L40 45 Q14 44 10 32 Z"
+                fill="#d9402b" stroke="#5a2214" stroke-width="2.5"/>
+          <!-- Bande crème -->
+          <path d="M30 35 L104 35" stroke="#f3e6c4" stroke-width="4" stroke-linecap="round"/>
+          <!-- Cockpit + pilote -->
+          <path d="M58 22 Q66 6 82 10 L88 22 Z" fill="#a9e4ff" stroke="#5a2214" stroke-width="2.5"/>
+          <circle cx="72" cy="17" r="5" fill="#ffd2a6" stroke="#5a2214" stroke-width="1.5"/>
+          <path d="M66 15 Q72 8 78 15" fill="#4a2f1d"/>
+          <path d="M67 21 L55 25" stroke="#f3e6c4" stroke-width="3" stroke-linecap="round" class="echarpe"/>
+          <!-- Aile -->
+          <ellipse cx="72" cy="40" rx="30" ry="6" fill="#b52f1e" stroke="#5a2214" stroke-width="2.5"/>
+          <!-- Roues -->
+          <g class="roues"><line x1="80" y1="45" x2="84" y2="56" stroke="#3a2a20" stroke-width="3"/>
+            <circle cx="85" cy="57" r="5" fill="#2a2a2a"/></g>
+          <!-- Nez + hélice -->
+          <circle cx="115" cy="34" r="5" fill="#f3e6c4" stroke="#5a2214" stroke-width="2"/>
+          <ellipse class="helice" cx="120" cy="34" rx="3" ry="24" fill="#3a2a20" opacity="0.75"/>
+        </svg>
+      </div>
+
+      <div id="sol"><div id="piste"></div></div>
+
+      <div id="radio">📻 Tour de contrôle : en attente de ton premier mot…</div>
+      <div id="altitude-affichage"><span id="altitude-nombre">0</span> m</div>
+    </section>
+
+    <!-- ===== Saisie ===== -->
+    <section id="commandes">
+      <form id="formulaire" autocomplete="off">
+        <input id="saisie" type="text" placeholder="Propose un mot…" maxlength="30" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="btn">Envoyer</button>
+      </form>
+      <div class="outils">
+        <span id="essais">0 essai</span>
+        <span id="gain">Gain si tu trouves : 💰 60</span>
+        <button id="btn-indice" class="btn secondaire">💡 Indice (−10)</button>
+        <button id="btn-abandon" class="btn discret">Abandonner</button>
+      </div>
+    </section>
+
+    <!-- ===== Liste des mots proposés ===== -->
+    <section id="carnet">
+      <h2>Carnet de vol <small id="pilote"></small></h2>
+      <div id="liste"></div>
+    </section>
+
+    <p class="credit-source">Proximité des mots calculée avec les vecteurs fastText (Meta), licence CC BY-SA 3.0.</p>
+  </main>
+
+  <!-- ===== Écran titre ===== -->
+  <div id="ecran-titre" class="ecran">
+    <div class="carte">
+      <h1>✈️ Plein Ciel</h1>
+      <p>Un mot secret se cache dans les nuages. Propose des mots : plus ton mot est <strong>proche par le sens</strong>,
+        plus ton avion monte haut.</p>
+      <ul class="regles">
+        <li>Un mot vraiment trop éloigné ? L'avion reste au sol.</li>
+        <li>Un mot moins proche que le précédent ? L'avion redescend.</li>
+        <li>La ligne 🏆 marque ton record d'altitude.</li>
+        <li>Trouve le mot exact pour atteindre les étoiles ! Moins d'essais = plus de crédits.</li>
+      </ul>
+      <p class="petit">Astuce : pense au thème. « chaton » est proche de « chat », mais « niche » aussi…</p>
+      <button id="btn-jouer" class="btn gros">Démarrer le moteur</button>
+    </div>
+  </div>
+
+  <!-- ===== Écran de fin ===== -->
+  <div id="ecran-fin" class="ecran cache">
+    <div class="carte">
+      <h1 id="fin-titre"></h1>
+      <p id="fin-texte"></p>
+      <p id="fin-credits" class="gain-credits"></p>
+      <h3>Les mots les plus proches étaient :</h3>
+      <div id="fin-voisins"></div>
+      <div class="boutons-fin">
+        <button id="btn-rejouer" class="btn gros">Nouveau mot</button>
+        <a href="../../index.html" class="btn secondaire gros">Salle des jeux</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../plateforme/plateforme.js?v=3"></script>
+  <script src="donnees.js?v=3"></script>
+  <script src="game.js?v=3"></script>
+</body>
+</html>

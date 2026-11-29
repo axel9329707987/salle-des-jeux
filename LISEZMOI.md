@@ -18,9 +18,17 @@ plateforme/
   cosmetiques.css           ← l'apparence des objets (couleurs, effets légendaires)
   accueil.js / accueil.css  ← le fonctionnement et le style de l'accueil
 jeux/
-  derniere-maree/           ← le 1er jeu
+  derniere-maree/           ← le 1er jeu (duel au tromblon)
     index.html, style.css, game.js
+  plein-ciel/               ← le 2e jeu (devine le mot, l'avion monte)
+    index.html, style.css, game.js
+    donnees.js              ← GÉNÉRÉ par outils/preparer_mots.py (ne pas modifier à la main)
+outils/
+  preparer_mots.py          ← recalcule les mots de Plein Ciel (liste des mots secrets dedans)
 ```
+
+Pour changer les mots secrets de Plein Ciel : modifie la liste `SECRETS` dans
+`outils/preparer_mots.py`, puis lance `py -P outils/preparer_mots.py`.
 
 ## Modifier facilement
 

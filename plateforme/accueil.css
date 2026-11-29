@@ -52,6 +52,7 @@ a.carte-jeu:hover { transform: translateY(-4px); border-color: #c9a24a; }
   background: #0d1a20;
 }
 .vignette.maree { background: linear-gradient(#0b3a4a, #02080d); }
+.vignette.ciel { background: linear-gradient(#0b1a3a, #3d7fd1 60%, #b9e2ff); }
 .btn, button.action {
   display: inline-block; margin-top: 8px; padding: 8px 18px; border-radius: 8px; cursor: pointer;
   background: linear-gradient(#a8441c, #6e2410); color: #fff3e0; border: 1px solid #ff8a50; font-size: 0.95rem;

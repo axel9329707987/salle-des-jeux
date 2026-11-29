@@ -1,6 +1,8 @@
 # Fichiers à ne JAMAIS publier sur GitHub
 *.ps1
 .claude/
+donnees-brutes/
+__pycache__/
 .env
 Thumbs.db
 desktop.ini

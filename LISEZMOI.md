@@ -38,6 +38,20 @@ jeux/
    À la fin d'une partie : `Plateforme.enregistrerPartie(true ou false);`
 4. Dans `index.html` (accueil), copie la carte de La Dernière Marée et change le lien.
 
+## Mettre le site à jour
+
+Le site en ligne : https://axel9329707987.github.io/salle-des-jeux/
+
+Après avoir modifié des fichiers, ouvre un terminal dans ce dossier et tape :
+
+```
+git add .
+git commit -m "ce que j'ai changé"
+git push
+```
+
+Le site se met à jour tout seul en 1 à 2 minutes.
+
 ## Bon à savoir
 
 - Les crédits sont sauvegardés **dans le navigateur** de chaque ordinateur (localStorage).

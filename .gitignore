@@ -1,0 +1,6 @@
+# Fichiers à ne JAMAIS publier sur GitHub
+*.ps1
+.claude/
+.env
+Thumbs.db
+desktop.ini

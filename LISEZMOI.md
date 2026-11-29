@@ -16,6 +16,7 @@ index.html                  ← page d'accueil (jeux, boutique, coffres, inventa
 plateforme/
   plateforme.js             ← crédits, catalogue d'objets, coffres, sauvegarde  ⭐
   cosmetiques.css           ← l'apparence des objets (couleurs, effets légendaires)
+  avions.js                 ← les formes des avions et les effets des traînées de Plein Ciel
   accueil.js / accueil.css  ← le fonctionnement et le style de l'accueil
 jeux/
   derniere-maree/           ← le 1er jeu (duel au tromblon)
@@ -33,8 +34,11 @@ Pour changer les mots secrets de Plein Ciel : modifie la liste `SECRETS` dans
 ## Modifier facilement
 
 - **Prix, raretés, chances des coffres, crédits de départ** : en haut de `plateforme/plateforme.js`.
-- **Nouvel objet** : ajoute une ligne dans `CATALOGUE` (plateforme.js). Il apparaît tout seul
+- **Nouvel objet** : ajoute une ligne **à la fin** de `CATALOGUE` (plateforme.js). Il apparaît tout seul
   dans la boutique et les coffres.
+- **Nouvel avion** : une ligne dans `CATALOGUE` avec `modele` (helice, planeur, biplan, jet, raie)
+  et ses couleurs. Pour une forme toute neuve, ajoute un modèle dans `MODELES` (avions.js).
+- **Nouvelle traînée** : une ligne dans `CATALOGUE` avec `style`, et l'effet dans `TRAINEES` (avions.js).
 - **Crédits gagnés dans La Dernière Marée** : `GAINS_MAREE` et `BONUS_VICTOIRE` en haut de `game.js`.
 
 ## Ajouter un nouveau jeu

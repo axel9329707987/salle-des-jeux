@@ -28,11 +28,24 @@ const RARETES = {
 };
 
 // ----- Emplacements (ce qu'on peut personnaliser) -----
+// ⚠️ Comme pour le catalogue : ajoute les nouveaux emplacements À LA FIN (codes de sauvegarde).
 const EMPLACEMENTS = {
   tromblon: "Tromblon",
   lanterne: "Lanternes de vie",
   fond:     "Fond marin",
   titre:    "Titre",
+  avion:    "Avion",
+  trainee:  "Traînée",
+};
+
+// À quel jeu sert chaque emplacement (pour ranger la boutique et l'inventaire)
+const JEU_DE_L_EMPLACEMENT = {
+  titre:    "Partout",
+  tromblon: "La Dernière Marée",
+  lanterne: "La Dernière Marée",
+  fond:     "La Dernière Marée",
+  avion:    "Plein Ciel",
+  trainee:  "Plein Ciel",
 };
 
 // ----- Catalogue des objets -----
@@ -95,6 +108,35 @@ const CATALOGUE = [
   { id: "titre-loup", nom: "Loup de mer", emplacement: "titre", rarete: "epique" },
   { id: "titre-terreur", nom: "Terreur des abysses", emplacement: "titre", rarete: "epique" },
   { id: "titre-roi", nom: "Roi des marées", emplacement: "titre", rarete: "legendaire" },
+
+  // ===== Plein Ciel : avions =====
+  // modele = forme de l'avion (voir plateforme/avions.js), c = ses couleurs, moteur = couleur de sa lueur
+  { id: "avion-libellule", nom: "Libellule", emplacement: "avion", rarete: "commun", defaut: true, modele: "helice", moteur: "255,95,168",
+    c: { haut: "#f3e8ff", milieu: "#c9a8ff", bas: "#6b3f9e", bande: "#ff5fa8", aile: "#7d4bb8", aileClair: "#e6d4ff", queue: "#b07ad6", vitre: "#ff9ccf" } },
+  { id: "avion-corsaire", nom: "Corsaire", emplacement: "avion", rarete: "commun", modele: "helice", moteur: "255,150,100",
+    c: { haut: "#fff1e0", milieu: "#ff8a5c", bas: "#a3301f", bande: "#fff1e0", aile: "#c2412b", aileClair: "#ffc9a8", queue: "#ffd9b8", vitre: "#ffe0a8" } },
+  { id: "avion-menthe", nom: "Brise menthe", emplacement: "avion", rarete: "commun", modele: "helice", moteur: "120,255,190",
+    c: { haut: "#f0fff8", milieu: "#8af0c4", bas: "#2a8a68", bande: "#ffffff", aile: "#3fb48a", aileClair: "#d4ffec", queue: "#a8f5d4", vitre: "#c8fff0" } },
+  { id: "avion-planeur", nom: "Planeur nacré", emplacement: "avion", rarete: "rare", modele: "planeur", moteur: "255,220,240",
+    c: { haut: "#ffffff", milieu: "#f2e4f7", bas: "#b49ac4", bande: "#ff5fa8", aile: "#f7eefc", aileClair: "#ffffff", queue: "#ff5fa8", vitre: "#9fd0ff" } },
+  { id: "avion-biplan", nom: "Vieux biplan", emplacement: "avion", rarete: "rare", modele: "biplan", moteur: "255,180,110",
+    c: { haut: "#f5e3c0", milieu: "#d9a55c", bas: "#7a4a1e", bande: "#b8322a", aile: "#c98a3e", aileClair: "#f5dca8", queue: "#b8322a", vitre: "#3a2416" } },
+  { id: "avion-fleche", nom: "Flèche noire", emplacement: "avion", rarete: "epique", modele: "jet", moteur: "217,75,255",
+    c: { haut: "#5a4a6e", milieu: "#2a1e38", bas: "#0e0816", bande: "#d94bff", aile: "#1e1428", aileClair: "#7a5c9a", queue: "#2a1e38", vitre: "#ff5fa8" } },
+  { id: "avion-raie", nom: "Raie abyssale", emplacement: "avion", rarete: "epique", modele: "raie", moteur: "201,140,255",
+    c: { haut: "#e2ccff", milieu: "#9a6ee8", bas: "#3c1f86", bande: "#e2b8ff", aile: "#4a2a8a", aileClair: "#ffffff", queue: "#e2b8ff", vitre: "#ffffff" } },
+  { id: "avion-comete", nom: "Comète", emplacement: "avion", rarete: "legendaire", modele: "jet", moteur: "255,240,250", halo: "255,220,245",
+    c: { haut: "#ffffff", milieu: "#ffe6f4", bas: "#e0b8ff", bande: "#ffd36b", aile: "#fff4fb", aileClair: "#ffffff", queue: "#ffd36b", vitre: "#ffd36b" } },
+
+  // ===== Plein Ciel : traînées (voir plateforme/avions.js pour les effets) =====
+  { id: "trainee-rose", nom: "Lueur rose", emplacement: "trainee", rarete: "commun", defaut: true, style: "rose" },
+  { id: "trainee-fumee", nom: "Fumée blanche", emplacement: "trainee", rarete: "commun", style: "fumee" },
+  { id: "trainee-braises", nom: "Braises", emplacement: "trainee", rarete: "commun", style: "braises" },
+  { id: "trainee-coeurs", nom: "Cœurs", emplacement: "trainee", rarete: "rare", style: "coeurs" },
+  { id: "trainee-menthe", nom: "Sillage menthe", emplacement: "trainee", rarete: "rare", style: "menthe" },
+  { id: "trainee-etoiles", nom: "Poussière d'étoiles", emplacement: "trainee", rarete: "epique", style: "etoiles" },
+  { id: "trainee-arcenciel", nom: "Arc-en-ciel", emplacement: "trainee", rarete: "epique", style: "arcenciel" },
+  { id: "trainee-aurore", nom: "Ruban d'aurore", emplacement: "trainee", rarete: "legendaire", style: "aurore" },
 ];
 
 // ----- Coffres -----
@@ -126,7 +168,13 @@ const Plateforme = {
         equipe: {},
         stats: { parties: 0, victoires: 0, creditsGagnes: 0, coffresOuverts: 0 },
       };
-      for (const o of CATALOGUE) if (o.defaut) d.equipe[o.emplacement] = o.id;
+    }
+    // Mise à niveau des anciennes sauvegardes : on ajoute les objets de départ des nouveaux
+    // emplacements (ex. l'avion et la traînée de Plein Ciel) s'ils manquent.
+    for (const o of CATALOGUE) {
+      if (!o.defaut) continue;
+      if (!d.inventaire.includes(o.id)) d.inventaire.push(o.id);
+      if (!d.equipe[o.emplacement]) d.equipe[o.emplacement] = o.id;
     }
     this.donnees = d;
     this.sauver();
@@ -154,7 +202,8 @@ const Plateforme = {
     CATALOGUE.forEach((o, i) => { if (d.inventaire.includes(o.id)) possedes |= 1n << BigInt(i); });
     const equipes = Object.keys(EMPLACEMENTS).map((e) => CATALOGUE.findIndex((o) => o.id === d.equipe[e]));
     const s = d.stats;
-    const contenu = [1, d.credits, possedes, ...equipes, s.parties, s.victoires, s.creditsGagnes, s.coffresOuverts]
+    // Version 2 du code : on note aussi le nombre d'emplacements (pour pouvoir en ajouter plus tard)
+    const contenu = [2, d.credits, possedes, equipes.length, ...equipes, s.parties, s.victoires, s.creditsGagnes, s.coffresOuverts]
       .map((n) => n.toString(36))
       .join(".");
     return `SDJ-${btoa(contenu).replace(/=+$/, "")}-${empreinte(contenu)}`;
@@ -167,10 +216,15 @@ const Plateforme = {
     try { contenu = atob(morceaux[1]); } catch (e) { return { ok: false, message: "Code abîmé : vérifie que tu l'as copié en entier." }; }
     if (empreinte(contenu) !== morceaux[2]) return { ok: false, message: "Code abîmé ou modifié : il ne peut pas être utilisé." };
 
-    const v = contenu.split(".");
-    const nb = Object.keys(EMPLACEMENTS).length;
-    if (v[0] !== "1" || v.length !== 3 + nb + 4) return { ok: false, message: "Code d'une version inconnue." };
+    let v = contenu.split(".");
     const entier = (t) => parseInt(t, 36);
+    // Version 1 (premiers codes) : 4 emplacements, sans le nombre noté → on le rajoute
+    if (v[0] === "1") v = ["2", v[1], v[2], "4", ...v.slice(3)];
+    if (v[0] !== "2") return { ok: false, message: "Code d'une version inconnue." };
+    const nbCode = entier(v[3]);
+    if (v.length !== 4 + nbCode + 4) return { ok: false, message: "Code abîmé : vérifie que tu l'as copié en entier." };
+    v = [v[0], v[1], v[2], ...v.slice(4)]; // on retire le nombre : même disposition que la version 1
+    const nb = nbCode;
     const possedes = [...v[2]].reduce((acc, c) => acc * 36n + BigInt(parseInt(c, 36)), 0n);
 
     const d = {
@@ -183,7 +237,7 @@ const Plateforme = {
       },
     };
     Object.keys(EMPLACEMENTS).forEach((e, i) => {
-      const o = CATALOGUE[entier(v[3 + i])];
+      const o = i < nb ? CATALOGUE[entier(v[3 + i])] : null; // emplacement absent d'un vieux code → défaut
       const parDefaut = CATALOGUE.find((x) => x.defaut && x.emplacement === e);
       d.equipe[e] = o && o.emplacement === e && d.inventaire.includes(o.id) ? o.id : parDefaut.id;
     });

@@ -164,6 +164,11 @@ header h1 {
 .logo { font-size: 3rem; color: var(--rose); text-shadow: 0 0 30px var(--rose); animation: flotte 3s ease-in-out infinite; }
 @keyframes flotte { 50% { transform: translateY(-8px) rotate(-6deg); } }
 .regles { text-align: left; color: var(--texte-doux); line-height: 1.7; }
+.equipement {
+  font-size: 0.92rem; color: var(--texte-doux); margin: 0 0 18px;
+  padding: 10px; border-radius: 12px; background: rgba(255, 95, 168, 0.08); border: 1px solid rgba(255, 95, 168, 0.2);
+}
+.equipement strong { color: var(--texte); }
 .gain-credits { color: #ffd1a8; font-weight: bold; font-size: 1.15rem; }
 #fin-voisins { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 20px; }
 #fin-voisins span { background: rgba(255, 95, 168, 0.12); border: 1px solid rgba(255, 95, 168, 0.25); border-radius: 14px; padding: 3px 11px; font-size: 0.9rem; }

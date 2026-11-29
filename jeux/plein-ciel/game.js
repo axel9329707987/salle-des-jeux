@@ -329,6 +329,12 @@ let stries = [];           // traits de vitesse
 let flash = 0;             // éclair blanc (victoire)
 let zoneMax = 0;           // zone la plus haute déjà atteinte (pour la bannière)
 let porte = { franchie: false, eclat: 0 };
+let reserveParticules = 0;
+
+// Avion et traînée équipés dans la Salle des jeux (boutique / inventaire)
+const MON_AVION = Plateforme.equipe("avion");
+const MA_TRAINEE = Plateforme.equipe("trainee");
+const STYLE_TRAINEE = AvionsCiel.styleTrainee(MA_TRAINEE);
 
 const Monde = {
   quandPorteFranchie: null,
@@ -388,24 +394,35 @@ function maj(dt) {
   CAM.alt += (Math.max(A.alt, camMin) - CAM.alt) * Math.min(1, dt * 3.2);
   CAM.x = A.x - W * AVION_X;
 
+  // Position de la queue de l'avion équipé (on tient compte de son inclinaison)
+  const [qx, qy] = AvionsCiel.pointQueue(MON_AVION);
+  const queueX = A.x + qx * Math.cos(A.angle) - qy * Math.sin(A.angle);
+  const queueAlt = A.alt - (qx * Math.sin(A.angle) + qy * Math.cos(A.angle)) / ECHELLE;
+
   // Traînée
   if (A.vitesse > 30) {
-    // position de la queue de l'avion (on tient compte de son inclinaison)
-    trainee.push({ x: A.x - 52 * Math.cos(A.angle), alt: A.alt + (52 * Math.sin(A.angle)) / ECHELLE });
+    trainee.push({ x: queueX, alt: queueAlt });
     if (trainee.length > 260) trainee.shift();
   }
 
-  // Étincelles du moteur
+  // Particules de la traînée équipée (voir plateforme/avions.js)
   if (A.vitesse > 20) {
-    const nb = Math.random() < A.vitesse / 200 ? 2 : 1;
-    for (let i = 0; i < nb; i++) {
+    reserveParticules += STYLE_TRAINEE.chance * (A.vitesse / 190) * dt * 60;
+    while (reserveParticules >= 1) {
+      reserveParticules--;
+      const p = STYLE_TRAINEE.particule();
       particules.push({
-        x: A.x - 50 - hasard(0, 6), alt: A.alt + hasard(-12, 12), vx: hasard(-60, -10), valt: hasard(-40, 40),
-        vie: 0, max: hasard(0.5, 1.1), taille: hasard(6, 14), s: Math.random() < 0.6 ? LUEUR.rose : LUEUR.corail,
+        ...p, x: queueX, alt: queueAlt + hasard(-6, 6),
+        valt: p.vy / ECHELLE,                       // px/s → m/s
+        gravite: p.gravite ? p.gravite / ECHELLE : 0,
+        max: p.vie, vie: 0,
       });
     }
   }
-  for (const p of particules) { p.vie += dt; p.x += p.vx * dt; p.alt += p.valt * dt; }
+  for (const p of particules) {
+    p.vie += dt; p.x += p.vx * dt; p.alt += p.valt * dt;
+    if (p.gravite) p.valt -= p.gravite * dt;
+  }
   particules = particules.filter((p) => p.vie < p.max);
 
   // Traits de vitesse quand on monte ou descend vite
@@ -434,7 +451,8 @@ function maj(dt) {
     for (let i = 0; i < 180; i++) {
       const ang = hasard(0, Math.PI * 2), v = hasard(80, 700);
       particules.push({ x: A.x + 40, alt: A.alt, vx: Math.cos(ang) * v, valt: Math.sin(ang) * v * 3,
-        vie: 0, max: hasard(1, 2.4), taille: hasard(8, 22), s: [LUEUR.rose, LUEUR.magenta, LUEUR.corail, LUEUR.blanc][i % 4] });
+        vie: 0, max: hasard(1, 2.4), taille: hasard(8, 22), forme: i % 5 === 0 ? "etoile" : "lueur", rot: hasard(0, 3),
+        couleur: ["255,95,168", "217,75,255", "255,150,100", "255,240,250"][i % 4] });
     }
     Son.victoire();
     if (Monde.quandPorteFranchie) Monde.quandPorteFranchie();
@@ -519,12 +537,8 @@ function dessiner() {
   dessinerPorte();
 
   // 10. Particules + avion
-  ctx.globalCompositeOperation = "lighter";
   for (const p of particules) {
-    const k = 1 - p.vie / p.max;
-    ctx.globalAlpha = k * 0.9;
-    const t = p.taille * (0.5 + k);
-    ctx.drawImage(p.s, p.x - CAM.x - t / 2, yEcran(p.alt) - t / 2, t, t);
+    AvionsCiel.dessinerParticule(ctx, p, p.x - CAM.x, yEcran(p.alt) - 16, 1 - p.vie / p.max, T);
   }
   ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = 1;
@@ -664,20 +678,8 @@ function dessinerRecord() {
 }
 
 function dessinerTrainee() {
-  if (trainee.length < 2) return;
-  ctx.globalCompositeOperation = "lighter";
-  ctx.lineCap = "round";
-  for (let i = 1; i < trainee.length; i++) {
-    const a = trainee[i - 1], b = trainee[i];
-    const k = i / trainee.length;
-    ctx.strokeStyle = `rgba(255, ${Math.round(80 + 80 * k)}, 170, ${k * 0.55})`;
-    ctx.lineWidth = 1 + k * 4;
-    ctx.beginPath();
-    ctx.moveTo(a.x - CAM.x, yEcran(a.alt) - 16);
-    ctx.lineTo(b.x - CAM.x, yEcran(b.alt) - 16);
-    ctx.stroke();
-  }
-  ctx.globalCompositeOperation = "source-over";
+  const points = trainee.map((p) => ({ x: p.x - CAM.x, y: yEcran(p.alt) - 16 }));
+  AvionsCiel.dessinerLigne(ctx, STYLE_TRAINEE, points, T);
 }
 
 function dessinerReperes() {
@@ -735,85 +737,19 @@ function dessinerPorte() {
   ctx.restore();
 }
 
-// L'avion, dessiné en formes simples. (x, y) = centre, angle en radians
+// L'avion équipé (dessiné par plateforme/avions.js). (x, y) = centre, angle en radians
 function dessinerAvion(x, y, angle) {
   const auSol = A.alt < 30;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   if (!auSol) ctx.translate(0, Math.sin(T * 2.2) * 3); // il flotte un peu
-
-  // Halo du moteur
-  ctx.globalCompositeOperation = "lighter";
-  ctx.globalAlpha = 0.5 + 0.25 * Math.sin(T * 20);
-  ctx.drawImage(LUEUR.rose, -86, -26, 52, 52);
-  ctx.globalCompositeOperation = "source-over";
-  ctx.globalAlpha = 1;
-
-  // Roues (rentrées en vol)
-  if (auSol || A.alt < 400) {
-    const sortie = auSol ? 1 : 1 - A.alt / 400;
-    ctx.fillStyle = "#1a0c26";
-    ctx.fillRect(8, 8, 3, 8 * sortie);
-    ctx.beginPath(); ctx.arc(10, 8 + 9 * sortie, 4.5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(-34, 10 + 4 * sortie, 3.5, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // Dérive (queue)
-  ctx.fillStyle = "#b07ad6";
-  ctx.beginPath(); ctx.moveTo(-46, -4); ctx.lineTo(-60, -27); ctx.lineTo(-48, -27); ctx.lineTo(-30, -7); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#ff5fa8";
-  ctx.fillRect(-57, -27, 9, 4);
-
-  // Fuselage
-  const corps = ctx.createLinearGradient(0, -12, 0, 10);
-  corps.addColorStop(0, "#f3e8ff");
-  corps.addColorStop(0.55, "#c9a8ff");
-  corps.addColorStop(1, "#6b3f9e");
-  ctx.fillStyle = corps;
-  ctx.beginPath();
-  ctx.moveTo(-56, -2);
-  ctx.quadraticCurveTo(-48, -11, -18, -11);
-  ctx.lineTo(34, -10);
-  ctx.quadraticCurveTo(56, -7, 58, 0);
-  ctx.quadraticCurveTo(56, 8, 34, 9);
-  ctx.lineTo(-18, 9);
-  ctx.quadraticCurveTo(-48, 7, -56, -2);
-  ctx.fill();
-  // Bande magenta
-  ctx.fillStyle = "#ff5fa8";
-  ctx.fillRect(-40, 0, 86, 3);
-
-  // Cockpit lumineux
-  const vitre = ctx.createLinearGradient(0, -22, 0, -8);
-  vitre.addColorStop(0, "#ffffff");
-  vitre.addColorStop(1, "#ff9ccf");
-  ctx.fillStyle = vitre;
-  ctx.beginPath(); ctx.ellipse(14, -11, 15, 8, 0, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = "#3a1650";
-  ctx.beginPath(); ctx.arc(12, -14, 3.6, 0, Math.PI * 2); ctx.fill(); // pilote
-
-  // Aile
-  ctx.fillStyle = "#7d4bb8";
-  ctx.beginPath(); ctx.ellipse(-2, 4, 30, 5, -0.05, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#e6d4ff";
-  ctx.beginPath(); ctx.ellipse(-2, 2.5, 28, 2, -0.05, 0, Math.PI * 2); ctx.fill();
-
-  // Hélice (flou de rotation)
-  ctx.fillStyle = "#f3e8ff";
-  ctx.beginPath(); ctx.arc(59, 0, 4, 0, Math.PI * 2); ctx.fill();
-  const vitesseHelice = A.vitesse > 5 ? 40 : 6;
-  ctx.globalAlpha = 0.45;
-  ctx.fillStyle = "#ffd6ec";
-  ctx.beginPath(); ctx.ellipse(62, 0, 2.5, 22 * Math.abs(Math.sin(T * vitesseHelice)) + 3, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.globalAlpha = 1;
-
-  // Feux de navigation qui clignotent
-  ctx.globalCompositeOperation = "lighter";
-  if (Math.sin(T * 6) > 0.3) ctx.drawImage(LUEUR.rose, -64, -34, 14, 14);
-  if (Math.sin(T * 6 + 2) > 0.5) ctx.drawImage(LUEUR.blanc, -36, -2, 12, 12);
-  ctx.globalCompositeOperation = "source-over";
+  if (MON_AVION.modele === "raie") ctx.translate(0, auSol ? -6 : 0); // la raie plane au-dessus de la piste
+  const sortieRoues = auSol ? 1 : Math.max(0, 1 - A.alt / 400);
+  AvionsCiel.dessinerAvion(ctx, MON_AVION, { T, vitesse: A.vitesse, sortieRoues });
   ctx.restore();
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
 }
 
 function dessinerAltimetre() {
@@ -960,7 +896,9 @@ $("btn-son").onclick = () => { Son.muet = !Son.muet; $("btn-son").textContent = 
 $("btn-jouer").onclick = () => { Son.init(); $("ecran-titre").classList.add("cache"); $("saisie").focus(); };
 window.addEventListener("resize", redimensionner);
 
-$("pilote").textContent = `· Pilote ${Plateforme.titre()}`;
+$("pilote").textContent = `· Pilote ${Plateforme.titre()} · ${MON_AVION.nom}`;
+$("equipement").innerHTML = `Ton avion : <strong>${MON_AVION.nom}</strong> · Traînée : <strong>${MA_TRAINEE.nom}</strong>
+  <br><small>Débloque-en d'autres dans la boutique de la Salle des jeux !</small>`;
 majCredits();
 redimensionner();
 nouvellePartie();

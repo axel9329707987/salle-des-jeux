@@ -53,6 +53,30 @@ document.querySelectorAll(".onglet").forEach((bouton) => {
   };
 });
 
+// ----- Aperçus animés (avions / traînées) -----
+let APERCUS = [];
+let tempsApercu = performance.now();
+function animerApercus(maintenant) {
+  const dt = Math.min(0.05, (maintenant - tempsApercu) / 1000);
+  tempsApercu = maintenant;
+  APERCUS = APERCUS.filter((a) => a.canvas.isConnected); // on oublie les cartes retirées de la page
+  for (const a of APERCUS) if (a.canvas.offsetParent !== null) a.avancer(dt); // seulement celles visibles
+  requestAnimationFrame(animerApercus);
+}
+requestAnimationFrame(animerApercus);
+
+// ----- Rangement par jeu : [nom du jeu, [emplacements]] -----
+function groupesParJeu() {
+  const groupes = new Map();
+  for (const [emplacement, jeu] of Object.entries(JEU_DE_L_EMPLACEMENT)) {
+    if (!groupes.has(jeu)) groupes.set(jeu, []);
+    groupes.get(jeu).push(emplacement);
+  }
+  // Plein Ciel d'abord (le plus récent), "Partout" à la fin
+  const ordre = ["Plein Ciel", "La Dernière Marée", "Partout"];
+  return [...groupes.entries()].sort((a, b) => ordre.indexOf(a[0]) - ordre.indexOf(b[0]));
+}
+
 // ----- Carte d'un objet (utilisée partout) -----
 const SVG_TROMBLON = `
   <svg class="tromblon" viewBox="0 0 300 80">
@@ -73,6 +97,15 @@ function carteObjet(o) {
   if (o.emplacement === "tromblon") apercu.innerHTML = SVG_TROMBLON;
   if (o.emplacement === "lanterne") apercu.innerHTML = '<div class="lanterne allumee"></div>'.repeat(4);
   if (o.emplacement === "titre") apercu.textContent = `« ${o.nom} »`;
+  if (o.emplacement === "avion" || o.emplacement === "trainee") {
+    // Petit film animé : un avion vole avec sa traînée.
+    // Pour une traînée, on la montre derrière TON avion équipé.
+    const canvas = document.createElement("canvas");
+    apercu.appendChild(canvas);
+    const avion = o.emplacement === "avion" ? o : Plateforme.equipe("avion");
+    const trainee = o.emplacement === "trainee" ? o : CATALOGUE.find((x) => x.id === "trainee-rose");
+    APERCUS.push(AvionsCiel.creerApercu(canvas, avion, trainee));
+  }
   appliquerObjetSur(o, apercu); // couleurs de l'objet sur l'aperçu seulement
 
   carte.appendChild(apercu);
@@ -94,31 +127,43 @@ function afficherStats() {
 
 // ----- Page BOUTIQUE -----
 function afficherBoutique() {
-  const grille = $("grille-boutique");
-  grille.innerHTML = "";
-  const enVente = CATALOGUE.filter((o) => !o.defaut && RARETES[o.rarete].prix !== null);
-  for (const o of enVente) {
-    const carte = carteObjet(o);
-    const prix = RARETES[o.rarete].prix;
-    const b = document.createElement("button");
-    b.className = "action";
-    if (Plateforme.possede(o.id)) {
-      b.textContent = "Déjà possédé";
-      b.disabled = true;
-    } else {
-      b.textContent = `Acheter · 💰 ${prix}`;
-      b.disabled = Plateforme.credits() < prix;
-      b.onclick = () => {
-        const r = Plateforme.acheter(o.id);
-        toast(r.message);
-        if (r.ok) { note(784, 0.2); note(1047, 0.3, 0.1); }
-        majEntete(true);
-        afficherBoutique();
-      };
+  const zone = $("grille-boutique");
+  zone.innerHTML = "";
+  for (const [jeu, emplacements] of groupesParJeu()) {
+    zone.insertAdjacentHTML("beforeend", `<h2 class="titre-jeu">${jeu}</h2>`);
+    for (const emplacement of emplacements) {
+      const enVente = CATALOGUE.filter((o) => o.emplacement === emplacement && !o.defaut && RARETES[o.rarete].prix !== null);
+      if (!enVente.length) continue;
+      zone.insertAdjacentHTML("beforeend", `<h3 class="emplacement">${EMPLACEMENTS[emplacement]}</h3>`);
+      const grille = document.createElement("div");
+      grille.className = "grille-objets";
+      zone.appendChild(grille);
+      for (const o of enVente) ajouterCarteBoutique(grille, o);
     }
-    carte.appendChild(b);
-    grille.appendChild(carte);
   }
+}
+
+function ajouterCarteBoutique(grille, o) {
+  const carte = carteObjet(o);
+  const prix = RARETES[o.rarete].prix;
+  const b = document.createElement("button");
+  b.className = "action";
+  if (Plateforme.possede(o.id)) {
+    b.textContent = "Déjà possédé";
+    b.disabled = true;
+  } else {
+    b.textContent = `Acheter · 💰 ${prix}`;
+    b.disabled = Plateforme.credits() < prix;
+    b.onclick = () => {
+      const r = Plateforme.acheter(o.id);
+      toast(r.message);
+      if (r.ok) { note(784, 0.2); note(1047, 0.3, 0.1); }
+      majEntete(true);
+      afficherBoutique();
+    };
+  }
+  carte.appendChild(b);
+  grille.appendChild(carte);
 }
 
 // ----- Page COFFRES -----
@@ -199,27 +244,32 @@ function fermerOuverture() {
 function afficherInventaire() {
   const zone = $("inventaire");
   zone.innerHTML = "";
-  for (const [emplacement, nomEmplacement] of Object.entries(EMPLACEMENTS)) {
-    const objets = CATALOGUE.filter((o) => o.emplacement === emplacement && Plateforme.possede(o.id));
-    const total = CATALOGUE.filter((o) => o.emplacement === emplacement).length;
-    zone.insertAdjacentHTML("beforeend", `<h2 class="emplacement">${nomEmplacement} (${objets.length}/${total})</h2>`);
-    const grille = document.createElement("div");
-    grille.className = "grille-objets";
-    for (const o of objets) {
-      const carte = carteObjet(o);
-      if (Plateforme.equipe(emplacement).id === o.id) {
-        carte.insertAdjacentHTML("beforeend", `<div class="equipe">✔ Équipé</div>`);
-      } else {
-        const b = document.createElement("button");
-        b.className = "action secondaire";
-        b.textContent = "Équiper";
-        b.onclick = () => { Plateforme.equiper(o.id); note(660, 0.15); afficherTout(); };
-        carte.appendChild(b);
-      }
-      grille.appendChild(carte);
-    }
-    zone.appendChild(grille);
+  for (const [jeu, emplacements] of groupesParJeu()) {
+    zone.insertAdjacentHTML("beforeend", `<h2 class="titre-jeu">${jeu}</h2>`);
+    for (const emplacement of emplacements) afficherEmplacementInventaire(zone, emplacement);
   }
+}
+
+function afficherEmplacementInventaire(zone, emplacement) {
+  const objets = CATALOGUE.filter((o) => o.emplacement === emplacement && Plateforme.possede(o.id));
+  const total = CATALOGUE.filter((o) => o.emplacement === emplacement).length;
+  zone.insertAdjacentHTML("beforeend", `<h3 class="emplacement">${EMPLACEMENTS[emplacement]} (${objets.length}/${total})</h3>`);
+  const grille = document.createElement("div");
+  grille.className = "grille-objets";
+  for (const o of objets) {
+    const carte = carteObjet(o);
+    if (Plateforme.equipe(emplacement).id === o.id) {
+      carte.insertAdjacentHTML("beforeend", `<div class="equipe">✔ Équipé</div>`);
+    } else {
+      const b = document.createElement("button");
+      b.className = "action secondaire";
+      b.textContent = "Équiper";
+      b.onclick = () => { Plateforme.equiper(o.id); note(660, 0.15); afficherTout(); };
+      carte.appendChild(b);
+    }
+    grille.appendChild(carte);
+  }
+  zone.appendChild(grille);
 }
 
 // ----- Tout redessiner -----

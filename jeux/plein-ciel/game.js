@@ -93,6 +93,38 @@ function altitudeLointaine(n) {
   return Math.round(ALTITUDE_PETIT_VOL + (ALTITUDE_MIN_VOL - ALTITUDE_PETIT_VOL) * t);
 }
 
+// Échelle de "température" : dit au joueur, en mots simples, à quel point il est proche.
+// rangMax = dernier rang de la tranche (null = hors des 2 000 plus proches).
+const TEMPERATURES = [
+  { rangMax: 10,   emoji: "🔥", nom: "Brûlant",    cls: "t-brulant",  conseil: "tu y es presque, cherche un mot de la même famille !" },
+  { rangMax: 100,  emoji: "🌶️", nom: "Très chaud", cls: "t-tres-chaud", conseil: "c'est vraiment le bon thème." },
+  { rangMax: 300,  emoji: "☀️", nom: "Chaud",      cls: "t-chaud",    conseil: "bon thème, cherche plus précis." },
+  { rangMax: 1000, emoji: "🌤️", nom: "Tiède",      cls: "t-tiede",    conseil: "il y a un lien, mais encore large." },
+  { rangMax: 2000, emoji: "🌥️", nom: "Frais",      cls: "t-frais",    conseil: "un petit lien de sens." },
+];
+const TEMP_FROID   = { emoji: "❄️", nom: "Froid",   cls: "t-froid",   conseil: "un rapport très vague." };
+const TEMP_GLACIAL = { emoji: "🧊", nom: "Glacial", cls: "t-glacial", conseil: "aucun rapport, change de thème." };
+const TEMP_TROUVE  = { emoji: "🎯", nom: "Trouvé !", cls: "t-trouve", conseil: "" };
+
+function temperature(e) {
+  if (e.rang === 0) return TEMP_TROUVE;
+  if (e.rang) return TEMPERATURES.find((t) => e.rang <= t.rangMax);
+  return e.altitude > 0 ? TEMP_FROID : TEMP_GLACIAL;
+}
+
+// "12e mot le plus proche" / "hors du top 2 000"
+function texteRang(rang) {
+  if (rang === 0) return "le mot secret";
+  if (!rang) return `hors du top ${fmt(NB_VOISINS)}`;
+  return `${fmt(rang)}${rang === 1 ? "er" : "e"} mot le plus proche`;
+}
+
+function meilleurEssai() {
+  let m = null;
+  for (const e of S.essais) if (!m || e.altitude > m.altitude) m = e;
+  return m;
+}
+
 // Rang 1 → 18 500 m, rang 2 000 → 600 m (échelle logarithmique)
 function altitudePourRang(rang) {
   if (rang === null) return 0;
@@ -139,9 +171,9 @@ function gainActuel() {
 function proposer(texte, estIndice = false) {
   if (S.fini || !texte.trim()) return;
   const n = chercherMot(texte);
-  if (n === -1) { erreurSaisie(); radio(`« ${texte.trim()} » ? Ce mot n'est pas dans mon dictionnaire.`); return; }
+  if (n === -1) { erreurSaisie(); radio(`Je ne connais pas « ${texte.trim()} » : vérifie l'orthographe ou essaie un autre mot.`, "t-erreur"); return; }
   const mot = MOTS[n];
-  if (S.essais.some((e) => e.mot === mot)) { erreurSaisie(); radio(`Tu as déjà essayé « ${mot} ».`); return; }
+  if (S.essais.some((e) => e.mot === mot)) { erreurSaisie(); radio(`Tu as déjà essayé « ${mot} » : regarde le carnet de vol.`, "t-erreur"); return; }
   $("saisie").value = "";
 
   if (n === S.secret) {
@@ -158,31 +190,33 @@ function proposer(texte, estIndice = false) {
   S.altitude = altitude;
   S.record = Math.max(S.record, altitude);
 
+  // Message radio : 1) la température du mot, 2) son rang, 3) la comparaison avec TON MEILLEUR mot
+  const t = temperature({ rang, altitude });
   const delta = altitude - avant;
-  let msg;
-  if (altitude === 0) {
-    msg = avant === 0 ? `« ${mot} » est bien trop loin… l'avion reste sur la piste.`
-                      : `« ${mot} » est bien trop loin : retour à la piste !`;
-    Son.descente();
-  } else if (avant === 0) {
-    msg = rang === null
-      ? `Petit saut ! « ${mot} » a un vague rapport : ${fmt(altitude)} m.`
-      : `Décollage ! « ${mot} » t'emmène à ${fmt(altitude)} m.`;
-    Son.decollage();
-  } else if (delta > 0) {
-    msg = `Ça monte ! « ${mot} » : +${fmt(delta)} m.`;
-    Son.montee();
-  } else if (delta < 0) {
-    msg = `Ça redescend… « ${mot} » est moins proche (−${fmt(-delta)} m).`;
-    Son.descente();
-  } else {
-    msg = `« ${mot} » : même altitude.`;
+  let msg = `« ${mot} » : ${t.emoji} ${t.nom}`;
+  if (rang !== null) msg += ` (${texteRang(rang)})`;
+  msg += ` — ${t.conseil}`;
+
+  let suite;
+  if (altitude > ancienRecord && S.essais.length > 1) {
+    suite = "🏆 Ton meilleur mot jusqu'ici !";
+    Son.record();
+  } else if (altitude > 0 && altitude === S.record && S.essais.length === 1) {
+    suite = "Décollage !";
+  } else if (S.record > 0 && altitude < S.record) {
+    const meilleur = meilleurEssai();
+    suite = `Moins bien que « ${meilleur.mot} » (${temperature(meilleur).emoji}).`;
   }
-  if (altitude > 0 && altitude > ancienRecord && S.essais.length > 1) { msg += " 🏆 Nouveau record !"; Son.record(); }
-  if (rang !== null && rang <= 10) msg += " 🔥 Tu y es presque !";
+  if (suite) msg += " " + suite;
+
+  if (altitude === 0) Son.descente();
+  else if (avant === 0) Son.decollage();
+  else if (delta > 0) Son.montee();
+  else if (delta < 0) Son.descente();
+
   if (estIndice) msg = "💡 Indice : " + msg;
 
-  radio(msg);
+  radio(msg, t.cls);
   Monde.allerA(altitude);
   Monde.ajouterRepere(mot, altitude, estIndice);
   majInterface();
@@ -825,9 +859,10 @@ function boucle(maintenant) {
 
 // ===================== 6. INTERFACE =====================
 
-function radio(message) {
+function radio(message, cls = "") {
   const r = $("radio");
   r.textContent = "📻 " + message;
+  r.className = cls;
   r.classList.remove("nouveau"); void r.offsetWidth; r.classList.add("nouveau");
 }
 
@@ -842,6 +877,17 @@ function majInterface() {
   const nb = S.essais.length;
   $("essais").textContent = `${nb} essai${nb > 1 ? "s" : ""}`;
   $("gain").textContent = S.fini ? "" : `Gain si tu trouves : 💰 ${gainActuel()}`;
+  const m = meilleurEssai();
+  const bloc = $("meilleur");
+  if (m && m.altitude > 0) {
+    const t = temperature(m);
+    bloc.className = t.cls;
+    bloc.innerHTML = `Meilleur mot : <strong></strong> · ${t.emoji} ${t.nom} <small>(${texteRang(m.rang)})</small>`;
+    bloc.querySelector("strong").textContent = m.mot;
+  } else {
+    bloc.className = "";
+    bloc.textContent = m ? "Toujours au sol : essaie un thème complètement différent." : "Commence par des mots variés (animal, objet, émotion, lieu…) pour trouver le thème.";
+  }
   const restants = RANGS_INDICES.length - S.indices;
   $("btn-indice").textContent = `💡 Indice (−${COUT_INDICE}) · ${restants}`;
   $("btn-indice").disabled = S.fini || restants === 0;
@@ -858,15 +904,26 @@ function majCarnet() {
   for (const e of [dernier, ...tries]) {
     const ligne = document.createElement("div");
     ligne.className = "ligne" + (e.enTete ? " derniere" : "") + (e.altitude === 0 ? " au-sol" : "");
-    const detail = e.rang === 0 ? "🎯 trouvé" : e.altitude === 0 ? "au sol" : `${fmt(e.altitude)} m`;
+    const t = temperature(e);
+    ligne.classList.add(t.cls);
+    const rang = e.rang === 0 ? "🎯" : e.rang ? `top ${fmt(e.rang)}` : "—";
+    const alt = e.altitude === 0 ? "au sol" : `${fmt(e.altitude)} m`;
     ligne.innerHTML = `
       <span class="num">${e.indice ? "💡" : "#" + e.num}</span>
       <span class="mot"></span>
+      <span class="temp">${t.emoji} ${t.nom}</span>
       <div class="barre"><div style="width:${(e.altitude / ALTITUDE_MAX) * 100}%"></div></div>
-      <span class="alt">${detail}</span>`;
-    ligne.querySelector(".mot").textContent = e.mot + (e.rang && e.rang <= 10 ? " 🔥" : "");
-    if (e.rang) ligne.title = `${e.rang}e mot le plus proche`;
+      <span class="rang">${rang}</span>
+      <span class="alt">${alt}</span>`;
+    ligne.querySelector(".mot").textContent = e.mot;
+    ligne.title = `${e.mot} : ${texteRang(e.rang)}`;
     liste.appendChild(ligne);
+    if (e.enTete) {
+      const sep = document.createElement("div");
+      sep.className = "separateur";
+      sep.textContent = "Classement : du plus chaud au plus froid";
+      liste.appendChild(sep);
+    }
   }
 }
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Plein Ciel</title>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <main id="jeu">
@@ -41,11 +41,22 @@
         <button id="btn-indice" class="btn secondaire">💡 Indice</button>
         <button id="btn-abandon" class="btn discret">Abandonner</button>
       </div>
+      <div id="meilleur"></div>
     </section>
 
     <!-- ===== Carnet de vol ===== -->
     <section id="carnet">
       <h2>Carnet de vol <small id="pilote"></small></h2>
+      <div class="legende">
+        <span class="t-glacial">🧊 Glacial</span>
+        <span class="t-froid">❄️ Froid</span>
+        <span class="t-frais">🌥️ Frais <small>top 2000</small></span>
+        <span class="t-tiede">🌤️ Tiède <small>top 1000</small></span>
+        <span class="t-chaud">☀️ Chaud <small>top 300</small></span>
+        <span class="t-tres-chaud">🌶️ Très chaud <small>top 100</small></span>
+        <span class="t-brulant">🔥 Brûlant <small>top 10</small></span>
+      </div>
+      <p class="aide-carnet">Tes mots sont classés du plus proche au plus loin. « top 34 » = c'est le 34<sup>e</sup> mot le plus proche du mot secret.</p>
       <div id="liste"></div>
     </section>
 
@@ -60,10 +71,18 @@
       <h1>Plein Ciel</h1>
       <p>Un mot secret t'attend tout là-haut, derrière la <strong>Porte de lumière</strong>, à 20 000 m.
         Plus ton mot est <strong>proche par le sens</strong>, plus ton avion monte.</p>
+      <div class="exemple">
+        <div class="exemple-titre">Exemple : si le mot secret est <strong>chien</strong>…</div>
+        <div class="t-brulant">🔥 <strong>chiot</strong>, <strong>chat</strong> → Brûlant (top 10)</div>
+        <div class="t-tres-chaud">🌶️ <strong>loup</strong>, <strong>vétérinaire</strong> → Très chaud</div>
+        <div class="t-chaud">☀️ <strong>patte</strong>, <strong>maître</strong> → Chaud</div>
+        <div class="t-tiede">🌤️ <strong>jardin</strong>, <strong>queue</strong> → Tiède</div>
+        <div class="t-glacial">🧊 <strong>politique</strong>, <strong>musique</strong> → Glacial (l'avion reste au sol)</div>
+      </div>
       <ul class="regles">
-        <li>Un mot bien trop éloigné : l'avion reste sur la piste.</li>
-        <li>Moins proche que le précédent : l'avion redescend.</li>
-        <li>Traverse le Crépuscule, la Mer de nuages, les Aurores… jusqu'au Seuil.</li>
+        <li>Ce n'est <strong>pas l'orthographe</strong> qui compte, c'est le <strong>sens</strong> : cherche le thème, puis affine.</li>
+        <li>Chaque mot reçoit une <strong>température</strong> et un <strong>rang</strong> (« top 34 » = 34<sup>e</sup> mot le plus proche).</li>
+        <li>Ton <strong>meilleur mot</strong> est toujours affiché : pars de lui pour trouver mieux.</li>
         <li>Moins d'essais = plus de crédits.</li>
       </ul>
       <p id="equipement" class="equipement"></p>
@@ -86,9 +105,9 @@
     </div>
   </div>
 
-  <script src="../../plateforme/plateforme.js?v=7"></script>
-  <script src="../../plateforme/avions.js?v=7"></script>
-  <script src="donnees.js?v=7"></script>
-  <script src="game.js?v=7"></script>
+  <script src="../../plateforme/plateforme.js?v=9"></script>
+  <script src="../../plateforme/avions.js?v=9"></script>
+  <script src="donnees.js?v=9"></script>
+  <script src="game.js?v=9"></script>
 </body>
 </html>

@@ -57,6 +57,8 @@ const PK = {
 
 // ----- Choix de la table -----
 function ouvrirPoker() {
+  if (!PK.t3d) PK.t3d = new Table3D($("#pk-3d"), "poker");
+  PK.t3d.demarrer();
   if (PK.table) { $("#pk-choix").classList.add("cache"); $("#pk-table").classList.remove("cache"); majPK(); return; }
   $("#pk-table").classList.add("cache");
   const zone = $("#pk-choix");
@@ -171,6 +173,7 @@ async function jouerUneMain() {
   PK.relanceMin = gb;
   for (const p of PK.joueurs) Object.assign(p, { cartes: [], mise: 0, totale: 0, couche: false, toutDedans: false, aAgi: false, action: "", mainNom: "", gagnant: false, montre: false, lynx: -1 });
   PK.donneur = suivant(PK.donneur);
+  PK.versGagnant = undefined;
   info("");
 
   // Blindes
@@ -342,6 +345,10 @@ function actionDuJoueur(p) {
 
 // ----- Abattage : qui gagne quoi -----
 async function abattage() {
+  // Les dernières mises rejoignent le pot (animation), puis on désigne le gagnant
+  for (const p of PK.joueurs) p.mise = 0;
+  majPK();
+  await attendre(500);
   const enJeu = PK.joueurs.filter((p) => !p.couche);
   const moi = PK.joueurs[0];
 
@@ -349,6 +356,7 @@ async function abattage() {
     const g = enJeu[0];
     g.tapis += PK.pot;
     g.gagnant = true;
+    PK.versGagnant = PK.joueurs.indexOf(g);
     info(`${g.nom} ramasse ${dollars(PK.pot)}`);
     if (g === moi) {
       debloquer("pk-pot");
@@ -391,6 +399,7 @@ async function abattage() {
     if (montant <= 0) continue;
     g.tapis += montant;
     g.gagnant = true;
+    if (PK.versGagnant === undefined) PK.versGagnant = PK.joueurs.indexOf(g);
     textes.push(`${g.nom} gagne ${dollars(montant)} (${g.mainNom})`);
     if (g === moi) {
       debloquer("pk-pot");
@@ -425,7 +434,7 @@ function direPK(p, type, chance = 1) {
 
 function majPK() {
   if (!PK.table) return;
-  $("#pk-board").innerHTML = PK.board.map((c) => carteHTML(c)).join("");
+  majPK3D();
   $("#pk-pot").textContent = `Pot : ${dollars(PK.pot)}`;
   const finie = !PK.enCours;
   PK.joueurs.forEach((p, i) => {
@@ -433,16 +442,12 @@ function majPK() {
     // On garde le portrait (et sa bulle) s'il existe déjà
     if (!siege.querySelector(".pk-joueur")) {
       siege.innerHTML = `<div class="pk-joueur">${p.id !== "toi" ? `<div class="perso"></div>` : ""}
-        <div class="cartes petites"></div><div class="pk-plaque"><div class="nom"></div><div class="tapis-joueur"></div></div>
+        <div class="pk-plaque"><div class="nom"></div><div class="tapis-joueur"></div></div>
         <div class="pk-main-nom"></div><div class="pk-mise-pose"></div></div>`;
       if (p.id !== "toi") dessinerPerso(siege.querySelector(".perso"), p.id);
     }
     const bloc = siege.querySelector(".pk-joueur");
     bloc.className = "pk-joueur" + (PK.tour === i && PK.enCours ? " actif" : "") + (p.couche ? " couche" : "") + (p.gagnant && finie ? " gagnant" : "");
-    const visible = (k) => p.id === "toi" || p.montre || p.lynx === k;
-    const cartesEl = bloc.querySelector(".cartes");
-    cartesEl.classList.toggle("petites", p.id !== "toi");
-    cartesEl.innerHTML = (p.cartes || []).map((c, k) => carteHTML(c, !visible(k))).join("");
     bloc.querySelector(".nom").innerHTML = `${p.nom}${i === PK.donneur ? '<span class="bouton-donneur">D</span>' : ""}`;
     bloc.querySelector(".tapis-joueur").textContent = dollars(p.tapis);
     bloc.querySelector(".pk-main-nom").textContent = p.mainNom || "";
@@ -451,4 +456,39 @@ function majPK() {
   if (PK.tour !== 0 || finie) {
     if (PK.enCours) $("#pk-actions").innerHTML = `<span style="color:var(--gris)">${PK.joueurs[PK.tour] ? PK.joueurs[PK.tour].nom + " réfléchit…" : ""}</span>`;
   }
+}
+
+// ----- La table en 3D (voir table3d.js) -----
+// Places autour de la table ovale : 0 = toi (en bas), 1 = gauche, 2 = en haut, 3 = droite.
+// carte(k) = position de ta k-ième carte, mise = où tu poses tes jetons, bouton = bouton du donneur
+const SIEGES_3D = [
+  { carte: (k) => ({ x: -0.5 + k * 1.0, z: 2.4, rot: 0 }), mise: { x: 0, z: 1.45 }, bouton: { x: 1.55, z: 2.3 } },
+  { carte: (k) => ({ x: -3.65, z: -0.5 + k * 1.0, rot: Math.PI / 2 }), mise: { x: -2.7, z: 1.05 }, bouton: { x: -3.9, z: 1.45 } },
+  { carte: (k) => ({ x: -0.5 + k * 1.0, z: -2.4, rot: Math.PI }), mise: { x: 0, z: -1.45 }, bouton: { x: -1.55, z: -2.3 } },
+  { carte: (k) => ({ x: 3.65, z: -0.5 + k * 1.0, rot: -Math.PI / 2 }), mise: { x: 2.7, z: 1.05 }, bouton: { x: 3.9, z: -1.45 } },
+];
+const POT_3D = { x: -1.6, z: 0.85 };
+const boardPos = (i) => ({ x: -2.0 + i * 1.0, z: -0.2 });
+
+function majPK3D() {
+  const t = PK.t3d;
+  if (!t) return;
+  const toutes = [];
+  PK.board.forEach((c, i) => { t.placerCarte(c, { ...boardPos(i), face: true }); toutes.push(c); });
+  PK.joueurs.forEach((p, i) => {
+    if (p.couche || !p.cartes) return; // cartes couchées : ramassées
+    p.cartes.forEach((c, k) => {
+      const visible = p.id === "toi" || p.montre || p.lynx === k;
+      t.placerCarte(c, { ...SIEGES_3D[i].carte(k), face: visible, y: 0.012 + k * 0.004 });
+      toutes.push(c);
+    });
+  });
+  t.garderCartes(toutes);
+  // Mises de chacun devant soi ; quand le tour se termine, elles glissent vers le pot
+  PK.joueurs.forEach((p, i) => t.pile("mise" + i, p.mise || 0, SIEGES_3D[i].mise, POT_3D));
+  // Le pot : ce qui a déjà été ramassé. À la fin, il glisse vers le gagnant.
+  const ramasse = PK.pot - PK.joueurs.reduce((s, p) => s + (p.mise || 0), 0);
+  const versGagnant = PK.versGagnant !== undefined ? SIEGES_3D[PK.versGagnant].mise : null;
+  t.pile("pot", Math.max(0, ramasse), POT_3D, versGagnant);
+  t.placerBouton(SIEGES_3D[PK.donneur].bouton);
 }

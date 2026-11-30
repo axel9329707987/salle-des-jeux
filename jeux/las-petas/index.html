@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lost Vegas</title>
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
   <!-- ===== Barre du haut (toujours visible) ===== -->
@@ -40,17 +40,15 @@
     <!-- ===== BLACKJACK ===== -->
     <section class="ecran table-jeu" id="ecran-blackjack">
       <button class="retour" data-aller="casino">← Retour au hall</button>
-      <div class="tapis">
-        <div class="croupier-zone">
-          <div class="perso" id="bj-gerard"></div>
-          <div class="main-zone">
-            <div class="main-titre">Gérard <span id="bj-total-croupier"></span></div>
-            <div class="cartes" id="bj-cartes-croupier"></div>
-          </div>
-        </div>
-        <div class="tapis-texte">LE BLACKJACK PAIE 3 CONTRE 2 · LE CROUPIER RESTE À 17 · LES TRICHEURS FINISSENT DANS LE DÉSERT</div>
+      <!-- La table en 3D (js/table3d.js) avec Gérard et les étiquettes par-dessus -->
+      <div class="scene-cartes">
+        <canvas id="bj-3d"></canvas>
+        <div class="perso" id="bj-gerard"></div>
+        <div class="etiquette-croupier">Gérard <span id="bj-total-croupier"></span></div>
         <div id="bj-mains-joueur"></div>
-        <div id="bj-message" class="message-table"></div>
+        <div id="bj-message" class="message-table annonce-table"></div>
+      </div>
+      <div class="commandes-table">
         <div id="bj-actions" class="actions"></div>
         <div id="bj-mise" class="zone-mise"></div>
       </div>
@@ -89,16 +87,15 @@
       <button class="retour" id="pk-quitter">← Quitter la table (récupérer tes jetons)</button>
       <div id="pk-choix"></div>
       <div id="pk-table" class="cache">
-        <div class="pk-ovale">
-          <div class="pk-centre">
-            <div class="cartes" id="pk-board"></div>
-            <div id="pk-pot">Pot : 0 $</div>
-            <div id="pk-info" class="message-table"></div>
-          </div>
+        <!-- La table ovale en 3D (js/table3d.js), les joueurs et les infos par-dessus -->
+        <div class="scene-cartes pk-scene">
+          <canvas id="pk-3d"></canvas>
           <div class="pk-siege" id="pk-siege-0"></div>
           <div class="pk-siege" id="pk-siege-1"></div>
           <div class="pk-siege" id="pk-siege-2"></div>
           <div class="pk-siege" id="pk-siege-3"></div>
+          <div class="pk-centre-info"><div id="pk-pot">Pot : 0 $</div></div>
+          <div id="pk-info" class="message-table annonce-table"></div>
         </div>
         <div id="pk-actions" class="actions"></div>
       </div>
@@ -145,20 +142,21 @@
   <div id="toasts"></div>
   <div id="fenetre" class="cache"><div id="fenetre-contenu"></div></div>
 
-  <script src="../../plateforme/plateforme.js?v=15"></script>
-  <script src="js/outils.js?v=15"></script>
-  <script src="js/sons.js?v=15"></script>
-  <script src="js/etat.js?v=15"></script>
-  <script src="js/cartes.js?v=15"></script>
-  <script src="js/personnages.js?v=15"></script>
-  <script src="js/mise.js?v=15"></script>
-  <script src="js/blackjack.js?v=15"></script>
+  <script src="../../plateforme/plateforme.js?v=19"></script>
+  <script src="js/outils.js?v=19"></script>
+  <script src="js/sons.js?v=19"></script>
+  <script src="js/etat.js?v=19"></script>
+  <script src="js/cartes.js?v=19"></script>
+  <script src="js/personnages.js?v=19"></script>
+  <script src="js/mise.js?v=19"></script>
   <script src="../../plateforme/lib/three.min.js?v=149"></script>
-  <script src="js/roulette.js?v=15"></script>
-  <script src="js/roulette3d.js?v=15"></script>
-  <script src="js/poker.js?v=15"></script>
-  <script src="js/boutiques.js?v=15"></script>
-  <script src="js/bar.js?v=15"></script>
-  <script src="js/ville.js?v=15"></script>
+  <script src="js/table3d.js?v=19"></script>
+  <script src="js/blackjack.js?v=19"></script>
+  <script src="js/roulette.js?v=19"></script>
+  <script src="js/roulette3d.js?v=19"></script>
+  <script src="js/poker.js?v=19"></script>
+  <script src="js/boutiques.js?v=19"></script>
+  <script src="js/bar.js?v=19"></script>
+  <script src="js/ville.js?v=19"></script>
 </body>
 </html>

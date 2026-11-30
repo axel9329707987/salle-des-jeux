@@ -462,3 +462,56 @@ button { font-family: inherit; }
   .hud-droite { gap: 8px; }
   .logo-petas { font-size: 1.3rem; }
 }
+
+/* ===================== TABLES 3D (blackjack + poker) ===================== */
+.scene-cartes {
+  position: relative; height: 520px; border-radius: 24px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 20%, #2a1a14, #0a0608 75%);
+  border: 2px solid #3a2410; box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 0 80px rgba(0,0,0,0.6);
+}
+.scene-cartes canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene-cartes .perso { z-index: 4; }
+.annonce-table {
+  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 5; margin: 0; white-space: nowrap;
+  font-size: 1.9rem; padding: 6px 22px; border-radius: 30px; background: rgba(8, 6, 8, 0.6); backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+.annonce-table:empty { display: none; }
+.commandes-table {
+  margin-top: 14px; padding: 14px 18px; border-radius: 20px;
+  background: linear-gradient(#11683f, #0b4d2e); border: 10px solid var(--bois);
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* Blackjack */
+#ecran-blackjack #bj-gerard { position: absolute; left: 18px; top: 14px; }
+.etiquette-croupier {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 4;
+  font-family: Impact, sans-serif; letter-spacing: 1px; font-size: 1.2rem; color: var(--jaune);
+  background: rgba(8, 6, 8, 0.6); padding: 4px 16px; border-radius: 20px; backdrop-filter: blur(3px);
+}
+#ecran-blackjack #bj-mains-joueur {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 4; min-height: 0;
+  display: flex; gap: 18px; justify-content: center;
+}
+#ecran-blackjack .main-joueur { background: rgba(8, 6, 8, 0.62); backdrop-filter: blur(3px); padding: 6px 14px; border-radius: 14px; border: 2px solid transparent; min-width: 190px; }
+#ecran-blackjack .main-joueur.active { border-color: var(--jaune); box-shadow: 0 0 16px rgba(255,225,77,0.5); }
+#ecran-blackjack .main-joueur .info { margin-bottom: 0; }
+#ecran-blackjack .main-joueur .resultat:empty { display: none; }
+
+/* Poker : les joueurs autour de la table */
+.pk-scene { height: 600px; }
+.pk-scene .pk-siege { position: absolute; z-index: 4; width: auto; transform: none; }
+.pk-scene #pk-siege-0 { left: 50%; bottom: 10px; top: auto; transform: translateX(-50%); }
+.pk-scene #pk-siege-1 { left: 10px; top: 50%; transform: translateY(-50%); }
+.pk-scene #pk-siege-2 { left: 50%; top: 8px; transform: translateX(-50%); width: auto; }
+.pk-scene #pk-siege-3 { right: 10px; left: auto; top: 50%; transform: translateY(-50%); }
+.pk-scene #pk-siege-2 .pk-joueur { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.pk-scene .pk-joueur { gap: 3px; }
+.pk-scene .pk-plaque { background: rgba(8, 6, 8, 0.72); backdrop-filter: blur(3px); }
+.pk-scene .pk-joueur .perso, .pk-scene .pk-joueur .perso svg { width: 76px; height: 76px; }
+.pk-scene .pk-main-nom:empty, .pk-scene .pk-mise-pose:empty { display: none; }
+.pk-centre-info { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); z-index: 4; pointer-events: none; }
+.pk-scene #pk-pot { background: rgba(8, 6, 8, 0.55); padding: 2px 14px; border-radius: 16px; font-size: 1.15rem; margin: 0; }
+.pk-scene #pk-info { top: auto; bottom: 120px; font-size: 1.1rem; white-space: normal; max-width: 80%; text-align: center; }
+#pk-actions { margin-top: 12px; }

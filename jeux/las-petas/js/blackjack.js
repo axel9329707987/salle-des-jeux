@@ -34,6 +34,8 @@ function tirerCarteBJ() {
 
 function ouvrirBlackjack() {
   dessinerPerso($("#bj-gerard"), "gerard");
+  if (!BJ.t3d) BJ.t3d = new Table3D($("#bj-3d"), "blackjack");
+  BJ.t3d.demarrer();
   if (!BJ.mise) BJ.mise = creerMise($("#bj-mise"), { surChangement: majBJ });
   if (BJ.phase === "fin") BJ.phase = "mise";
   if (BJ.phase === "mise") { BJ.mise.bloquer(false); BJ.mise.redessiner(); }
@@ -191,6 +193,7 @@ async function finDeMainBJ() {
     }
     if ((resultat === "gagne" || resultat === "bj") && main.cartes.length >= 5) debloquer("bj-5cartes");
     main.resultat = { bj: "BLACKJACK !", gagne: "GAGNÉ", egal: "ÉGALITÉ", perd: v > 21 ? "SAUTÉ" : "PERDU" }[resultat];
+    payerBJ3D(main, BJ.mains.indexOf(main), resultat, gain);
   }
 
   if (bilan > 0) {
@@ -207,6 +210,8 @@ async function finDeMainBJ() {
   }
 
   BJ.phase = "fin";
+  BJ.tFin = performance.now();
+  setTimeout(() => { if (BJ.phase === "fin") majBJ(); }, 2000);
   BJ.mise.cash = Math.min(BJ.derniereMise, Etat.argent());
   BJ.mise.bien = null;
   BJ.mise.bloquer(false);
@@ -223,16 +228,15 @@ function message(texte, classe = "") {
 function majBJ() {
   // Cartes de Gérard
   const cache = !BJ.cacheRetournee;
-  $("#bj-cartes-croupier").innerHTML = BJ.croupier.map((c, i) => carteHTML(c, i === 1 && cache)).join("");
   $("#bj-total-croupier").textContent = BJ.croupier.length
     ? `· ${cache ? valeurBJ([BJ.croupier[0]]) + " + ?" : valeurBJ(BJ.croupier)}` : "";
+  majBJ3D(cache);
 
-  // Mains du joueur
+  // Étiquettes des mains du joueur (les cartes elles-mêmes sont en 3D)
   $("#bj-mains-joueur").innerHTML = BJ.mains.map((m, i) => `
     <div class="main-joueur ${BJ.phase === "jeu" && i === BJ.active ? "active" : ""}">
       <div class="info"><span>${BJ.mains.length > 1 ? `Main ${i + 1} · ` : "Toi · "}${valeurBJ(m.cartes)}</span>
         <span>${dollars(m.mise)}${m.bien ? ` + ${BIENS[m.bien].emoji}` : ""}</span></div>
-      <div class="cartes">${m.cartes.map((c) => carteHTML(c)).join("")}</div>
       <div class="resultat">${m.resultat || ""}</div>
     </div>`).join("");
 
@@ -280,4 +284,51 @@ function ajouterBoutonPitie(zone, apres) {
     apres();
   };
   zone.appendChild(b);
+}
+
+// ----- La table en 3D (voir table3d.js) -----
+// Positions sur la table (en unités 3D) : Gérard en haut (z négatif), toi en bas (z positif)
+const BJ_POS = {
+  croupier: (i) => ({ x: -1.0 + i * 0.98, z: -1.25 }),
+  centreMain: (h, nb) => (nb === 1 ? 0 : h === 0 ? -2.2 : 2.2),
+  carte: (xMain, i) => ({ x: xMain - 0.3 + i * 0.34, z: 0.95 - i * 0.2, y: 0.012 + i * 0.004 }),
+  mise: (xMain) => ({ x: xMain, z: 1.95 }),
+  chezGerard: { x: 0, z: -2.1 },
+  chezToi: (xMain) => ({ x: xMain, z: 4.2 }),
+};
+
+function majBJ3D(cache) {
+  const t = BJ.t3d;
+  if (!t) return;
+  const toutes = [];
+  BJ.croupier.forEach((c, i) => {
+    t.placerCarte(c, { ...BJ_POS.croupier(i), face: !(i === 1 && cache) });
+    toutes.push(c);
+  });
+  BJ.mains.forEach((m, h) => {
+    const xm = BJ_POS.centreMain(h, BJ.mains.length);
+    m.cartes.forEach((c, i) => { t.placerCarte(c, { ...BJ_POS.carte(xm, i), face: true }); toutes.push(c); });
+  });
+  t.garderCartes(toutes);
+  // Jetons : pendant la mise, la pile suit ta mise ; pendant la main, une pile par main
+  if (BJ.phase === "mise" || BJ.phase === "fin") {
+    // après une main, on attend que les jetons aient fini de glisser avant de montrer la mise suivante
+    const jetonsPartis = BJ.phase === "mise" || performance.now() - (BJ.tFin || 0) > 1900;
+    t.pile("mise", jetonsPartis && BJ.mise ? BJ.mise.cash : 0, BJ_POS.mise(0));
+  } else {
+    t.pile("mise", 0);
+    BJ.mains.forEach((m, h) => t.pile("main" + h, m.mise, BJ_POS.mise(BJ_POS.centreMain(h, BJ.mains.length))));
+  }
+}
+
+// Fin de main : les jetons partent chez Gérard (perdu) ou reviennent vers toi avec le gain
+function payerBJ3D(main, h, resultat, gain) {
+  const t = BJ.t3d;
+  if (!t) return;
+  const xm = BJ_POS.centreMain(h, BJ.mains.length);
+  if (resultat === "perd") { t.envoyerPile("main" + h, BJ_POS.chezGerard, 500); return; }
+  const benef = gain - main.mise;
+  if (benef > 0) t.pile("gain" + h, Math.round(benef), { x: xm + 0.65, z: 1.95 });
+  t.envoyerPile("main" + h, BJ_POS.chezToi(xm), 1300);
+  t.envoyerPile("gain" + h, BJ_POS.chezToi(xm + 0.4), 1300);
 }

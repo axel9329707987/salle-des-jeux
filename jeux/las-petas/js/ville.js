@@ -22,7 +22,10 @@ function allerA(nom) {
   $$(".ecran").forEach((e) => e.classList.remove("actif"));
   $(`#ecran-${nom}`).classList.add("actif");
   ecranActuel = nom;
-  if (nom !== "roulette") Roue3D.arreter(); // la 3D ne tourne que quand on la regarde
+  // la 3D ne tourne que quand on la regarde
+  if (nom !== "roulette") Roue3D.arreter();
+  if (nom !== "blackjack" && BJ.t3d) BJ.t3d.arreter();
+  if (nom !== "poker" && PK.t3d) PK.t3d.arreter();
   ECRANS[nom]();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }

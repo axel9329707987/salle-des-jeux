@@ -53,6 +53,7 @@ a.carte-jeu:hover { transform: translateY(-4px); border-color: #c9a24a; }
 }
 .vignette.maree { background: linear-gradient(#0b3a4a, #02080d); }
 .vignette.ciel { background: linear-gradient(#0b1a3a, #3d7fd1 60%, #b9e2ff); }
+.vignette.boum { background: radial-gradient(circle at 50% 60%, #ffd23f88, transparent 55%), linear-gradient(#5ab4ff, #1c7fd6 60%, #e9d39a); }
 .vignette.petas { background: radial-gradient(ellipse at 50% 120%, #ff2e4d55, transparent 60%), linear-gradient(#1b0b2e, #08080d); }
 .btn, button.action {
   display: inline-block; margin-top: 8px; padding: 8px 18px; border-radius: 8px; cursor: pointer;

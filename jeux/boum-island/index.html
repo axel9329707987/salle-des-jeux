@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Boum Island</title>
+  <link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+  <!-- La 3D (tout l'écran) -->
+  <canvas id="jeu3d"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud">
+    <div id="haut-gauche">
+      <a href="../../index.html" class="lien-salle">← Salle des jeux</a>
+      <button id="btn-son" title="Son">🔊</button>
+    </div>
+    <div id="compteurs">
+      <div class="compteur"><span id="vivants">20</span><small>en vie</small></div>
+      <div class="compteur rouge"><span id="kills">0</span><small>kills</small></div>
+    </div>
+    <div id="zone-info"></div>
+    <canvas id="minimap" width="190" height="190"></canvas>
+    <div id="killfeed"></div>
+
+    <div id="bas">
+      <div id="barres">
+        <div class="barre-hud" id="bouclier"><div class="rempli"></div><span class="txt">0</span></div>
+        <div class="barre-hud" id="vie"><div class="rempli"></div><span class="txt">100</span></div>
+      </div>
+      <div id="sac"></div>
+      <div id="conso"></div>
+    </div>
+    <div id="action"><div class="txt"></div><div class="barre-action"><div class="rempli"></div></div></div>
+    <div id="invite"></div>
+    <div id="etiquettes"></div>
+    <div id="effets-hud"></div>
+  </div>
+  <div id="flash"></div>
+  <div id="hors-zone"></div>
+  <div id="bandeau"></div>
+
+  <!-- ===== Contrôles tactiles (téléphone) ===== -->
+  <div id="tactile">
+    <div class="joy" id="joy-gauche"><div class="bouton-joy"></div></div>
+    <div class="joy" id="joy-droite"><div class="bouton-joy"></div></div>
+    <button class="t-btn" id="t-sauter">SAUTER</button>
+    <button class="t-btn petit" id="t-ramasser">✋</button>
+    <button class="t-btn petit" id="t-recharger">⟳</button>
+    <button class="t-btn petit" id="t-grenade">💣</button>
+    <button class="t-btn petit" id="t-soin">✚</button>
+  </div>
+
+  <!-- ===== Écran titre ===== -->
+  <div class="ecran" id="ecran-titre">
+    <div class="carte">
+      <h1>BOUM<br>ISLAND</h1>
+      <p class="sous-titre">20 joueurs. 1 île. 1 poêle à frire.</p>
+      <ul>
+        <li>✈️ Saute de l'avion où tu veux et pose-toi en parachute.</li>
+        <li>🔫 Ramasse des armes : plus elles sont <span style="color:#3d9bff">rares</span>, <span style="color:#b45cff">plus</span> <span style="color:#ffb21f">elles tapent</span>.</li>
+        <li>🌀 Reste dans la zone : elle rétrécit et elle brûle.</li>
+        <li>🏆 Sois le dernier debout !</li>
+      </ul>
+      <div class="aide-touches">
+        <b>PC :</b> ZQSD pour bouger · souris pour viser · clic pour tirer · R recharger · E ramasser ·
+        1-4 ou molette = armes · G grenade · X bandage · C trousse · V smoothie · Échap pause
+      </div>
+      <button class="btn" id="btn-jouer">JOUER</button>
+      <p class="petit">Crédits pour la Salle des jeux selon ton classement et tes éliminations.</p>
+    </div>
+  </div>
+
+  <div class="ecran cache" id="ecran-pause">
+    <div class="carte"><h2>Pause</h2><button class="btn" id="btn-reprendre">Reprendre</button>
+      <p><a href="../../index.html" class="lien-salle">Quitter vers la Salle des jeux</a></p></div>
+  </div>
+
+  <div class="ecran cache" id="ecran-fin">
+    <div class="carte">
+      <h2 id="fin-titre"></h2>
+      <div id="fin-stats"></div>
+      <p id="fin-credits"></p>
+      <button class="btn" id="btn-rejouer">REJOUER</button>
+      <p><a href="../../index.html" class="lien-salle">Retour à la Salle des jeux</a></p>
+    </div>
+  </div>
+
+  <script src="../../plateforme/plateforme.js?v=8"></script>
+  <script src="../../plateforme/lib/three.min.js?v=149"></script>
+  <script src="js/donnees.js?v=8"></script>
+  <script src="js/outils.js?v=8"></script>
+  <script src="js/sons.js?v=8"></script>
+  <script src="js/monde.js?v=8"></script>
+  <script src="js/persos.js?v=8"></script>
+  <script src="js/combat.js?v=8"></script>
+  <script src="js/bots.js?v=8"></script>
+  <script src="js/controles.js?v=8"></script>
+  <script src="js/hud.js?v=8"></script>
+  <script src="js/jeu.js?v=8"></script>
+</body>
+</html>

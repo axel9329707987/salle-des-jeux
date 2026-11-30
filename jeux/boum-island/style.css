@@ -1,0 +1,165 @@
+/* ===== BOUM ISLAND — HUD et écrans ===== */
+:root {
+  --jaune: #ffd23f; --orange: #ff7a1a; --rouge: #ff3b3b; --bleu: #3d9bff; --vert: #4cd964;
+  --verre: rgba(12, 16, 28, 0.62); --bord: rgba(255, 255, 255, 0.18);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; user-select: none; }
+.cache { display: none !important; }
+#jeu3d { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: crosshair; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#hud a, #hud button, #sac, #conso { pointer-events: auto; }
+
+#haut-gauche { position: absolute; left: 12px; top: 10px; display: flex; gap: 8px; align-items: center; }
+.lien-salle { color: #fff; text-decoration: none; background: var(--verre); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; border: 1px solid var(--bord); }
+#btn-son { background: var(--verre); border: 1px solid var(--bord); color: #fff; border-radius: 20px; padding: 4px 10px; font-size: 1rem; cursor: pointer; }
+
+#compteurs { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); display: flex; gap: 8px; }
+.compteur { background: var(--verre); border: 1px solid var(--bord); border-radius: 12px; padding: 4px 14px; text-align: center; min-width: 74px; backdrop-filter: blur(4px); }
+.compteur span { display: block; font-family: Impact, "Arial Black", sans-serif; font-size: 1.6rem; line-height: 1; }
+.compteur small { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+.compteur.rouge span { color: #ff8a8a; }
+#zone-info { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); background: var(--verre); border-radius: 16px; padding: 4px 14px; font-size: 0.9rem; border: 1px solid var(--bord); white-space: nowrap; }
+#zone-info.urgent { background: rgba(155, 61, 255, 0.55); animation: pulse 0.8s infinite alternate; }
+@keyframes pulse { to { box-shadow: 0 0 20px #b46bff; } }
+
+#minimap { position: absolute; right: 12px; top: 12px; width: 190px; height: 190px; border-radius: 14px; border: 3px solid rgba(255,255,255,0.75); box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+#killfeed { position: absolute; right: 12px; top: 214px; width: 330px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.kill { background: var(--verre); border-radius: 8px; padding: 4px 10px; font-size: 0.82rem; border-left: 3px solid #888; animation: entreKill 0.3s; transition: opacity 0.5s; }
+.kill.moi { border-left-color: var(--jaune); background: rgba(60, 50, 10, 0.75); }
+.kill.part { opacity: 0; }
+.kill .ramasse { color: #9effa8; }
+@keyframes entreKill { from { transform: translateX(40px); opacity: 0; } }
+
+/* Bas de l'écran : vie, armes, objets */
+#bas { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#barres { display: flex; flex-direction: column; gap: 4px; width: 380px; }
+.barre-hud { position: relative; height: 20px; border-radius: 10px; background: rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.25); overflow: hidden; }
+.barre-hud .rempli { height: 100%; transition: width 0.2s; }
+#vie .rempli { background: linear-gradient(90deg, #36c95a, #8af07a); }
+#bouclier { height: 12px; }
+#bouclier .rempli { background: linear-gradient(90deg, #2f8cff, #8fd3ff); }
+.barre-hud .txt { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-family: Impact, sans-serif; font-size: 0.85rem; text-shadow: 0 1px 2px #000; }
+#bouclier .txt { font-size: 0.65rem; }
+#sac { display: flex; gap: 6px; }
+.slot {
+  position: relative; width: 112px; height: 62px; border-radius: 10px; background: var(--verre); backdrop-filter: blur(4px);
+  border: 2px solid var(--rar, rgba(255,255,255,0.2)); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.12s;
+}
+.slot.choisi { transform: translateY(-6px); box-shadow: 0 0 16px var(--rar, #fff), inset 0 0 18px color-mix(in srgb, var(--rar, #fff) 30%, transparent); background: rgba(30, 30, 45, 0.85); }
+.slot.vide { opacity: 0.35; }
+.slot .touche { position: absolute; left: 5px; top: 2px; font-size: 0.65rem; opacity: 0.7; }
+.slot .ic { font-size: 1.3rem; line-height: 1; }
+.slot .nm { font-size: 0.68rem; opacity: 0.9; white-space: nowrap; }
+.slot .mun { font-family: Impact, sans-serif; font-size: 0.95rem; }
+.slot .mun small { opacity: 0.6; font-size: 0.7rem; }
+#conso { display: flex; gap: 6px; }
+.obj { position: relative; width: 52px; height: 44px; border-radius: 10px; background: var(--verre); border: 1px solid var(--bord); display: flex; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
+.obj.vide { opacity: 0.35; }
+.obj .ic { font-size: 1.1rem; }
+.obj .n { font-family: Impact, sans-serif; }
+.obj .touche { position: absolute; right: 4px; top: 1px; font-size: 0.6rem; opacity: 0.6; }
+
+#action { position: absolute; left: 50%; bottom: 210px; transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity 0.2s; }
+#action.visible { opacity: 1; }
+#action .txt { font-size: 0.9rem; text-shadow: 0 1px 3px #000; margin-bottom: 4px; }
+.barre-action { width: 200px; height: 8px; border-radius: 4px; background: rgba(0,0,0,0.6); overflow: hidden; }
+.barre-action .rempli { height: 100%; background: var(--jaune); }
+#invite { position: absolute; left: 50%; bottom: 250px; transform: translateX(-50%); background: var(--verre); padding: 8px 18px; border-radius: 20px; font-weight: 600; opacity: 0; transition: opacity 0.2s; border: 1px solid var(--bord); white-space: nowrap; }
+#invite.visible { opacity: 1; }
+
+/* Étiquettes au-dessus des adversaires */
+.etiquette { position: absolute; left: 0; top: 0; text-align: center; pointer-events: none; }
+.etiquette .nom { font-size: 0.72rem; font-weight: 700; text-shadow: 0 1px 3px #000, 0 0 2px #000; white-space: nowrap; }
+.etiquette .barre { position: relative; width: 60px; height: 6px; margin: 2px auto 0; background: rgba(0,0,0,0.6); border-radius: 3px; overflow: hidden; }
+.etiquette .v { position: absolute; left: 0; top: 0; height: 100%; background: #6be36b; }
+.etiquette .b { position: absolute; left: 0; top: 0; height: 2px; background: #8fd3ff; z-index: 1; }
+
+/* Dégâts qui s'envolent */
+.degat { position: fixed; font-family: Impact, sans-serif; font-size: 1.3rem; color: #fff; text-shadow: 0 2px 3px #000; pointer-events: none; animation: degat 0.9s ease-out forwards; }
+.degat.bouclier { color: #8fd3ff; }
+.degat.gros { font-size: 1.9rem; color: var(--jaune); }
+.degat.moi { color: #ff6b6b; }
+@keyframes degat { from { transform: translate(-50%, 0) scale(1.3); } to { transform: translate(-50%, -60px) scale(1); opacity: 0; } }
+
+#flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse, transparent 40%, rgba(255, 0, 0, 0.55)); }
+#flash.actif { animation: flash 0.4s; }
+@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+#hors-zone { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s; box-shadow: inset 0 0 120px 40px rgba(155, 61, 255, 0.7); }
+#hors-zone.visible { opacity: 1; animation: pulse 0.8s infinite alternate; }
+
+#bandeau { position: fixed; left: 50%; top: 26%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0; }
+#bandeau div { font-family: Impact, "Arial Black", sans-serif; font-size: 3rem; letter-spacing: 2px; color: var(--jaune); text-shadow: 0 4px 0 #b34700, 0 6px 20px rgba(0,0,0,0.6); }
+#bandeau small { font-size: 1.05rem; text-shadow: 0 2px 4px #000; }
+#bandeau.visible { animation: bandeau 2.6s; }
+@keyframes bandeau { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ===== Écrans ===== */
+.ecran { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 30%, rgba(255, 122, 26, 0.35), rgba(5, 10, 25, 0.92) 70%); }
+.carte { max-width: 560px; margin: 16px; padding: 26px 30px; background: rgba(12, 16, 28, 0.9); border: 2px solid rgba(255, 210, 63, 0.6); border-radius: 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+.carte h1 { font-family: Impact, "Arial Black", sans-serif; font-size: 4.2rem; line-height: 0.9; margin: 0 0 6px; color: var(--jaune); letter-spacing: 3px; text-shadow: 0 6px 0 #b34700, 0 10px 30px rgba(255, 122, 26, 0.6); transform: rotate(-3deg); }
+.carte h2 { font-family: Impact, sans-serif; letter-spacing: 1px; font-size: 1.8rem; color: var(--jaune); margin-top: 0; }
+.sous-titre { font-size: 1.05rem; opacity: 0.9; }
+.carte ul { text-align: left; line-height: 1.7; padding-left: 20px; }
+.aide-touches { font-size: 0.8rem; opacity: 0.75; background: rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 10px; margin: 10px 0 16px; }
+.petit { font-size: 0.8rem; opacity: 0.7; }
+.btn {
+  font-family: Impact, "Arial Black", sans-serif; letter-spacing: 2px; font-size: 1.5rem; padding: 12px 44px; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(#ffe066, #ff9a1a); color: #3a1a00; border: none; box-shadow: 0 6px 0 #b34700, 0 10px 24px rgba(0,0,0,0.5);
+  transition: transform 0.1s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #b34700; }
+#fin-stats { display: flex; gap: 14px; justify-content: center; margin: 14px 0; }
+#fin-stats div { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 10px 16px; min-width: 100px; }
+#fin-stats b { display: block; font-family: Impact, sans-serif; font-size: 2rem; color: var(--jaune); }
+#fin-stats span { font-size: 0.75rem; opacity: 0.8; text-transform: uppercase; }
+#fin-credits { color: #ffd76a; font-weight: bold; }
+
+/* ===== Tactile ===== */
+#tactile { display: none; }
+body.tactile #tactile { display: block; }
+body.tactile .aide-touches { display: none; }
+.joy { position: fixed; bottom: 30px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); z-index: 10; touch-action: none; }
+#joy-gauche { left: 24px; }
+#joy-droite { right: 24px; }
+.bouton-joy { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255,255,255,0.55); }
+#joy-droite .bouton-joy { background: rgba(255, 90, 90, 0.7); }
+.t-btn { position: fixed; z-index: 10; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); background: rgba(12, 16, 28, 0.6); color: #fff; font-size: 1.2rem; touch-action: none; }
+.t-btn.petit { width: 52px; height: 52px; }
+#t-sauter { left: 50%; bottom: 220px; transform: translateX(-50%); border-radius: 16px; padding: 14px 30px; font-family: Impact, sans-serif; font-size: 1.4rem; background: linear-gradient(#ffe066, #ff9a1a); color: #3a1a00; }
+#t-ramasser { right: 170px; bottom: 150px; }
+#t-recharger { right: 170px; bottom: 90px; }
+#t-grenade { right: 110px; bottom: 180px; }
+#t-soin { right: 50px; bottom: 180px; }
+body.tactile #bas { transform: translateX(-50%) scale(0.7); transform-origin: bottom center; bottom: 4px; }
+body.tactile #minimap { width: 120px; height: 120px; }
+body.tactile #killfeed { top: 140px; width: 240px; font-size: 0.7rem; }
+
+@media (max-width: 800px) {
+  #barres { width: 280px; }
+  .slot { width: 84px; }
+  .slot .nm { display: none; }
+}
+
+/* ===== Téléphone : on range tout pour que rien ne se chevauche ===== */
+body.tactile #bas { bottom: 172px; transform: translateX(-50%) scale(0.72); }
+body.tactile .joy { bottom: 18px; width: 140px; height: 140px; }
+body.tactile #joy-gauche { left: 14px; }
+body.tactile #joy-droite { right: 14px; }
+body.tactile #t-grenade { right: 18px; bottom: 300px; }
+body.tactile #t-soin { right: 18px; bottom: 362px; }
+body.tactile #t-recharger { right: 80px; bottom: 300px; }
+body.tactile #t-ramasser { left: 18px; bottom: 300px; right: auto; }
+body.tactile #t-sauter { bottom: 330px; }
+body.tactile #action { bottom: 360px; }
+body.tactile #invite { bottom: 410px; font-size: 0.85rem; white-space: normal; max-width: 80vw; text-align: center; }
+body.tactile .lien-salle { font-size: 0; padding: 6px 10px; }
+body.tactile .lien-salle::before { content: "←"; font-size: 1rem; }
+body.tactile #compteurs { top: 52px; left: 12px; transform: none; }
+body.tactile .compteur { min-width: 56px; padding: 2px 8px; }
+body.tactile .compteur span { font-size: 1.2rem; }
+body.tactile #zone-info { top: 104px; left: 12px; transform: none; font-size: 0.75rem; }
+body.tactile #bandeau div { font-size: 2rem; }

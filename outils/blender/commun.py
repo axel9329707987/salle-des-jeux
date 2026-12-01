@@ -10,7 +10,7 @@ Chaque script de famille (armes.py, coffre.py…) fait :
     commun.exporter_glb(sortie / "nom.glb")
 
 Lancement (depuis C:\\Gros projet jeu) :
-    blender --background --factory-startup --python outils/blender/essai.py -- --sortie jeux/boum-island/modeles/
+    blender --background --factory-startup --python outils/blender/armes.py -- --sortie jeux/boum-island/modeles/
 
 Repère : Blender a z vers le haut, le jeu a y vers le haut. L'export glTF
 convertit tout seul (z Blender → y jeu, -y Blender → +z jeu, x reste x).

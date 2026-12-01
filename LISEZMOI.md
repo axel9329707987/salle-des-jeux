@@ -30,8 +30,13 @@ jeux/
     js/cartes.js            ← paquet, évaluation des mains de poker
     js/personnages.js       ← portraits et répliques (Gérard, Tony Montagne, Mamie Corleone, Kévin Bellefortune…)
     js/blackjack.js, roulette.js, poker.js, bar.js, boutiques.js, ville.js
+  boum-island/              ← le 4e jeu : battle royale 3D (Three.js), toi contre 19 bots
+    index.html, style.css, js/…
+    modeles/                ← modèles 3D .glb (+ CREDITS.md)
 outils/
   preparer_mots.py          ← recalcule les mots de Plein Ciel (liste des mots secrets dedans)
+  blender/                  ← scripts Blender qui fabriquent les modèles de Boum Island
+  convertir-addons-three.py ← prépare plateforme/lib/three-addons.js
 ```
 
 Pour changer les mots secrets de Plein Ciel : modifie la liste `SECRETS` dans
@@ -68,6 +73,46 @@ Tout se règle en haut de `plateforme/plateforme.js` :
 3. Quand le joueur gagne : `Plateforme.ajouterCredits(20);`
    À la fin d'une partie : `Plateforme.enregistrerPartie(true ou false);`
 4. Dans `index.html` (accueil), copie la carte de La Dernière Marée et change le lien.
+
+## Boum Island : les modèles 3D
+
+Les modèles 3D de Boum Island sont dans `jeux/boum-island/modeles/` (fichiers `.glb`).
+Les **crédits et licences** sont notés dans `jeux/boum-island/modeles/CREDITS.md`
+(personnages : packs KayKit de Kay Lousberg, licence CC0 ; le reste est fait maison).
+
+⚠️ Boum Island doit être ouvert **par le serveur local ou le site en ligne** pour charger les
+modèles. En double-cliquant sur le fichier, le jeu marche quand même, mais avec l'ancien rendu
+en formes simples (le navigateur interdit de lire les `.glb` depuis un fichier).
+Serveur local : `py -m http.server 8766`, puis http://localhost:8766/jeux/boum-island/index.html
+
+**Régénérer les modèles** (il faut [Blender](https://www.blender.org/), version 5 ou plus).
+Depuis ce dossier, chaque script refait sa famille de modèles à l'identique :
+
+```
+blender --background --factory-startup --python outils/blender/armes.py -- --sortie jeux/boum-island/modeles/
+```
+
+| Script | Ce qu'il fabrique |
+|---|---|
+| `outils/blender/armes.py` | les 6 armes (bande de rareté recolorée par le jeu) |
+| `outils/blender/objets.py` | bandage, trousse, smoothie, grenade, munitions |
+| `outils/blender/coffre.py` | le coffre doré (couvercle séparé) |
+| `outils/blender/vegetation.py` | feuillus, sapins, palmiers, rochers, herbe, fleurs |
+| `outils/blender/maisons.py` | les 3 maisons (toit séparé, alignées sur les collisions) |
+| `outils/blender/avion.py` | l'avion de largage (hélices séparées) |
+| `outils/blender/persos.py` | les 8 costumes + les animations (à partir des packs KayKit, voir ci-dessous) |
+| `outils/blender/planches.py` | les images d'aperçu dans `outils/blender/apercus/` |
+
+`persos.py` a besoin des packs KayKit d'origine, décompressés dans `sources-3d/` (ce dossier n'est
+pas envoyé sur GitHub) :
+- https://kaylousberg.itch.io/kaykit-adventurers → `sources-3d/kaykit-adventurers/`
+- https://kaylousberg.itch.io/kaykit-character-animations → `sources-3d/kaykit-animations/`
+
+Les outils de Three.js pour charger les modèles et faire les effets d'image sont dans
+`plateforme/lib/three-addons.js`, fabriqué par `outils/convertir-addons-three.py` (voir son en-tête).
+
+Le jeu propose un réglage **Qualité** sur l'écran titre : « Haute » (effets lumineux, plus d'arbres)
+ou « Basse » (plus fluide, choisi d'office sur téléphone).
 
 ## Mettre le site à jour
 

@@ -5,7 +5,7 @@
 //  ⚠️ Si tu changes beaucoup de choses, augmente le numéro de CACHE pour repartir propre.
 // =====================================================================
 
-const CACHE = "salle-des-jeux-v1";
+const CACHE = "salle-des-jeux-v2";
 const ESSENTIELS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./plateforme/icones/icone-192.png", "./plateforme/icones/icone-512.png", "./plateforme/icones/favicon-64.png",

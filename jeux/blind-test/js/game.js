@@ -15,6 +15,11 @@ const BONUS_SANS_FAUTE = 25;       // crédits en plus si tout est trouvé
 const VICTOIRE_SI = 0.6;           // partie « gagnée » si 60 % des musiques sont trouvées
 const CLE_RECORDS = "blind-test-records-v1";
 const CLE_VOLUME = "blind-test-volume";
+const CLE_DEJA_JOUES = "blind-test-deja-joues-v1"; // derniers morceaux entendus, par thème
+const MAX_DEJA_JOUES = 300;        // on retient au plus 300 morceaux par thème
+const BONUS_RARETE = 0.5;          // un morceau peu connu (pour le thème) rapporte jusqu'à +50 % de points
+// Niveau : quelle part du thème on garde, rangé du plus connu au moins connu (0 = le plus gros tube)
+const NIVEAUX = { hits: [0, 0.4], tout: [0, 1], pointu: [0.5, 1] };
 
 // Combo : à partir de N bonnes réponses d'affilée, les points sont multipliés
 const COMBOS = [{ serie: 5, mult: 2 }, { serie: 3, mult: 1.5 }];
@@ -71,10 +76,11 @@ const melanger = (t) => { const a = [...t]; for (let i = a.length - 1; i > 0; i-
 const echapper = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // ----- État -----
-const reglages = { mode: "qcm", manches: 10 };
+const reglages = { mode: "qcm", manches: 10, niveau: "tout" };
 const cachePools = {};      // morceaux déjà chargés par thème (pour « Rejouer » sans tout recharger)
 let themeActuel = null;     // { id, nom, parArtiste, charger() }
 let pool = [];              // toutes les musiques du thème
+let rarete = new Map();     // morceau → 0 (le plus connu du thème) … 1 (le moins connu)
 let partie = null;
 let manche = null;
 
@@ -281,9 +287,11 @@ function brancherChoix(id, cle, conv = (x) => x) {
 }
 brancherChoix("choix-mode", "mode");
 brancherChoix("choix-manches", "manches", Number);
+brancherChoix("choix-niveau", "niveau");
 
 function records() { try { return JSON.parse(localStorage.getItem(CLE_RECORDS)) || {}; } catch (e) { return {}; } }
-const cleRecord = (themeId) => `${themeId}|${reglages.mode}|${reglages.manches}`;
+// (le niveau « Mélangé » garde l'ancienne clé, pour ne pas perdre les records déjà faits)
+const cleRecord = (themeId) => `${themeId}|${reglages.mode}|${reglages.manches}` + (reglages.niveau === "tout" ? "" : `|${reglages.niveau}`);
 
 // ----- Onglets du menu -----
 for (const b of $("onglets").querySelectorAll("button")) {
@@ -350,7 +358,7 @@ function afficherThemes() {
 }
 $("filtre-themes").addEventListener("input", afficherThemes);
 // Les records dépendent du mode et du nombre de manches : on réaffiche quand ils changent
-for (const id of ["choix-mode", "choix-manches"]) $(id).addEventListener("click", () => setTimeout(afficherThemes));
+for (const id of ["choix-mode", "choix-manches", "choix-niveau"]) $(id).addEventListener("click", () => setTimeout(afficherThemes));
 
 // ----- Onglet « Un artiste » : catalogue rangé par genre + recherche dans tout Deezer -----
 function portrait(id, nom, info = "", photo = "") {
@@ -443,6 +451,7 @@ async function lancerTheme(theme) {
   try {
     if (!cachePools[theme.id]) cachePools[theme.id] = await theme.charger();
     pool = cachePools[theme.id];
+    rarete = calculerRarete(pool);
     const minimum = Math.min(reglages.manches, 5) + 3;
     if (pool.length < minimum) {
       delete cachePools[theme.id];
@@ -455,18 +464,55 @@ async function lancerTheme(theme) {
   }
 }
 
+// Classe les morceaux du thème du plus écouté (0) au moins écouté (1), d'après le « rank » Deezer.
+// On compare à l'intérieur du thème : un « petit » titre de pop reste plus connu qu'un gros titre de drain.
+function calculerRarete(liste) {
+  const r = new Map();
+  const tries = [...liste].sort((a, b) => b.popularite - a.popularite);
+  const pareil = !tries.length || tries[0].popularite === tries[tries.length - 1].popularite;
+  tries.forEach((m, i) => r.set(m, pareil ? 0 : i / Math.max(1, tries.length - 1)));
+  return r;
+}
+
+// ----- Morceaux déjà entendus (pour ne pas réentendre toujours les mêmes) -----
+function dejaJoues() { try { return JSON.parse(localStorage.getItem(CLE_DEJA_JOUES)) || {}; } catch (e) { return {}; } }
+function noterJoue(m) {
+  const tout = dejaJoues();
+  const liste = (tout[themeActuel.id] || []).filter((id) => id !== m.id);
+  liste.push(m.id); // le plus récent à la fin
+  tout[themeActuel.id] = liste.slice(-MAX_DEJA_JOUES);
+  try { localStorage.setItem(CLE_DEJA_JOUES, JSON.stringify(tout)); } catch (e) { /* stockage plein : tant pis */ }
+}
+
+// Morceaux du niveau choisi (Hits / Mélangé / Pointu), en élargissant s'il n'y en a pas assez
+function poolDuNiveau(n) {
+  const [de, a] = NIVEAUX[reglages.niveau] || NIVEAUX.tout;
+  const besoin = n + 3;
+  for (let marge = 0; marge <= 1; marge += 0.1) {
+    const l = pool.filter((m) => { const r = rarete.get(m) ?? 0.5; return r >= de - marge && r <= a + marge; });
+    if (l.length >= besoin) return l;
+  }
+  return pool;
+}
+
 function choisirMorceaux(n) {
+  // Ordre de préférence : jamais entendus (au hasard), puis ceux entendus il y a le plus longtemps
+  const age = new Map((dejaJoues()[themeActuel.id] || []).map((id, i) => [id, i]));
+  const candidats = melanger(poolDuNiveau(n))
+    .map((m, i) => ({ m, cle: age.has(m.id) ? age.get(m.id) : -1, i }))
+    .sort((x, y) => x.cle - y.cle || x.i - y.i)
+    .map((x) => x.m);
   // On évite d'avoir deux fois le même artiste (sauf dans le thème « un artiste », évidemment)
   const choisis = [], artistes = new Set();
-  for (const m of melanger(pool)) {
+  for (const m of candidats) {
     if (choisis.length >= n) break;
     if (!themeActuel.parArtiste && artistes.has(m.artiste.toLowerCase())) continue;
     choisis.push(m);
     artistes.add(m.artiste.toLowerCase());
   }
   // Pas assez d'artistes différents : on complète quand même
-  for (const m of melanger(pool)) { if (choisis.length >= n) break; if (!choisis.includes(m)) choisis.push(m); }
-  return choisis;
+  for (const m of candidats) { if (choisis.length >= n) break; if (!choisis.includes(m)) choisis.push(m); }
+  return melanger(choisis);
 }
 
 function nouvellePartie() {
@@ -542,6 +588,7 @@ async function demarrerEcoute() {
     return;
   }
   if (ici !== manche) return;
+  noterJoue(m);
   $("decompte").classList.add("cache");
   Son.bruits.go();
   manche.debut = performance.now();
@@ -572,7 +619,8 @@ function multiplicateur() {
 }
 
 function gagnerPoints(regle) {
-  const p = Math.round((regle.base + regle.vitesse * (tempsRestant() / manche.duree)) * multiplicateur());
+  const bonusRarete = 1 + BONUS_RARETE * (rarete.get(manche.morceau) ?? 0);
+  const p = Math.round((regle.base + regle.vitesse * (tempsRestant() / manche.duree)) * multiplicateur() * bonusRarete);
   partie.score += p;
   manche.points = (manche.points || 0) + p;
   $("score").textContent = `${partie.score} pts`;
@@ -584,7 +632,13 @@ function gagnerPoints(regle) {
 function preparerPropositions(m) {
   const parTitre = themeActuel.parArtiste;
   const faux = [], vus = new Set([parTitre ? Reponses.nettoyer(m.titre) : m.artiste.toLowerCase()]);
-  for (const x of melanger(pool)) {
+  // Des leurres crédibles : à peu près aussi connus que la bonne réponse (sinon on devine le tube
+  // juste en lisant les noms), avec un peu de hasard pour varier. Même album = encore plus piégeux.
+  const r = rarete.get(m) ?? 0.5;
+  const proximite = (x) => Math.abs((rarete.get(x) ?? 0.5) - r) + Math.random() * 0.3
+    - (parTitre && x.album && x.album === m.album ? 0.1 : 0);
+  const candidats = melanger(pool).map((x) => [x, proximite(x)]).sort((a, b) => a[1] - b[1]).map((a) => a[0]);
+  for (const x of candidats) {
     if (faux.length >= 3) break;
     const cle = parTitre ? Reponses.nettoyer(x.titre) : x.artiste.toLowerCase();
     if (x === m || vus.has(cle)) continue;
@@ -748,7 +802,8 @@ function finManche() {
   $("rev-verdict").className = complet ? "bon" : partiel ? "demi" : "faux";
   $("rev-titre").textContent = Reponses.simplifierTitre(m.titre);
   $("rev-artiste").textContent = m.artiste + (m.album && m.album !== m.titre ? ` · ${m.album}` : "");
-  $("rev-points").textContent = manche.points ? `+${manche.points} points` : "";
+  const rare = (rarete.get(m) ?? 0) >= 0.66;
+  $("rev-points").textContent = (manche.points ? `+${manche.points} points` : "") + (rare ? `${manche.points ? " · " : ""}💎 titre pointu` : "");
   $("rev-lien").href = m.lien;
   $("btn-suivant").textContent = partie.i + 1 >= partie.morceaux.length ? "Voir le résultat 🏁" : "Suivant ▶";
   $("revelation").classList.remove("cache");

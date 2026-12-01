@@ -5,7 +5,7 @@
 //  ⚠️ Si tu changes beaucoup de choses, augmente le numéro de CACHE pour repartir propre.
 // =====================================================================
 
-const CACHE = "salle-des-jeux-v2";
+const CACHE = "salle-des-jeux-v3";
 const ESSENTIELS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./plateforme/icones/icone-192.png", "./plateforme/icones/icone-512.png", "./plateforme/icones/favicon-64.png",
@@ -27,8 +27,16 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  // Les pages (HTML) sont toujours revérifiées auprès du serveur : GitHub Pages autorise le
+  // navigateur à les garder 10 minutes, et on verrait alors l'ancienne version d'un jeu après
+  // une mise à jour. Les scripts, eux, changent de nom (?v=…) à chaque modification.
+  const page = req.mode === "navigate";
+  const demande = page
+    ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
+        .then((rep) => (rep.redirected ? Response.redirect(rep.url, 302) : rep))
+    : fetch(req);
   e.respondWith(
-    fetch(req)
+    demande
       .then((rep) => {
         if (rep.ok) { const copie = rep.clone(); caches.open(CACHE).then((c) => c.put(req, copie)); }
         return rep;

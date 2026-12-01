@@ -6,3 +6,6 @@ __pycache__/
 .env
 Thumbs.db
 desktop.ini
+
+# Packs 3D d'origine décompressés (gros, régénérables depuis les zips)
+sources-3d/

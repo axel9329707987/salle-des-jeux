@@ -45,6 +45,7 @@ const Combat = {
       });
     }
     this.flashCanon(departX, departZ, c.angle);
+    c.geste("tir");
     Son.tir(a.type, c.x, c.z);
     if (a.chargeur === 0 && a.reserve > 0) setTimeout(() => this.recharger(c), 250);
     return true;
@@ -53,9 +54,11 @@ const Combat = {
   coupDePoele(c) {
     c.prochainTir = Jeu.temps + 1 / ARMES.poele.cadence;
     Son.tir("poele", c.x, c.z);
-    // Petit mouvement de l'arme
-    c.porteArme.rotation.y = -1.2;
-    setTimeout(() => (c.porteArme.rotation.y = 0), 150);
+    // Le perso donne un coup (vraie animation si c'est un modèle animé, sinon petit mouvement de l'arme)
+    if (!c.geste("coup")) {
+      c.porteArme.rotation.y = -1.2;
+      setTimeout(() => (c.porteArme.rotation.y = 0), 150);
+    }
     let cible = null, meilleure = Infinity;
     for (const o of Jeu.combattants) {
       if (o === c || !o.vivant || o.etat !== "sol") continue;
@@ -89,6 +92,7 @@ const Combat = {
     if (c.grenades <= 0 || c.etat !== "sol" || Jeu.temps < c.prochainTir) return false;
     c.grenades--;
     c.prochainTir = Jeu.temps + 0.6;
+    c.geste("lancer");
     const dist = Math.min(18, distance(c.x, c.z, tx, tz));
     const ang = angleVers(c.x, c.z, tx, tz);
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshStandardMaterial({ color: 0x3a5a2a, roughness: 0.6 }));

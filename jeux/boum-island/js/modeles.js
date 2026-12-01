@@ -8,6 +8,9 @@
 const Modeles = {
   // nom court → fichier (dans jeux/boum-island/modeles/). On en ajoute au fil des étapes.
   LISTE: {
+    // Personnages KayKit (Kay Lousberg, CC0), préparés par outils/blender/persos.py
+    anims: "persos/anims.glb",          // squelette + animations partagées par tous les persos
+    perso_bonnet: "persos/bonnet.glb",  // Bûcheron
   },
 
   charges: {},      // nom → { scene, animations } d'origine (jamais ajoutés à la scène 3D)

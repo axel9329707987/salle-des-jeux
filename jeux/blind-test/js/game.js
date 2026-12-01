@@ -85,12 +85,10 @@ let partie = null;
 let manche = null;
 
 // =====================================================================
-//  Son : 1 lecteur unique débloqué au clic + 1 lecteur de préchargement + visualiseur + bruitages
+//  Son : 1 lecteur unique débloqué au clic + extraits préchargés en mémoire + visualiseur + bruitages
 // =====================================================================
 const Son = (() => {
   const lecteur = $("audio-a");
-  const prechargeur = $("audio-b");
-  prechargeur.preload = "auto";
   const SILENCE_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
   const DELAI_CHARGEMENT_MS = 4000;
 
@@ -148,13 +146,37 @@ const Son = (() => {
   }
   function regler(v) { volume = v; localStorage.setItem(CLE_VOLUME, v); appliquerVolume(); }
 
-  // Précharge la piste suivante en arrière-plan sans jamais la lancer
+  // Précharge un extrait EN ENTIER en mémoire (fichier ~500 Ko). La lecture part alors d'un
+  // fichier local (blob:) : démarrage immédiat et plus aucune coupure réseau pendant l'extrait.
+  // (Avant, on préchargeait sur un 2e lecteur… mais on jouait sur le 1er, qui retéléchargeait tout.)
+  const memoire = new Map(); // url → { promesse (adresse blob: ou null), blob }
+  const MAX_MEMOIRE = 6;
   function precharger(url) {
-    if (!url || typeof url !== "string" || !url.trim()) return;
-    if (prechargeur.dataset.url === url) return;
-    prechargeur.dataset.url = url;
-    prechargeur.src = url;
-    prechargeur.load();
+    if (!url || typeof url !== "string" || !url.trim()) return null;
+    let e = memoire.get(url);
+    if (e) { memoire.delete(url); memoire.set(url, e); return e.promesse; } // le plus récent à la fin
+    e = { blob: null, promesse: null };
+    e.promesse = fetch(url, { mode: "cors", credentials: "omit" })
+      .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); })
+      .then((b) => (e.blob = URL.createObjectURL(b)))
+      .catch(() => { memoire.delete(url); return null; }); // échec : on streamera l'adresse directement
+    memoire.set(url, e);
+    // On oublie les plus anciens (sauf celui en cours de lecture)
+    for (const [u, x] of memoire) {
+      if (memoire.size <= MAX_MEMOIRE) break;
+      if (x.blob && lecteur.src === x.blob) continue;
+      memoire.delete(u);
+      if (x.blob) URL.revokeObjectURL(x.blob);
+      else x.promesse.then((b) => b && URL.revokeObjectURL(b));
+    }
+    return e.promesse;
+  }
+  // Adresse à donner au lecteur : le fichier en mémoire s'il arrive à temps, sinon l'adresse réseau
+  async function source(url) {
+    const p = precharger(url);
+    if (!p) return url;
+    const b = await Promise.race([p, new Promise((r) => setTimeout(() => r(null), DELAI_CHARGEMENT_MS - 500))]);
+    return b || url;
   }
 
   // Lance une musique sur l'instance Audio unique. Ne résout la promesse que lorsque
@@ -164,15 +186,8 @@ const Son = (() => {
     if (!url || typeof url !== "string" || !url.trim()) {
       return Promise.reject(new Error("extrait manquant"));
     }
-    if (lecteur.dataset.url !== url || lecteur.error) {
-      lecteur.dataset.url = url;
-      lecteur.src = url;
-      lecteur.load();
-    } else {
-      lecteur.currentTime = 0;
-    }
     appliquerVolume();
-    return new Promise((ok, ko) => {
+    return new Promise(async (ok, ko) => {
       let termine = false;
       const nettoyer = () => {
         lecteur.removeEventListener("playing", surJoue);
@@ -192,7 +207,20 @@ const Son = (() => {
       const surJoue = () => finir(ok);
       const surErreur = () => finir(ko, new Error("extrait illisible"));
       const surBloque = () => finir(ko, new Error("extrait bloqué"));
-      const minuteur = setTimeout(() => finir(ko, new Error("extrait trop long à charger")), DELAI_CHARGEMENT_MS);
+      let minuteur = setTimeout(() => finir(ko, new Error("extrait trop long à charger")), DELAI_CHARGEMENT_MS);
+      const src = await source(url);
+      if (termine) return; // annulé (ou trop long) pendant le téléchargement
+      if (lecteur.dataset.url !== url || lecteur.dataset.src !== src || lecteur.error) {
+        lecteur.dataset.url = url;
+        lecteur.dataset.src = src;
+        lecteur.src = src;
+        lecteur.load();
+      } else {
+        lecteur.currentTime = 0;
+      }
+      // Fichier prêt : on redonne un délai complet pour décoder (ou streamer si pas en mémoire)
+      clearTimeout(minuteur);
+      minuteur = setTimeout(() => finir(ko, new Error("extrait trop long à charger")), DELAI_CHARGEMENT_MS);
       lecteur.addEventListener("playing", surJoue);
       lecteur.addEventListener("error", surErreur);
       lecteur.addEventListener("stalled", surBloque);

@@ -20,13 +20,13 @@ const CREDITS_DE_DEPART = 100;
 const CLE_SAUVEGARDE = "salle-des-jeux-v1";
 
 // ----- Raretés -----
-// prix = prix en boutique (null = impossible à acheter, seulement dans les coffres)
+// prix = prix par défaut en boutique (null = impossible à acheter ; un objet peut aussi définir o.prix)
 // doublon = crédits rendus si on gagne un objet qu'on a déjà
 const RARETES = {
   commun:     { nom: "Commun",     couleur: "#9aa7ad", prix: 30,   doublon: 10 },
   rare:       { nom: "Rare",       couleur: "#4aa3ff", prix: 80,   doublon: 25 },
   epique:     { nom: "Épique",     couleur: "#b46bff", prix: 200,  doublon: 60 },
-  legendaire: { nom: "Légendaire", couleur: "#ffc23d", prix: null, doublon: 150 },
+  legendaire: { nom: "Légendaire", couleur: "#ffc23d", prix: 500,  doublon: 150 },
 };
 
 // ----- Emplacements (ce qu'on peut personnaliser) -----
@@ -230,6 +230,20 @@ const CATALOGUE = [
   { id: "tapis-violet", nom: "Violet Prince", emplacement: "vegas-tapis", rarete: "rare", tapis: ["#7030b8", "#24083f"] },
   { id: "tapis-noir", nom: "High roller", emplacement: "vegas-tapis", rarete: "epique", tapis: ["#34343c", "#08080a"] },
   { id: "tapis-or", nom: "Feutre doré", emplacement: "vegas-tapis", rarete: "legendaire", tapis: ["#d0a030", "#5a3a08"] },
+
+  // ===== Nouveaux skins tactiques & Légendaires (ajoutés à la fin pour préserver les codes de sauvegarde) =====
+  { id: "voile-cyber", nom: "Ailes Cyber-Néon", emplacement: "boum-parachute", rarete: "epique",
+    motif: "cyber", couleurs: ["#00f5d4", "#ff2e93", "#0b0d1a"], brille: 0.45 },
+  { id: "voile-carbone", nom: "Carbone & Or", emplacement: "boum-parachute", rarete: "epique",
+    motif: "carbone", couleurs: ["#18181f", "#F59E0B", "#fde68a"], brille: 0.25 },
+  { id: "voile-holodrone", nom: "Holodrone", emplacement: "boum-parachute", rarete: "legendaire", prix: 550,
+    motif: "holodrone", couleurs: ["#38bdf8", "#a855f7", "#0f172a"], brille: 0.65 },
+  { id: "voile-braise", nom: "Ailes de Braise", emplacement: "boum-parachute", rarete: "legendaire", prix: 650,
+    motif: "braise", couleurs: ["#ff3b1a", "#ffb703", "#1c0a09"], brille: 0.8 },
+  { id: "poele-lingot", nom: "Lingot Noir & Or", emplacement: "boum-poele", rarete: "legendaire", prix: 600,
+    metal: "#16161b", accent: "#fbbf24", stylePoele: "lingot", brille: 0.85 },
+  { id: "titre-tripot", nom: "Roi du Tripot", emplacement: "titre", rarete: "legendaire", prix: 750,
+    classe: "titre-tripot" },
 ];
 
 // ----- Coffres -----
@@ -433,8 +447,9 @@ const Plateforme = {
 
   acheter(id) {
     const o = this.objet(id);
-    const prix = RARETES[o.rarete].prix;
-    if (prix === null || o.defaut) return { ok: false, message: "Cet objet ne s'achète pas." };
+    if (!o) return { ok: false, message: "Objet introuvable." };
+    const prix = o.prix !== undefined ? o.prix : RARETES[o.rarete].prix;
+    if (prix === null || o.defaut || o.evenement) return { ok: false, message: "Cet objet ne s'achète pas." };
     if (this.possede(id)) return { ok: false, message: "Tu l'as déjà !" };
     if (!this.depenser(prix)) return { ok: false, message: "Pas assez de jetons." };
     this.charger().inventaire.push(id);

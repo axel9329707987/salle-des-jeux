@@ -8,14 +8,55 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
 // ----- Icônes (dessinées dans index.html, réutilisées ici) -----
 const ic = (nom, classe = "ic") => `<svg class="${classe}"><use href="#i-${nom}"/></svg>`;
 const JETON = ic("jeton", "jeton-mini");
+const prixObjet = (o) => (o.prix !== undefined ? o.prix : RARETES[o.rarete].prix);
 const prixHTML = (n) => `<span class="prix">${JETON}${n}</span>`;
-// Les coffres : une icône dessinée par coffre (et une couleur)
+// Les coffres : thème CSS + couleur signature (rendus en 3D CSS)
 const ICONES_COFFRES = {
   "coffre-bois": { icone: "coffre-bois", couleur: "#c08a4e" },
   "coffre-capitaine": { icone: "coffre-capitaine", couleur: "#F59E0B" },
   "coffre-noel": { icone: "coffre-noel", couleur: "#EF4444" },
 };
-const iconeCoffre = (c) => ic((ICONES_COFFRES[c.id] || ICONES_COFFRES["coffre-bois"]).icone, "");
+function coffre3DHTML(c) {
+  const id = ICONES_COFFRES[c.id] ? c.id : "coffre-bois";
+  return `
+    <div class="coffre-3d-scene" data-coffre="${id}" aria-hidden="true">
+      <div class="coffre-3d">
+        <div class="coffre-ombre"></div>
+        <div class="coffre-base">
+          <i class="face face-avant"><span class="bande g"></span><span class="bande d"></span></i>
+          <i class="face face-arriere"></i>
+          <i class="face face-gauche"><span class="renfort"></span></i>
+          <i class="face face-droite"><span class="renfort"></span></i>
+          <i class="face face-dessous"></i>
+          <i class="face face-interieur"></i>
+          <div class="coffre-lueur-fente"></div>
+          <div class="coffre-serrure"><span class="coeur-serrure"></span></div>
+        </div>
+        <div class="coffre-couvercle-axe">
+          <div class="coffre-couvercle">
+            <i class="face lid-avant"><span class="bande g"></span><span class="bande d"></span></i>
+            <i class="face lid-arriere"></i>
+            <i class="face lid-gauche"></i>
+            <i class="face lid-droite"></i>
+            <i class="face lid-dessus"><span class="bande g"></span><span class="bande d"></span></i>
+            <i class="face lid-dessous"></i>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+function particulesHTML(nb = 26) {
+  return Array.from({ length: nb }, (_, i) => {
+    const angle = (-155 + (i / Math.max(1, nb - 1)) * 130) + (Math.random() * 14 - 7);
+    const rad = (angle * Math.PI) / 180;
+    const dist = 95 + Math.random() * 145;
+    const tx = Math.round(Math.cos(rad) * dist);
+    const ty = Math.round(Math.sin(rad) * dist - 20);
+    const taille = (4 + Math.random() * 6).toFixed(1);
+    const delai = (Math.random() * 0.14).toFixed(2);
+    return `<i style="--tx:${tx}px;--ty:${ty}px;--taille:${taille}px;--delai:${delai}s"></i>`;
+  }).join("");
+}
 // La couleur signature de chaque jeu (titres de la boutique et de l'inventaire)
 const COULEURS_JEUX = {
   "Boum Island": "#10B981", "Blind Test": "#D946EF", "Lost Vegas": "#F59E0B",
@@ -249,7 +290,7 @@ function carteObjet(o) {
   apercu.className = "apercu apercu-" + o.emplacement;
   if (o.emplacement === "tromblon") apercu.innerHTML = SVG_TROMBLON;
   if (o.emplacement === "lanterne") apercu.innerHTML = '<div class="lanterne allumee"></div>'.repeat(4);
-  if (o.emplacement === "titre") apercu.textContent = `« ${o.nom} »`;
+  if (o.emplacement === "titre") apercu.innerHTML = `<span class="titre-texte">« ${o.nom} »</span>`;
   if (o.emplacement === "avion" || o.emplacement === "trainee") {
     // Petit film animé : un avion vole avec sa traînée.
     // Pour une traînée, on la montre derrière TON avion équipé.
@@ -274,7 +315,7 @@ function carteObjet(o) {
   // Nouveaux skins : dessinés par plateforme/skins.js (le même dessin que dans le jeu)
   const toile = () => { const c = document.createElement("canvas"); apercu.appendChild(c); return c; };
   if (o.emplacement === "boum-teinture") Skins.apercuTeinture(toile(), o);
-  if (o.emplacement === "boum-parachute") Skins.apercuParachute(toile(), o);
+  if (o.emplacement === "boum-parachute") Skins.apercuParachute(apercu, o);
   if (o.emplacement === "boum-poele") Skins.apercuPoele(apercu, o);
   if (o.emplacement === "bt-visu") APERCUS.push(Skins.apercuVisu(toile(), o));
   if (o.emplacement === "vegas-dos") Skins.apercuDosCarte(toile(), o);
@@ -347,7 +388,7 @@ function afficherBoutique() {
     sections: emplacements
       .map((emplacement) => ({
         emplacement,
-        enVente: CATALOGUE.filter((o) => o.emplacement === emplacement && !o.defaut && !o.evenement && RARETES[o.rarete].prix !== null),
+        enVente: CATALOGUE.filter((o) => o.emplacement === emplacement && !o.defaut && !o.evenement && prixObjet(o) !== null),
       }))
       .filter((s) => s.enVente.length),
   })).filter((g) => g.sections.length);
@@ -386,7 +427,7 @@ function afficherBoutique() {
 
 function ajouterCarteBoutique(grille, o) {
   const carte = carteObjet(o);
-  const prix = RARETES[o.rarete].prix;
+  const prix = prixObjet(o);
   if (Plateforme.possede(o.id)) {
     carte.classList.add("possedee");
     carte.insertAdjacentHTML("beforeend", `<div class="badge-possede">${ic("check")}<span>Possédé</span></div>`);
@@ -424,7 +465,7 @@ function afficherCoffres() {
       .map(([r, p]) => `<li style="--c-r:${couleurRarete(r)}"><i aria-hidden="true"></i><span>${RARETES[r].nom}</span><b>${p}%</b></li>`)
       .join("");
     div.innerHTML = `
-      <div class="icone">${iconeCoffre(c)}</div>
+      <div class="icone">${coffre3DHTML(c)}</div>
       <h3>${c.nom}</h3>
       <div class="coffre-chances">
         <div class="jauge-raretes" aria-hidden="true">${jauge}</div>
@@ -459,34 +500,51 @@ async function ouvrirCoffre(coffre) {
 async function animerCoffre(coffre, r) {
   majEntete();
 
-  // 1) Secousse et charge rapide du coffre
+  const o = r.objet;
+  const couleur = couleurRarete(o.rarete);
   const zone = $("ouverture-contenu");
   $("ouverture").classList.remove("cache");
   const couleurCoffre = (ICONES_COFFRES[coffre.id] || ICONES_COFFRES["coffre-bois"]).couleur;
+
+  // 1) Secousse croissante + lueur qui s'échappe par la fente
   zone.innerHTML = `
-    <div class="coffre-anim" style="--c-coffre:${couleurCoffre}">
+    <div class="coffre-anim phase-secousse" style="--c-coffre:${couleurCoffre};--c-rarete:${couleur}">
       <div class="coffre-aura" aria-hidden="true"></div>
-      ${iconeCoffre(coffre)}
+      <div class="coffre-faisceau" aria-hidden="true"></div>
+      <div class="coffre-particules" aria-hidden="true">${particulesHTML(26)}</div>
+      ${coffre3DHTML(coffre)}
       <span class="coffre-statut">Ouverture en cours…</span>
     </div>`;
-  zone.querySelector("svg").style.color = "inherit";
   SonsUI.impulsion({ freq: 420, q: 1.5, duree: 0.12, vol: 0.04, type: "lowpass" });
-  for (let i = 0; i < 6; i++) note(210 + i * 48, 0.08, i * 0.19, "square", 0.075);
-  await attendre(1350);
+  for (let i = 0; i < 6; i++) note(210 + i * 48, 0.08, i * 0.17, "square", 0.075);
+  await attendre(1050);
 
-  // 2) Révélation avec halo de rareté
-  const o = r.objet;
-  const couleur = couleurRarete(o.rarete);
+  // 2) Ouverture du couvercle en 3D (rotateX(-115deg)) + faisceau & particules de rareté
+  const anim = zone.querySelector(".coffre-anim");
+  if (anim) {
+    anim.classList.remove("phase-secousse");
+    anim.classList.add("phase-ouverture");
+    const statut = anim.querySelector(".coffre-statut");
+    if (statut) statut.textContent = RARETES[o.rarete].nom + " !";
+  }
+  SonsUI.impulsion({ freq: 1200, q: 0.9, duree: 0.25, vol: 0.06, type: "bandpass" });
+  SONS_RARETE[o.rarete].forEach((f, i) => note(f, 0.35, i * 0.09));
+  await attendre(700);
+
+  // 3) Révélation avec faisceau, particules et halo de rareté
   zone.innerHTML = "";
   const rev = document.createElement("div");
   rev.className = "revelation";
   rev.style.setProperty("--couleur-rarete", couleur);
-  rev.innerHTML = `<div class="rayons"></div><div class="grosse-rarete">${RARETES[o.rarete].nom}</div>`;
+  rev.innerHTML = `
+    <div class="rayons"></div>
+    <div class="faisceau-revelation" aria-hidden="true"></div>
+    <div class="coffre-particules particules-revelation" aria-hidden="true">${particulesHTML(22)}</div>
+    <div class="grosse-rarete">${RARETES[o.rarete].nom}</div>`;
   rev.appendChild(carteObjet(o));
   rev.insertAdjacentHTML("beforeend", r.doublon
     ? `<div class="note doublon">${ic("jeton", "jeton-mini")}<span>Doublon · remboursement</span><b>+${r.rembourse}</b></div>`
     : `<div class="note nouveau">${ic("check")}<span>Nouvel objet ajouté à l'inventaire</span></div>`);
-  SONS_RARETE[o.rarete].forEach((f, i) => note(f, 0.35, i * 0.11));
   SonsUI.tintement(r.doublon ? 4 : 3);
 
   const boutons = document.createElement("div");

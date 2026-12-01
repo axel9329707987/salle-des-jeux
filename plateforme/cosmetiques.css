@@ -56,3 +56,21 @@ body {
   0%, 100% { background-position: 0% 50%; }
   50%      { background-position: 100% 50%; }
 }
+
+/* Roi du Tripot : titre doré animé à reflets */
+.apercu-titre.titre-tripot {
+  background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.16), #0b0b0e 75%);
+}
+.apercu-titre.titre-tripot .titre-texte,
+body.titre-tripot #titre-joueur {
+  background: linear-gradient(90deg, #fbbf24, #fff7d6, #f59e0b, #fde68a, #fbbf24);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.55));
+  animation: tripotReflet 4.5s linear infinite;
+}
+@keyframes tripotReflet {
+  to { background-position: 240% 50%; }
+}

@@ -1,0 +1,43 @@
+// =====================================================================
+//  SERVICE WORKER — ce qui permet à la Salle des jeux de marcher comme une appli
+//  Stratégie « réseau d'abord » : on prend toujours la dernière version en ligne,
+//  et on garde une copie. Sans internet, on sert la copie (les jeux déjà ouverts marchent).
+//  ⚠️ Si tu changes beaucoup de choses, augmente le numéro de CACHE pour repartir propre.
+// =====================================================================
+
+const CACHE = "salle-des-jeux-v1";
+const ESSENTIELS = [
+  "./", "./index.html", "./manifest.webmanifest",
+  "./plateforme/icones/icone-192.png", "./plateforme/icones/icone-512.png", "./plateforme/icones/favicon-64.png",
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ESSENTIELS)));
+  self.skipWaiting(); // la nouvelle version prend la main tout de suite
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((noms) => Promise.all(noms.filter((n) => n !== CACHE).map((n) => caches.delete(n))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(req)
+      .then((rep) => {
+        if (rep.ok) { const copie = rep.clone(); caches.open(CACHE).then((c) => c.put(req, copie)); }
+        return rep;
+      })
+      .catch(async () => {
+        const enCache = await caches.match(req);
+        if (enCache) return enCache;
+        if (req.mode === "navigate") return caches.match("./index.html");
+        return Response.error();
+      })
+  );
+});

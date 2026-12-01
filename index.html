@@ -4,23 +4,48 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>La Salle des Jeux</title>
-  <link rel="stylesheet" href="plateforme/cosmetiques.css?v=20">
-  <link rel="stylesheet" href="plateforme/accueil.css?v=20">
+  <link rel="stylesheet" href="plateforme/cosmetiques.css?v=21">
+  <link rel="stylesheet" href="plateforme/accueil.css?v=21">
+  <!-- Appli installable (voir plateforme/pwa.js) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1a0833">
+  <link rel="icon" type="image/png" href="plateforme/icones/favicon-64.png">
+  <link rel="apple-touch-icon" href="plateforme/icones/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="plateforme/pwa.js?v=1"></script>
 </head>
 <body>
-  <header>
-    <div>
-      <h1 id="nom-plateforme">La Salle des Jeux</h1>
-      <div id="titre-joueur"></div>
+  <!-- ===== En-tête : logo + ton profil ===== -->
+  <header class="hero">
+    <div class="hero-deco" aria-hidden="true">
+      <span>♠</span><span>★</span><span>♥</span><span>✦</span><span>♣</span><span>●</span><span>♦</span><span>✦</span><span>★</span>
     </div>
-    <div class="entete-droite">
-      <button id="btn-sauvegarde" title="Garder ta progression sur un autre PC">💾 Sauvegarde</button>
-      <div id="credits">💰 <span id="nb-credits">0</span> crédits</div>
+    <div class="hero-haut">
+      <div class="logo"><small>LA</small><span>SALLE</span><b>DES JEUX</b></div>
+      <div class="hero-actions">
+        <button id="btn-installer" class="btn-installer cache">📲 Installer l'appli</button>
+        <button id="btn-sauvegarde" class="btn-verre" title="Garder ta progression sur un autre appareil">💾 Sauvegarde</button>
+      </div>
     </div>
+    <div class="profil">
+      <div class="avatar" id="avatar">🎮</div>
+      <div class="profil-infos">
+        <div class="profil-label">Ton titre</div>
+        <div class="profil-titre" id="titre-joueur"></div>
+        <div class="collection">
+          <div class="collection-barre"><div id="collection-rempli"></div></div>
+          <span id="collection-txt"></span>
+        </div>
+      </div>
+      <div id="credits" class="credits">💰 <span id="nb-credits">0</span><small>crédits</small></div>
+    </div>
+    <div id="stats" class="stats-profil"></div>
   </header>
 
   <!-- Onglets -->
-  <nav>
+  <nav class="onglets">
     <button class="onglet actif" data-page="jeux">🎮 Jeux</button>
     <button class="onglet" data-page="boutique">🛒 Boutique</button>
     <button class="onglet" data-page="coffres">🎁 Coffres</button>
@@ -30,43 +55,74 @@
   <main>
     <!-- ===== JEUX ===== -->
     <section id="page-jeux" class="page">
-      <p class="intro">Gagne des parties pour remporter des crédits, puis dépense-les dans la boutique ou les coffres !</p>
-      <div class="grille-jeux">
-        <a class="carte-jeu" href="jeux/derniere-maree/index.html">
-          <div class="vignette maree">🌊</div>
-          <h3>La Dernière Marée</h3>
-          <p>Un duel au tromblon contre le Capitaine Noyé. Braise ou fumée ? À toi de deviner.</p>
-          <p class="gains">💰 10 / 20 / 30 par marée gagnée + 50 de bonus si tu gagnes tout</p>
-          <span class="btn">Jouer</span>
+      <div class="jeux-grille">
+
+        <a class="jeu-carte grande" href="jeux/boum-island/index.html" style="--c:#ffb21f">
+          <div class="art art-boum" aria-hidden="true">
+            <div class="ile"></div><div class="zone"></div>
+            <svg class="parachute" viewBox="0 0 60 80"><path d="M5 28 Q30 -8 55 28 Z" fill="#ff5a5a"/><path d="M5 28 Q17 20 30 28 Q43 20 55 28" fill="#ffd23f"/><path d="M8 28 L28 62 M52 28 L32 62 M30 28 L30 62" stroke="#fff" stroke-width="1.5"/><circle cx="30" cy="66" r="6" fill="#ffd23f"/><rect x="25" y="70" width="10" height="9" rx="3" fill="#3d9bff"/></svg>
+            <svg class="avion" viewBox="0 0 80 30"><ellipse cx="40" cy="15" rx="30" ry="6" fill="#f2f2f2"/><rect x="34" y="1" width="10" height="28" rx="3" fill="#ff4d4d"/><rect x="8" y="8" width="6" height="14" rx="2" fill="#ff4d4d"/><circle cx="70" cy="15" r="5" fill="#3a6ad8"/></svg>
+          </div>
+          <div class="carte-texte">
+            <div class="tags"><span>Battle royale</span><span>3D</span><span>20 joueurs</span><em class="nouveau">NOUVEAU</em></div>
+            <h3>Boum Island</h3>
+            <p>Saute de l'avion, ramasse des armes, reste dans la zone. 19 bots déjantés, un seul survivant.</p>
+            <p class="gains">💰 jusqu'à 60 crédits pour le TOP 1 + 3 par élimination</p>
+          </div>
+          <span class="jouer">JOUER ▶</span>
         </a>
-        <a class="carte-jeu" href="jeux/plein-ciel/index.html">
-          <div class="vignette ciel">✈️</div>
-          <h3>Plein Ciel</h3>
-          <p>Devine le mot secret : plus ton mot est proche par le sens, plus ton avion monte haut.</p>
-          <p class="gains">💰 jusqu'à 60 crédits par mot trouvé (moins tu fais d'essais, plus tu gagnes)</p>
-          <span class="btn">Jouer</span>
+
+        <a class="jeu-carte" href="jeux/las-petas/index.html" style="--c:#ff2e4d">
+          <div class="art art-vegas" aria-hidden="true">
+            <div class="enseigne">LOST VEGAS</div>
+            <div class="roue"></div>
+            <div class="jetons"><i></i><i></i><i></i></div>
+          </div>
+          <div class="carte-texte">
+            <div class="tags"><span>Casino</span><span>3D</span><span>Humour noir</span></div>
+            <h3>Lost Vegas</h3>
+            <p>Blackjack, roulette et poker au Royale with Cheese. Achète la Batmobile… et mise-la.</p>
+            <p class="gains">💰 crédits avec 18 succès à débloquer</p>
+          </div>
+          <span class="jouer">JOUER ▶</span>
         </a>
-        <a class="carte-jeu" href="jeux/las-petas/index.html">
-          <div class="vignette petas">🎰🃏</div>
-          <h3>Lost Vegas</h3>
-          <p>Blackjack, roulette et poker au Royale with Cheese. Achète la Batmobile, l'hôtel de Shining… et mise-les. Humour noir.</p>
-          <p class="gains">💰 crédits avec les succès (18 à débloquer)</p>
-          <span class="btn">Jouer</span>
+
+        <a class="jeu-carte" href="jeux/plein-ciel/index.html" style="--c:#ff5fa8">
+          <div class="art art-ciel" aria-hidden="true">
+            <i class="etoile" style="left:12%;top:18%"></i><i class="etoile" style="left:70%;top:12%"></i><i class="etoile" style="left:85%;top:30%"></i><i class="etoile" style="left:40%;top:8%"></i>
+            <div class="nuage n1"></div><div class="nuage n2"></div>
+            <div class="trainee"></div>
+            <svg class="avion" viewBox="0 0 120 50"><path d="M5 25 Q20 14 50 14 L90 15 Q112 18 114 25 Q112 32 90 34 L50 34 Q20 34 5 25 Z" fill="#f3e8ff"/><path d="M40 26 L20 46 L32 46 L60 27 Z" fill="#7d4bb8"/><path d="M8 24 L0 6 L10 6 L22 22 Z" fill="#ff5fa8"/><ellipse cx="76" cy="18" rx="12" ry="6" fill="#ff9ccf"/></svg>
+          </div>
+          <div class="carte-texte">
+            <div class="tags"><span>Mots</span><span>Réflexion</span></div>
+            <h3>Plein Ciel</h3>
+            <p>Devine le mot secret : plus ton mot est proche par le sens, plus ton avion monte haut.</p>
+            <p class="gains">💰 jusqu'à 60 crédits par mot trouvé</p>
+          </div>
+          <span class="jouer">JOUER ▶</span>
         </a>
-        <a class="carte-jeu" href="jeux/boum-island/index.html">
-          <div class="vignette boum">💥🏝️</div>
-          <h3>Boum Island</h3>
-          <p>Battle royale en 3D : saute de l'avion, ramasse des armes, reste dans la zone. 20 joueurs, 1 survivant.</p>
-          <p class="gains">💰 jusqu'à 60 crédits pour le TOP 1 + 3 par élimination</p>
-          <span class="btn">Jouer</span>
+
+        <a class="jeu-carte" href="jeux/derniere-maree/index.html" style="--c:#4de0d0">
+          <div class="art art-maree" aria-hidden="true">
+            <div class="rayons"></div>
+            <i class="bulle" style="left:15%;animation-delay:0s"></i><i class="bulle" style="left:35%;animation-delay:-1.4s"></i><i class="bulle" style="left:58%;animation-delay:-2.6s"></i><i class="bulle" style="left:80%;animation-delay:-0.7s"></i>
+            <div class="lanterne"></div>
+          </div>
+          <div class="carte-texte">
+            <div class="tags"><span>Duel</span><span>Bluff</span></div>
+            <h3>La Dernière Marée</h3>
+            <p>Un duel au tromblon contre le Capitaine Noyé. Braise ou fumée ? À toi de deviner.</p>
+            <p class="gains">💰 10 / 20 / 30 par marée gagnée + 50 de bonus</p>
+          </div>
+          <span class="jouer">JOUER ▶</span>
         </a>
-        <div class="carte-jeu bientot">
-          <div class="vignette">❔</div>
-          <h3>Bientôt…</h3>
-          <p>Un nouveau jeu arrive ici.</p>
+
+        <div class="jeu-carte bientot">
+          <div class="art art-bientot" aria-hidden="true">?</div>
+          <div class="carte-texte"><h3>Bientôt…</h3><p>Un nouveau jeu arrive ici. Une idée ? Dis-la !</p></div>
         </div>
       </div>
-      <div id="stats"></div>
     </section>
 
     <!-- ===== BOUTIQUE ===== -->
@@ -99,6 +155,20 @@
     <div id="ouverture-contenu"></div>
   </div>
 
+  <!-- Fenêtre : installer sur iPhone (Safari ne propose pas de bouton automatique) -->
+  <div id="fenetre-ios" class="cache">
+    <div class="boite">
+      <h2>📲 Installer sur iPhone</h2>
+      <ol>
+        <li>Ouvre ce site dans <strong>Safari</strong>.</li>
+        <li>Appuie sur le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).</li>
+        <li>Choisis <strong>« Sur l'écran d'accueil »</strong>, puis <strong>Ajouter</strong>.</li>
+      </ol>
+      <p>L'icône de la Salle des Jeux apparaît avec tes autres applis 🎮</p>
+      <button id="btn-fermer-ios" class="fermer" title="Fermer">✕</button>
+    </div>
+  </div>
+
   <!-- Fenêtre du code de sauvegarde -->
   <div id="fenetre-sauvegarde" class="cache">
     <div class="boite">
@@ -119,8 +189,8 @@
     </div>
   </div>
 
-  <script src="plateforme/plateforme.js?v=20"></script>
-  <script src="plateforme/avions.js?v=20"></script>
-  <script src="plateforme/accueil.js?v=20"></script>
+  <script src="plateforme/plateforme.js?v=21"></script>
+  <script src="plateforme/avions.js?v=21"></script>
+  <script src="plateforme/accueil.js?v=21"></script>
 </body>
 </html>

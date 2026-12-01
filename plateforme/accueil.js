@@ -35,9 +35,8 @@ function toast(message) {
 
 // ----- En-tête -----
 function majEntete(anim = false) {
-  $("nom-plateforme").textContent = NOM_PLATEFORME;
   $("nb-credits").textContent = Plateforme.credits();
-  $("titre-joueur").textContent = `Ton titre : ${Plateforme.titre()}`;
+  $("titre-joueur").textContent = Plateforme.titre();
   if (anim) { $("credits").classList.remove("bump"); void $("credits").offsetWidth; $("credits").classList.add("bump"); }
   Plateforme.appliquerCosmetiques(); // le fond de la page suit ton fond équipé
 }
@@ -133,10 +132,40 @@ function afficherStats() {
   const s = Plateforme.charger().stats;
   const total = CATALOGUE.length;
   const possedes = Plateforme.charger().inventaire.length;
-  $("stats").textContent =
-    `Parties jouées : ${s.parties} · Victoires : ${s.victoires} · Crédits gagnés : ${s.creditsGagnes} · ` +
-    `Coffres ouverts : ${s.coffresOuverts} · Collection : ${possedes}/${total}`;
+  // Barre de collection
+  $("collection-rempli").style.width = `${Math.round((possedes / total) * 100)}%`;
+  $("collection-txt").textContent = `Collection ${possedes}/${total}`;
+  // Petites tuiles de stats
+  const tuile = (valeur, nom) => `<div class="tuile"><b>${valeur}</b><span>${nom}</span></div>`;
+  $("stats").innerHTML = tuile(s.parties, "Parties") + tuile(s.victoires, "Victoires") +
+    tuile(s.creditsGagnes, "Crédits gagnés") + tuile(s.coffresOuverts, "Coffres ouverts");
 }
+
+// ----- Relief 3D des cartes de jeux quand la souris passe dessus -----
+document.querySelectorAll(".jeu-carte:not(.bientot)").forEach((carte) => {
+  carte.addEventListener("mousemove", (e) => {
+    const r = carte.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    carte.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-6px)`;
+    carte.style.setProperty("--lx", `${(x + 0.5) * 100}%`);
+    carte.style.setProperty("--ly", `${(y + 0.5) * 100}%`);
+  });
+  carte.addEventListener("mouseleave", () => { carte.style.transform = ""; });
+});
+
+// ----- Installer l'appli (voir plateforme/pwa.js) -----
+function majBoutonInstaller() {
+  $("btn-installer").classList.toggle("cache", !(window.PWA && PWA.peutInstaller()));
+}
+document.addEventListener("pwa-installable", majBoutonInstaller);
+document.addEventListener("pwa-installee", () => { majBoutonInstaller(); toast("Appli installée ! Elle est sur ton écran d'accueil 🎉"); });
+$("btn-installer").onclick = async () => {
+  const r = await PWA.installer();
+  if (r === "ios") $("fenetre-ios").classList.remove("cache");
+  majBoutonInstaller();
+};
+$("btn-fermer-ios").onclick = () => $("fenetre-ios").classList.add("cache");
+majBoutonInstaller();
 
 // ----- Page BOUTIQUE -----
 function afficherBoutique() {

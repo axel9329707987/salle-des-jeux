@@ -1,0 +1,23 @@
+{
+  "name": "La Salle des Jeux",
+  "short_name": "Salle des Jeux",
+  "description": "Lost Vegas, Boum Island, Plein Ciel, La Dernière Marée : des jeux déjantés, des crédits, une boutique et des coffres.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0614",
+  "theme_color": "#1a0833",
+  "icons": [
+    { "src": "plateforme/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "plateforme/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "plateforme/icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Boum Island", "url": "./jeux/boum-island/index.html", "icons": [{ "src": "plateforme/icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Lost Vegas", "url": "./jeux/las-petas/index.html", "icons": [{ "src": "plateforme/icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Plein Ciel", "url": "./jeux/plein-ciel/index.html", "icons": [{ "src": "plateforme/icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "La Dernière Marée", "url": "./jeux/derniere-maree/index.html", "icons": [{ "src": "plateforme/icones/icone-192.png", "sizes": "192x192" }] }
+  ]
+}

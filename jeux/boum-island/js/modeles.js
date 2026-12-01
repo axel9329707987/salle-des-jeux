@@ -11,6 +11,13 @@ const Modeles = {
     // Personnages KayKit (Kay Lousberg, CC0), préparés par outils/blender/persos.py
     anims: "persos/anims.glb",          // squelette + animations partagées par tous les persos
     perso_bonnet: "persos/bonnet.glb",  // Bûcheron
+    perso_ninja: "persos/ninja.glb",    // Ombre
+    perso_parka: "persos/parka.glb",    // Exploratrice
+    perso_robot: "persos/robot.glb",    // Robo-Doré
+    perso_clown: "persos/clown.glb",    // Rigolo
+    perso_singe: "persos/singe.glb",    // Cap'taine Banane
+    perso_pirate: "persos/pirate.glb",  // Barbe-Grise
+    perso_soldat: "persos/soldat.glb",  // Sergent Patate
   },
 
   charges: {},      // nom → { scene, animations } d'origine (jamais ajoutés à la scène 3D)

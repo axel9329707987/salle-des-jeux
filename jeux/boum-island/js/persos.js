@@ -103,11 +103,13 @@ class Combattant {
     const corps = Modeles.cloner("perso_" + cos.id);
     corps.rotation.y = Math.PI / 2;          // les modèles KayKit regardent vers +z, nos persos vers +x
     corps.scale.setScalar(ECHELLE_MODELE_PERSO);
-    // Un matériau à lui (pour le flash rouge quand il est touché) ; la texture reste partagée
+    // Le matériau principal (celui qui a la texture) est copié pour ce perso, pour le flash rouge
+    // quand il est touché ; la texture reste partagée. Les parties lumineuses (yeux, visière)
+    // gardent leur matériau commun.
     let mat = null;
     const os = {};
     corps.traverse((o) => {
-      if (o.isMesh) { mat = mat || o.material.clone(); o.material = mat; }
+      if (o.isMesh && o.material.map) { mat = mat || o.material.clone(); o.material = mat; }
       if (o.isBone) os[o.name] = o;
     });
     this.materiaux = [mat];

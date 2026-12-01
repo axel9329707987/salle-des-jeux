@@ -28,7 +28,7 @@ def arguments():
     reste = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     p = argparse.ArgumentParser()
     p.add_argument("--sortie", default="jeux/boum-island/modeles/")
-    return p.parse_args(reste)
+    return p.parse_known_args(reste)[0]   # les autres mots sont pour le script lui-même
 
 
 def dossier_sortie():

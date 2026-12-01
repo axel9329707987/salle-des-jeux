@@ -24,7 +24,29 @@ const ModelesArmes = {
     g.add(m); return m;
   },
 
+  // Le matériau de la bande de rareté, un par rareté, partagé par toutes les armes
+  _rarete: [],
+  matRarete(modele, rarete) {
+    if (!this._rarete[rarete]) {
+      const m = modele.clone();
+      const c = RARETES_ARMES[rarete] ? RARETES_ARMES[rarete].couleur : "#b8c0c8";
+      m.color.set(c);
+      m.emissive.set(c);
+      m.emissiveIntensity = rarete >= 2 ? 0.7 : 0.45;   // violet et doré brillent plus
+      this._rarete[rarete] = m;
+    }
+    return this._rarete[rarete];
+  },
+
   creer(type, rarete = 0) {
+    // Vrai modèle (fait dans Blender) s'il est chargé ; sinon l'ancienne arme en formes de base
+    const modele = Modeles.cloner("arme_" + type);
+    if (modele) {
+      modele.traverse((o) => {
+        if (o.isMesh && o.material.name === "Rarete") o.material = this.matRarete(o.material, rarete);
+      });
+      return modele;
+    }
     const g = new THREE.Group();
     const rar = RARETES_ARMES[rarete] ? RARETES_ARMES[rarete].couleur : "#b8c0c8";
     const brille = { emissive: rar, emissiveIntensity: 0.55 };

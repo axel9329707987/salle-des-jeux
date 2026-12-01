@@ -264,6 +264,8 @@ const Combat = {
   },
   // Petits modèles des objets à ramasser
   modeleObjet(type) {
+    const modele = Modeles.cloner("objet_" + type);   // vrai modèle (Blender) si chargé
+    if (modele) return modele;
     const g = new THREE.Group(), t = (c, e) => Style3D.toon(c, e);
     const m = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
     switch (type) {
@@ -304,21 +306,29 @@ const Combat = {
   // ---------- Coffres de butin ----------
   creerCoffre(x, z) {
     const g = new THREE.Group();
-    const bois = Style3D.toon(0x9a5a2a), or = Style3D.toon(0xffc53a, { emissive: 0xb07a10, emissiveIntensity: 0.35 });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.7), bois); base.position.y = 0.28;
-    g.add(base);
-    for (const bx of [-0.42, 0.42]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.57, 0.72), or); b.position.set(bx, 0.28, 0); g.add(b); }
-    // Couvercle arrondi, articulé à l'arrière
-    const charniere = new THREE.Group(); charniere.position.set(0, 0.55, -0.35);
-    const couvercle = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.1, 16, 1, false, 0, Math.PI), bois);
-    couvercle.rotation.z = Math.PI / 2; couvercle.rotation.y = 0; couvercle.position.z = 0.35;
-    charniere.add(couvercle);
-    for (const bx of [-0.42, 0.42]) {
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 16, 1, false, 0, Math.PI), or);
-      b.rotation.z = Math.PI / 2; b.position.set(bx, 0, 0.35); charniere.add(b);
+    let charniere;
+    const modele = Modeles.cloner("coffre");
+    if (modele) {
+      // Vrai coffre (Blender) : le couvercle a déjà son pivot sur la charnière arrière
+      g.add(modele);
+      charniere = Modeles.noeud(modele, "Couvercle");
+    } else {
+      const bois = Style3D.toon(0x9a5a2a), or = Style3D.toon(0xffc53a, { emissive: 0xb07a10, emissiveIntensity: 0.35 });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.7), bois); base.position.y = 0.28;
+      g.add(base);
+      for (const bx of [-0.42, 0.42]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.57, 0.72), or); b.position.set(bx, 0.28, 0); g.add(b); }
+      // Couvercle arrondi, articulé à l'arrière
+      charniere = new THREE.Group(); charniere.position.set(0, 0.55, -0.35);
+      const couvercle = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.1, 16, 1, false, 0, Math.PI), bois);
+      couvercle.rotation.z = Math.PI / 2; couvercle.rotation.y = 0; couvercle.position.z = 0.35;
+      charniere.add(couvercle);
+      for (const bx of [-0.42, 0.42]) {
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 16, 1, false, 0, Math.PI), or);
+        b.rotation.z = Math.PI / 2; b.position.set(bx, 0, 0.35); charniere.add(b);
+      }
+      const serrure = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.06), or); serrure.position.set(0, 0.0, 0.72); charniere.add(serrure);
+      g.add(charniere);
     }
-    const serrure = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.06), or); serrure.position.set(0, 0.0, 0.72); charniere.add(serrure);
-    g.add(charniere);
     // Lueur dorée au sol + petites étincelles qui tournent
     const halo = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.15, 32), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.5, toneMapped: false, depthWrite: false }));
     halo.rotation.x = -Math.PI / 2; halo.position.y = 0.06; g.add(halo);

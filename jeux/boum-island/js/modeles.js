@@ -18,6 +18,19 @@ const Modeles = {
     perso_singe: "persos/singe.glb",    // Cap'taine Banane
     perso_pirate: "persos/pirate.glb",  // Barbe-Grise
     perso_soldat: "persos/soldat.glb",  // Sergent Patate
+    // Modèles faits maison par les scripts de outils/blender/
+    arme_poele: "armes/poele.glb", arme_pistolet: "armes/pistolet.glb", arme_pompe: "armes/pompe.glb",
+    arme_assaut: "armes/assaut.glb", arme_sniper: "armes/sniper.glb", arme_bazooka: "armes/bazooka.glb",
+    objet_bandage: "objets/bandage.glb", objet_trousse: "objets/trousse.glb", objet_smoothie: "objets/smoothie.glb",
+    objet_grenade: "objets/grenade.glb", objet_munitions: "objets/munitions.glb",
+    coffre: "coffre.glb",
+    avion: "avion.glb",
+    maison_9x9: "maisons/maison_9x9.glb", maison_11x9: "maisons/maison_11x9.glb", maison_13x8: "maisons/maison_13x8.glb",
+    feuillu_1: "vegetation/feuillu_1.glb", feuillu_2: "vegetation/feuillu_2.glb", feuillu_3: "vegetation/feuillu_3.glb",
+    sapin_1: "vegetation/sapin_1.glb", sapin_2: "vegetation/sapin_2.glb",
+    palmier_1: "vegetation/palmier_1.glb", palmier_2: "vegetation/palmier_2.glb",
+    rocher_1: "vegetation/rocher_1.glb", rocher_2: "vegetation/rocher_2.glb", rocher_3: "vegetation/rocher_3.glb",
+    herbe: "vegetation/herbe.glb", fleur: "vegetation/fleur.glb",
   },
 
   charges: {},      // nom → { scene, animations } d'origine (jamais ajoutés à la scène 3D)
@@ -60,17 +73,41 @@ const Modeles = {
     )).then(() => { this.pret = true; });
   },
 
-  // Réglages communs à tous les modèles, faits une seule fois au chargement
+  // Réglages communs à tous les modèles, faits une seule fois au chargement :
+  // ombres, et matériaux convertis au style « toon » du jeu (ombres en aplats).
   preparer(racine) {
+    const convertis = new Map();
     racine.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true;
       o.receiveShadow = true;
+      if (!convertis.has(o.material)) convertis.set(o.material, this.versToon(o.material));
+      o.material = convertis.get(o.material);
     });
+  },
+
+  // Un matériau glTF (PBR) → le même en matériau « toon » : mêmes couleurs, texture,
+  // couleurs de sommets et lueur ; seule la façon d'ombrer change (comme le reste de l'île).
+  versToon(m) {
+    if (!m.isMeshStandardMaterial) return m;
+    const t = new THREE.MeshToonMaterial({
+      name: m.name, color: m.color, map: m.map, vertexColors: m.vertexColors,
+      emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity,
+      transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest,
+      gradientMap: Style3D.gradient(),
+    });
+    m.dispose();
+    return t;
   },
 
   // Le modèle est-il disponible ?
   a(nom) { return !!this.charges[nom]; },
+
+  // Tous les modèles de cette liste sont-ils disponibles ?
+  tous(...noms) { return noms.every((n) => this.a(n)); },
+
+  // Un nœud d'un modèle par son nom (ex. le couvercle du coffre)
+  noeud(racine, nom) { return racine.getObjectByName(nom); },
 
   // Une copie prête à ajouter à la scène, ou null si le modèle n'est pas là.
   // Les géométries et matériaux sont PARTAGÉS avec l'original (économie de mémoire) :

@@ -77,7 +77,22 @@ const Jeu = {
     const a = Math.random() * Math.PI * 2;
     const av = (this.avion = { ax: Math.cos(a) * 125, az: Math.sin(a) * 125, bx: -Math.cos(a) * 125, bz: -Math.sin(a) * 125, t: 0, duree: 12, actif: true });
     av.angle = angleVers(av.ax, av.az, av.bx, av.bz);
-    // Le modèle 3D de l'avion
+    // Le modèle 3D de l'avion : le vrai (Blender) s'il est chargé, sinon l'ancien en formes de base
+    const modele = Modeles.cloner("avion");
+    if (modele) {
+      av.helices = [Modeles.noeud(modele, "Helice_1"), Modeles.noeud(modele, "Helice_2")].filter(Boolean);
+      modele.rotation.y = -av.angle;
+      this.scene.add(modele);
+      av.mesh = modele;
+    } else this.construireAncienAvion(av);
+    // Chaque bot choisit quand sauter et où atterrir
+    for (const c of this.combattants) {
+      if (c.joueur) continue;
+      c.ia.sautA = hasard(0.12, 0.85);
+    }
+  },
+
+  construireAncienAvion(av) {
     const g = new THREE.Group(), mat = (c) => Style3D.toon(c);
     const corps = new THREE.Mesh(new THREE.CapsuleGeometry(1.25, 10, 6, 16), mat(0xf7f3ea)); corps.rotation.z = Math.PI / 2;
     const contour = Style3D.contour(corps.geometry, 0.08); contour.rotation.z = Math.PI / 2;
@@ -99,11 +114,6 @@ const Jeu = {
     g.rotation.y = -av.angle;
     this.scene.add(g);
     av.mesh = g;
-    // Chaque bot choisit quand sauter et où atterrir
-    for (const c of this.combattants) {
-      if (c.joueur) continue;
-      c.ia.sautA = hasard(0.12, 0.85);
-    }
   },
 
   majAvion(dt) {

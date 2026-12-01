@@ -132,7 +132,9 @@ def maison(w, d, nom):
 
 
 MAISONS = {
+    "maison_9x9": (9, 9),
     "maison_11x9": (11, 9),
+    "maison_13x8": (13, 8),
 }
 
 if __name__ == "__main__":

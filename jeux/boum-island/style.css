@@ -112,6 +112,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 }
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #b34700; }
+.btn:disabled { filter: grayscale(0.8); opacity: 0.6; cursor: wait; transform: none; }
+/* Barre de chargement des modèles 3D (écran titre) */
+#chargement { position: relative; height: 22px; margin: 0 auto 14px; max-width: 320px; border-radius: 11px; background: rgba(255,255,255,0.1); overflow: hidden; }
+#chargement .rempli { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #ffb21f, #ffe066); transition: width 0.2s; }
+#chargement span { position: relative; font-size: 0.75rem; line-height: 22px; color: #fff; text-shadow: 0 1px 2px #000; }
 #fin-stats { display: flex; gap: 14px; justify-content: center; margin: 14px 0; }
 #fin-stats div { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 10px 16px; min-width: 100px; }
 #fin-stats b { display: block; font-family: Impact, sans-serif; font-size: 2rem; color: var(--jaune); }

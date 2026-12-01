@@ -431,8 +431,17 @@ document.querySelectorAll("#choix-costume button").forEach((b) => {
 });
 majCostume();
 
+// Chargement des modèles 3D pendant que le joueur choisit son perso.
+// JOUER reste grisé jusqu'à la fin (le chargement ne rate jamais : au pire, ancien rendu).
+const chargementModeles = Modeles.chargerTout((f) => {
+  const barre = $("#chargement");
+  barre.classList.toggle("cache", f >= 1);
+  barre.querySelector(".rempli").style.width = Math.round(f * 100) + "%";
+  $("#btn-jouer").disabled = f < 1;
+});
+
 // Boutons des écrans
-$("#btn-jouer").onclick = () => Jeu.demarrer();
+$("#btn-jouer").onclick = () => chargementModeles.then(() => Jeu.demarrer());
 $("#btn-rejouer").onclick = () => location.reload();
 $("#btn-reprendre").onclick = () => Jeu.pause();
 $("#btn-son").onclick = () => { $("#btn-son").textContent = Son.basculer() ? "🔇" : "🔊"; };

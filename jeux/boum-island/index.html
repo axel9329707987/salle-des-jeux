@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Boum Island</title>
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#1a0833">
@@ -84,6 +84,7 @@
         <button data-diff="normal">🙂 Normal<small>le bon dosage</small></button>
         <button data-diff="difficile">💀 Sans pitié<small>bots redoutables · crédits ×1,4</small></button>
       </div>
+      <div id="chargement" class="cache"><div class="rempli"></div><span>Chargement des modèles…</span></div>
       <button class="btn" id="btn-jouer">JOUER</button>
       <p class="petit">Crédits pour la Salle des jeux selon ton classement et tes éliminations.</p>
     </div>
@@ -106,8 +107,10 @@
 
   <script src="../../plateforme/plateforme.js?v=14"></script>
   <script src="../../plateforme/lib/three.min.js?v=149"></script>
+  <script src="../../plateforme/lib/three-addons.js?v=1"></script>
   <script src="js/donnees.js?v=14"></script>
   <script src="js/outils.js?v=14"></script>
+  <script src="js/modeles.js?v=1"></script>
   <script src="js/style3d.js?v=14"></script>
   <script src="js/armes3d.js?v=14"></script>
   <script src="js/costumes.js?v=14"></script>
@@ -118,6 +121,6 @@
   <script src="js/bots.js?v=14"></script>
   <script src="js/controles.js?v=14"></script>
   <script src="js/hud.js?v=14"></script>
-  <script src="js/jeu.js?v=14"></script>
+  <script src="js/jeu.js?v=15"></script>
 </body>
 </html>

@@ -33,6 +33,15 @@ jeux/
   boum-island/              ← le 4e jeu : battle royale 3D (Three.js), toi contre 19 bots
     index.html, style.css, js/…
     modeles/                ← modèles 3D .glb (+ CREDITS.md)
+  blind-test/               ← le 5e jeu : blind test avec de vrais extraits Deezer (30 s)
+    index.html, style.css
+    js/catalogue.js         ← les genres précis (rage FR, techno uptempo…) = listes d'artistes avec leur numéro Deezer
+    js/deezer.js            ← va chercher les musiques sur l'API publique de Deezer (sans compte)
+    js/reponses.js          ← vérifie les réponses tapées (fautes, accents, « feat. » tolérés)
+    js/game.js              ← le jeu ; THEMES et réglages (durées, points, crédits) tout en haut
+    js/boites.js            ← les Boîtes d'artistes : raretés, prix et chances des boîtes en haut
+    js/avatars.js           ← les persos 3D cartoon des têtes d'affiche (LOOKS : une ligne par artiste)
+    js/scene-boites.js      ← la scène 3D (Three.js) : ouverture des boîtes et mini-concert
 outils/
   preparer_mots.py          ← recalcule les mots de Plein Ciel (liste des mots secrets dedans)
   blender/                  ← scripts Blender qui fabriquent les modèles de Boum Island

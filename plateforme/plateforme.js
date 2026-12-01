@@ -196,9 +196,10 @@ const DEFIS_JOUR = [
   { id: "boum-kills",  texte: "Élimine 5 bots à Boum Island",                   ev: "boum-kill",            but: 5,  gain: 35, jeu: "boum-island" },
   { id: "vegas-10",    texte: "Joue 10 mains ou tours au casino de Lost Vegas", ev: "vegas-manche",         but: 10, gain: 30, jeu: "las-petas" },
   { id: "vegas-bj",    texte: "Gagne 3 mains de blackjack à Lost Vegas",        ev: "vegas-bj",             but: 3,  gain: 35, jeu: "las-petas" },
+  { id: "bt-12",       texte: "Trouve 12 musiques au Blind Test",               ev: "bt-trouve",            but: 12, gain: 35, jeu: "blind-test" },
 ];
 const DEFIS_SEMAINE = [
-  { id: "s-4jeux",     texte: "Joue aux 4 jeux de la Salle",                    ev: "jeux",                    but: 4,   gain: 100 },
+  { id: "s-4jeux",     texte: "Joue à 4 jeux différents de la Salle",           ev: "jeux",                    but: 4,   gain: 100 },
   { id: "s-gagner-8",  texte: "Gagne 8 parties",                                ev: "victoire",                but: 8,   gain: 120 },
   { id: "s-credits",   texte: "Gagne 500 crédits en jouant",                    ev: "credits",                 but: 500, gain: 120 },
   { id: "s-ciel-4",    texte: "Trouve 4 mots à Plein Ciel",                     ev: "victoire:plein-ciel",     but: 4,   gain: 120 },
@@ -206,6 +207,8 @@ const DEFIS_SEMAINE = [
   { id: "s-boum-top1", texte: "Fais TOP 1 à Boum Island",                       ev: "boum-top1",               but: 1,   gain: 150 },
   { id: "s-maree",     texte: "Gagne une partie entière de La Dernière Marée",  ev: "victoire:derniere-maree", but: 1,   gain: 120 },
   { id: "s-vegas-40",  texte: "Joue 40 mains ou tours à Lost Vegas",            ev: "vegas-manche",            but: 40,  gain: 100 },
+  { id: "s-bt-60",     texte: "Trouve 60 musiques au Blind Test",               ev: "bt-trouve",               but: 60,  gain: 120 },
+  { id: "s-bt-parfait", texte: "Fais un sans-faute au Blind Test (10 manches ou plus)", ev: "bt-sans-faute",   but: 1,   gain: 150 },
 ];
 const NB_DEFIS_JOUR = 3;
 const NB_DEFIS_SEMAINE = 3;

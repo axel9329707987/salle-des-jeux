@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blind Test</title>
+  <link rel="stylesheet" href="style.css?v=5">
+  <!-- Appli installable (voir plateforme/pwa.js) -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#030603">
+  <link rel="icon" type="image/png" href="../../plateforme/icones/favicon-64.png">
+  <link rel="apple-touch-icon" href="../../plateforme/icones/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="../../plateforme/pwa.js?v=1"></script>
+</head>
+<body>
+  <div id="fond-pochette" aria-hidden="true"></div>
+
+  <main id="jeu">
+    <header>
+      <a id="retour" href="../../index.html">← Salle des jeux</a>
+      <h1>Blind Test</h1>
+      <div class="entete-droite">
+        <span id="credits">💰 0</span>
+        <label class="volume" title="Volume">🔊<input id="volume" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+      </div>
+    </header>
+
+    <!-- ===== 1. Choix du thème ===== -->
+    <section id="ecran-menu" class="ecran-jeu">
+      <div class="intro">
+        <div class="disque-logo" aria-hidden="true"><i></i></div>
+        <div>
+          <h2>Écoute. Devine. Encaisse.</h2>
+          <p>Des extraits de vraies musiques (30 s, via Deezer). Trouve le titre et l'artiste le plus vite possible.</p>
+        </div>
+      </div>
+
+      <div class="options">
+        <div class="option">
+          <span class="option-nom">Mode</span>
+          <div class="choix" id="choix-mode">
+            <button data-v="qcm" class="actif">🎯 4 propositions</button>
+            <button data-v="clavier">⌨️ Au clavier <small>× 2 crédits</small></button>
+          </div>
+        </div>
+        <div class="option">
+          <span class="option-nom">Manches</span>
+          <div class="choix" id="choix-manches">
+            <button data-v="5">5</button>
+            <button data-v="10" class="actif">10</button>
+            <button data-v="15">15</button>
+            <button data-v="20">20</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="onglets" id="onglets">
+        <button data-onglet="themes" class="actif">🎚️ Thèmes</button>
+        <button data-onglet="artistes">🎤 Un artiste</button>
+        <button data-onglet="playlist">📋 Ta playlist</button>
+        <button data-onglet="boites" class="onglet-boites">📦 Boîtes <em>NEW</em></button>
+      </nav>
+
+      <!-- Onglet : thèmes (genres précis) -->
+      <div id="onglet-themes" class="onglet">
+        <div class="barre-recherche">
+          <span>⌕</span>
+          <input id="filtre-themes" type="text" placeholder="Cherche un genre : phonk, drill, hardstyle, k-pop, rage…" spellcheck="false" autocomplete="off">
+        </div>
+        <div id="categories" class="puces"></div>
+        <div id="grille-themes"></div>
+      </div>
+
+      <!-- Onglet : un artiste (catalogue + recherche Deezer) -->
+      <div id="onglet-artistes" class="onglet cache">
+        <form id="form-artiste" class="barre-recherche" autocomplete="off">
+          <span>⌕</span>
+          <input id="saisie-artiste" type="text" placeholder="N'importe quel artiste : Jeune Morty, Ken Carson, Nina Simone…" maxlength="60" spellcheck="false">
+        </form>
+        <p class="petit">Tu joues sur ses titres les plus écoutés : à toi de retrouver le nom du morceau.</p>
+        <div id="resultats-artistes"></div>
+        <div id="catalogue-artistes"></div>
+      </div>
+
+      <!-- Onglet : ta playlist -->
+      <div id="onglet-playlist" class="onglet cache">
+        <form id="form-playlist" class="bloc-perso" autocomplete="off">
+          <h3>📋 Ta playlist Deezer</h3>
+          <p>Colle le lien d'une playlist publique (Deezer → Partager → Copier le lien).</p>
+          <div class="ligne">
+            <input id="saisie-playlist" type="text" placeholder="https://www.deezer.com/fr/playlist/…" spellcheck="false">
+            <button class="btn" type="submit">Jouer</button>
+          </div>
+          <p id="erreur-playlist" class="erreur"></p>
+        </form>
+      </div>
+
+      <!-- Onglet : boîtes d'artistes + collection -->
+      <div id="onglet-boites" class="onglet cache">
+        <p class="petit">Ouvre des boîtes avec tes crédits : chaque carte est un artiste. La meilleure fait son entrée sur scène et chante un de ses titres.
+          Gagne une partie de Blind Test = une Boîte Bronze offerte (Argent pour un sans-faute).</p>
+        <div id="categories-boites" class="puces"></div>
+        <div id="rayon-boites"></div>
+        <h3 class="sous-titre">Ma collection</h3>
+        <div id="collection-progres"></div>
+        <div id="filtres-collection" class="puces"></div>
+        <div id="grille-collection"></div>
+      </div>
+      <p class="source">Extraits musicaux fournis par l'API publique de <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>.</p>
+    </section>
+
+    <!-- ===== 2. Chargement ===== -->
+    <section id="ecran-chargement" class="ecran-jeu cache">
+      <div class="disque-logo tourne" aria-hidden="true"><i></i></div>
+      <p id="chargement-texte">On fouille dans les bacs à vinyles…</p>
+    </section>
+
+    <!-- ===== 3. La partie ===== -->
+    <section id="ecran-partie" class="ecran-jeu cache">
+      <div class="barre-haut">
+        <span id="manche">Manche 1 / 10</span>
+        <span id="theme-nom"></span>
+        <span id="score">0 pts</span>
+      </div>
+
+      <div id="scene">
+        <canvas id="visu"></canvas>
+        <div id="platine">
+          <div id="disque"><img id="pochette" alt=""><i class="trou"></i></div>
+        </div>
+        <div id="decompte" class="cache">3</div>
+        <div id="combo" class="cache"></div>
+        <div id="flash"></div>
+      </div>
+
+      <div id="minuteur"><div id="minuteur-barre"></div><span id="minuteur-texte"></span></div>
+
+      <!-- Révélation (après chaque manche) -->
+      <div id="revelation" class="cache">
+        <div id="rev-verdict"></div>
+        <div id="rev-titre"></div>
+        <div id="rev-artiste"></div>
+        <div id="rev-points"></div>
+        <a id="rev-lien" target="_blank" rel="noopener">Écouter en entier sur Deezer ↗</a>
+        <button id="btn-suivant" class="btn gros">Suivant ▶</button>
+      </div>
+
+      <!-- Réponses : 4 propositions -->
+      <div id="zone-qcm" class="cache">
+        <div id="propositions"></div>
+      </div>
+
+      <!-- Réponses : au clavier -->
+      <div id="zone-clavier" class="cache">
+        <div class="trouves">
+          <span id="case-artiste" class="case">🎤 Artiste <b>?</b></span>
+          <span id="case-titre" class="case">🎵 Titre <b>?</b></span>
+        </div>
+        <form id="form-reponse" autocomplete="off">
+          <input id="saisie-reponse" type="text" placeholder="Tape l'artiste, le titre… ou les deux !" maxlength="80" spellcheck="false" autocapitalize="off">
+          <button class="btn" type="submit">OK</button>
+        </form>
+        <div id="essais"></div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-joker" class="btn secondaire"></button>
+        <button id="btn-passer" class="btn discret">Je passe ⏭</button>
+      </div>
+    </section>
+
+    <!-- ===== 4. Fin ===== -->
+    <section id="ecran-fin" class="ecran-jeu cache">
+      <h2 id="fin-titre"></h2>
+      <div class="fin-chiffres">
+        <div><b id="fin-score">0</b><span>points</span></div>
+        <div><b id="fin-trouves">0/10</b><span>trouvées</span></div>
+        <div><b id="fin-serie">0</b><span>meilleure série</span></div>
+      </div>
+      <p id="fin-record"></p>
+      <p id="fin-credits" class="gain-credits"></p>
+      <div id="fin-liste"></div>
+      <div class="boutons-fin">
+        <button id="btn-rejouer" class="btn gros">Rejouer ce thème</button>
+        <button id="btn-menu" class="btn secondaire gros">Changer de thème</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Ouverture des boîtes : scène 3D plein écran ===== -->
+  <div id="ecran-boites" class="cache">
+    <canvas id="canvas-boites"></canvas>
+    <button id="ob-quitter" class="btn discret" title="Fermer">✕</button>
+    <div id="ob-chargement" class="ob-centre"><div class="disque-logo"><i></i></div><p>On installe la scène…</p></div>
+    <button id="ob-ouvrir" class="btn gros ob-bas">📦 Ouvrir la boîte</button>
+    <button id="ob-passer" class="btn discret ob-bas">Passer ⏩</button>
+    <div id="ob-indice" class="cache"></div>
+    <div id="ob-artiste" class="cache"></div>
+    <button id="ob-suite" class="btn gros ob-bas">Voir mes cartes ▶</button>
+    <button id="ob-retour-resume" class="btn gros ob-bas">◀ Mes cartes</button>
+    <button id="ob-fermer" class="btn gros ob-bas">◀ Retour à la collection</button>
+    <div id="ob-resume" class="cache">
+      <h2>Ta boîte</h2>
+      <div id="ob-resume-cartes"></div>
+      <p id="ob-resume-texte"></p>
+      <button id="ob-encore" class="btn gros">📦 Retour aux boîtes</button>
+    </div>
+  </div>
+
+  <audio id="audio-a" preload="auto" crossorigin="anonymous"></audio>
+  <audio id="audio-b" preload="auto" crossorigin="anonymous"></audio>
+
+  <script src="../../plateforme/plateforme.js?v=23"></script>
+  <script src="js/catalogue.js?v=2"></script>
+  <script src="js/deezer.js?v=6"></script>
+  <script src="js/reponses.js?v=3"></script>
+  <script src="js/avatars.js?v=2"></script>
+  <script src="js/game.js?v=6"></script>
+  <script src="js/boites.js?v=4"></script>
+</body>
+</html>

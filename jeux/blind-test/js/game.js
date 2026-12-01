@@ -1,0 +1,856 @@
+// =====================================================================
+//  BLIND TEST — le jeu
+//  On choisit un thème → on charge des musiques sur Deezer → manches de 20-30 s →
+//  le joueur devine (4 propositions, ou au clavier) → révélation avec la pochette → fin.
+// =====================================================================
+
+// ----- Réglages faciles -----
+const DUREE_QCM = 20;              // secondes pour répondre avec 4 propositions
+const DUREE_CLAVIER = 30;          // secondes au clavier (l'extrait Deezer dure 30 s)
+const POINTS_QCM = { base: 50, vitesse: 150 };       // bonne réponse : 50 + jusqu'à 150 si très rapide
+const POINTS_CLAVIER = { base: 50, vitesse: 100 };   // pour l'artiste ET pour le titre
+const CREDITS_QCM = 3;             // crédits par musique trouvée (4 propositions)
+const CREDITS_CLAVIER = 3;         // crédits pour l'artiste + autant pour le titre (au clavier)
+const BONUS_SANS_FAUTE = 25;       // crédits en plus si tout est trouvé
+const VICTOIRE_SI = 0.6;           // partie « gagnée » si 60 % des musiques sont trouvées
+const CLE_RECORDS = "blind-test-records-v1";
+const CLE_VOLUME = "blind-test-volume";
+
+// Combo : à partir de N bonnes réponses d'affilée, les points sont multipliés
+const COMBOS = [{ serie: 5, mult: 2 }, { serie: 3, mult: 1.5 }];
+
+// ----- Les thèmes -----
+// 1) Des thèmes « genre précis » faits d'une liste d'artistes : ils sont dans catalogue.js
+//    (CATALOGUE_THEMES, généré avec les numéros Deezer des artistes). Pour ajouter un genre : une ligne là-bas.
+// 2) Des thèmes faits à partir de classements Deezer (genre = numéro de genre Deezer)
+//    ou de recherches de playlists (recherches = mots-clés ; on mélange les meilleures, on garde les tubes).
+const CATEGORIES = ["Du moment", "Rap FR", "Rap US & UK", "Électro", "Pop, R&B & monde", "Rock & métal", "Époques & ambiances"];
+
+const THEMES_DEEZER = [
+  { categorie: "Du moment", id: "hits",       nom: "Hits du moment",        emoji: "🔥", genre: 0 },
+  { categorie: "Du moment", id: "top-rap",    nom: "Top rap du moment",     emoji: "🎤", genre: 116 },
+  { categorie: "Du moment", id: "top-electro", nom: "Top électro du moment", emoji: "🎛️", genre: 106 },
+  { categorie: "Du moment", id: "top-pop",    nom: "Top pop du moment",     emoji: "✨", genre: 132 },
+  { categorie: "Époques & ambiances", id: "80",      nom: "Années 80",         emoji: "📼", recherches: ["annees 80", "tubes annees 80", "hits 80s"] },
+  { categorie: "Époques & ambiances", id: "90",      nom: "Années 90",         emoji: "💿", recherches: ["annees 90", "tubes annees 90", "hits 90s"] },
+  { categorie: "Époques & ambiances", id: "2000",    nom: "Années 2000",       emoji: "📱", recherches: ["annees 2000", "tubes annees 2000", "hits 2000s"] },
+  { categorie: "Époques & ambiances", id: "2010",    nom: "Années 2010",       emoji: "🎧", recherches: ["annees 2010", "tubes annees 2010", "hits 2010s"] },
+  { categorie: "Époques & ambiances", id: "variete", nom: "Variété française",  emoji: "🥖", recherches: ["variete francaise", "chanson francaise", "tubes francais"] },
+  { categorie: "Époques & ambiances", id: "ete",     nom: "Tubes de l'été",     emoji: "☀️", recherches: ["tubes ete", "hits ete", "tubes de l ete"] },
+  { categorie: "Époques & ambiances", id: "disney",  nom: "Disney",             emoji: "🏰", recherches: ["disney", "chansons disney", "disney francais"] },
+  { categorie: "Époques & ambiances", id: "films",   nom: "Musiques de films",  emoji: "🎬", recherches: ["musiques de films", "bandes originales films", "film soundtrack"] },
+  { categorie: "Époques & ambiances", id: "dessins", nom: "Génériques dessins animés", emoji: "📺", recherches: ["generiques dessins animes", "generiques tv enfance", "generique dessin anime"] },
+  { categorie: "Époques & ambiances", id: "jeux-video", nom: "Musiques de jeux vidéo", emoji: "🎮", recherches: ["musique jeux video", "video game music", "ost jeux video"] },
+  { categorie: "Époques & ambiances", id: "tiktok",  nom: "Sons TikTok",        emoji: "📲", recherches: ["tiktok hits", "sons tiktok", "tiktok viral"] },
+  { categorie: "Époques & ambiances", id: "karaoke", nom: "Soirée karaoké",     emoji: "🎉", recherches: ["karaoke", "chansons a chanter en soiree", "soiree tubes"] },
+];
+
+// Emoji de chaque genre précis (catalogue.js)
+const EMOJIS = {
+  "nouvelle-vague": "🩸", "cloud-fr": "☁️", "rapfr-lyrical": "✒️", "drill-fr": "🔩", "trap-fr": "💸", "rap-marseille": "⚓",
+  "rap-belge": "🍟", "afro-trap": "🌍", "rapfr-2010": "📀", "rapfr-classique": "📻",
+  "opium": "🦇", "underground-us": "🕳️", "emo-rap": "🖤", "drain": "💧", "atlanta": "🍑", "rapus-hits": "🏆", "memphis": "💀",
+  "drill-us": "🗽", "uk-rap": "🇬🇧", "rapus-oldschool": "📼", "west-coast": "🌴", "rapus-2000": "💿",
+  "techno-uptempo": "⚡", "techno-classique": "🏭", "hardstyle": "🔨", "hardcore": "☢️", "tekno": "🔊", "phonk": "🚗",
+  "dnb": "🥁", "jungle": "🌿", "dubstep": "🦾", "house": "🏠", "afro-house": "🪘", "french-touch": "🤖", "edm": "🎆",
+  "trance": "🌀", "synthwave": "🌆", "lofi": "📚",
+  "pop-fr": "🥐", "pop-us": "💖", "rnb-us": "🌙", "rnb-fr": "🌹", "kpop": "🫰", "afrobeats": "🌞", "latino": "💃",
+  "corridos": "🤠", "dancehall": "🇯🇲", "shatta": "🌴", "rai": "🪕", "anime": "🍥", "indie": "🌻",
+  "rock-classique": "🎸", "grunge": "🩹", "nu-metal": "⛓️", "metal": "🤘", "pop-punk": "🛹", "rock-fr": "🗼",
+};
+
+const THEMES = [
+  ...THEMES_DEEZER.filter((t) => t.categorie === "Du moment"),
+  ...CATALOGUE_THEMES.map((t) => ({ ...t, emoji: EMOJIS[t.id] || "🎵" })),
+  ...THEMES_DEEZER.filter((t) => t.categorie !== "Du moment"),
+];
+
+const $ = (id) => document.getElementById(id);
+const hasard = (n) => Math.floor(Math.random() * n);
+const melanger = (t) => { const a = [...t]; for (let i = a.length - 1; i > 0; i--) { const j = hasard(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const echapper = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ----- État -----
+const reglages = { mode: "qcm", manches: 10 };
+const cachePools = {};      // morceaux déjà chargés par thème (pour « Rejouer » sans tout recharger)
+let themeActuel = null;     // { id, nom, parArtiste, charger() }
+let pool = [];              // toutes les musiques du thème
+let partie = null;
+let manche = null;
+
+// =====================================================================
+//  Son : 2 lecteurs (un qui joue, un qui précharge la suite) + visualiseur + petits bruitages
+// =====================================================================
+const Son = (() => {
+  const lecteurs = [$("audio-a"), $("audio-b")];
+  let actif = 0;
+  let ctx = null, analyseur = null, gainMusique = null, gainBruits = null, donnees = null;
+  let volume = parseFloat(localStorage.getItem(CLE_VOLUME) ?? "0.8");
+
+  function demarrerContexte() {
+    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      analyseur = ctx.createAnalyser();
+      analyseur.fftSize = 256;
+      analyseur.smoothingTimeConstant = 0.78;
+      donnees = new Uint8Array(analyseur.frequencyBinCount);
+      gainMusique = ctx.createGain();
+      gainBruits = ctx.createGain();
+      gainBruits.connect(ctx.destination);
+      analyseur.connect(gainMusique).connect(ctx.destination);
+      for (const l of lecteurs) ctx.createMediaElementSource(l).connect(analyseur);
+      appliquerVolume();
+    } catch (e) {
+      ctx = null; // pas de Web Audio : la musique marche quand même, le visualiseur fera semblant
+    }
+  }
+
+  function appliquerVolume() {
+    if (gainMusique) {
+      gainMusique.gain.cancelScheduledValues(ctx.currentTime); // annule un fondu en cours
+      gainMusique.gain.setValueAtTime(volume, ctx.currentTime);
+      gainBruits.gain.value = volume * 0.6;
+      for (const l of lecteurs) l.volume = 1;
+    }
+    else for (const l of lecteurs) l.volume = volume;
+  }
+  function regler(v) { volume = v; localStorage.setItem(CLE_VOLUME, v); appliquerVolume(); }
+
+  // Prépare la musique suivante dans l'autre lecteur
+  function precharger(url) {
+    const l = lecteurs[1 - actif];
+    if (l.dataset.url !== url) { l.dataset.url = url; l.src = url; l.load(); }
+  }
+
+  // Lance une musique (en utilisant le lecteur préchargé si c'est elle). Renvoie une promesse
+  // qui se résout quand le son démarre vraiment (ou échoue si l'extrait est cassé).
+  function jouer(url) {
+    arreter();
+    if (lecteurs[1 - actif].dataset.url === url) actif = 1 - actif;
+    const l = lecteurs[actif];
+    if (l.dataset.url !== url) { l.dataset.url = url; l.src = url; }
+    l.currentTime = 0;
+    return new Promise((ok, ko) => {
+      const finir = (f, x) => { l.removeEventListener("playing", surJoue); l.removeEventListener("error", surErreur); clearTimeout(t); f(x); };
+      const surJoue = () => finir(ok);
+      const surErreur = () => finir(ko, new Error("extrait illisible"));
+      const t = setTimeout(() => finir(ko, new Error("extrait trop long à charger")), 10000);
+      l.addEventListener("playing", surJoue);
+      l.addEventListener("error", surErreur);
+      l.play().catch((e) => finir(ko, e));
+    });
+  }
+
+  function arreter() { for (const l of lecteurs) l.pause(); }
+  function enLecture() { return !lecteurs[actif].paused; }
+
+  // Fondu puis pause (entre deux manches)
+  function fondu() {
+    const l = lecteurs[actif];
+    if (l.paused) return;
+    if (!gainMusique) { l.pause(); return; }
+    const t = ctx.currentTime;
+    gainMusique.gain.cancelScheduledValues(t);
+    gainMusique.gain.setValueAtTime(gainMusique.gain.value, t);
+    gainMusique.gain.linearRampToValueAtTime(0, t + 0.6);
+    setTimeout(() => { l.pause(); appliquerVolume(); }, 650);
+  }
+
+  // Spectre (0-255) pour le visualiseur, ou null s'il n'y a pas de Web Audio
+  function spectre() {
+    if (!analyseur) return null;
+    analyseur.getByteFrequencyData(donnees);
+    return donnees;
+  }
+
+  // Petits bruitages synthétisés (pas de fichiers à charger)
+  function bip(freq, duree = 0.12, type = "sine", delai = 0, fort = 0.25) {
+    if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    const t = ctx.currentTime + delai;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(fort, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    o.connect(g).connect(gainBruits);
+    o.start(t); o.stop(t + duree + 0.05);
+  }
+  const bruits = {
+    tic: () => bip(660, 0.09, "square", 0, 0.12),
+    go: () => bip(1320, 0.2, "square", 0, 0.14),
+    bon: () => { bip(784, 0.12, "triangle"); bip(1047, 0.12, "triangle", 0.09); bip(1568, 0.25, "triangle", 0.18); },
+    demi: () => { bip(660, 0.12, "triangle"); bip(880, 0.18, "triangle", 0.09); },
+    faux: () => { bip(220, 0.25, "sawtooth", 0, 0.12); bip(165, 0.35, "sawtooth", 0.12, 0.12); },
+    fin: () => [523, 659, 784, 1047].forEach((f, i) => bip(f, 0.3, "triangle", i * 0.12)),
+  };
+
+  return { demarrerContexte, regler, precharger, jouer, arreter, fondu, spectre, enLecture, bruits, get volume() { return volume; } };
+})();
+
+// =====================================================================
+//  Visualiseur : des barres en cercle autour du vinyle, qui dansent sur la musique
+// =====================================================================
+const Visu = (() => {
+  const canvas = $("visu");
+  const g = canvas.getContext("2d");
+  let couleurs = ["#b6ff3b", "#2bff5c"]; // vert radium
+  const lisse = new Float32Array(64);
+  let t = 0;
+
+  function taille() {
+    const r = canvas.getBoundingClientRect();
+    const d = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * d);
+    canvas.height = Math.round(r.height * d);
+  }
+  addEventListener("resize", taille);
+
+  function dessiner() {
+    requestAnimationFrame(dessiner);
+    if (!canvas.offsetParent) return;
+    t += 1 / 60;
+    const W = canvas.width, H = canvas.height;
+    g.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2;
+    const rayon = Math.min(W, H) * 0.31;
+    const spectre = Son.spectre();
+    const joue = Son.enLecture();
+    const N = lisse.length;
+    for (let i = 0; i < N; i++) {
+      let v;
+      if (spectre) v = spectre[Math.floor(3 + (i / N) * 70)] / 255;
+      else v = joue ? 0.35 + 0.3 * Math.sin(t * 7 + i * 0.7) * Math.sin(t * 3.1 + i * 0.3) : 0;
+      lisse[i] += (v - lisse[i]) * 0.35;
+    }
+    // Barres en cercle, symétriques (gauche/droite)
+    const grad = g.createLinearGradient(0, cy - rayon * 1.6, 0, cy + rayon * 1.6);
+    grad.addColorStop(0, couleurs[0]);
+    grad.addColorStop(1, couleurs[1]);
+    g.strokeStyle = grad;
+    g.lineCap = "round";
+    g.lineWidth = Math.max(2, rayon * 0.045);
+    g.shadowColor = couleurs[0];
+    g.shadowBlur = 18;
+    for (let k = 0; k < N * 2; k++) {
+      const i = k < N ? k : 2 * N - 1 - k;
+      const a = (k / (N * 2)) * Math.PI * 2 - Math.PI / 2;
+      const long = rayon * 0.06 + lisse[i] * rayon * 0.62;
+      const r1 = rayon * 1.04, r2 = r1 + long;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      g.stroke();
+    }
+    g.shadowBlur = 0;
+    // Le disque « respire » avec les basses
+    const basses = (lisse[0] + lisse[1] + lisse[2]) / 3;
+    $("disque").style.setProperty("--pulse", (1 + basses * 0.06).toFixed(3));
+  }
+
+  return {
+    demarrer() { taille(); requestAnimationFrame(dessiner); },
+    couleurs(c1, c2) { couleurs = [c1, c2]; },
+    taille,
+  };
+})();
+
+// =====================================================================
+//  Écrans
+// =====================================================================
+function montrer(ecran) {
+  for (const e of document.querySelectorAll(".ecran-jeu")) e.classList.toggle("cache", e.id !== ecran);
+  if (ecran === "ecran-partie") Visu.taille();
+  scrollTo({ top: 0 });
+}
+
+function majCredits(bump) {
+  const el = $("credits");
+  el.textContent = `💰 ${Plateforme.credits()}`;
+  if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+}
+
+// ----- Menu : options + thèmes -----
+function brancherChoix(id, cle, conv = (x) => x) {
+  for (const b of $(id).querySelectorAll("button")) {
+    b.addEventListener("click", () => {
+      $(id).querySelectorAll("button").forEach((x) => x.classList.toggle("actif", x === b));
+      reglages[cle] = conv(b.dataset.v);
+    });
+  }
+}
+brancherChoix("choix-mode", "mode");
+brancherChoix("choix-manches", "manches", Number);
+
+function records() { try { return JSON.parse(localStorage.getItem(CLE_RECORDS)) || {}; } catch (e) { return {}; } }
+const cleRecord = (themeId) => `${themeId}|${reglages.mode}|${reglages.manches}`;
+
+// ----- Onglets du menu -----
+for (const b of $("onglets").querySelectorAll("button")) {
+  b.addEventListener("click", () => {
+    $("onglets").querySelectorAll("button").forEach((x) => x.classList.toggle("actif", x === b));
+    for (const o of document.querySelectorAll(".onglet")) o.classList.toggle("cache", o.id !== "onglet-" + b.dataset.onglet);
+    if (b.dataset.onglet === "artistes") { afficherCatalogue(); $("saisie-artiste").focus(); }
+    if (b.dataset.onglet === "boites") afficherBoites();
+  });
+}
+
+// ----- Onglet « Thèmes » : catégories + filtre + tuiles -----
+let categorieActive = "Tout";
+const sansAccents = (t) => Reponses.nettoyer(t);
+const motsDuTheme = (t) => sansAccents([t.nom, t.categorie, t.id, ...(t.artistes || []).map((a) => a[1])].join(" "));
+
+function afficherCategories() {
+  $("categories").innerHTML = ["Tout", ...CATEGORIES].map((c) =>
+    `<button data-c="${echapper(c)}" class="${c === categorieActive ? "actif" : ""}">${echapper(c)}</button>`).join("");
+  $("categories").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    categorieActive = b.dataset.c;
+    afficherCategories();
+    afficherThemes();
+  }));
+}
+
+function tuileTheme(t, rec) {
+  const r = rec[cleRecord(t.id)];
+  const visuel = t.artistes
+    ? `<span class="theme-photos">${t.artistes.slice(0, 3).map((a) => `<img loading="lazy" src="${Deezer.photoArtiste(a[0], "medium", a[3])}" alt="">`).join("")}</span>`
+    : `<span class="theme-photos emoji">${t.emoji}</span>`;
+  const sous = t.artistes
+    ? t.artistes.slice(0, 4).map((a) => a[1]).join(", ") + "…"
+    : t.genre !== undefined ? "Classement Deezer en direct" : "Les plus gros tubes";
+  return `<button class="theme" data-id="${t.id}">
+    ${visuel}
+    <span class="theme-nom">${t.artistes ? `<i>${t.emoji}</i> ` : ""}${echapper(t.nom)}</span>
+    <span class="theme-sous">${echapper(sous)}</span>
+    <span class="theme-pied">${t.artistes ? `${t.artistes.length} artistes` : ""}${r ? `<b>🏆 ${r}</b>` : ""}</span>
+  </button>`;
+}
+
+function afficherThemes() {
+  const rec = records();
+  const filtre = sansAccents($("filtre-themes").value);
+  const visibles = THEMES.filter((t) =>
+    (filtre ? motsDuTheme(t).includes(filtre) : categorieActive === "Tout" || t.categorie === categorieActive));
+  const parCategorie = CATEGORIES.map((c) => [c, visibles.filter((t) => t.categorie === c)]).filter(([, l]) => l.length);
+  $("grille-themes").innerHTML = parCategorie.length
+    ? parCategorie.map(([c, liste]) => `<h3 class="sous-titre">${echapper(c)} <small>${liste.length}</small></h3>
+        <div class="grille">${liste.map((t) => tuileTheme(t, rec)).join("")}</div>`).join("")
+    : `<p class="petit">Aucun thème pour « ${echapper($("filtre-themes").value)} ». Essaie l'onglet « Un artiste » : tu peux y chercher n'importe qui.</p>`;
+  for (const b of $("grille-themes").querySelectorAll(".theme")) {
+    b.addEventListener("click", () => {
+      const t = THEMES.find((x) => x.id === b.dataset.id);
+      lancerTheme({
+        id: t.id, nom: t.nom,
+        charger: () => t.artistes ? Deezer.parArtistes(t.artistes.map((a) => a[0]))
+          : t.genre !== undefined ? Deezer.classement(t.genre)
+          : Deezer.parRecherche(t.recherches),
+      });
+    });
+  }
+}
+$("filtre-themes").addEventListener("input", afficherThemes);
+// Les records dépendent du mode et du nombre de manches : on réaffiche quand ils changent
+for (const id of ["choix-mode", "choix-manches"]) $(id).addEventListener("click", () => setTimeout(afficherThemes));
+
+// ----- Onglet « Un artiste » : catalogue rangé par genre + recherche dans tout Deezer -----
+function portrait(id, nom, info = "", photo = "") {
+  return `<button type="button" class="portrait" data-id="${id}" data-nom="${echapper(nom)}">
+    <img loading="lazy" src="${echapper(photo || Deezer.photoArtiste(id))}" alt="">
+    <span>${echapper(nom)}</span>${info ? `<small>${echapper(info)}</small>` : ""}</button>`;
+}
+function brancherPortraits(zone) {
+  zone.querySelectorAll(".portrait").forEach((b) => b.addEventListener("click", () => {
+    const id = b.dataset.id, nom = b.dataset.nom;
+    lancerTheme({ id: "artiste-" + id, nom, parArtiste: true, charger: () => Deezer.titresArtiste(id) });
+  }));
+}
+
+let catalogueAffiche = false;
+function afficherCatalogue() {
+  if (catalogueAffiche) return;
+  catalogueAffiche = true;
+  $("catalogue-artistes").innerHTML = CATALOGUE_THEMES.map((t) => `
+    <h4>${EMOJIS[t.id] || "🎵"} ${echapper(t.nom)}</h4>
+    <div class="rangee">${t.artistes.map((a) => portrait(a[0], a[1], "", Deezer.photoArtiste(a[0], "medium", a[3]))).join("")}</div>`).join("");
+  brancherPortraits($("catalogue-artistes"));
+}
+
+// Tous les artistes du catalogue (sans doublons), pour la recherche instantanée
+const TOUS_ARTISTES = [...new Map(CATALOGUE_THEMES.flatMap((t) => t.artistes).map((a) => [a[0], a])).values()];
+
+let rechercheEnCours = 0, minuteurRecherche = null;
+function rechercherArtiste() {
+  const texte = $("saisie-artiste").value.trim();
+  const zone = $("resultats-artistes");
+  $("catalogue-artistes").classList.toggle("cache", !!texte);
+  if (!texte) { zone.innerHTML = ""; return; }
+  const q = sansAccents(texte);
+  // Ceux dont le nom commence par la recherche d'abord (« ken » → Ken Carson avant Kendrick)
+  const rang = (a) => { const n = sansAccents(a[1]); return n === q ? 0 : n.startsWith(q + " ") || n.startsWith(q) ? 1 : n.includes(" " + q) ? 2 : 3; };
+  const locaux = TOUS_ARTISTES.filter((a) => sansAccents(a[1]).includes(q)).sort((a, b) => rang(a) - rang(b)).slice(0, 12);
+  const n = ++rechercheEnCours;
+  const dessiner = (deezer, attente) => {
+    zone.innerHTML =
+      (locaux.length ? `<h4>Dans le catalogue</h4><div class="rangee">${locaux.map((a) => portrait(a[0], a[1], "", Deezer.photoArtiste(a[0], "medium", a[3]))).join("")}</div>` : "") +
+      `<h4>Sur Deezer</h4>` +
+      (attente ? `<p class="petit">Recherche…</p>`
+        : deezer.length ? `<div class="rangee">${deezer.map((a) => portrait(a.id, a.nom, `${(a.fans || 0).toLocaleString("fr-FR")} fans`, a.image)).join("")}</div>`
+        : `<p class="petit">Aucun artiste trouvé.</p>`);
+    brancherPortraits(zone);
+  };
+  dessiner([], true);
+  clearTimeout(minuteurRecherche);
+  minuteurRecherche = setTimeout(async () => {
+    try {
+      const r = await Deezer.chercherArtistes(texte);
+      if (n === rechercheEnCours) dessiner(r, false);
+    } catch (err) {
+      if (n === rechercheEnCours) zone.innerHTML = `<p class="erreur">${echapper(err.message)}</p>`;
+    }
+  }, 350);
+}
+$("saisie-artiste").addEventListener("input", rechercherArtiste);
+$("form-artiste").addEventListener("submit", (e) => { e.preventDefault(); rechercherArtiste(); });
+
+// ----- Thème « ta playlist » -----
+$("form-playlist").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const texte = $("saisie-playlist").value;
+  const id = Deezer.numeroPlaylist(texte);
+  if (!id) {
+    $("erreur-playlist").textContent = /link\.deezer|deezer\.page\.link/.test(texte)
+      ? "Ce lien court ne marche pas ici : ouvre-le, puis copie le lien de la page (deezer.com/…/playlist/123…)."
+      : "Ce n'est pas un lien de playlist Deezer.";
+    return;
+  }
+  $("erreur-playlist").textContent = "";
+  let nom = "Ta playlist";
+  lancerTheme({
+    id: "playlist-" + id, get nom() { return nom; },
+    charger: async () => { const p = await Deezer.playlist(id); nom = p.nom; return p.morceaux; },
+  });
+});
+
+// =====================================================================
+//  Lancer une partie
+// =====================================================================
+async function lancerTheme(theme) {
+  Son.demarrerContexte(); // le navigateur n'autorise le son qu'après un clic : on en profite
+  themeActuel = theme;
+  montrer("ecran-chargement");
+  const phrases = ["On fouille dans les bacs à vinyles…", "On dépoussière les platines…", "On accorde les guitares…", "On réveille le DJ…"];
+  $("chargement-texte").textContent = phrases[hasard(phrases.length)];
+  try {
+    if (!cachePools[theme.id]) cachePools[theme.id] = await theme.charger();
+    pool = cachePools[theme.id];
+    const minimum = Math.min(reglages.manches, 5) + 3;
+    if (pool.length < minimum) {
+      delete cachePools[theme.id];
+      throw new Error(pool.length ? `Pas assez de musiques avec un extrait (${pool.length}). Essaie un autre thème.` : "Aucune musique avec un extrait n'a été trouvée.");
+    }
+    nouvellePartie();
+  } catch (err) {
+    montrer("ecran-menu");
+    toast("😕 " + err.message);
+  }
+}
+
+function choisirMorceaux(n) {
+  // On évite d'avoir deux fois le même artiste (sauf dans le thème « un artiste », évidemment)
+  const choisis = [], artistes = new Set();
+  for (const m of melanger(pool)) {
+    if (choisis.length >= n) break;
+    if (!themeActuel.parArtiste && artistes.has(m.artiste.toLowerCase())) continue;
+    choisis.push(m);
+    artistes.add(m.artiste.toLowerCase());
+  }
+  // Pas assez d'artistes différents : on complète quand même
+  for (const m of melanger(pool)) { if (choisis.length >= n) break; if (!choisis.includes(m)) choisis.push(m); }
+  return choisis;
+}
+
+function nouvellePartie() {
+  const nb = Math.min(reglages.manches, pool.length - 3);
+  partie = {
+    mode: reglages.mode,
+    morceaux: choisirMorceaux(nb),
+    i: -1, score: 0, serie: 0, meilleureSerie: 0, trouves: 0,
+    creditsArtiste: 0, creditsTitre: 0, creditsQcm: 0,
+    resultats: [], jokerDispo: true,
+  };
+  $("theme-nom").textContent = themeActuel.nom;
+  $("score").textContent = "0 pts";
+  $("zone-qcm").classList.toggle("cache", partie.mode !== "qcm");
+  $("zone-clavier").classList.toggle("cache", partie.mode !== "clavier");
+  $("btn-joker").textContent = partie.mode === "qcm" ? "🃏 50 / 50" : "💡 Indice";
+  montrer("ecran-partie");
+  mancheSuivante();
+}
+
+// =====================================================================
+//  Une manche
+// =====================================================================
+function mancheSuivante() {
+  Son.fondu();
+  partie.i++;
+  if (partie.i >= partie.morceaux.length) { setTimeout(finPartie, 300); return; }
+  const m = partie.morceaux[partie.i];
+  manche = {
+    morceau: m, fini: false, debut: 0, duree: partie.mode === "qcm" ? DUREE_QCM : DUREE_CLAVIER,
+    artiste: false, titre: false, essais: 0, joker: false, minuteur: null, choix: null,
+  };
+  $("manche").textContent = `Manche ${partie.i + 1} / ${partie.morceaux.length}`;
+  $("revelation").classList.add("cache");
+  $("disque").classList.remove("revele");
+  $("pochette").removeAttribute("src");
+  $("fond-pochette").style.backgroundImage = "";
+  $("minuteur-barre").style.transform = "scaleX(1)";
+  $("minuteur-texte").textContent = "";
+  $("essais").innerHTML = "";
+  majCases();
+  majJoker();
+  $("btn-passer").disabled = true;
+  Son.precharger(m.extrait);
+  if (partie.mode === "qcm") preparerPropositions(m);
+  else { $("saisie-reponse").value = ""; $("saisie-reponse").disabled = true; }
+  decompte(3);
+}
+
+function decompte(n) {
+  const el = $("decompte");
+  el.classList.remove("cache");
+  el.textContent = n;
+  el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  Son.bruits.tic();
+  if (n > 1) { manche.attente = setTimeout(() => decompte(n - 1), 700); return; }
+  manche.attente = setTimeout(demarrerEcoute, 700);
+}
+
+async function demarrerEcoute() {
+  const m = manche.morceau, ici = manche;
+  $("decompte").textContent = "♪";
+  try {
+    await Son.jouer(m.extrait);
+  } catch (e) {
+    // Extrait cassé ou expiré : on le remplace par une autre musique du thème
+    if (ici !== manche) return;
+    const autre = melanger(pool).find((x) => !partie.morceaux.includes(x));
+    if (!autre) { toast("😕 Extrait illisible, on passe."); partie.morceaux.splice(partie.i, 1); partie.i--; mancheSuivante(); return; }
+    partie.morceaux[partie.i] = autre;
+    partie.i--;
+    mancheSuivante();
+    return;
+  }
+  if (ici !== manche) return;
+  $("decompte").classList.add("cache");
+  Son.bruits.go();
+  manche.debut = performance.now();
+  $("btn-passer").disabled = false;
+  if (partie.mode === "qcm") $("propositions").querySelectorAll("button").forEach((b) => (b.disabled = false));
+  else { $("saisie-reponse").disabled = false; $("saisie-reponse").focus(); }
+  // Précharge la musique d'après pendant qu'on écoute celle-ci
+  const suivante = partie.morceaux[partie.i + 1];
+  if (suivante) setTimeout(() => { if (ici === manche) Son.precharger(suivante.extrait); }, 1500);
+  tic();
+}
+
+function tempsRestant() { return Math.max(0, manche.duree - (performance.now() - manche.debut) / 1000); }
+
+function tic() {
+  if (manche.fini) return;
+  const r = tempsRestant();
+  $("minuteur-barre").style.transform = `scaleX(${r / manche.duree})`;
+  $("minuteur-texte").textContent = Math.ceil(r) + " s";
+  $("minuteur").classList.toggle("urgent", r < 5);
+  if (r <= 0) { finManche(); return; }
+  manche.minuteur = requestAnimationFrame(tic);
+}
+
+function multiplicateur() {
+  for (const c of COMBOS) if (partie.serie >= c.serie) return c.mult;
+  return 1;
+}
+
+function gagnerPoints(regle) {
+  const p = Math.round((regle.base + regle.vitesse * (tempsRestant() / manche.duree)) * multiplicateur());
+  partie.score += p;
+  manche.points = (manche.points || 0) + p;
+  $("score").textContent = `${partie.score} pts`;
+  flotter(`+${p}`);
+  return p;
+}
+
+// ----- Mode 4 propositions -----
+function preparerPropositions(m) {
+  const parTitre = themeActuel.parArtiste;
+  const faux = [], vus = new Set([parTitre ? Reponses.nettoyer(m.titre) : m.artiste.toLowerCase()]);
+  for (const x of melanger(pool)) {
+    if (faux.length >= 3) break;
+    const cle = parTitre ? Reponses.nettoyer(x.titre) : x.artiste.toLowerCase();
+    if (x === m || vus.has(cle)) continue;
+    vus.add(cle);
+    faux.push(x);
+  }
+  const options = melanger([m, ...faux]);
+  manche.options = options;
+  $("propositions").innerHTML = options.map((o, i) => `<button data-i="${i}" disabled>
+      <kbd>${i + 1}</kbd>
+      <span><b>${echapper(Reponses.simplifierTitre(o.titre))}</b>${parTitre ? "" : `<small>${echapper(o.artiste)}</small>`}</span>
+    </button>`).join("");
+  $("propositions").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => repondreQcm(Number(b.dataset.i))));
+}
+
+function repondreQcm(i) {
+  if (manche.fini || !manche.debut) return;
+  const o = manche.options[i];
+  manche.choix = o;
+  if (o === manche.morceau) {
+    partie.serie++;
+    manche.titre = manche.artiste = true;
+    gagnerPoints(POINTS_QCM);
+    partie.creditsQcm += CREDITS_QCM;
+  }
+  finManche();
+}
+
+// ----- Mode clavier -----
+$("form-reponse").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!manche || manche.fini || !manche.debut) {
+    if (manche && manche.fini) mancheSuivante(); // Entrée sur la révélation = suivant
+    return;
+  }
+  const saisie = $("saisie-reponse").value.trim();
+  if (!saisie) return;
+  $("saisie-reponse").value = "";
+  manche.essais++;
+  const r = Reponses.verifier(saisie, manche.morceau);
+  const nouveau = [];
+  // Thème « un artiste » : l'artiste est déjà connu, seul le titre compte
+  if (r.artiste && !manche.artiste && !themeActuel.parArtiste) { manche.artiste = true; nouveau.push("artiste"); }
+  if (r.titre && !manche.titre) { manche.titre = true; nouveau.push("titre"); }
+  if (nouveau.length) {
+    if (!manche.compteSerie) { partie.serie++; manche.compteSerie = true; }
+    for (const quoi of nouveau) {
+      gagnerPoints(POINTS_CLAVIER);
+      if (quoi === "artiste") partie.creditsArtiste += CREDITS_CLAVIER;
+      else partie.creditsTitre += CREDITS_CLAVIER;
+    }
+    Son.bruits.demi();
+    majCases(nouveau);
+    ajouterEssai(saisie, "bon");
+    if (manche.titre && (manche.artiste || themeActuel.parArtiste)) finManche();
+  } else {
+    ajouterEssai(saisie, "faux");
+    $("saisie-reponse").classList.remove("secoue"); void $("saisie-reponse").offsetWidth; $("saisie-reponse").classList.add("secoue");
+  }
+});
+
+function ajouterEssai(texte, classe) {
+  const s = document.createElement("span");
+  s.className = "essai " + classe;
+  s.textContent = texte;
+  $("essais").prepend(s);
+  while ($("essais").children.length > 6) $("essais").lastChild.remove();
+}
+
+function majCases(nouveau = []) {
+  if (!manche) return;
+  const m = manche.morceau;
+  const parArtiste = themeActuel && themeActuel.parArtiste;
+  const caseA = $("case-artiste"), caseT = $("case-titre");
+  caseA.classList.toggle("cache", !!parArtiste);
+  caseA.classList.toggle("ok", manche.artiste);
+  caseT.classList.toggle("ok", manche.titre);
+  caseA.querySelector("b").textContent = manche.artiste ? m.artiste : manche.joker ? Reponses.indice(m.artiste) : "?";
+  caseT.querySelector("b").textContent = manche.titre ? Reponses.simplifierTitre(m.titre) : manche.joker ? Reponses.indice(m.titre) : "?";
+  for (const q of nouveau) {
+    const el = q === "artiste" ? caseA : caseT;
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  }
+}
+
+// ----- Joker (une fois par partie) -----
+function majJoker() {
+  $("btn-joker").disabled = !partie.jokerDispo;
+  $("btn-joker").classList.toggle("utilise", !partie.jokerDispo);
+}
+$("btn-joker").addEventListener("click", () => {
+  if (!partie || !partie.jokerDispo || !manche || manche.fini || !manche.debut) return;
+  partie.jokerDispo = false;
+  manche.joker = true;
+  majJoker();
+  if (partie.mode === "qcm") {
+    // 50/50 : on enlève deux mauvaises réponses
+    let enleves = 0;
+    manche.options.forEach((o, i) => {
+      if (o !== manche.morceau && enleves < 2) {
+        const b = $("propositions").querySelector(`[data-i="${i}"]`);
+        b.disabled = true; b.classList.add("barre");
+        enleves++;
+      }
+    });
+  } else {
+    majCases();
+    $("saisie-reponse").focus();
+  }
+});
+
+$("btn-passer").addEventListener("click", () => { if (manche && !manche.fini && manche.debut) finManche(); });
+
+// ----- Fin de manche : révélation -----
+function finManche() {
+  if (manche.fini) return;
+  manche.fini = true;
+  cancelAnimationFrame(manche.minuteur);
+  $("btn-passer").disabled = true;
+  $("minuteur").classList.remove("urgent");
+  const m = manche.morceau;
+  const parArtiste = themeActuel.parArtiste;
+  const complet = manche.titre && (manche.artiste || parArtiste);
+  const partiel = !complet && (manche.titre || manche.artiste);
+  const trouve = partie.mode === "qcm" ? complet : manche.titre;
+  if (trouve) partie.trouves++;
+  if (!complet && !partiel) partie.serie = 0;
+  else if (partiel) partie.serie = 0; // la série ne continue que si tout est trouvé
+  partie.meilleureSerie = Math.max(partie.meilleureSerie, partie.serie);
+  partie.resultats.push({ morceau: m, complet, partiel, points: manche.points || 0 });
+
+  if (complet) Son.bruits.bon(); else if (!partiel) Son.bruits.faux();
+  flash(complet ? "bon" : partiel ? "demi" : "faux");
+  afficherCombo();
+
+  // QCM : on colore les boutons
+  if (partie.mode === "qcm") {
+    $("propositions").querySelectorAll("button").forEach((b) => {
+      const o = manche.options[b.dataset.i];
+      b.disabled = true;
+      if (o === m) b.classList.add("juste");
+      else if (o === manche.choix) b.classList.add("rate");
+    });
+  } else {
+    $("saisie-reponse").disabled = true;
+    // On montre la réponse dans les cases
+    $("case-artiste").querySelector("b").textContent = m.artiste;
+    $("case-titre").querySelector("b").textContent = Reponses.simplifierTitre(m.titre);
+  }
+
+  // La pochette apparaît sur le disque
+  $("pochette").src = m.pochette;
+  $("disque").classList.add("revele");
+  $("fond-pochette").style.backgroundImage = `url("${m.pochette}")`;
+
+  const verdicts = complet
+    ? ["Bien joué !", "Exact !", "Trop fort !", "Oreille absolue !", "Imbattable !"]
+    : partiel ? ["Presque !", "À moitié !"]
+    : manche.choix ? ["Raté !", "Eh non…", "Perdu !"] : ["Trop tard !", "Le temps est écoulé…", "Dommage !"];
+  $("rev-verdict").textContent = verdicts[hasard(verdicts.length)];
+  $("rev-verdict").className = complet ? "bon" : partiel ? "demi" : "faux";
+  $("rev-titre").textContent = Reponses.simplifierTitre(m.titre);
+  $("rev-artiste").textContent = m.artiste + (m.album && m.album !== m.titre ? ` · ${m.album}` : "");
+  $("rev-points").textContent = manche.points ? `+${manche.points} points` : "";
+  $("rev-lien").href = m.lien;
+  $("btn-suivant").textContent = partie.i + 1 >= partie.morceaux.length ? "Voir le résultat 🏁" : "Suivant ▶";
+  $("revelation").classList.remove("cache");
+  $("btn-suivant").focus();
+}
+
+$("btn-suivant").addEventListener("click", () => { if (manche && manche.fini) mancheSuivante(); });
+
+// Raccourcis : 1-4 pour répondre, Entrée/espace pour passer à la suite
+addEventListener("keydown", (e) => {
+  if ($("ecran-partie").classList.contains("cache") || !manche) return;
+  if (partie.mode === "qcm" && !manche.fini && /^[1-4]$/.test(e.key)) {
+    const b = $("propositions").querySelector(`[data-i="${Number(e.key) - 1}"]`);
+    if (b && !b.disabled) repondreQcm(Number(e.key) - 1);
+  }
+});
+
+function afficherCombo() {
+  const el = $("combo");
+  const mult = multiplicateur();
+  if (partie.serie >= 2) {
+    el.textContent = `🔥 ${partie.serie} d'affilée${mult > 1 ? ` · points ×${mult}` : ""}`;
+    el.classList.remove("cache", "pop"); void el.offsetWidth; el.classList.add("pop");
+  } else el.classList.add("cache");
+}
+
+function flash(classe) {
+  const el = $("flash");
+  el.className = ""; void el.offsetWidth; el.className = classe;
+}
+
+function flotter(texte) {
+  const s = document.createElement("div");
+  s.className = "flotte";
+  s.textContent = texte;
+  $("scene").appendChild(s);
+  setTimeout(() => s.remove(), 1200);
+}
+
+// =====================================================================
+//  Fin de partie
+// =====================================================================
+function finPartie() {
+  Son.fondu();
+  const n = partie.morceaux.length;
+  const sansFaute = partie.resultats.every((r) => r.complet);
+  const victoire = partie.trouves / n >= VICTOIRE_SI;
+  const credits = partie.creditsQcm + partie.creditsArtiste + partie.creditsTitre + (sansFaute ? BONUS_SANS_FAUTE : 0);
+
+  // Crédits, défis, statistiques de la Salle des jeux
+  if (credits > 0) Plateforme.ajouterCredits(credits);
+  if (partie.trouves) Plateforme.signaler("bt-trouve", partie.trouves);
+  if (sansFaute && n >= 10) Plateforme.signaler("bt-sans-faute");
+  Plateforme.enregistrerPartie(victoire);
+  const cadeauBoite = recompenseBoite(victoire, sansFaute && n >= 5);
+  majCredits(credits > 0);
+
+  // Record du thème (même mode, même nombre de manches)
+  const rec = records(), cle = cleRecord(themeActuel.id);
+  const ancien = rec[cle] || 0;
+  if (partie.score > ancien) { rec[cle] = partie.score; localStorage.setItem(CLE_RECORDS, JSON.stringify(rec)); }
+
+  const ratio = partie.trouves / n;
+  $("fin-titre").textContent = sansFaute ? "🏆 Sans-faute !" : ratio >= 0.8 ? "🎧 Oreille d'or !" : ratio >= VICTOIRE_SI ? "🎶 Bien joué !" : ratio >= 0.3 ? "📻 Pas mal…" : "🙉 Aïe, les oreilles…";
+  $("fin-score").textContent = partie.score;
+  $("fin-trouves").textContent = `${partie.trouves}/${n}`;
+  $("fin-serie").textContent = partie.meilleureSerie;
+  $("fin-record").textContent = partie.score > ancien
+    ? (ancien ? `🎉 Nouveau record pour « ${themeActuel.nom} » ! (avant : ${ancien} pts)` : `Premier record pour « ${themeActuel.nom} » !`)
+    : `Record pour « ${themeActuel.nom} » : ${ancien} pts`;
+  $("fin-credits").textContent = credits > 0 ? `+${credits} crédits${sansFaute ? ` (dont ${BONUS_SANS_FAUTE} de bonus sans-faute)` : ""}` : "Aucun crédit cette fois.";
+  if (cadeauBoite) $("fin-credits").textContent += " · " + cadeauBoite;
+  $("fin-liste").innerHTML = partie.resultats.map((r) => `
+    <a class="ligne-res ${r.complet ? "bon" : r.partiel ? "demi" : "faux"}" href="${echapper(r.morceau.lien)}" target="_blank" rel="noopener">
+      <img src="${echapper(r.morceau.pochettePetite)}" alt="">
+      <span><b>${echapper(Reponses.simplifierTitre(r.morceau.titre))}</b><small>${echapper(r.morceau.artiste)}</small></span>
+      <em>${r.complet ? "✔" : r.partiel ? "½" : "✘"}${r.points ? ` +${r.points}` : ""}</em>
+    </a>`).join("");
+  Son.bruits.fin();
+  montrer("ecran-fin");
+}
+
+$("btn-rejouer").addEventListener("click", () => { Son.demarrerContexte(); nouvellePartie(); });
+$("btn-menu").addEventListener("click", () => { Son.arreter(); afficherThemes(); montrer("ecran-menu"); });
+
+// =====================================================================
+//  Petits utilitaires
+// =====================================================================
+function toast(texte) {
+  let t = $("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.textContent = texte;
+  t.classList.remove("visible"); void t.offsetWidth; t.classList.add("visible");
+  clearTimeout(toast.minuteur);
+  toast.minuteur = setTimeout(() => t.classList.remove("visible"), 4000);
+}
+
+$("volume").value = Son.volume;
+$("volume").addEventListener("input", (e) => Son.regler(parseFloat(e.target.value)));
+
+// ----- Démarrage -----
+majCredits();
+afficherCategories();
+afficherThemes();
+Visu.demarrer();

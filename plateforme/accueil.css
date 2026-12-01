@@ -339,6 +339,31 @@ main { max-width: 1100px; }
 }
 @keyframes lanterneArt { 50% { transform: translate(-50%, -58%); box-shadow: 0 0 60px 16px rgba(255, 200, 87, 0.7); } }
 
+.art-blind { background: radial-gradient(circle at 30% 50%, #0f2a08, #030603 70%); }
+.art-blind .vinyle {
+  position: absolute; left: 12%; top: 50%; width: 130px; height: 130px; margin-top: -65px; border-radius: 50%;
+  background: repeating-radial-gradient(circle, #0d0d0d 0 2px, #1d1d1d 2px 4px);
+  box-shadow: 0 0 0 2px #000, 0 0 30px rgba(157, 255, 46, 0.35); animation: tourneArt 2.5s linear infinite;
+}
+.art-blind .vinyle i { position: absolute; inset: 32%; border-radius: 50%; background: conic-gradient(#9dff2e, #2bff5c, #9dff2e); }
+.art-blind .vinyle i::after { content: ""; position: absolute; inset: 42%; border-radius: 50%; background: #030603; }
+@keyframes tourneArt { to { transform: rotate(360deg); } }
+.art-blind .barres { position: absolute; right: 10%; bottom: 30px; height: 110px; display: flex; align-items: flex-end; gap: 6px; }
+.art-blind .barres i {
+  width: 9px; height: 100%; border-radius: 4px; transform-origin: bottom;
+  background: linear-gradient(to top, #2bff5c, #9dff2e); box-shadow: 0 0 10px rgba(157, 255, 46, 0.5);
+  animation: egaliseur 0.9s ease-in-out infinite alternate;
+}
+.art-blind .barres i:nth-child(2n) { animation-duration: 0.6s; }
+.art-blind .barres i:nth-child(3n) { animation-duration: 1.2s; animation-delay: -0.4s; }
+.art-blind .barres i:nth-child(4n+1) { animation-delay: -0.7s; }
+@keyframes egaliseur { from { transform: scaleY(0.15); } }
+.art-blind .note { position: absolute; color: #9dff2e; font-size: 1.6rem; text-shadow: 0 0 10px #9dff2e; animation: noteArt 3s ease-in infinite; }
+.art-blind .n1 { left: 48%; bottom: 20%; }
+.art-blind .n2 { left: 58%; bottom: 10%; animation-delay: -1s; color: #2bff5c; text-shadow: 0 0 10px #2bff5c; }
+.art-blind .n3 { left: 40%; bottom: 5%; animation-delay: -2s; }
+@keyframes noteArt { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-140px) rotate(20deg); opacity: 0; } }
+
 .art-bientot { display: flex; align-items: center; justify-content: center; font-family: Impact, sans-serif; font-size: 5rem; color: rgba(255,255,255,0.25); background: repeating-linear-gradient(45deg, #1a1226 0 14px, #140e1f 14px 28px); }
 
 /* Fenêtre iPhone */

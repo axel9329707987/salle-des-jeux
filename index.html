@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap">
   <link rel="stylesheet" href="plateforme/cosmetiques.css?v=22">
-  <link rel="stylesheet" href="plateforme/accueil.css?v=26">
+  <link rel="stylesheet" href="plateforme/accueil.css?v=27">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#070709">
@@ -123,12 +123,6 @@
   <main>
     <!-- ===== JEUX ===== -->
     <section id="page-jeux" class="page">
-      <!-- Cadeau du jour + défis (remplis par accueil.js) -->
-      <div class="aujourdhui">
-        <div id="bloc-cadeau" class="bloc"></div>
-        <div id="bloc-defis" class="bloc"></div>
-      </div>
-
       <div class="bento">
         <!-- Carte vedette : Blind Test -->
         <a class="jeu-carte vedette" href="jeux/blind-test/index.html" style="--c:#D946EF">
@@ -226,6 +220,12 @@
             <p class="sortie discret">Une idée de jeu ? Dis-la : la prochaine table, c'est peut-être la tienne.</p>
           </div>
         </div>
+      </div>
+
+      <!-- Cadeau du jour + défis (remplis par accueil.js) -->
+      <div class="aujourdhui">
+        <div id="bloc-cadeau" class="bloc"></div>
+        <div id="bloc-defis" class="bloc"></div>
       </div>
     </section>
 

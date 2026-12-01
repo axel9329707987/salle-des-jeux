@@ -12,7 +12,7 @@
   --trait-fort: rgba(255, 255, 255, 0.14);
   --texte: #e7e7ea;
   --texte-doux: #9a9aa6;
-  --texte-faible: #5e5e6a;
+  --texte-faible: #7a7a88;
   --or: #F59E0B;
   --or-clair: #fbbf24;
   --braise: #EF4444;
@@ -101,7 +101,7 @@ button { font-family: inherit; }
   pointer-events: none;
 }
 .membre-label { font-family: var(--f-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.22em; color: var(--texte-faible); }
-.membre-num { color: #3e3e48; }
+.membre-num { color: #646472; }
 .membre-ligne { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
 .profil-titre { font-family: var(--f-titre); font-weight: 800; font-size: 1.65rem; letter-spacing: -0.02em; color: #fff; }
 .rang {
@@ -145,8 +145,8 @@ button { font-family: inherit; }
 nav.onglets {
   position: sticky; top: 12px; z-index: 30;
   display: flex; gap: 4px; width: fit-content; max-width: calc(100% - 20px); margin: 20px auto; padding: 5px;
-  background: rgba(16, 16, 20, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--trait); border-radius: 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+  background: rgba(12, 12, 16, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--trait); border-radius: 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
 }
 .onglet {
   position: relative; z-index: 1; display: flex; align-items: center; gap: 8px;
@@ -171,7 +171,7 @@ main { max-width: 1160px; margin: 0 auto; padding: 0 24px 40px; }
 /* =====================================================================
    AUJOURD'HUI : cadeau quotidien + défis
    ===================================================================== */
-.aujourdhui { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; margin-bottom: 18px; }
+.aujourdhui { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; margin-top: 18px; }
 .bloc {
   border-radius: 18px; padding: 18px 20px; color: var(--texte);
   background: var(--surface); border: 1px solid var(--trait); box-shadow: var(--ombre);
@@ -269,11 +269,29 @@ a.jeu-carte:hover::after { opacity: 1; }
 .jeu-carte.haute { grid-row: span 2; }
 .jeu-carte.terminal { grid-column: span 2; }
 
-/* La scène animée : éteinte (gris) au repos, en couleurs au survol */
+/* La scène animée : sombre et quasi monochrome au repos (micro-touche signature), tout s'allume au survol */
 .art { position: relative; height: 170px; overflow: hidden; flex: none; border-bottom: 1px solid var(--trait); }
-.art, .art * { transition: filter 0.45s; }
-.jeu-carte .art { filter: grayscale(0.92) brightness(0.5) contrast(1.15); }
-a.jeu-carte:hover .art { filter: none; }
+.art, .art::before, .art * { transition: filter 0.45s; }
+.art-boum::before, .art-vegas::before, .art-ciel::before, .art-maree::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+}
+a.jeu-carte:not(:hover) .art-boum::before,
+a.jeu-carte:not(:hover) .art-vegas::before,
+a.jeu-carte:not(:hover) .art-ciel::before,
+a.jeu-carte:not(:hover) .art-maree::before,
+a.jeu-carte:not(:hover) .art-boum .ile,
+a.jeu-carte:not(:hover) .art-boum .parachute,
+a.jeu-carte:not(:hover) .art-boum .avion,
+a.jeu-carte:not(:hover) .art-vegas .roue,
+a.jeu-carte:not(:hover) .art-vegas .jetons,
+a.jeu-carte:not(:hover) .art-ciel .etoile,
+a.jeu-carte:not(:hover) .art-ciel .nuage,
+a.jeu-carte:not(:hover) .art-ciel .avion path,
+a.jeu-carte:not(:hover) .art-maree .rayons,
+a.jeu-carte:not(:hover) .art-maree .bulle,
+a.jeu-carte:not(:hover) .art-blind .barres {
+  filter: grayscale(0.92) brightness(0.5) contrast(1.15);
+}
 .art svg { position: absolute; }
 .jeu-carte.haute .art { flex: 1; height: auto; min-height: 240px; }
 .jeu-carte.vedette .art { order: 2; flex: 1; height: auto; border-bottom: none; border-left: 1px solid var(--trait); background: transparent; }
@@ -340,7 +358,7 @@ a.jeu-carte:hover .motif-ondes .onde { animation: ondeGlisse 3s linear infinite;
 
 /* ----- Petites scènes animées (dessinées en CSS) ----- */
 /* Boum Island : île, zone qui pulse, parachute, avion */
-.art-boum { background: radial-gradient(ellipse at 50% 120%, #3fc8d8, #1c7fd6 55%, #0f4f9a); }
+.art-boum::before { background: radial-gradient(ellipse at 50% 120%, #3fc8d8, #1c7fd6 55%, #0f4f9a); }
 .art-boum .ile {
   position: absolute; left: 50%; top: 52%; width: 70%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 46% 54% 50% 50% / 50% 46% 54% 50%;
   background: radial-gradient(circle at 40% 40%, #79c255, #4f9a35 60%, #e9d39a 61%, #e9d39a 66%, transparent 67%);
@@ -348,6 +366,11 @@ a.jeu-carte:hover .motif-ondes .onde { animation: ondeGlisse 3s linear infinite;
 .art-boum .zone {
   position: absolute; left: 50%; top: 52%; width: 70%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
   border: 3px solid #fff; box-shadow: 0 0 0 999px rgba(155, 61, 255, 0.28), inset 0 0 30px rgba(155, 61, 255, 0.5); animation: zoneArt 6s ease-in-out infinite;
+  transition: border-color 0.45s, box-shadow 0.45s;
+}
+a.jeu-carte:not(:hover) .art-boum .zone {
+  border-color: rgba(16, 185, 129, 0.52);
+  box-shadow: 0 0 0 999px rgba(7, 7, 10, 0.35), 0 0 14px rgba(16, 185, 129, 0.22), inset 0 0 18px rgba(16, 185, 129, 0.14);
 }
 @keyframes zoneArt { 0%, 100% { width: 90%; } 50% { width: 38%; } }
 .art-boum .parachute { width: 54px; left: 36%; top: -60px; animation: parachute 6s linear infinite; }
@@ -356,10 +379,16 @@ a.jeu-carte:hover .motif-ondes .onde { animation: ondeGlisse 3s linear infinite;
 @keyframes avionArt { to { left: 110%; } }
 
 /* Lost Vegas : néon + roulette + jetons */
-.art-vegas { background: radial-gradient(ellipse at 50% 0%, rgba(255, 46, 77, 0.35), transparent 60%), linear-gradient(#1b0b2e, #08080d); display: flex; align-items: center; justify-content: center; }
+.art-vegas { display: flex; align-items: center; justify-content: center; }
+.art-vegas::before { background: radial-gradient(ellipse at 50% 0%, rgba(255, 46, 77, 0.35), transparent 60%), linear-gradient(#1b0b2e, #08080d); }
 .art-vegas .enseigne-vegas {
   position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-family: var(--f-titre); font-weight: 800; font-size: 1.6rem; letter-spacing: 0.04em; white-space: nowrap;
   color: #ff2e4d; text-shadow: 0 0 4px #fff, 0 0 14px #ff2e4d, 0 0 30px #ff2e4d; animation: grsArt 5s infinite;
+  transition: color 0.45s, text-shadow 0.45s;
+}
+a.jeu-carte:not(:hover) .art-vegas .enseigne-vegas {
+  color: rgba(245, 158, 11, 0.62);
+  text-shadow: 0 0 10px rgba(245, 158, 11, 0.28);
 }
 @keyframes grsArt { 0%, 18%, 22%, 54%, 100% { opacity: 1; } 20%, 55% { opacity: 0.3; } }
 .art-vegas .roue {
@@ -374,7 +403,7 @@ a.jeu-carte:hover .motif-ondes .onde { animation: ondeGlisse 3s linear infinite;
 .art-vegas .jetons i:nth-child(3) { background: #f9a825; }
 
 /* Plein Ciel : crépuscule, avion et traînée */
-.art-ciel { background: linear-gradient(to top, #ff8060 0%, #c4396f 35%, #5c1f6e 70%, #120830 100%); }
+.art-ciel::before { background: linear-gradient(to top, #ff8060 0%, #c4396f 35%, #5c1f6e 70%, #120830 100%); }
 .art-ciel .etoile { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: scintArt 2s infinite alternate; }
 @keyframes scintArt { from { opacity: 0.3; } }
 .art-ciel .nuage { position: absolute; height: 26px; border-radius: 20px; background: rgba(255, 190, 220, 0.5); filter: blur(2px); animation: nuageArt 14s linear infinite; }
@@ -382,15 +411,23 @@ a.jeu-carte:hover .motif-ondes .onde { animation: ondeGlisse 3s linear infinite;
 .art-ciel .n2 { width: 90px; top: 35%; left: 60%; animation-duration: 20s; }
 @keyframes nuageArt { to { transform: translateX(-160%); } }
 .art-ciel .avion { width: 100px; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-12deg); animation: volArt 3s ease-in-out infinite; filter: drop-shadow(0 0 10px #ff5fa8); }
+.art-ciel .avion ellipse { transition: fill 0.45s; }
+a.jeu-carte:not(:hover) .art-ciel .avion { filter: none; }
+a.jeu-carte:not(:hover) .art-ciel .avion ellipse { fill: rgba(34, 211, 238, 0.65); }
 @keyframes volArt { 50% { transform: translate(-50%, -62%) rotate(-16deg); } }
 .art-ciel .trainee {
   position: absolute; left: 0; top: 50%; width: 52%; height: 4px; border-radius: 2px; transform: rotate(-12deg); transform-origin: right;
   background: linear-gradient(90deg, transparent, #ff5fa8, #ffd6ec); box-shadow: 0 0 12px #ff5fa8; animation: volArt2 3s ease-in-out infinite;
+  transition: background 0.45s, box-shadow 0.45s;
+}
+a.jeu-carte:not(:hover) .art-ciel .trainee {
+  background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.28), rgba(103, 232, 249, 0.5));
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.25);
 }
 @keyframes volArt2 { 50% { top: 44%; } }
 
 /* La Dernière Marée : sous l'eau */
-.art-maree { background: linear-gradient(#0e5a6e, #062530 70%, #02080d); }
+.art-maree::before { background: linear-gradient(#0e5a6e, #062530 70%, #02080d); }
 .art-maree .rayons { position: absolute; inset: 0; background: repeating-linear-gradient(100deg, rgba(160, 240, 240, 0.12) 0 14px, transparent 14px 46px); animation: rayonsArt 6s ease-in-out infinite alternate; }
 @keyframes rayonsArt { to { transform: translateX(-30px); } }
 .art-maree .bulle { position: absolute; bottom: -20px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(180, 250, 250, 0.7); animation: bulleArt 4s linear infinite; }
@@ -398,8 +435,15 @@ a.jeu-carte:hover .motif-ondes .onde { animation: ondeGlisse 3s linear infinite;
 .art-maree .lanterne {
   position: absolute; left: 50%; top: 50%; width: 38px; height: 52px; transform: translate(-50%, -50%); border-radius: 12px 12px 16px 16px; border: none;
   background: radial-gradient(circle at 50% 60%, #fff3c4, #ffc857 45%, #b86b1a); box-shadow: 0 0 40px 10px rgba(255, 200, 87, 0.55); animation: lanterneArt 3s ease-in-out infinite;
+  transition: background 0.45s, box-shadow 0.45s;
+}
+a.jeu-carte:not(:hover) .art-maree .lanterne {
+  background: radial-gradient(circle at 50% 60%, #fca5a5, #ef4444 45%, #7f1d1d);
+  box-shadow: 0 0 18px 4px rgba(239, 68, 68, 0.28);
+  animation: lanterneRepos 3s ease-in-out infinite;
 }
 @keyframes lanterneArt { 50% { transform: translate(-50%, -58%); box-shadow: 0 0 60px 16px rgba(255, 200, 87, 0.7); } }
+@keyframes lanterneRepos { 50% { transform: translate(-50%, -58%); box-shadow: 0 0 26px 7px rgba(239, 68, 68, 0.4); } }
 
 /* Blind Test : vinyle + égaliseur (magenta) */
 .art-blind { background: transparent; }
@@ -407,8 +451,11 @@ a.jeu-carte:hover .motif-ondes .onde { animation: ondeGlisse 3s linear infinite;
   position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; border-radius: 50%;
   background: repeating-radial-gradient(circle, #0d0d0d 0 2px, #1d1d1d 2px 4px);
   box-shadow: 0 0 0 2px #000, 0 0 40px color-mix(in srgb, var(--c) 40%, transparent); animation: tourneArt 2.5s linear infinite;
+  transition: box-shadow 0.45s;
 }
+a.jeu-carte:not(:hover) .art-blind .vinyle { box-shadow: 0 0 0 2px #000, 0 0 18px color-mix(in srgb, var(--c) 12%, transparent); }
 .art-blind .vinyle i { position: absolute; inset: 33%; border-radius: 50%; background: conic-gradient(var(--c), #7c3aed, var(--c)); }
+a.jeu-carte:not(:hover) .art-blind .vinyle i { filter: saturate(0.55) brightness(0.65); }
 .art-blind .vinyle i::after { content: ""; position: absolute; inset: 42%; border-radius: 50%; background: #070709; }
 @keyframes tourneArt { to { transform: rotate(360deg); } }
 .art-blind .barres { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); height: 70px; display: flex; align-items: flex-end; gap: 6px; opacity: 0.85; }

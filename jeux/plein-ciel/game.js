@@ -253,18 +253,18 @@ function victoire() {
   Monde.quandPorteFranchie = () => setTimeout(() => afficherFin(true,
     `Tu as trouvé « ${MOTS[S.secret]} » en ${nb} essai${nb > 1 ? "s" : ""}` +
     (S.indices ? ` (avec ${S.indices} indice${S.indices > 1 ? "s" : ""})` : "") + ".",
-    `💰 +${gain} crédits !`), 1600);
+    `💰 +${gain} jetons !`), 1600);
 }
 
 function abandonner() {
   if (S.fini) return;
-  if (S.essais.length && !confirm("Abandonner ce mot ? Tu ne gagneras pas de crédits.")) return;
+  if (S.essais.length && !confirm("Abandonner ce mot ? Tu ne gagneras pas de jetons.")) return;
   S.fini = true;
   Plateforme.enregistrerPartie(false);
   radio(`Atterrissage d'urgence… le mot était « ${MOTS[S.secret]} ».`);
   Monde.allerA(0);
   majInterface();
-  setTimeout(() => afficherFin(false, `Le mot secret était « ${MOTS[S.secret]} ».`, "Pas de crédits cette fois."), 2200);
+  setTimeout(() => afficherFin(false, `Le mot secret était « ${MOTS[S.secret]} ».`, "Pas de jetons cette fois."), 2200);
 }
 
 function afficherFin(gagne, texte, credits) {

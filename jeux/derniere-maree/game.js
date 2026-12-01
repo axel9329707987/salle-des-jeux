@@ -23,7 +23,7 @@ const MAREES = [
   { pv: 5, objets: 3 },
 ];
 
-// Crédits de la plateforme gagnés pour chaque marée remportée (1re, 2e, 3e)
+// Jetons de la plateforme gagnés pour chaque marée remportée (1re, 2e, 3e)
 const GAINS_MAREE = [10, 20, 30];
 const BONUS_VICTOIRE = 50; // en plus, si tu gagnes les 3 marées
 
@@ -205,7 +205,7 @@ function nouvelEtat() {
     fini: false,              // marée terminée
     apercu: null,             // composition affichée pendant le rechargement
     iaActive: false,
-    creditsPartie: 0,         // crédits gagnés pendant cette partie
+    creditsPartie: 0,         // jetons gagnés pendant cette partie
     journal: [],
   };
 }
@@ -229,7 +229,7 @@ async function demarrerMaree() {
   S.fini = false;
   S.occupe = true;
   majUI();
-  await bandeau(`Marée ${S.maree + 1}`, `${m.pv} lanternes de vie chacun · 💰 ${GAINS_MAREE[S.maree]} crédits en jeu`);
+  await bandeau(`Marée ${S.maree + 1}`, `${m.pv} lanternes de vie chacun · 💰 ${GAINS_MAREE[S.maree]} jetons en jeu`);
   await recharger();
 }
 
@@ -478,10 +478,10 @@ async function finMaree(joueurGagne) {
     return;
   }
 
-  // Marée gagnée → crédits pour la plateforme !
+  // Marée gagnée → jetons pour la plateforme !
   const gain = GAINS_MAREE[S.maree];
   gagnerCredits(gain);
-  journal(`💰 Marée remportée : +${gain} crédits !`);
+  journal(`💰 Marée remportée : +${gain} jetons !`);
   Plateforme.signaler("maree"); // défis de la Salle des jeux
 
   S.maree++;
@@ -510,8 +510,8 @@ function majCredits(anim = false) {
 function afficherFin(victoire) {
   Plateforme.enregistrerPartie(victoire);
   $("fin-credits").textContent = S.creditsPartie > 0
-    ? `💰 +${S.creditsPartie} crédits gagnés${victoire ? ` (dont ${BONUS_VICTOIRE} de bonus de victoire)` : ""} !`
-    : "Aucun crédit gagné cette fois… gagne au moins une marée !";
+    ? `💰 +${S.creditsPartie} jetons gagnés${victoire ? ` (dont ${BONUS_VICTOIRE} de bonus de victoire)` : ""} !`
+    : "Aucun jeton gagné cette fois… gagne au moins une marée !";
   $("fin-titre").textContent = victoire ? "Tu remontes à la surface !" : "Englouti…";
   $("fin-texte").textContent = victoire
     ? "Le Capitaine Noyé incline son tricorne. « Bien joué, voyageur. La mer te rend ta liberté. »"
@@ -718,7 +718,7 @@ $("btn-rejouer").onclick = () => {
   nouvellePartie();
 };
 
-// Liens avec la plateforme : skins équipés, titre et crédits
+// Liens avec la plateforme : skins équipés, titre et jetons
 Plateforme.appliquerCosmetiques();
 $("nom-joueur").textContent = `Toi · ${Plateforme.titre()}`;
 majCredits();

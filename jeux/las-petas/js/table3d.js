@@ -86,21 +86,11 @@ const Textures3D = (() => {
     return (cache[cle] = enTexture(c));
   }
 
+  // Le dos des cartes : celui équipé à la Salle des jeux (voir plateforme/skins.js)
   function dosCarte() {
     if (cache.dos) return cache.dos;
     const c = document.createElement("canvas"); c.width = W; c.height = H;
-    const g = c.getContext("2d");
-    rectArrondi(g, 2, 2, W - 4, H - 4, 22);
-    g.fillStyle = "#fffaf0"; g.fill();
-    rectArrondi(g, 14, 14, W - 28, H - 28, 14);
-    g.fillStyle = "#9e0f24"; g.fill();
-    g.save(); g.clip();
-    g.strokeStyle = "rgba(255, 215, 120, 0.35)"; g.lineWidth = 2;
-    for (let i = -H; i < W + H; i += 18) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H, H); g.stroke(); g.beginPath(); g.moveTo(i + H, 0); g.lineTo(i, H); g.stroke(); }
-    g.restore();
-    g.strokeStyle = "#e8c46a"; g.lineWidth = 4; rectArrondi(g, 24, 24, W - 48, H - 48, 10); g.stroke();
-    g.beginPath(); g.arc(W / 2, H / 2, 48, 0, Math.PI * 2); g.fillStyle = "#7a0a1b"; g.fill(); g.stroke();
-    g.fillStyle = "#e8c46a"; g.font = "bold 44px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("LV", W / 2, H / 2 + 2);
+    Skins.dessinerDosCarte(c.getContext("2d"), W, H, Plateforme.equipe("vegas-dos"));
     return (cache.dos = enTexture(c));
   }
 
@@ -139,7 +129,8 @@ const Textures3D = (() => {
     const S = 2048, c = document.createElement("canvas"); c.width = c.height = S;
     const g = c.getContext("2d");
     const grad = g.createRadialGradient(S / 2, S * 0.45, 80, S / 2, S / 2, S * 0.7);
-    grad.addColorStop(0, "#14804c"); grad.addColorStop(1, "#08442a");
+    const [centre, bord] = Skins.couleursTapis(Plateforme.equipe("vegas-tapis")); // tapis équipé à la Salle des jeux
+    grad.addColorStop(0, centre); grad.addColorStop(1, bord);
     g.fillStyle = grad; g.fillRect(0, 0, S, S);
     const img = g.getImageData(0, 0, S, S); // grain du tissu
     for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 14; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; }

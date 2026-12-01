@@ -202,9 +202,9 @@ button { font-family: inherit; }
 .carte .coin { position: absolute; left: 6px; top: 4px; font-size: 1rem; font-weight: bold; line-height: 1; text-align: center; }
 .carte .coin.bas { left: auto; top: auto; right: 6px; bottom: 4px; transform: rotate(180deg); }
 .carte .centre { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.3rem; }
-.carte.cachee { background: repeating-linear-gradient(45deg, #b3122a 0 6px, #8c0d20 6px 12px); border: 3px solid var(--blanc); }
+.carte.cachee { background: var(--dos-carte, repeating-linear-gradient(45deg, #b3122a 0 6px, #8c0d20 6px 12px)) center / 100% 100%; border: none; }
 .carte.cachee > * { display: none; }
-.carte.cachee::after { content: "💨"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; opacity: 0.8; }
+.carte.cachee::after { content: none; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; opacity: 0.8; }
 .carte.retourne { animation: retourne 0.4s; }
 @keyframes retourne { 50% { transform: scaleX(0); } }
 .carte.gagnante { box-shadow: 0 0 0 3px var(--vert), 0 0 18px var(--vert); transform: translateY(-6px); }

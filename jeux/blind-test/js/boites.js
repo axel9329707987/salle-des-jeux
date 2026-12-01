@@ -1,5 +1,5 @@
 // =====================================================================
-//  BOÎTES D'ARTISTES — on ouvre des boîtes (avec les crédits de la Salle) qui contiennent des
+//  BOÎTES D'ARTISTES — on ouvre des boîtes (avec les jetons de la Salle) qui contiennent des
 //  cartes d'artistes du catalogue. La meilleure carte a droit à son entrée en scène façon FIFA :
 //  indices (genre, fans, note), puis l'artiste apparaît sur une mini-scène 3D et chante.
 // =====================================================================
@@ -143,7 +143,7 @@ function afficherBoites() {
       <p class="bv-info">${b.cartes} cartes${b.garantie ? ` · au moins 1 ${RARETES_CARTES[b.garantie].nom}` : ""}</p>
       <p class="bv-chances">${chances}</p>
       ${gratuites ? `<button class="btn" data-boite="${b.id}" data-gratuit="1">🎁 Ouvrir (offerte × ${gratuites})</button>` : ""}
-      <button class="btn ${gratuites ? "secondaire" : ""}" data-boite="${b.id}" ${Plateforme.credits() < b.prix ? "disabled" : ""}>💰 ${b.prix} crédits</button>
+      <button class="btn ${gratuites ? "secondaire" : ""}" data-boite="${b.id}" ${Plateforme.credits() < b.prix ? "disabled" : ""}>💰 ${b.prix} jetons</button>
     </div>`;
   }).join("");
   $("rayon-boites").querySelectorAll("button[data-boite]").forEach((b) => b.addEventListener("click", () => acheterBoite(b.dataset.boite, !!b.dataset.gratuit)));
@@ -181,13 +181,13 @@ let ouverture = null;
 
 async function acheterBoite(idBoite, gratuit) {
   const boite = BOITES.find((b) => b.id === idBoite);
-  if (gratuit ? !Collection.utiliserGratuite(idBoite) : !Plateforme.depenser(boite.prix)) { toast("😕 Pas assez de crédits."); return; }
+  if (gratuit ? !Collection.utiliserGratuite(idBoite) : !Plateforme.depenser(boite.prix)) { toast("😕 Pas assez de jetons."); return; }
   majCredits(true);
   Son.demarrerContexte();
   const cartes = ouvrirContenu(boite, categorieBoites);
   Collection.compterOuverture();
   const resultats = cartes.map((c) => ({ carte: c, nouveau: Collection.ajouter(c.id) }));
-  // Doublons : on rend des crédits
+  // Doublons : on rend des jetons
   const rendu = resultats.filter((r) => !r.nouveau).reduce((s, r) => s + r.carte.rarete.doublon, 0);
   if (rendu) { Plateforme.ajouterCredits(rendu); }
   ouverture = { boite, resultats, rendu };
@@ -279,7 +279,7 @@ function afficherResume() {
       ${carteHTML(r.carte, { badge: r.nouveau ? `<em class="badge-nouveau">NOUVEAU</em>` : `<em class="badge-doublon">DOUBLON +${r.carte.rarete.doublon} 💰</em>` })}
       <button class="btn secondaire" data-i="${i}">▶ Sur scène</button>
     </div>`).join("");
-  $("ob-resume-texte").textContent = rendu ? `Doublons : +${rendu} crédits rendus.` : "Que des nouvelles cartes !";
+  $("ob-resume-texte").textContent = rendu ? `Doublons : +${rendu} jetons rendus.` : "Que des nouvelles cartes !";
   $("ob-resume-cartes").querySelectorAll("button[data-i]").forEach((b) => b.addEventListener("click", () => voirSurScene(resultats[b.dataset.i].carte, true)));
   etatOverlay("resume");
 }

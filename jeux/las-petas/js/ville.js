@@ -45,7 +45,7 @@ const ASTUCES = [
   "Astuce : Rain Woman compte les cartes. Et les tics de tous les joueurs de poker.",
   "Astuce : tu peux miser ta maison au blackjack. C'est une très mauvaise idée. Fais-le.",
   "Astuce : si t'es ruiné, supplie Gérard. Ou vends un rein. Tu en as deux, non ?",
-  "Astuce : chaque succès te rapporte des crédits pour la boutique de la Salle des jeux.",
+  "Astuce : chaque succès te rapporte des jetons pour la boutique de la Salle des jeux.",
   "Info : un homme a été retrouvé dans le désert avec un as dans la manche. Il ne trichera plus.", "Info : les jumelles cherchent quelqu'un pour jouer avec elles. Pour toujours. Et à jamais."
 ];
 
@@ -105,5 +105,5 @@ if (!localStorage.getItem("las-petas-bienvenue")) {
     <p>Joue au <strong>Royale with Cheese</strong>, achète la Batmobile, l'hôtel de Shining…
       et mise-les si t'as du cran.</p>
     <p style="color:var(--gris)">Tout est faux : les dollars n'existent que dans le jeu. Les <strong>succès</strong> te rapportent
-      des crédits pour la boutique de la Salle des jeux.</p>`, [{ texte: "Ce qui se passe à Lost Vegas…" }]);
+      des jetons pour la boutique de la Salle des jeux.</p>`, [{ texte: "Ce qui se passe à Lost Vegas…" }]);
 }

@@ -1,13 +1,13 @@
 // =====================================================================
 //  ÉTAT — l'argent du joueur, ses biens, ses succès, et la sauvegarde
 //  ⚠️ Ce sont des dollars DU JEU : ils n'ont aucun lien avec de l'argent réel,
-//     ni avec les crédits de la Salle des jeux (qui se gagnent avec les succès).
+//     ni avec les jetons de la Salle des jeux (qui se gagnent avec les succès).
 // =====================================================================
 
 const CLE_LAS_PETAS = "las-petas-v1"; // (le jeu s'appelait Las Pétas avant : on garde la même sauvegarde)
 const ARGENT_DE_DEPART = 1000;
 
-// ----- Succès : chacun rapporte des crédits de la Salle des jeux (une seule fois) -----
+// ----- Succès : chacun rapporte des jetons de la Salle des jeux (une seule fois) -----
 const SUCCES = [
   { id: "bj-naturel",   nom: "Casino Royale",              desc: "Faire un blackjack d'entrée (As + figure).", credits: 10 },
   { id: "bj-5cartes",   nom: "Rain Man",          desc: "Gagner une main de blackjack avec 5 cartes ou plus.", credits: 20 },
@@ -93,7 +93,7 @@ function debloquer(id) {
   d.succes[id] = Date.now();
   Etat.sauver();
   Plateforme.ajouterCredits(s.credits);
-  toast(`🏆 Succès : ${s.nom} ! +${s.credits} crédits Salle des jeux`, "succes-toast");
+  toast(`🏆 Succès : ${s.nom} ! +${s.credits} jetons Salle des jeux`, "succes-toast");
   Son.succes();
 }
 

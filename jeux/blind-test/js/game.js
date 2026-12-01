@@ -9,9 +9,9 @@ const DUREE_QCM = 20;              // secondes pour répondre avec 4 proposition
 const DUREE_CLAVIER = 30;          // secondes au clavier (l'extrait Deezer dure 30 s)
 const POINTS_QCM = { base: 50, vitesse: 150 };       // bonne réponse : 50 + jusqu'à 150 si très rapide
 const POINTS_CLAVIER = { base: 50, vitesse: 100 };   // pour l'artiste ET pour le titre
-const CREDITS_QCM = 3;             // crédits par musique trouvée (4 propositions)
-const CREDITS_CLAVIER = 3;         // crédits pour l'artiste + autant pour le titre (au clavier)
-const BONUS_SANS_FAUTE = 25;       // crédits en plus si tout est trouvé
+const CREDITS_QCM = 3;             // jetons par musique trouvée (4 propositions)
+const CREDITS_CLAVIER = 3;         // jetons pour l'artiste + autant pour le titre (au clavier)
+const BONUS_SANS_FAUTE = 25;       // jetons en plus si tout est trouvé
 const VICTOIRE_SI = 0.6;           // partie « gagnée » si 60 % des musiques sont trouvées
 const CLE_RECORDS = "blind-test-records-v1";
 const CLE_VOLUME = "blind-test-volume";
@@ -200,7 +200,9 @@ const Son = (() => {
 const Visu = (() => {
   const canvas = $("visu");
   const g = canvas.getContext("2d");
-  let couleurs = ["#b6ff3b", "#2bff5c"]; // vert radium
+  // Couleurs : celles du visualiseur équipé à la Salle des jeux (vert radium au départ)
+  const skinVisu = (() => { try { return Plateforme.equipe("bt-visu"); } catch (e) { return null; } })();
+  let couleurs = Skins.couleursVisu(skinVisu, 0);
   const lisse = new Float32Array(64);
   let t = 0;
 
@@ -230,6 +232,7 @@ const Visu = (() => {
       lisse[i] += (v - lisse[i]) * 0.35;
     }
     // Barres en cercle, symétriques (gauche/droite)
+    if (skinVisu && skinVisu.anime) couleurs = Skins.couleursVisu(skinVisu, t);
     const grad = g.createLinearGradient(0, cy - rayon * 1.6, 0, cy + rayon * 1.6);
     grad.addColorStop(0, couleurs[0]);
     grad.addColorStop(1, couleurs[1]);
@@ -853,7 +856,7 @@ function finPartie() {
   const victoire = partie.trouves / n >= VICTOIRE_SI;
   const credits = partie.creditsQcm + partie.creditsArtiste + partie.creditsTitre + (sansFaute ? BONUS_SANS_FAUTE : 0);
 
-  // Crédits, défis, statistiques de la Salle des jeux
+  // Jetons, défis, statistiques de la Salle des jeux
   if (credits > 0) Plateforme.ajouterCredits(credits);
   if (partie.trouves) Plateforme.signaler("bt-trouve", partie.trouves);
   if (sansFaute && n >= 10) Plateforme.signaler("bt-sans-faute");
@@ -874,7 +877,7 @@ function finPartie() {
   $("fin-record").textContent = partie.score > ancien
     ? (ancien ? `🎉 Nouveau record pour « ${themeActuel.nom} » ! (avant : ${ancien} pts)` : `Premier record pour « ${themeActuel.nom} » !`)
     : `Record pour « ${themeActuel.nom} » : ${ancien} pts`;
-  $("fin-credits").textContent = credits > 0 ? `+${credits} crédits${sansFaute ? ` (dont ${BONUS_SANS_FAUTE} de bonus sans-faute)` : ""}` : "Aucun crédit cette fois.";
+  $("fin-credits").textContent = credits > 0 ? `+${jetons(credits)}${sansFaute ? ` (dont ${BONUS_SANS_FAUTE} de bonus sans-faute)` : ""}` : "Aucun jeton cette fois.";
   if (cadeauBoite) $("fin-credits").textContent += " · " + cadeauBoite;
   $("fin-liste").innerHTML = partie.resultats.map((r) => `
     <a class="ligne-res ${r.complet ? "bon" : r.partiel ? "demi" : "faux"}" href="${echapper(r.morceau.lien)}" target="_blank" rel="noopener">

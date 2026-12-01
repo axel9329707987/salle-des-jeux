@@ -5,16 +5,128 @@
 const $ = (id) => document.getElementById(id);
 const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-// ----- Petits sons (fabriqués par le code) -----
+// ----- Icônes (dessinées dans index.html, réutilisées ici) -----
+const ic = (nom, classe = "ic") => `<svg class="${classe}"><use href="#i-${nom}"/></svg>`;
+const JETON = ic("jeton", "jeton-mini");
+const prixHTML = (n) => `<span class="prix">${JETON}${n}</span>`;
+// Les coffres : une icône dessinée par coffre (et une couleur)
+const ICONES_COFFRES = {
+  "coffre-bois": { icone: "coffre-bois", couleur: "#c08a4e" },
+  "coffre-capitaine": { icone: "coffre-capitaine", couleur: "#F59E0B" },
+  "coffre-noel": { icone: "coffre-noel", couleur: "#EF4444" },
+};
+const iconeCoffre = (c) => ic((ICONES_COFFRES[c.id] || ICONES_COFFRES["coffre-bois"]).icone, "");
+// La couleur signature de chaque jeu (titres de la boutique et de l'inventaire)
+const COULEURS_JEUX = {
+  "Boum Island": "#10B981", "Blind Test": "#D946EF", "Lost Vegas": "#F59E0B",
+  "Plein Ciel": "#06B6D4", "La Dernière Marée": "#EF4444", "Partout": "#e7e7ea",
+};
+
+// =====================================================================
+//  SONS D'INTERFACE — tout est fabriqué par le code (Web Audio), aucun fichier.
+//  Très discrets. Le bouton haut-parleur les coupe (retenu dans le navigateur).
+// =====================================================================
+const CLE_SONS = "sdj-sons-interface";
 let audio = null;
+const SonsUI = {
+  muet: localStorage.getItem(CLE_SONS) === "0",
+  _bruit: null,
+
+  // L'AudioContext ne peut démarrer qu'après un geste du joueur
+  contexte() {
+    if (!audio) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audio = new AC();
+    }
+    if (audio.state === "suspended") audio.resume();
+    return audio;
+  },
+
+  basculer() {
+    this.muet = !this.muet;
+    localStorage.setItem(CLE_SONS, this.muet ? "0" : "1");
+    return this.muet;
+  },
+
+  // Un petit morceau de bruit blanc (réutilisé pour les clics)
+  bruit(ctx) {
+    if (!this._bruit) {
+      const n = Math.floor(ctx.sampleRate * 0.25);
+      this._bruit = ctx.createBuffer(1, n, ctx.sampleRate);
+      const d = this._bruit.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return this._bruit;
+  },
+
+  // Impulsion de bruit filtrée : la base des clics mécaniques
+  impulsion({ freq = 800, q = 1, duree = 0.03, vol = 0.05, type = "bandpass", delai = 0 } = {}) {
+    if (this.muet) return;
+    const ctx = this.contexte(); if (!ctx) return;
+    const t = ctx.currentTime + delai;
+    const src = ctx.createBufferSource(); src.buffer = this.bruit(ctx);
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    src.connect(f).connect(g).connect(ctx.destination);
+    src.start(t); src.stop(t + duree + 0.02);
+  },
+
+  ton(freq, duree, { delai = 0, type = "sine", vol = 0.05, glisse = null, attaque = 0.005 } = {}) {
+    if (this.muet) return;
+    const ctx = this.contexte(); if (!ctx) return;
+    const t = ctx.currentTime + delai;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (glisse) o.frequency.exponentialRampToValueAtTime(glisse, t + duree);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + attaque);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t + duree + 0.05);
+  },
+
+  // Survol d'une carte de jeu : micro-clic grave, très doux
+  survol() { this.impulsion({ freq: 380, q: 2.5, duree: 0.025, vol: 0.03, type: "lowpass" }); },
+  // Clic sur un onglet / bouton : switch feutré (deux petites impulsions)
+  clic() {
+    this.impulsion({ freq: 1800, q: 1.2, duree: 0.018, vol: 0.05 });
+    this.impulsion({ freq: 520, q: 1.5, duree: 0.04, vol: 0.05, type: "lowpass", delai: 0.012 });
+  },
+  // Lancement d'un jeu : accord grave + souffle ascendant
+  lancer() {
+    this.ton(110, 0.5, { vol: 0.05, type: "triangle" });
+    this.ton(164.8, 0.5, { vol: 0.035, type: "triangle", delai: 0.02 });
+    this.ton(220, 0.35, { vol: 0.03, glisse: 880, delai: 0.04 });
+    this.impulsion({ freq: 900, q: 0.7, duree: 0.3, vol: 0.025, type: "highpass", delai: 0.03 });
+  },
+  // Gain / coffre : tintement de jetons métalliques
+  tintement(nb = 3) {
+    for (let i = 0; i < nb; i++) {
+      const d = i * 0.075 + Math.random() * 0.02;
+      const f = 2300 + Math.random() * 900;
+      this.ton(f, 0.22, { delai: d, type: "sine", vol: 0.035 });
+      this.ton(f * 1.51, 0.14, { delai: d, type: "sine", vol: 0.015 });
+      this.impulsion({ freq: 5200, q: 3, duree: 0.02, vol: 0.03, delai: d });
+    }
+  },
+};
+// On réveille l'audio dès la première interaction (règle des navigateurs)
+addEventListener("pointerdown", () => SonsUI.contexte(), { once: true });
+addEventListener("keydown", () => SonsUI.contexte(), { once: true });
+
+// ----- Petits sons de mélodie (ouverture de coffre, achats…) -----
 function note(freq, duree, delai = 0, type = "triangle", vol = 0.2) {
-  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
-  const t = audio.currentTime + delai;
-  const o = audio.createOscillator(), g = audio.createGain();
+  if (SonsUI.muet) return;
+  const ctx = SonsUI.contexte(); if (!ctx) return;
+  const t = ctx.currentTime + delai;
+  const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.value = freq;
-  g.gain.setValueAtTime(vol, t);
+  g.gain.setValueAtTime(vol * 0.6, t); // un peu plus doux que l'ancienne version
   g.gain.exponentialRampToValueAtTime(0.001, t + duree);
-  o.connect(g).connect(audio.destination);
+  o.connect(g).connect(ctx.destination);
   o.start(t); o.stop(t + duree + 0.05);
 }
 const SONS_RARETE = {
@@ -23,6 +135,20 @@ const SONS_RARETE = {
   epique:     [523, 659, 784],
   legendaire: [523, 659, 784, 1047, 1319],
 };
+
+// Bouton haut-parleur
+function majBoutonSon() {
+  $("btn-son").innerHTML = ic(SonsUI.muet ? "muet" : "son");
+  $("btn-son").classList.toggle("muet", SonsUI.muet);
+  $("btn-son").title = SonsUI.muet ? "Activer les sons de l'interface" : "Couper les sons de l'interface";
+}
+$("btn-son").onclick = () => { SonsUI.basculer(); majBoutonSon(); SonsUI.clic(); };
+majBoutonSon();
+
+// Clic sur n'importe quel bouton ou onglet : le petit « switch »
+document.addEventListener("click", (e) => {
+  if (e.target.closest("button:not(:disabled):not(#btn-son)")) SonsUI.clic();
+}, true);
 
 // ----- Messages rapides -----
 let minuteurToast = null;
@@ -33,26 +159,43 @@ function toast(message) {
   minuteurToast = setTimeout(() => $("toast").classList.remove("visible"), 2200);
 }
 
-// ----- En-tête -----
+// ----- En-tête : carte de membre -----
 function majEntete(anim = false) {
-  $("nb-credits").textContent = Plateforme.credits();
+  $("nb-credits").textContent = Plateforme.credits().toLocaleString("fr-FR");
   $("titre-joueur").textContent = Plateforme.titre();
-  if (anim) { $("credits").classList.remove("bump"); void $("credits").offsetWidth; $("credits").classList.add("bump"); }
-  Plateforme.appliquerCosmetiques(); // le fond de la page suit ton fond équipé
+  // Le rang = la rareté du titre équipé
+  const rarete = RARETES[Plateforme.equipe("titre").rarete];
+  $("rang-joueur").textContent = "Rang " + rarete.nom;
+  $("rang-joueur").style.setProperty("--rang", rarete.couleur);
+  if (anim) {
+    $("credits").classList.remove("bump"); void $("credits").offsetWidth; $("credits").classList.add("bump");
+    SonsUI.tintement(2);
+  }
+  Plateforme.appliquerCosmetiques(); // (variables des skins : utilisées par les aperçus)
 }
 
-// ----- Onglets -----
+// ----- Onglets (dock) -----
+function placerIndicateur() {
+  const actif = document.querySelector(".onglet.actif"), ind = document.querySelector(".onglets .indicateur");
+  if (!actif || !ind) return;
+  ind.style.left = actif.offsetLeft + "px";
+  ind.style.width = actif.offsetWidth + "px";
+}
 document.querySelectorAll(".onglet").forEach((bouton) => {
   bouton.onclick = () => {
     document.querySelectorAll(".onglet").forEach((b) => b.classList.remove("actif"));
     bouton.classList.add("actif");
+    placerIndicateur();
     document.querySelectorAll(".page").forEach((p) => p.classList.add("cache"));
     $("page-" + bouton.dataset.page).classList.remove("cache");
     afficherTout();
   };
 });
+addEventListener("resize", placerIndicateur);
+if (document.fonts) document.fonts.ready.then(placerIndicateur);
+addEventListener("load", placerIndicateur); // les polices changent la largeur des onglets
 
-// ----- Aperçus animés (avions / traînées) -----
+// ----- Aperçus animés (avions / traînées / visualiseurs) -----
 let APERCUS = [];
 let tempsApercu = performance.now();
 function animerApercus(maintenant) {
@@ -71,10 +214,11 @@ function groupesParJeu() {
     if (!groupes.has(jeu)) groupes.set(jeu, []);
     groupes.get(jeu).push(emplacement);
   }
-  // Plein Ciel d'abord (le plus récent), "Partout" à la fin
-  const ordre = ["Plein Ciel", "La Dernière Marée", "Partout"];
+  // Boum Island d'abord (le plus de skins), "Partout" à la fin
+  const ordre = ["Boum Island", "Blind Test", "Lost Vegas", "Plein Ciel", "La Dernière Marée", "Partout"];
   return [...groupes.entries()].sort((a, b) => ordre.indexOf(a[0]) - ordre.indexOf(b[0]));
 }
+const titreJeu = (jeu) => `<h2 class="titre-jeu" style="--c-jeu:${COULEURS_JEUX[jeu] || "#F59E0B"}">${jeu}</h2>`;
 
 // ----- Carte d'un objet (utilisée partout) -----
 const SVG_TROMBLON = `
@@ -107,23 +251,30 @@ function carteObjet(o) {
     if (o.emplacement === "avion") {
       const ecoute = document.createElement("button");
       ecoute.className = "btn-ecouter";
-      ecoute.textContent = "🔊";
+      ecoute.innerHTML = ic("ecouter");
       ecoute.title = "Écouter le moteur";
       ecoute.onclick = () => {
-        if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
-        AvionsCiel.ecouter(audio, o);
+        AvionsCiel.ecouter(SonsUI.contexte(), o);
         ecoute.classList.add("joue");
         setTimeout(() => ecoute.classList.remove("joue"), 2600);
       };
       apercu.appendChild(ecoute);
     }
   }
+  // Nouveaux skins : dessinés par plateforme/skins.js (le même dessin que dans le jeu)
+  const toile = () => { const c = document.createElement("canvas"); apercu.appendChild(c); return c; };
+  if (o.emplacement === "boum-teinture") Skins.apercuTeinture(toile(), o);
+  if (o.emplacement === "boum-parachute") Skins.apercuParachute(toile(), o);
+  if (o.emplacement === "boum-poele") Skins.apercuPoele(apercu, o);
+  if (o.emplacement === "bt-visu") APERCUS.push(Skins.apercuVisu(toile(), o));
+  if (o.emplacement === "vegas-dos") Skins.apercuDosCarte(toile(), o);
+  if (o.emplacement === "vegas-tapis") Skins.apercuTapis(apercu, o);
   appliquerObjetSur(o, apercu); // couleurs de l'objet sur l'aperçu seulement
 
   carte.appendChild(apercu);
   carte.insertAdjacentHTML("beforeend", `
     <h4>${o.nom}</h4>
-    <div class="rarete">${RARETES[o.rarete].nom} · ${EMPLACEMENTS[o.emplacement]}</div>`);
+    <div class="rarete"><b>${RARETES[o.rarete].nom}</b> · ${EMPLACEMENTS[o.emplacement]}</div>`);
   return carte;
 }
 
@@ -138,19 +289,27 @@ function afficherStats() {
   // Petites tuiles de stats
   const tuile = (valeur, nom) => `<div class="tuile"><b>${valeur}</b><span>${nom}</span></div>`;
   $("stats").innerHTML = tuile(s.parties, "Parties") + tuile(s.victoires, "Victoires") +
-    tuile(s.creditsGagnes, "Crédits gagnés") + tuile(s.coffresOuverts, "Coffres ouverts");
+    tuile(s.creditsGagnes, "Jetons gagnés") + tuile(s.coffresOuverts, "Coffres ouverts");
 }
 
-// ----- Relief 3D des cartes de jeux quand la souris passe dessus -----
-document.querySelectorAll(".jeu-carte:not(.bientot)").forEach((carte) => {
+// ----- Cartes de jeux : relief au survol, sons, lancement -----
+document.querySelectorAll("a.jeu-carte").forEach((carte) => {
   carte.addEventListener("mousemove", (e) => {
     const r = carte.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    carte.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-6px)`;
+    carte.style.transform = `perspective(1100px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg) translateY(-3px)`;
     carte.style.setProperty("--lx", `${(x + 0.5) * 100}%`);
     carte.style.setProperty("--ly", `${(y + 0.5) * 100}%`);
   });
   carte.addEventListener("mouseleave", () => { carte.style.transform = ""; });
+  carte.addEventListener("mouseenter", () => SonsUI.survol());
+  // JOUER : le petit accord, puis on part vers le jeu (clic normal seulement : Ctrl+clic ouvre un onglet)
+  carte.addEventListener("click", (e) => {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    SonsUI.lancer();
+    setTimeout(() => { location.href = carte.href; }, SonsUI.muet ? 0 : 240);
+  });
 });
 
 // ----- Installer l'appli (voir plateforme/pwa.js) -----
@@ -158,7 +317,7 @@ function majBoutonInstaller() {
   $("btn-installer").classList.toggle("cache", !(window.PWA && PWA.peutInstaller()));
 }
 document.addEventListener("pwa-installable", majBoutonInstaller);
-document.addEventListener("pwa-installee", () => { majBoutonInstaller(); toast("Appli installée ! Elle est sur ton écran d'accueil 🎉"); });
+document.addEventListener("pwa-installee", () => { majBoutonInstaller(); toast("Appli installée ! Elle est sur ton écran d'accueil."); });
 $("btn-installer").onclick = async () => {
   const r = await PWA.installer();
   if (r === "ios") $("fenetre-ios").classList.remove("cache");
@@ -172,7 +331,7 @@ function afficherBoutique() {
   const zone = $("grille-boutique");
   zone.innerHTML = "";
   for (const [jeu, emplacements] of groupesParJeu()) {
-    zone.insertAdjacentHTML("beforeend", `<h2 class="titre-jeu">${jeu}</h2>`);
+    zone.insertAdjacentHTML("beforeend", titreJeu(jeu));
     for (const emplacement of emplacements) {
       const enVente = CATALOGUE.filter((o) => o.emplacement === emplacement && !o.defaut && !o.evenement && RARETES[o.rarete].prix !== null);
       if (!enVente.length) continue;
@@ -191,16 +350,16 @@ function ajouterCarteBoutique(grille, o) {
   const b = document.createElement("button");
   b.className = "action";
   if (Plateforme.possede(o.id)) {
-    b.textContent = "Déjà possédé";
+    b.innerHTML = `${ic("check")}Déjà possédé`;
     b.disabled = true;
   } else {
-    b.textContent = `Acheter · 💰 ${prix}`;
+    b.innerHTML = `Acheter ${prixHTML(prix)}`;
     b.disabled = Plateforme.credits() < prix;
     b.onclick = () => {
       const r = Plateforme.acheter(o.id);
       toast(r.message);
       if (r.ok) { note(784, 0.2); note(1047, 0.3, 0.1); }
-      majEntete(true);
+      majEntete(r.ok);
       afficherBoutique();
     };
   }
@@ -215,12 +374,13 @@ function afficherCoffres() {
   for (const c of Plateforme.coffresDisponibles()) {
     const div = document.createElement("div");
     div.className = "carte-coffre" + (c.evenement ? " coffre-evenement" : "");
+    div.style.setProperty("--c", (ICONES_COFFRES[c.id] || ICONES_COFFRES["coffre-bois"]).couleur);
     const lignes = Object.entries(c.chances)
       .filter(([, p]) => p > 0)
       .map(([r, p]) => `<li><span style="color:${RARETES[r].couleur}">${RARETES[r].nom}</span><span>${p} %</span></li>`)
       .join("");
     div.innerHTML = `
-      <div class="icone">${c.icone}</div>
+      <div class="icone">${iconeCoffre(c)}</div>
       <h3>${c.nom}</h3>
       <ul class="chances">${lignes}</ul>`;
     if (c.evenement) {
@@ -234,7 +394,7 @@ function afficherCoffres() {
     }
     const b = document.createElement("button");
     b.className = "action";
-    b.textContent = `Ouvrir · 💰 ${c.prix}`;
+    b.innerHTML = `Ouvrir ${prixHTML(c.prix)}`;
     b.disabled = Plateforme.credits() < c.prix;
     b.onclick = () => ouvrirCoffre(c);
     div.appendChild(b);
@@ -250,12 +410,13 @@ async function ouvrirCoffre(coffre) {
 
 // Animation d'ouverture (aussi utilisée pour le coffre offert au 7e jour du cadeau)
 async function animerCoffre(coffre, r) {
-  majEntete(true);
+  majEntete();
 
   // 1) Le coffre tremble
   const zone = $("ouverture-contenu");
   $("ouverture").classList.remove("cache");
-  zone.innerHTML = `<div class="coffre-anim">${coffre.icone}</div>`;
+  zone.innerHTML = `<div class="coffre-anim" style="color:${(ICONES_COFFRES[coffre.id] || ICONES_COFFRES["coffre-bois"]).couleur}">${iconeCoffre(coffre)}</div>`;
+  zone.querySelector("svg").style.color = "inherit";
   for (let i = 0; i < 6; i++) note(200 + i * 40, 0.08, i * 0.22, "square", 0.08);
   await attendre(1500);
 
@@ -269,9 +430,10 @@ async function animerCoffre(coffre, r) {
   rev.innerHTML = `<div class="rayons"></div><div class="grosse-rarete">${RARETES[o.rarete].nom} !</div>`;
   rev.appendChild(carteObjet(o));
   rev.insertAdjacentHTML("beforeend", `<div class="note">${
-    r.doublon ? `Doublon ! Tu récupères 💰 ${r.rembourse} crédits.` : "Nouvel objet ajouté à ton inventaire !"
+    r.doublon ? `Doublon ! Tu récupères ${JETON}<b>${r.rembourse}</b> jetons.` : "Nouvel objet ajouté à ton inventaire !"
   }</div>`);
   SONS_RARETE[o.rarete].forEach((f, i) => note(f, 0.35, i * 0.12));
+  SonsUI.tintement(r.doublon ? 4 : 3);
 
   const boutons = document.createElement("div");
   if (!r.doublon) {
@@ -280,7 +442,6 @@ async function animerCoffre(coffre, r) {
     eq.textContent = "Équiper";
     eq.onclick = () => { Plateforme.equiper(o.id); fermerOuverture(); toast(`${o.nom} équipé !`); };
     boutons.appendChild(eq);
-    boutons.append(" ");
   }
   const fermer = document.createElement("button");
   fermer.className = "action secondaire";
@@ -301,7 +462,7 @@ function afficherInventaire() {
   const zone = $("inventaire");
   zone.innerHTML = "";
   for (const [jeu, emplacements] of groupesParJeu()) {
-    zone.insertAdjacentHTML("beforeend", `<h2 class="titre-jeu">${jeu}</h2>`);
+    zone.insertAdjacentHTML("beforeend", titreJeu(jeu));
     for (const emplacement of emplacements) afficherEmplacementInventaire(zone, emplacement);
   }
 }
@@ -315,7 +476,7 @@ function afficherEmplacementInventaire(zone, emplacement) {
   for (const o of objets) {
     const carte = carteObjet(o);
     if (Plateforme.equipe(emplacement).id === o.id) {
-      carte.insertAdjacentHTML("beforeend", `<div class="equipe">✔ Équipé</div>`);
+      carte.insertAdjacentHTML("beforeend", `<div class="equipe">${ic("check")}Équipé</div>`);
     } else {
       const b = document.createElement("button");
       b.className = "action secondaire";
@@ -343,15 +504,15 @@ function afficherCadeau() {
     const v = Plateforme.valeurCadeau(j);
     const fait = e.disponible ? j < e.jour : j <= e.jour;
     const classe = (fait ? " fait" : "") + (j === e.jour ? " aujourdhui" : "") + (v === "coffre" ? " gros" : "");
-    cases += `<div class="case-cadeau${classe}"><small>Jour ${j}</small><b>${v === "coffre" ? "🧰" : "💰"}</b><span>${v === "coffre" ? "Coffre" : v}</span></div>`;
+    cases += `<div class="case-cadeau${classe}">${fait ? ic("check", "ic coche") : ""}<small>Jour ${j}</small>${v === "coffre" ? ic("coffre") : ic("jeton", "jeton-mini")}<span>${v === "coffre" ? "Coffre" : v}</span></div>`;
   }
   const serie = e.disponible ? e.serie - 1 : e.serie;
   const minuit = new Date(Plateforme.maintenant()); minuit.setHours(24, 0, 0, 0);
   $("bloc-cadeau").innerHTML = `
     <div class="bloc-titre">
-      <h2>🎁 Cadeau du jour</h2>
-      ${noel ? '<span class="pastille-noel">🎄 crédits ×2</span>' : ""}
-      <span class="serie">🔥 Série : <b>${serie}</b> jour${serie > 1 ? "s" : ""}</span>
+      <h2>${ic("cadeau")}Cadeau du jour</h2>
+      ${noel ? `<span class="pastille-noel">${ic("sapin")}jetons ×2</span>` : ""}
+      <span class="serie">${ic("flamme")}Série <b>${serie}</b> jour${serie > 1 ? "s" : ""}</span>
     </div>
     <div class="cases-cadeau">${cases}</div>
     <p class="aide-cadeau">${e.serieCassee ? "Ta série s'est arrêtée… elle repart du jour 1. " : ""}Reviens chaque jour : au 7e jour, un Coffre du Capitaine offert !</p>`;
@@ -370,7 +531,7 @@ async function reclamerCadeau() {
     await animerCoffre(COFFRES.find((c) => c.id === "coffre-capitaine"), r.coffre);
   } else {
     [659, 784, 1047].forEach((f, i) => note(f, 0.25, i * 0.1));
-    toast(`🎁 +${r.credits} crédits ! Série de ${r.serie} jour${r.serie > 1 ? "s" : ""} 🔥`);
+    toast(`+${jetons(r.credits)} ! Série de ${r.serie} jour${r.serie > 1 ? "s" : ""}`);
     majEntete(true);
   }
   afficherCadeau();
@@ -379,9 +540,9 @@ async function reclamerCadeau() {
 
 function ligneDefi(x) {
   const pct = Math.round((x.p / x.but) * 100);
-  const jouer = x.jeu && !x.fini ? `<a class="defi-jouer" href="jeux/${x.jeu}/index.html">Jouer ▶</a>` : "";
+  const jouer = x.jeu && !x.fini ? `<a class="defi-jouer" href="jeux/${x.jeu}/index.html">Jouer${ic("fleche")}</a>` : "";
   return `<li class="defi${x.fini ? " fini" : ""}">
-    <div class="defi-haut"><span>${x.fini ? "✅" : "▫️"} ${x.texte}</span><b>+${x.gain}</b></div>
+    <div class="defi-haut"><span>${ic(x.fini ? "check" : "rond")}${x.texte}</span><b>+${x.gain}${JETON}</b></div>
     <div class="defi-bas"><div class="defi-barre"><div style="width:${pct}%"></div></div><small>${x.p}/${x.but}</small>${jouer}</div>
   </li>`;
 }
@@ -390,12 +551,12 @@ function afficherDefis() {
   const e = Plateforme.etatDefis();
   const nbFaits = e.jour.filter((x) => x.fini).length;
   $("bloc-defis").innerHTML = `
-    <div class="bloc-titre"><h2>🎯 Défis du jour</h2><span class="reste">nouveaux dans ${duree(e.resteJour)}</span></div>
+    <div class="bloc-titre"><h2>${ic("cible")}Défis du jour</h2><span class="reste">nouveaux dans ${duree(e.resteJour)}</span></div>
     <ul class="liste-defis">${e.jour.map(ligneDefi).join("")}</ul>
-    <p class="bonus-defis${e.bonus ? " fini" : ""}">${e.bonus ? "🌟 Bonus des défis du jour récupéré !" : `🌟 Fais les ${e.jour.length} défis (${nbFaits}/${e.jour.length}) : bonus +${e.bonusGain}`}</p>
-    <div class="bloc-titre"><h2>📅 Défis de la semaine</h2><span class="reste">nouveaux dans ${duree(e.resteSemaine)}</span></div>
+    <p class="bonus-defis${e.bonus ? " fini" : ""}">${ic("etoile")}${e.bonus ? "Bonus des défis du jour récupéré !" : `Fais les ${e.jour.length} défis (${nbFaits}/${e.jour.length}) : bonus <b>+${e.bonusGain}</b>`}</p>
+    <div class="bloc-titre"><h2>${ic("calendrier")}Défis de la semaine</h2><span class="reste">nouveaux dans ${duree(e.resteSemaine)}</span></div>
     <ul class="liste-defis">${e.semaine.map(ligneDefi).join("")}</ul>
-    <p class="aide-cadeau">Les crédits arrivent tout seuls dès qu'un défi est réussi.</p>`;
+    <p class="aide-cadeau">Les jetons arrivent tout seuls dès qu'un défi est réussi.</p>`;
 }
 
 // ----- Événement saisonnier (bandeau + neige) -----
@@ -406,7 +567,7 @@ function afficherEvenement() {
   if (!id) { bandeau.classList.add("cache"); return; }
   const ev = EVENEMENTS[id];
   bandeau.classList.remove("cache");
-  bandeau.innerHTML = `<b>${ev.icone} ${ev.nom}</b><span>Coffre de Noël, 7 objets limités et cadeau du jour doublé · jusqu'au ${ev.finTexte}</span>`;
+  bandeau.innerHTML = `<b>${ic("sapin")}${ev.nom}</b><span>Coffre de Noël, 7 objets limités et cadeau du jour doublé · jusqu'au ${ev.finTexte}</span>`;
   bandeau.onclick = () => document.querySelector('.onglet[data-page="coffres"]').click();
 }
 
@@ -417,8 +578,8 @@ function lancerNeige() {
   let flocons = [];
   const taille = () => {
     c.width = innerWidth; c.height = innerHeight;
-    const n = Math.round(Math.min(90, innerWidth / 14));
-    flocons = Array.from({ length: n }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: 1 + Math.random() * 2.6, v: 20 + Math.random() * 40, o: Math.random() * 6 }));
+    const n = Math.round(Math.min(70, innerWidth / 18));
+    flocons = Array.from({ length: n }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: 0.8 + Math.random() * 2, v: 18 + Math.random() * 36, o: Math.random() * 6 }));
   };
   taille();
   addEventListener("resize", taille);
@@ -426,7 +587,7 @@ function lancerNeige() {
   (function boucle(t) {
     const dt = Math.min(0.05, Math.max(0, t - avant) / 1000); avant = t;
     ctx.clearRect(0, 0, c.width, c.height);
-    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
     for (const f of flocons) {
       f.y += f.v * dt; f.x += Math.sin(t / 1000 + f.o) * 12 * dt;
       if (f.y > c.height + 5) { f.y = -5; f.x = Math.random() * c.width; }
@@ -446,10 +607,11 @@ function afficherTout() {
   afficherBoutique();
   afficherCoffres();
   afficherInventaire();
+  placerIndicateur();
 }
 
 $("btn-reset").onclick = () => {
-  if (confirm("Effacer tes crédits et tous tes objets ? C'est définitif.")) {
+  if (confirm("Effacer tes jetons et tous tes objets ? C'est définitif.")) {
     Plateforme.reinitialiser();
     afficherTout();
     toast("Progression remise à zéro.");
@@ -487,7 +649,7 @@ $("btn-importer").onclick = () => {
   }
 };
 
-// Si on revient sur l'accueil (bouton "précédent"), on recharge les crédits à jour
+// Si on revient sur l'accueil (bouton "précédent"), on recharge les jetons à jour
 window.addEventListener("pageshow", () => { Plateforme.donnees = null; afficherTout(); });
 
 afficherTout();

@@ -81,7 +81,7 @@ class Combattant {
     // Parachute (visible seulement pendant la chute)
     const para = (this.parachute = new THREE.Group());
     const voile = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.4),
-      Style3D.toon(this.couleur, { side: THREE.DoubleSide }));
+      (this.joueur && SkinsBoum.materiauVoile()) || Style3D.toon(this.couleur, { side: THREE.DoubleSide }));
     voile.position.y = 3.6; voile.scale.y = 0.6;
     para.add(voile);
     const fil = new THREE.LineBasicMaterial({ color: 0x333333 });
@@ -113,6 +113,7 @@ class Combattant {
       if (o.isBone) os[o.name] = o;
     });
     this.materiaux = [mat];
+    if (this.joueur && mat) SkinsBoum.teindreModele(mat);
     this.mesh.add(corps);
 
     // L'arme est accrochée à l'os prévu pour ça dans la main droite (elle suit donc la main).
@@ -136,8 +137,9 @@ class Combattant {
   construireFormes(cos) {
     const g = this.mesh;
     const peauCouleur = cos.peau !== undefined ? cos.peau : choisir(PEAUX);
+    const t = this.joueur ? SkinsBoum.teinte() : null; // teinture achetée à la Salle des jeux
     const peau = Style3D.toon(peauCouleur);
-    const haut = Style3D.toon(cos.haut), bas = Style3D.toon(cos.bas), chaussures = Style3D.toon(cos.chaussures);
+    const haut = Style3D.toon(Skins.teindreCouleur(cos.haut, t)), bas = Style3D.toon(Skins.teindreCouleur(cos.bas, t)), chaussures = Style3D.toon(cos.chaussures);
     this.materiaux = [haut, peau];
 
     // Torse + ceinture
@@ -253,7 +255,9 @@ class Combattant {
     }
     const p = this.porteArme;
     while (p.children.length) p.remove(p.children[0]);
-    p.add(ModelesArmes.creer(this.arme.type, this.arme.rarete));
+    const arme = ModelesArmes.creer(this.arme.type, this.arme.rarete);
+    if (this.joueur && this.arme.type === "poele") SkinsBoum.peindrePoele(arme);
+    p.add(arme);
   }
 
   // ---------- Chaque image ----------
@@ -266,7 +270,9 @@ class Combattant {
     this.parachute.visible = this.etat === "chute";
     // Flash rouge quand il est touché
     const flash = Math.max(0, 1 - (temps - this.dernierCoup) * 6);
-    this.materiaux[0].emissive.setRGB(flash, 0, 0);
+    const lueur = this.joueur ? SkinsBoum.lueur(temps) : null;
+    if (lueur) this.materiaux[0].emissive.setRGB(Math.max(flash, lueur.r), lueur.g * (1 - flash), lueur.b * (1 - flash));
+    else this.materiaux[0].emissive.setRGB(flash, 0, 0);
     const vitesse = Math.hypot(this.vx, this.vz) || 0; // (|| 0 : une image de durée nulle donnerait NaN)
     const k = this.etat === "sol" ? Math.min(1, vitesse / VITESSE) : 0;
     // Bruit de pas (seulement les tiens), un peu différent dans le sable

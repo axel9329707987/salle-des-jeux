@@ -8,7 +8,7 @@
 //   - la sauvegarde (dans le navigateur, avec localStorage)
 //
 //  Un jeu n'a besoin que de 3 fonctions :
-//    Plateforme.ajouterCredits(nombre)
+//    Plateforme.ajouterCredits(nombre)      (des « jetons » : la monnaie de la Salle)
 //    Plateforme.enregistrerPartie(victoire)
 //    Plateforme.appliquerCosmetiques()
 //  Et, pour faire avancer des défis propres au jeu :
@@ -38,6 +38,12 @@ const EMPLACEMENTS = {
   titre:    "Titre",
   avion:    "Avion",
   trainee:  "Traînée",
+  "boum-teinture":  "Teinture du perso",
+  "boum-parachute": "Parachute",
+  "boum-poele":     "Poêle",
+  "bt-visu":        "Visualiseur",
+  "vegas-dos":      "Dos de cartes",
+  "vegas-tapis":    "Tapis de jeu",
 };
 
 // À quel jeu sert chaque emplacement (pour ranger la boutique et l'inventaire)
@@ -48,7 +54,17 @@ const JEU_DE_L_EMPLACEMENT = {
   fond:     "La Dernière Marée",
   avion:    "Plein Ciel",
   trainee:  "Plein Ciel",
+  "boum-teinture":  "Boum Island",
+  "boum-parachute": "Boum Island",
+  "boum-poele":     "Boum Island",
+  "bt-visu":        "Blind Test",
+  "vegas-dos":      "Lost Vegas",
+  "vegas-tapis":    "Lost Vegas",
 };
+
+// La monnaie de la Salle : les « jetons » (avant : « crédits » — la sauvegarde garde le nom `credits`)
+const MONNAIE = { un: "jeton", plusieurs: "jetons" };
+const jetons = (n) => `${n} ${Math.abs(n) > 1 ? MONNAIE.plusieurs : MONNAIE.un}`;
 
 // ----- Catalogue des objets -----
 // vars   = variables CSS appliquées quand l'objet est équipé (couleurs)
@@ -153,6 +169,67 @@ const CATALOGUE = [
   { id: "avion-traineau", nom: "Traîneau express", emplacement: "avion", rarete: "epique", modele: "biplan", moteur: "255,215,140", evenement: "noel",
     c: { haut: "#fff4f0", milieu: "#e0262e", bas: "#7a0f14", bande: "#ffd36b", aile: "#1f7a3e", aileClair: "#bff5cf", queue: "#ffd36b", vitre: "#ffe9a8" } },
   { id: "titre-pere-noel", nom: "Père Noël des abysses", emplacement: "titre", rarete: "legendaire", evenement: "noel" },
+
+  // ===== Boum Island : teintures du perso (recolorent la tenue, voir plateforme/skins.js) =====
+  // teinte = { sat, lum, mix, force } · brille = lueur du perso (0 à 1)
+  { id: "teinture-origine", nom: "Couleurs d'origine", emplacement: "boum-teinture", rarete: "commun", defaut: true, teinte: null },
+  { id: "teinture-nuit", nom: "Opération nuit", emplacement: "boum-teinture", rarete: "commun", teinte: { sat: 0.35, lum: 0.62, mix: "#2a3c6a", force: 0.3 } },
+  { id: "teinture-desert", nom: "Désert", emplacement: "boum-teinture", rarete: "commun", teinte: { sat: 0.4, mix: "#e0bd7e", force: 0.45 } },
+  { id: "teinture-camo", nom: "Camouflage", emplacement: "boum-teinture", rarete: "rare", teinte: { sat: 0.5, mix: "#5f7a38", force: 0.55 } },
+  { id: "teinture-bonbon", nom: "Barbe à papa", emplacement: "boum-teinture", rarete: "rare", teinte: { sat: 0.6, lum: 1.12, mix: "#ff8fd0", force: 0.5 } },
+  { id: "teinture-givre", nom: "Givre", emplacement: "boum-teinture", rarete: "rare", teinte: { sat: 0.3, lum: 1.18, mix: "#9fe6ff", force: 0.6 } },
+  { id: "teinture-or", nom: "Or massif", emplacement: "boum-teinture", rarete: "epique", teinte: { sat: 0, lum: 1.05, mix: "#ffc23d", force: 0.85 }, brille: 0.12 },
+  { id: "teinture-toxique", nom: "Toxique", emplacement: "boum-teinture", rarete: "epique", teinte: { sat: 0.2, mix: "#7dff3a", force: 0.7 }, brille: 0.18 },
+  { id: "teinture-spectre", nom: "Spectre", emplacement: "boum-teinture", rarete: "legendaire", teinte: { sat: 0, lum: 1.2, mix: "#5ff5e0", force: 0.8 }, brille: 0.45 },
+
+  // ===== Boum Island : voiles de parachute =====
+  { id: "voile-jaune", nom: "Voile jaune", emplacement: "boum-parachute", rarete: "commun", defaut: true, motif: "uni", couleurs: ["#ffe14d"] },
+  { id: "voile-plage", nom: "Rayures de plage", emplacement: "boum-parachute", rarete: "commun", motif: "bandes", couleurs: ["#ff4d4d", "#fff6ea"] },
+  { id: "voile-menthe", nom: "Menthe à l'eau", emplacement: "boum-parachute", rarete: "commun", motif: "bandes", couleurs: ["#3ddc97", "#e8fff4"] },
+  { id: "voile-damier", nom: "Damier de course", emplacement: "boum-parachute", rarete: "rare", motif: "damier", couleurs: ["#16161a", "#f2f2f2"] },
+  { id: "voile-pois", nom: "Pois roses", emplacement: "boum-parachute", rarete: "rare", motif: "pois", couleurs: ["#ff5fa8", "#fff0f8"] },
+  { id: "voile-pasteque", nom: "Pastèque", emplacement: "boum-parachute", rarete: "rare", motif: "pasteque" },
+  { id: "voile-arcenciel", nom: "Arc-en-ciel", emplacement: "boum-parachute", rarete: "epique", motif: "arcenciel" },
+  { id: "voile-flammes", nom: "Flammes", emplacement: "boum-parachute", rarete: "epique", motif: "flammes", couleurs: ["#ffd23f", "#ff5a1a", "#9e0f24"] },
+  { id: "voile-galaxie", nom: "Galaxie", emplacement: "boum-parachute", rarete: "legendaire", motif: "galaxie", brille: 0.3 },
+
+  // ===== Boum Island : poêles (metal = couleur du métal, brille = lueur) =====
+  { id: "poele-fonte", nom: "Fonte noire", emplacement: "boum-poele", rarete: "commun", defaut: true, metal: "#2c2c30" },
+  { id: "poele-cuivre", nom: "Cuivre", emplacement: "boum-poele", rarete: "commun", metal: "#c8743a" },
+  { id: "poele-bonbon", nom: "Poêle bonbon", emplacement: "boum-poele", rarete: "commun", metal: "#ff7fc0" },
+  { id: "poele-chef", nom: "Inox du chef", emplacement: "boum-poele", rarete: "rare", metal: "#d8dce6" },
+  { id: "poele-emeraude", nom: "Émeraude", emplacement: "boum-poele", rarete: "rare", metal: "#18b46a", brille: 0.15 },
+  { id: "poele-or", nom: "Poêle en or", emplacement: "boum-poele", rarete: "epique", metal: "#ffc23d", brille: 0.35 },
+  { id: "poele-lave", nom: "Lave", emplacement: "boum-poele", rarete: "epique", metal: "#ff4a1a", brille: 0.7 },
+  { id: "poele-cosmique", nom: "Poêle cosmique", emplacement: "boum-poele", rarete: "legendaire", metal: "#b46bff", brille: 1.1 },
+
+  // ===== Blind Test : visualiseurs (couleurs du cercle de barres) =====
+  { id: "visu-radium", nom: "Radium", emplacement: "bt-visu", rarete: "commun", defaut: true, visu: ["#b6ff3b", "#2bff5c"] },
+  { id: "visu-magenta", nom: "Magenta", emplacement: "bt-visu", rarete: "commun", visu: ["#ff4fd8", "#b46bff"] },
+  { id: "visu-glacier", nom: "Glacier", emplacement: "bt-visu", rarete: "commun", visu: ["#9fe6ff", "#3d7bff"] },
+  { id: "visu-sunset", nom: "Coucher de soleil", emplacement: "bt-visu", rarete: "rare", visu: ["#ffd23f", "#ff4d6d"] },
+  { id: "visu-braise", nom: "Braise", emplacement: "bt-visu", rarete: "rare", visu: ["#ff9a1a", "#d61f1f"] },
+  { id: "visu-or", nom: "Disque d'or", emplacement: "bt-visu", rarete: "epique", visu: ["#fff1b0", "#e8a52a"] },
+  { id: "visu-platine", nom: "Disque de platine", emplacement: "bt-visu", rarete: "epique", visu: ["#ffffff", "#8fa3b8"] },
+  { id: "visu-spectre", nom: "Spectre total", emplacement: "bt-visu", rarete: "legendaire", anime: true },
+
+  // ===== Lost Vegas : dos de cartes =====
+  { id: "dos-royale", nom: "Royale bordeaux", emplacement: "vegas-dos", rarete: "commun", defaut: true, dos: { fond: "#9e0f24", or: "#e8c46a", motif: "croisillons" } },
+  { id: "dos-marine", nom: "Bleu marine", emplacement: "vegas-dos", rarete: "commun", dos: { fond: "#173a8a", or: "#e8c46a", motif: "croisillons" } },
+  { id: "dos-tapis", nom: "Vert tapis", emplacement: "vegas-dos", rarete: "commun", dos: { fond: "#0f6a3a", or: "#f2e6c4", motif: "losanges" } },
+  { id: "dos-parrain", nom: "Le Parrain", emplacement: "vegas-dos", rarete: "rare", dos: { fond: "#141416", or: "#d4a640", motif: "losanges", lettres: "♠" } },
+  { id: "dos-prune", nom: "Velours prune", emplacement: "vegas-dos", rarete: "rare", dos: { fond: "#4a0f4a", or: "#f0c8ff", motif: "rayons" } },
+  { id: "dos-neon", nom: "Néon du Strip", emplacement: "vegas-dos", rarete: "epique", dos: { fond: "#120830", or: "#ff2e4d", motif: "neon", bord: "#1c1030" } },
+  { id: "dos-billet", nom: "Billet vert", emplacement: "vegas-dos", rarete: "epique", dos: { fond: "#2f6a3a", or: "#d8f0c8", motif: "rayons", lettres: "$" } },
+  { id: "dos-diamant", nom: "Diamant", emplacement: "vegas-dos", rarete: "legendaire", dos: { fond: "#dff3ff", or: "#3d7bff", motif: "losanges", centre: "#ffffff", lettres: "◆" } },
+
+  // ===== Lost Vegas : tapis (couleur du feutre des tables) =====
+  { id: "tapis-vert", nom: "Feutre vert", emplacement: "vegas-tapis", rarete: "commun", defaut: true, tapis: ["#14804c", "#08442a"] },
+  { id: "tapis-bleu", nom: "Bleu nuit", emplacement: "vegas-tapis", rarete: "commun", tapis: ["#1f56b0", "#0a1f4a"] },
+  { id: "tapis-rouge", nom: "Velours rouge", emplacement: "vegas-tapis", rarete: "rare", tapis: ["#b0182e", "#4a0710"] },
+  { id: "tapis-violet", nom: "Violet Prince", emplacement: "vegas-tapis", rarete: "rare", tapis: ["#7030b8", "#24083f"] },
+  { id: "tapis-noir", nom: "High roller", emplacement: "vegas-tapis", rarete: "epique", tapis: ["#34343c", "#08080a"] },
+  { id: "tapis-or", nom: "Feutre doré", emplacement: "vegas-tapis", rarete: "legendaire", tapis: ["#d0a030", "#5a3a08"] },
 ];
 
 // ----- Coffres -----
@@ -187,7 +264,7 @@ const MULTIPLICATEUR_NOEL = 2; // pendant Noël, les crédits du cadeau sont dou
 const DEFIS_JOUR = [
   { id: "jouer-3",     texte: "Joue 3 parties (n'importe quel jeu)",           ev: "partie",               but: 3,  gain: 25 },
   { id: "gagner-1",    texte: "Gagne 1 partie",                                 ev: "victoire",             but: 1,  gain: 30 },
-  { id: "credits-80",  texte: "Gagne 80 crédits en jouant",                     ev: "credits",              but: 80, gain: 30 },
+  { id: "credits-80",  texte: "Gagne 80 jetons en jouant",                     ev: "credits",              but: 80, gain: 30 },
   { id: "coffre-1",    texte: "Ouvre un coffre",                                ev: "coffre",               but: 1,  gain: 20 },
   { id: "maree-2",     texte: "Remporte 2 marées à La Dernière Marée",          ev: "maree",                but: 2,  gain: 35, jeu: "derniere-maree" },
   { id: "ciel-1",      texte: "Trouve un mot à Plein Ciel",                     ev: "victoire:plein-ciel",  but: 1,  gain: 35, jeu: "plein-ciel" },
@@ -201,7 +278,7 @@ const DEFIS_JOUR = [
 const DEFIS_SEMAINE = [
   { id: "s-4jeux",     texte: "Joue à 4 jeux différents de la Salle",           ev: "jeux",                    but: 4,   gain: 100 },
   { id: "s-gagner-8",  texte: "Gagne 8 parties",                                ev: "victoire",                but: 8,   gain: 120 },
-  { id: "s-credits",   texte: "Gagne 500 crédits en jouant",                    ev: "credits",                 but: 500, gain: 120 },
+  { id: "s-credits",   texte: "Gagne 500 jetons en jouant",                    ev: "credits",                 but: 500, gain: 120 },
   { id: "s-ciel-4",    texte: "Trouve 4 mots à Plein Ciel",                     ev: "victoire:plein-ciel",     but: 4,   gain: 120 },
   { id: "s-boum-25",   texte: "Élimine 25 bots à Boum Island",                  ev: "boum-kill",               but: 25,  gain: 120 },
   { id: "s-boum-top1", texte: "Fais TOP 1 à Boum Island",                       ev: "boum-top1",               but: 1,   gain: 150 },
@@ -359,7 +436,7 @@ const Plateforme = {
     const prix = RARETES[o.rarete].prix;
     if (prix === null || o.defaut) return { ok: false, message: "Cet objet ne s'achète pas." };
     if (this.possede(id)) return { ok: false, message: "Tu l'as déjà !" };
-    if (!this.depenser(prix)) return { ok: false, message: "Pas assez de crédits." };
+    if (!this.depenser(prix)) return { ok: false, message: "Pas assez de jetons." };
     this.charger().inventaire.push(id);
     this.sauver();
     return { ok: true, message: `${o.nom} ajouté à ton inventaire !` };
@@ -384,7 +461,7 @@ const Plateforme = {
   ouvrirCoffre(idCoffre, gratuit = false) {
     const coffre = COFFRES.find((c) => c.id === idCoffre);
     if (coffre.evenement && this.evenementActif() !== coffre.evenement) return { ok: false, message: "Ce coffre n'est plus disponible." };
-    if (!gratuit && !this.depenser(coffre.prix)) return { ok: false, message: "Pas assez de crédits." };
+    if (!gratuit && !this.depenser(coffre.prix)) return { ok: false, message: "Pas assez de jetons." };
 
     // Objets possibles : ceux de l'événement pour un coffre d'événement, sinon les objets normaux
     const dansCoffre = (o) => !o.defaut && (coffre.evenement ? o.evenement === coffre.evenement : !o.evenement);
@@ -519,7 +596,7 @@ const Plateforme = {
         if (etat.p >= def.but) {
           etat.fini = true;
           d.credits += def.gain;
-          this.annoncer(`✅ Défi ${type} réussi : ${def.texte} · +${def.gain} crédits`);
+          this.annoncer(`Défi ${type} réussi : ${def.texte} · +${jetons(def.gain)}`);
         }
       }
     };
@@ -528,7 +605,7 @@ const Plateforme = {
     if (!f.bonus && f.liste.every((x) => x.fini)) {
       f.bonus = true;
       d.credits += BONUS_TOUS_DEFIS_JOUR;
-      this.annoncer(`🌟 Tous les défis du jour ! Bonus +${BONUS_TOUS_DEFIS_JOUR} crédits`);
+      this.annoncer(`Tous les défis du jour ! Bonus +${jetons(BONUS_TOUS_DEFIS_JOUR)}`);
     }
     this.sauver();
   },
@@ -560,7 +637,7 @@ const Plateforme = {
     }
     const m = document.createElement("div");
     m.textContent = texte;
-    m.style.cssText = "background:linear-gradient(90deg,#2a0f4a,#3d1260);color:#fff;border:1px solid #ffd23f;border-radius:14px;padding:10px 16px;font:600 0.95rem 'Segoe UI',system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,0.5);text-align:center;transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-12px)";
+    m.style.cssText = "background:rgba(16,16,20,0.92);backdrop-filter:blur(10px);color:#f4f4f5;border:1px solid rgba(245,158,11,0.55);border-radius:12px;padding:10px 16px;font:600 0.92rem 'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,0.6),0 0 24px rgba(245,158,11,0.18);text-align:center;transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-12px)";
     zone.appendChild(m);
     requestAnimationFrame(() => { m.style.opacity = "1"; m.style.transform = "none"; });
     setTimeout(() => { m.style.opacity = "0"; m.style.transform = "translateY(-12px)"; }, 4200);

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lost Vegas</title>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#1a0833">
@@ -151,22 +151,31 @@
   <div id="toasts"></div>
   <div id="fenetre" class="cache"><div id="fenetre-contenu"></div></div>
 
-  <script src="../../plateforme/plateforme.js?v=23"></script>
+  <script src="../../plateforme/plateforme.js?v=25"></script>
+  <script src="../../plateforme/skins.js?v=2"></script>
   <script src="js/outils.js?v=21"></script>
   <script src="js/sons.js?v=21"></script>
-  <script src="js/etat.js?v=21"></script>
+  <script src="js/etat.js?v=22"></script>
   <script src="js/cartes.js?v=21"></script>
   <script src="js/personnages.js?v=21"></script>
   <script src="js/mise.js?v=21"></script>
   <script src="../../plateforme/lib/three.min.js?v=149"></script>
   <script src="js/persos3d.js?v=21"></script>
-  <script src="js/table3d.js?v=21"></script>
+  <script src="js/table3d.js?v=22"></script>
   <script src="js/blackjack.js?v=21"></script>
   <script src="js/roulette.js?v=21"></script>
   <script src="js/roulette3d.js?v=21"></script>
   <script src="js/poker.js?v=21"></script>
-  <script src="js/boutiques.js?v=21"></script>
+  <script src="js/boutiques.js?v=22"></script>
   <script src="js/bar.js?v=21"></script>
-  <script src="js/ville.js?v=21"></script>
+  <script src="js/ville.js?v=22"></script>
+  <script>
+    // Dos des cartes en 2D : le même dessin que le dos équipé à la Salle des jeux
+    (() => {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 360;
+      Skins.dessinerDosCarte(c.getContext("2d"), 256, 360, Plateforme.equipe("vegas-dos"));
+      document.documentElement.style.setProperty("--dos-carte", `url(${c.toDataURL()})`);
+    })();
+  </script>
 </body>
 </html>

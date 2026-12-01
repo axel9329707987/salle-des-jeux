@@ -377,7 +377,7 @@ const Jeu = {
       <div><b>${place}</b><span>Classement</span></div>
       <div><b>${moi.kills}</b><span>Éliminations</span></div>
       <div><b>${Math.floor(survie / 60)}:${String(Math.floor(survie % 60)).padStart(2, "0")}</b><span>Survie</span></div>`;
-    $("#fin-credits").textContent = `💰 +${credits} crédits pour la Salle des jeux`;
+    $("#fin-credits").textContent = `+${jetons(credits)} pour la Salle des jeux`;
     $("#ecran-fin").classList.remove("cache");
   },
 
@@ -523,6 +523,12 @@ document.querySelectorAll("#choix-costume button").forEach((b) => {
   b.onclick = () => { choixCostume = b.dataset.costume; localStorage.setItem("boum-costume", choixCostume); majCostume(); };
 });
 majCostume();
+
+// Les skins achetés à la Salle des jeux (boutique) : rappelés sous le choix du perso
+{
+  const noms = ["boum-teinture", "boum-parachute", "boum-poele"].map((e) => Plateforme.equipe(e)).filter(Boolean);
+  $("#skins-salle").textContent = `Tes skins : ${noms.map((o) => o.nom).join(" · ")} — change-les dans l'inventaire de la Salle des jeux.`;
+}
 
 // Chargement des modèles 3D pendant que le joueur choisit son perso.
 // JOUER reste grisé jusqu'à la fin (le chargement ne rate jamais : au pire, ancien rendu).

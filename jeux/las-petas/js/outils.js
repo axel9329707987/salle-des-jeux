@@ -60,6 +60,7 @@ function parler(conteneur, texte, cote = "", duree = 3800) {
   b.textContent = texte;
   conteneur.appendChild(b);
   rejouer(conteneur, "parle");
+  reagirPerso(conteneur, "parle", Math.min(duree, 900 + texte.length * 45)); // la bouche bouge le temps de la phrase
   clearTimeout(conteneur._minuteur);
   conteneur._minuteur = setTimeout(() => b.remove(), duree);
 }
@@ -73,5 +74,13 @@ function peter(conteneur) {
   conteneur.appendChild(n);
   setTimeout(() => n.remove(), 1700);
   rejouer(conteneur, "secoue");
+  reagirPerso(conteneur, "pet");
   Son.prout();
+}
+
+// Fait réagir un personnage 3D (voir persos3d.js) : "joie", "rage", "triste", "choc", "distribue", "lance", "bisou", "pet", "parle"
+function reagirPerso(conteneur, type, duree) {
+  if (!conteneur || typeof Persos3D === "undefined") return;
+  if (type === "parle") Persos3D.parle(conteneur, duree);
+  else Persos3D.reagir(conteneur, type);
 }

@@ -202,6 +202,7 @@ function ouvrirRayonOrganes(zone) {
       if (d.reins === 0) debloquer("deux-reins");
       toast(d.reins === 0 ? "Tu as vendu tes deux reins. Tu fais pipi dans un sac maintenant. Mais quel sac." : `+${dollars(PRIX_REIN)}. Ça pique un peu.`);
       ouvrirGages();
+      reagirPerso($("#momo"), "joie"); // Momo est ravi. Trop ravi.
     } },
     { texte: "Non, j'y tiens", classe: "sombre" },
   ]);
@@ -212,7 +213,9 @@ function ouvrirRayonOrganes(zone) {
 function ouvrirGages() {
   const biens = Etat.biens();
   const zone = $("#gages");
-  zone.innerHTML = `<p class="astuce">Momo rachète tes biens à 60 % de leur prix. « C'est une affaire. Pour moi. »</p>`;
+  zone.innerHTML = `<div class="momo-comptoir"><div class="perso" id="momo"></div>
+    <p class="astuce">Momo rachète tes biens à 60 % de leur prix. « C'est une affaire. Pour moi. »</p></div>`;
+  dessinerPerso($("#momo"), "momo");
   ouvrirRayonOrganes(zone);
   if (!biens.length) { zone.insertAdjacentHTML("beforeend", `<div class="vide">Tu n'as rien à vendre. À part tes organes, bien sûr.</div>`); return; }
   const v = document.createElement("div");
@@ -224,7 +227,7 @@ function ouvrirGages() {
     a.innerHTML = `${dessinBien(id)}<h3>${b.nom}</h3><div class="prix">Momo t'en donne ${dollars(prix)}</div>`;
     const btn = document.createElement("button");
     btn.className = "btn rouge"; btn.textContent = "Vendre à Momo";
-    btn.onclick = () => { Etat.retirerBien(id); Etat.modifier(prix); Son.caisse(); toast(`Momo : « ${b.nom} ? Pfff… ok, ${dollars(prix)}. »`); ouvrirGages(); };
+    btn.onclick = () => { Etat.retirerBien(id); Etat.modifier(prix); Son.caisse(); toast(`Momo : « ${b.nom} ? Pfff… ok, ${dollars(prix)}. »`); ouvrirGages(); reagirPerso($("#momo"), "rage"); };
     a.appendChild(btn);
     v.appendChild(a);
   }

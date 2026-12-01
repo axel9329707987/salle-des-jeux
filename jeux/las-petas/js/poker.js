@@ -408,6 +408,8 @@ async function abattage() {
   }
   PK.pot = 0;
   info(textes.join(" · "));
+  // Les adversaires qui ont perdu le coup enragent
+  PK.joueurs.forEach((p, i) => { if (p.id !== "toi" && !p.couche && !p.gagnant) reagirPerso($(`#pk-siege-${i} .perso`), "rage"); });
   if (moi.gagnant) Son.gros(); else if (!moi.couche) Son.perte();
 
   // Éliminations
@@ -423,10 +425,15 @@ async function abattage() {
 // ----- Affichage -----
 function info(texte) { $("#pk-info").textContent = texte; }
 
+// Ce que fait le personnage 3D selon son action (même s'il ne dit rien)
+const GESTES_POKER = { couche: "triste", relance: "joie", tapis: "choc", gagne: "joie", elimine: "triste" };
+
 function direPK(p, type, chance = 1) {
-  if (p.id === "toi" || Math.random() > chance) return;
+  if (p.id === "toi") return;
   const el = $(`#pk-siege-${PK.joueurs.indexOf(p)} .perso`);
   if (!el) return;
+  if (GESTES_POKER[type]) reagirPerso(el, GESTES_POKER[type]);
+  if (Math.random() > chance) return;
   const idx = PK.joueurs.indexOf(p);
   parler(el, choisir(REPLIQUES_POKER[p.id][type]), idx === 3 ? "gauche" : "");
   if (p.id === "josette" && type === "parole") peter(el);

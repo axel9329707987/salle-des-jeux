@@ -1,5 +1,7 @@
 // =====================================================================
-//  PERSONNAGES — portraits dessinés par le code (SVG) + leurs répliques
+//  PERSONNAGES — fiches des personnages + leurs répliques
+//  Les personnages sont affichés en 3D par persos3d.js (à partir de la fiche « dessin »).
+//  Le portrait SVG ci-dessous ne sert que si le navigateur n'a pas WebGL.
 // =====================================================================
 
 // Fabrique un visage à partir d'options (peau, coiffure, lunettes, bouche, accessoires…)
@@ -113,7 +115,7 @@ const PERSOS = {
   },
   baronne: {
     nom: "Lady Gatsby", role: "Organise des fêtes géantes pour un mec qui ne vient jamais",
-    dessin: { coiffure: "plumes", lunettes: "monocle", bouche: "rouge", perles: true, vetement: "#2b0f3a", peau: "#f7dcc8", nezRouge: false },
+    dessin: { coiffure: "plumes", lunettes: "monocle", bouche: "rouge", perles: true, vetement: "#2b0f3a", peau: "#f7dcc8", nezRouge: false, gants: true },
   },
   rocco: {
     nom: "M. Loup, le Nettoyeur", role: "« Je règle les problèmes. » Ne demande pas lesquels.",
@@ -125,20 +127,25 @@ const PERSOS = {
   },
   brenda: {
     nom: "Brenda Paillette", role: "Jumelle n°1 · « Viens jouer avec nous… pour toujours… »",
-    dessin: { coiffure: "brushing", cheveux: "#ffd75e", maquillage: "#ff7ad9", iris: "#2f9be0", bouche: "rouge", vetement: "#ff4fd8", paillettes: true, pompons: "#ffe14d", joues: true, peau: "#f8d7bf", ombre: "#e8b89a", sourcils: "#b8862a" },
+    dessin: { coiffure: "brushing", cheveux: "#ffd75e", maquillage: "#ff7ad9", iris: "#2f9be0", bouche: "rouge", vetement: "#ff4fd8", paillettes: true, pompons: "#ffe14d", joues: true, peau: "#f8d7bf", ombre: "#e8b89a", sourcils: "#b8862a", brasPeau: true },
   },
   brandy: {
     nom: "Brandy Paillette", role: "Jumelle n°2 · souffle des bisous porte-bonheur (parfum vanille)",
-    dessin: { coiffure: "brushing", cheveux: "#ffe58a", maquillage: "#b07aff", iris: "#3cbf7a", bouche: "rouge", vetement: "#ffd000", paillettes: true, pompons: "#ff4fd8", joues: true, grainDeBeaute: true, peau: "#f6d0b4", ombre: "#e2b190", sourcils: "#b8862a" },
+    dessin: { coiffure: "brushing", cheveux: "#ffe58a", maquillage: "#b07aff", iris: "#3cbf7a", bouche: "rouge", vetement: "#ffd000", paillettes: true, pompons: "#ff4fd8", joues: true, grainDeBeaute: true, peau: "#f6d0b4", ombre: "#e2b190", sourcils: "#b8862a", brasPeau: true },
   },
   jeanmi: {
     nom: "Jean-Mi", role: "S'est réveillé ici après un enterrement de vie de garçon. En 2009.",
-    dessin: { coiffure: "bob", cheveux: "#8a7a3a", bouche: "dents", louche: true, nezRouge: true, vetement: "#6a5acd", barbe: true },
+    dessin: { coiffure: "bob", cheveux: "#8a7a3a", bouche: "dents", louche: true, nezRouge: true, vetement: "#6a5acd", barbe: true, collier: true },
+  },
+  momo: {
+    nom: "Momo", role: "Prêteur sur gages. Chirurgien du dimanche. Sa cuillère n'est pas pour le dessert.",
+    dessin: { coiffure: "bandana", cheveux: "#c8102e", monosourcil: true, sourcils: "#1a1410", barbe: true, bouche: "dent-or", tablier: true, cuillere: true, vetement: "#5a4a3a", peau: "#d9a27a", ombre: "#b8835c", groNez: true },
   },
 };
 
 function dessinerPerso(conteneur, id) {
-  conteneur.innerHTML = portrait(PERSOS[id].dessin);
+  // En 3D si possible (persos3d.js), sinon le vieux portrait SVG
+  if (!(typeof Persos3D !== "undefined" && Persos3D.dessiner(conteneur, id))) conteneur.innerHTML = portrait(PERSOS[id].dessin);
   conteneur.title = `${PERSOS[id].nom} — ${PERSOS[id].role}`;
 }
 

@@ -29,6 +29,7 @@ const estBlackjack = (cartes) => cartes.length === 2 && valeurBJ(cartes) === 21;
 function tirerCarteBJ() {
   if (BJ.sabot.length < 60) { BJ.sabot = nouveauPaquet(6); toast("Gérard mélange le sabot… avec ses doigts sales."); }
   Son.carte();
+  reagirPerso($("#bj-gerard"), "distribue"); // Gérard envoie la carte d'un coup de poignet
   return BJ.sabot.pop();
 }
 
@@ -85,7 +86,7 @@ async function tirerBJ() {
   const main = mainActive();
   main.cartes.push(tirerCarteBJ());
   const v = valeurBJ(main.cartes);
-  if (v > 21) { main.finie = true; main.resultat = "SAUTÉ"; parler($("#bj-gerard"), choisir(GERARD.bust)); }
+  if (v > 21) { main.finie = true; main.resultat = "SAUTÉ"; parler($("#bj-gerard"), choisir(GERARD.bust)); setTimeout(() => reagirPerso($("#bj-gerard"), "joie"), 500); }
   else if (v === 21) main.finie = true;
   majBJ();
   if (main.finie) await mainSuivanteBJ();
@@ -149,6 +150,7 @@ async function finDeMainBJ() {
   const croupierBJ = estBlackjack(BJ.croupier);
   if (vc > 21) {
     parler($("#bj-gerard"), choisir(GERARD.croupierBust));
+    reagirPerso($("#bj-gerard"), "choc");
     if (Math.random() < 0.4) setTimeout(() => peter($("#bj-gerard")), 900);
   }
 
@@ -198,11 +200,15 @@ async function finDeMainBJ() {
 
   if (bilan > 0) {
     message(`+${dollars(bilan)}`, "gagne");
-    parler($("#bj-gerard"), choisir(BJ.mains.some((m) => m.resultat === "BLACKJACK !") ? GERARD.blackjack : GERARD.gagne));
+    const bjNaturel = BJ.mains.some((m) => m.resultat === "BLACKJACK !");
+    parler($("#bj-gerard"), choisir(bjNaturel ? GERARD.blackjack : GERARD.gagne));
+    // Tu gagnes : Gérard enrage (ou tombe de sa chaise sur un blackjack)
+    setTimeout(() => reagirPerso($("#bj-gerard"), bjNaturel || bilan > 5000 ? "choc" : "rage"), vc > 21 ? 1500 : 0);
     bilan > 5000 ? Son.gros() : Son.gain();
   } else if (bilan < 0) {
     message(`−${dollars(-bilan)}`, "perdu");
     if (vc <= 21) parler($("#bj-gerard"), choisir(GERARD.perd));
+    reagirPerso($("#bj-gerard"), "joie"); // tu perds : Gérard jubile
     Son.perte();
   } else {
     message("Égalité", "");
@@ -280,7 +286,7 @@ function ajouterBoutonPitie(zone, apres) {
     d.dernierePitie = Date.now();
     Etat.modifier(300);
     const g = $(".ecran.actif .perso");
-    if (g) { parler(g, choisir(GERARD.pitie)); peter(g); }
+    if (g) { parler(g, choisir(GERARD.pitie)); peter(g); setTimeout(() => reagirPerso(g, "triste"), 1500); }
     apres();
   };
   zone.appendChild(b);

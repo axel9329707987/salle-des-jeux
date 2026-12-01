@@ -42,7 +42,7 @@ function arriveeJumelles() {
   z.classList.add("encourage");
   [523, 659, 784, 659, 784, 1047].forEach((f, i) => Son.note(f, f, 0.15, "square", 0.05, i * 0.09));
   setTimeout(() => parleJumelle("arrivee"), 500);
-  setTimeout(() => parler($("#rl-gerard"), choisir(GERARD.jumelles)), 1600);
+  setTimeout(() => { parler($("#rl-gerard"), choisir(GERARD.jumelles)); reagirPerso($("#rl-gerard"), "choc"); }, 1600);
 }
 
 function departJumelles() {
@@ -166,6 +166,7 @@ async function lancerRoulette() {
   $("#rl-message").className = "message-table rl-annonce";
   $("#rl-message").textContent = "Rien ne va plus !";
   parler($("#rl-gerard"), choisir(GERARD.roulette));
+  reagirPerso($("#rl-gerard"), "lance"); // Gérard lance la bille
   if (Math.random() < 0.12) setTimeout(() => { peter($("#rl-gerard")); parler($("#rl-gerard"), choisir(GERARD.pet)); }, 1800);
   // Les Jumelles débarquent (parfois), ou encouragent si elles sont déjà là
   if (!JUM.presentes && Math.random() < CHANCE_ARRIVEE) arriveeJumelles();
@@ -209,6 +210,7 @@ function resultatRoulette(n) {
     msg.className = "message-table rl-annonce gagne";
     msg.textContent = `${n} ${couleurNumero(n).toUpperCase()} · +${dollars(gain - mise)}`;
     parler($("#rl-gerard"), choisir(GERARD.gagne));
+    reagirPerso($("#rl-gerard"), gain - mise > 10000 ? "choc" : "rage");
     gain - mise > 10000 ? Son.gros() : Son.gain();
   } else if (gain === mise) {
     msg.className = "message-table rl-annonce";
@@ -217,6 +219,7 @@ function resultatRoulette(n) {
     msg.className = "message-table rl-annonce perdu";
     msg.textContent = `${n} ${couleurNumero(n).toUpperCase()} · −${dollars(mise - gain)}`;
     parler($("#rl-gerard"), choisir(GERARD.perd));
+    reagirPerso($("#rl-gerard"), "joie");
     Son.perte();
   }
   // Réaction des Jumelles
@@ -224,6 +227,7 @@ function resultatRoulette(n) {
     const z = $("#rl-jumelles");
     if (RL.souffle) {
       parleJumelle("souffle");
+      reagirPerso($("#jumelle-brandy"), "bisou");
       [1568, 1976, 2349, 3136].forEach((f, i) => Son.note(f, f, 0.3, "sine", 0.08, i * 0.07)); // petit carillon magique
       toast("💋 Brandy a soufflé un bisou sur la bille ! Nouveau tirage.");
     }
@@ -235,6 +239,8 @@ function resultatRoulette(n) {
     } else {
       JUM.serie = false;
       z.className = "";
+      reagirPerso($("#jumelle-brenda"), "triste");
+      setTimeout(() => reagirPerso($("#jumelle-brandy"), "triste"), 150);
       if (!RL.souffle) setTimeout(() => parleJumelle("perd"), 300);
     }
     majSerie();

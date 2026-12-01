@@ -164,7 +164,9 @@ button { font-family: inherit; }
 
 /* ----- Personnages ----- */
 .perso { position: relative; width: 120px; flex-shrink: 0; }
-.perso svg { width: 120px; height: 120px; display: block; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5)); }
+.perso svg, .perso canvas { width: 120px; height: 120px; display: block; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5)); }
+/* Personnage en 3D (persos3d.js) : il bouge tout seul, on ne le secoue pas en CSS */
+.perso canvas.perso-3d { filter: drop-shadow(0 8px 12px rgba(0,0,0,0.55)); }
 .perso.parle svg { animation: parle 0.25s ease-in-out 4 alternate; }
 @keyframes parle { to { transform: translateY(-3px) rotate(-1.5deg); } }
 .perso.secoue svg { animation: secoue 0.4s; }
@@ -335,7 +337,7 @@ button { font-family: inherit; }
   animation: arriveeJumelles 0.9s cubic-bezier(.3,1.4,.5,1);
 }
 #rl-jumelles .perso { width: 112px; margin-left: -20px; }
-#rl-jumelles .perso svg { width: 112px; height: 112px; }
+#rl-jumelles .perso svg, #rl-jumelles .perso canvas { width: 112px; height: 112px; }
 #rl-jumelles.danse .perso:nth-child(1) svg { animation: danse 0.4s ease-in-out infinite alternate; }
 #rl-jumelles.danse .perso:nth-child(2) svg { animation: danse 0.4s ease-in-out infinite alternate-reverse; }
 #rl-jumelles.encourage .perso svg { animation: sautille 0.5s ease-in-out infinite alternate; }
@@ -378,7 +380,7 @@ button { font-family: inherit; }
 #pk-table { padding-bottom: 80px; }
 #pk-siege-3 { right: -40px; top: 50%; transform: translateY(-60%); }
 .pk-joueur { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
-.pk-joueur .perso, .pk-joueur .perso svg { width: 84px; height: 84px; }
+.pk-joueur .perso, .pk-joueur .perso svg, .pk-joueur .perso canvas { width: 84px; height: 84px; }
 .pk-plaque {
   background: rgba(8,8,13,0.85); border: 2px solid #3a3750; border-radius: 12px; padding: 4px 10px; min-width: 150px;
 }
@@ -509,9 +511,16 @@ button { font-family: inherit; }
 .pk-scene #pk-siege-2 .pk-joueur { display: flex; flex-direction: row; align-items: center; gap: 10px; }
 .pk-scene .pk-joueur { gap: 3px; }
 .pk-scene .pk-plaque { background: rgba(8, 6, 8, 0.72); backdrop-filter: blur(3px); }
-.pk-scene .pk-joueur .perso, .pk-scene .pk-joueur .perso svg { width: 76px; height: 76px; }
+.pk-scene .pk-joueur .perso, .pk-scene .pk-joueur .perso svg, .pk-scene .pk-joueur .perso canvas { width: 76px; height: 76px; }
 .pk-scene .pk-main-nom:empty, .pk-scene .pk-mise-pose:empty { display: none; }
 .pk-centre-info { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); z-index: 4; pointer-events: none; }
 .pk-scene #pk-pot { background: rgba(8, 6, 8, 0.55); padding: 2px 14px; border-radius: 16px; font-size: 1.15rem; margin: 0; }
 .pk-scene #pk-info { top: auto; bottom: 120px; font-size: 1.1rem; white-space: normal; max-width: 80%; text-align: center; }
 #pk-actions { margin-top: 12px; }
+
+/* ----- Momo derrière son comptoir (boutique de gages) ----- */
+.momo-comptoir { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 0 auto 18px; max-width: 640px; }
+.momo-comptoir .perso, .momo-comptoir .perso canvas { width: 150px; height: 150px; }
+.momo-comptoir .astuce { text-align: left; margin: 0; }
+/* Les portraits 3D posés sur les tables ne prennent pas toute la scène comme la table */
+.scene-cartes .perso canvas, .rl-scene .perso canvas { position: static; inset: auto; width: 120px; height: 120px; }

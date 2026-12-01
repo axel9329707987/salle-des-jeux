@@ -106,10 +106,15 @@ function offrirVerre(id, boisson, silencieux = false) {
   Etat.sauver();
   Son.verre();
   const h = HABITUES[id];
-  const texte = boisson.niveau >= h.minimum ? h.effet(boisson) : choisir(h.refus);
+  const accepte = boisson.niveau >= h.minimum;
+  const texte = accepte ? h.effet(boisson) : choisir(h.refus);
   const carte = $(`#client-${id}`);
+  const perso = carte.querySelector(".perso");
   carte.querySelector(".reponse").textContent = `« ${texte} »`;
-  rejouer(carte.querySelector(".perso"), "parle");
+  rejouer(perso, "parle");
+  // Le verre lui plaît : il trinque. Sinon : il est vexé.
+  reagirPerso(perso, accepte ? (id === "jeanmi" ? choisir(["joie", "choc"]) : "joie") : "rage");
+  reagirPerso(perso, "parle", 2400);
   if (boisson.niveau >= 3 && Math.random() < 0.5) setTimeout(() => Son.rot(), 700);
   if (!silencieux) majBoutonsBar();
 }

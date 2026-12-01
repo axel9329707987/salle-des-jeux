@@ -169,7 +169,11 @@ const Monde = {
   // Une InstancedMesh par modèle : des centaines d'arbres en quelques dessins seulement.
   // Mêmes emplacements et mêmes collisions (cercles au pied) que l'ancienne végétation.
   genererVegetationModeles(scene) {
-    const N = { feuillu: 95, sapin: 55, palmier: 28, rocher: 60 };
+    // Qualité basse : moins d'arbres et beaucoup moins d'herbe (les rochers restent : ils servent d'abri)
+    const Q = Jeu.qualite || { vegetation: 1, herbe: 1 };
+    const part = (n) => Math.round(n * Q.vegetation);
+    const N = { feuillu: part(95), sapin: part(55), palmier: part(28), rocher: 60 };
+    const NH = Math.round(900 * Q.herbe), NF = Math.round(260 * Q.herbe);
     const inst = (nom, n, traversable, ombre = true) => {
       const { geometrie, materiau } = Modeles.geometrie(nom);
       // Les arbres deviennent transparents en damier quand ils cachent le joueur
@@ -229,15 +233,15 @@ const Monde = {
     this.feuilles = modeles.feuillu[0];
 
     // Touffes d'herbe et fleurs (décor, sans collision ni ombre)
-    const touffes = inst("herbe", 900, false, false);
-    const fleurs = inst("fleur", 260, false, false);
-    for (let i = 0; i < 900 && touffes.count < 900; i++) {
+    const touffes = inst("herbe", NH, false, false);
+    const fleurs = inst("fleur", NF, false, false);
+    for (let i = 0; i < NH && touffes.count < NH; i++) {
       const p = this.pointLibre(4, 0.3);
       const vert = choisir([0x3f9a3c, 0x56b545, 0x6cc24f]);
-      for (let j = 0; j < 3 && touffes.count < 900; j++)
+      for (let j = 0; j < 3 && touffes.count < NH; j++)
         poser(touffes, p.x + hasard(-0.2, 0.2), 0, p.z + hasard(-0.2, 0.2), 1, hasard(0.7, 1.3), 1, Math.random() * 6, vert);
     }
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < NF; i++) {
       const p = this.pointLibre(5, 0.3);
       poser(fleurs, p.x, 0, p.z, 1, 1, 1, Math.random() * 6, choisir([0xffffff, 0xfff27a, 0xff8ac4, 0xb98aff]));
     }
@@ -335,7 +339,7 @@ const Monde = {
         poser(touffes, p.x + hasard(-0.2, 0.2), 0.22, p.z + hasard(-0.2, 0.2), 1, hasard(0.7, 1.3), 1, hasard(-0.4, 0.4), 0, hasard(-0.4, 0.4), vert);
       if (touffes.count >= 900) break;
     }
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < NF; i++) {
       const p = this.pointLibre(5, 0.3);
       poser(fleurs, p.x, 0.12, p.z, 1, 1, 1, 0, 0, 0, choisir([0xffffff, 0xfff27a, 0xff8ac4, 0xb98aff]));
     }

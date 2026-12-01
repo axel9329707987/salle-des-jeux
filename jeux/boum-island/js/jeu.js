@@ -5,6 +5,40 @@
 // Couleurs justes (sinon Three.js r149 les éclaircit toutes → image délavée)
 THREE.ColorManagement.legacyMode = false;
 
+// Dernière étape des effets d'image (qualité haute) : la même « pellicule » ACES que la qualité
+// basse, puis un peu plus de saturation et de contraste, une ambiance chaude et un léger vignettage.
+const EFFET_FINAL = {
+  uniforms: {
+    tDiffuse: { value: null },
+    exposition: { value: 0.85 },   // comme renderer.toneMappingExposure
+    saturation: { value: 1.07 },
+    contraste: { value: 1.06 },
+    chaleur: { value: new THREE.Vector3(1.03, 1.0, 0.95) },
+    vignette: { value: 0.32 },
+  },
+  vertexShader: `varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float exposition, saturation, contraste, vignette; uniform vec3 chaleur;
+    varying vec2 vUv;
+    vec3 fitACES(vec3 v) { vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
+    vec3 pelliculeACES(vec3 c) {
+      const mat3 entree = mat3(vec3(0.59719, 0.07600, 0.02840), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777));
+      const mat3 sortie = mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602));
+      return clamp(sortie * fitACES(entree * (c * exposition / 0.6)), 0.0, 1.0);
+    }
+    vec3 versEcran(vec3 c) { return mix(c * 12.92, pow(c, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(0.0031308, c)); }
+    void main() {
+      vec3 c = versEcran(pelliculeACES(texture2D(tDiffuse, vUv).rgb));
+      float l = dot(c, vec3(0.299, 0.587, 0.114));
+      c = mix(vec3(l), c, saturation);                 // couleurs plus franches
+      c = (c - 0.5) * contraste + 0.5;                 // un peu plus de contraste
+      c *= chaleur;                                    // ambiance chaude
+      float d = length(vUv - 0.5) * 1.35;
+      c *= 1.0 - vignette * smoothstep(0.45, 1.0, d);  // bords légèrement assombris
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+    }`,
+};
+
 const Jeu = {
   etat: "menu",            // "menu" → "jeu" → "fin"   (+ "pause")
   temps: 0,
@@ -26,19 +60,21 @@ const Jeu = {
     r.outputEncoding = THREE.sRGBEncoding;
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 0.85;
+    const Q = this.qualite;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    r.shadowMap.type = Q.effets ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    r.setPixelRatio(Math.min(devicePixelRatio, Q.pixels));
     const scene = (this.scene = new THREE.Scene());
     scene.background = new THREE.Color(0x9fd4ff);
     scene.fog = new THREE.Fog(0xa9dcff, 70, 160);
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.5, 800);
 
-    // Lumière : un ciel doux + un soleil chaud qui suit le joueur (pour que les ombres restent nettes)
-    scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x557a3a, 0.65));
-    const soleil = (this.soleil = new THREE.DirectionalLight(0xffe4c0, 1.7));
+    // Lumière : un ciel doux + un soleil chaud de fin d'après-midi qui suit le joueur
+    // (pour que les ombres restent nettes). Le sol renvoie un peu de vert chaud.
+    scene.add(new THREE.HemisphereLight(0xd6ecff, 0x6a7a3a, 0.7));
+    const soleil = (this.soleil = new THREE.DirectionalLight(0xffdcb0, 1.75));
     soleil.castShadow = true;
-    soleil.shadow.mapSize.set(2048, 2048);
+    soleil.shadow.mapSize.set(Q.ombres, Q.ombres);
     const sc = soleil.shadow.camera; sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 1; sc.far = 120;
     soleil.shadow.bias = -0.0005;
     soleil.shadow.normalBias = 0.03;
@@ -404,13 +440,42 @@ const Jeu = {
       this.majCamera(dt);
       Hud.maj(this.camera);
     }
-    this.renderer.render(this.scene, this.camera);
+    this.rendre(dt);
+  },
+
+  // Dessine l'image : avec les effets (qualité haute) ou directement (qualité basse)
+  rendre(dt = 0) {
+    if (this.etat !== "menu" && this.qualite.effets && !this.effets) this.creerEffets();
+    if (this.effets) this.effets.render(dt);
+    else this.renderer.render(this.scene, this.camera);
+  },
+
+  // ---------- Effets d'image (qualité haute) ----------
+  // La scène est dessinée dans une image « HDR » (les lumières fortes peuvent dépasser le blanc),
+  // puis : bloom (ce qui brille déborde en halo) → retouche des couleurs + vignettage.
+  creerEffets() {
+    const r = this.renderer, taille = r.getDrawingBufferSize(new THREE.Vector2());
+    const cible = new THREE.WebGLRenderTarget(taille.x, taille.y, {
+      type: THREE.HalfFloatType,
+      samples: r.capabilities.isWebGL2 ? 4 : 0,      // garde l'anti-crénelage
+    });
+    const effets = new THREE.EffectComposer(r, cible);
+    effets.setPixelRatio(r.getPixelRatio());
+    effets.addPass(new THREE.RenderPass(this.scene, this.camera));
+    // Bloom léger : seulement ce qui brille vraiment (yeux lumineux, armes rares, étincelles, explosions)
+    this.bloom = new THREE.UnrealBloomPass(new THREE.Vector2(taille.x, taille.y), 0.55, 0.45, 1.05);
+    effets.addPass(this.bloom);
+    const finale = new THREE.ShaderPass(EFFET_FINAL);
+    finale.material.toneMapped = false;
+    effets.addPass(finale);
+    this.effets = effets;
   },
 
   redimensionner() {
     const c = this.renderer.domElement, w = c.clientWidth, h = c.clientHeight;
     if (c.width !== Math.round(w * this.renderer.getPixelRatio()) || c.height !== Math.round(h * this.renderer.getPixelRatio())) {
       this.renderer.setSize(w, h, false);
+      if (this.effets) this.effets.setSize(w, h);
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
     }
@@ -428,6 +493,24 @@ document.querySelectorAll("#choix-diff button").forEach((b) => {
   b.onclick = () => { choixDiff = b.dataset.diff; localStorage.setItem("boum-difficulte", choixDiff); majDifficulte(); };
 });
 majDifficulte();
+
+// Choix de la qualité (retenu aussi). Par défaut : « Basse » sur téléphone et tablette, « Haute » sinon.
+const QUALITES = {
+  // effets = post-traitement (bloom, couleurs, vignettage) ; vegetation = part des arbres gardés
+  haute: { effets: true, pixels: 1.75, ombres: 2048, vegetation: 1, herbe: 1 },
+  basse: { effets: false, pixels: 1, ombres: 1024, vegetation: 0.65, herbe: 0.45 },
+};
+const surTelephone = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);
+let choixQualite = localStorage.getItem("boum-qualite");
+if (!QUALITES[choixQualite]) choixQualite = surTelephone ? "basse" : "haute";
+function majQualite() {
+  Jeu.qualite = QUALITES[choixQualite];
+  document.querySelectorAll("#choix-qualite button").forEach((b) => b.classList.toggle("actif", b.dataset.qualite === choixQualite));
+}
+document.querySelectorAll("#choix-qualite button").forEach((b) => {
+  b.onclick = () => { choixQualite = b.dataset.qualite; localStorage.setItem("boum-qualite", choixQualite); majQualite(); };
+});
+majQualite();
 
 // Choix du costume (retenu aussi)
 let choixCostume = localStorage.getItem("boum-costume");

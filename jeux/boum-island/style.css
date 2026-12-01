@@ -163,3 +163,24 @@ body.tactile .compteur { min-width: 56px; padding: 2px 8px; }
 body.tactile .compteur span { font-size: 1.2rem; }
 body.tactile #zone-info { top: 104px; left: 12px; transform: none; font-size: 0.75rem; }
 body.tactile #bandeau div { font-size: 2rem; }
+
+/* Choix de la difficulté */
+.choix-diff { display: flex; gap: 8px; margin: 0 0 16px; }
+.choix-diff button {
+  flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px 6px; border-radius: 12px; cursor: pointer;
+  background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.15); color: #fff; font: 700 0.95rem "Segoe UI", sans-serif;
+  transition: transform 0.12s, border-color 0.12s;
+}
+.choix-diff button small { font-weight: 400; font-size: 0.68rem; opacity: 0.75; }
+.choix-diff button:hover { transform: translateY(-2px); }
+.choix-diff button.actif { border-color: var(--jaune); background: rgba(255, 210, 63, 0.14); box-shadow: 0 0 16px rgba(255, 210, 63, 0.3); }
+
+/* HUD plus discret : le jeu d'abord */
+#killfeed { width: 290px; }
+.kill { font-size: 0.76rem; padding: 3px 9px; }
+.slot { width: 100px; height: 56px; }
+#barres { width: 340px; }
+.barre-hud { height: 16px; }
+#bouclier { height: 9px; }
+#minimap, #killfeed, #compteurs, #zone-info, #haut-gauche { z-index: 2; }
+#etiquettes { position: absolute; inset: 0; z-index: 1; }

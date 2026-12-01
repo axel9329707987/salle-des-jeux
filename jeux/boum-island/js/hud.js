@@ -96,7 +96,7 @@ const Hud = {
   majEtiquettes(camera) {
     const v = new THREE.Vector3(), moi = Jeu.moi;
     for (const [c, el] of this.etiquettes) {
-      const visible = c.vivant && c.etat !== "avion" && distance(c.x, c.z, moi.x, moi.z) < 30;
+      const visible = c.vivant && c.etat === "sol" && moi.etat === "sol" && distance(c.x, c.z, moi.x, moi.z) < 26;
       if (!visible) { el.style.display = "none"; continue; }
       v.set(c.x, c.y + 2.6, c.z).project(camera);
       if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) { el.style.display = "none"; continue; }

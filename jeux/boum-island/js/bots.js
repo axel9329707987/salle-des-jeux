@@ -15,6 +15,9 @@ const Bots = {
       bloque: 0, detour: null, dernierePos: { x: 0, z: 0, t: 0 },
     };
     c.precisionBot = hasard(1.0, 1.8); // ils dispersent un peu plus que toi
+    const diff = Jeu.difficulte;
+    c.ia.precision *= diff.precision;
+    c.ia.reaction *= diff.reaction;
   },
 
   maj(c, dt) {
@@ -49,7 +52,7 @@ const Bots = {
     const vitesse = VITESSE * (c.soin ? 0.35 : 0.92);
     if (n > 0.01) {
       const p = Monde.deplacer(c.x, c.z, (dx / n) * vitesse * dt, (dz / n) * vitesse * dt);
-      c.vx = (p.x - c.x) / dt; c.vz = (p.z - c.z) / dt;
+      c.vx = (p.x - c.x) / Math.max(dt, 1e-3); c.vz = (p.z - c.z) / Math.max(dt, 1e-3);
       c.x = p.x; c.z = p.z;
       if (ia.mode !== "combat") c.angle = Math.atan2(dz, dx);
     } else { c.vx = c.vz = 0; }
@@ -125,7 +128,8 @@ const Bots = {
     if (ennemi && (aUneArme || dmin < 3.5 * ia.courage + 1.5)) {
       if (ia.cible !== ennemi) { ia.vuDepuis = Jeu.temps; ia.cible = ennemi; }
       ia.mode = "combat";
-      ia.erreur = (Math.random() - 0.5) * 2 * ia.precision * (1 + dmin / 40);
+      const bouge = Math.hypot(ennemi.vx || 0, ennemi.vz || 0) > 1 ? 1.6 : 1; // une cible qui bouge est plus dure à toucher
+      ia.erreur = (Math.random() - 0.5) * 2 * ia.precision * bouge * (1 + dmin / 40);
       this.choisirArme(c, dmin);
       // Fuir quand on est presque mort et que l'autre est en pleine forme
       if (vie < 25 && ennemi.pv + ennemi.bouclier > 70 && Math.random() > ia.courage) {

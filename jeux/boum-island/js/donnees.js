@@ -22,13 +22,26 @@ const RARETES_ARMES = [
 // portee (mètres), plombs (fusil à pompe), auto (on peut laisser le clic enfoncé)
 const ARMES = {
   poele:   { nom: "Poêle à frire", icone: "🍳", melee: true, degats: 34, cadence: 1.7, portee: 2.3 },
-  pistolet:{ nom: "Pistolet",       icone: "🔫", degats: 15, cadence: 4,   chargeur: 12, dispersion: 0.05, vitesse: 75,  portee: 38, rechargement: 1.2, couleur: 0x555a66 },
-  pompe:   { nom: "Fusil à pompe",  icone: "💥", degats: 10, cadence: 1.1, chargeur: 5,  dispersion: 0.22, vitesse: 65,  portee: 17, plombs: 7, rechargement: 2.2, couleur: 0x7a4a2a },
-  assaut:  { nom: "Fusil d'assaut", icone: "⚡", degats: 11, cadence: 8.5, chargeur: 30, dispersion: 0.07, vitesse: 95,  portee: 45, auto: true, rechargement: 2.0, couleur: 0x3a4a3a },
-  sniper:  { nom: "Sniper",         icone: "🎯", degats: 78, cadence: 0.8, chargeur: 4,  dispersion: 0.004, vitesse: 160, portee: 95, rechargement: 2.6, couleur: 0x2a2a3a, zoom: true },
-  bazooka: { nom: "Bazooka à confettis", icone: "🚀", degats: 75, cadence: 0.6, chargeur: 1, dispersion: 0.01, vitesse: 34, portee: 60, explosif: 4.5, rechargement: 2.4, couleur: 0xff4fd8, seulementLegendaire: true },
+  pistolet:{ nom: "Pistolet",       icone: "🔫", degats: 16, cadence: 3,   chargeur: 12, dispersion: 0.045, vitesse: 80,  portee: 38, rechargement: 1.2, couleur: 0x555a66 },
+  pompe:   { nom: "Fusil à pompe",  icone: "💥", degats: 9,  cadence: 1.0, chargeur: 5,  dispersion: 0.2,  vitesse: 70,  portee: 15, plombs: 7, rechargement: 2.2, couleur: 0x7a4a2a },
+  assaut:  { nom: "Fusil d'assaut", icone: "⚡", degats: 9,  cadence: 6.5, chargeur: 30, dispersion: 0.075, vitesse: 100, portee: 45, auto: true, rechargement: 2.0, couleur: 0x3a4a3a },
+  sniper:  { nom: "Sniper",         icone: "🎯", degats: 70, cadence: 0.7, chargeur: 4,  dispersion: 0.004, vitesse: 170, portee: 95, rechargement: 2.6, couleur: 0x2a2a3a, zoom: true },
+  bazooka: { nom: "Bazooka à confettis", icone: "🚀", degats: 70, cadence: 0.6, chargeur: 1, dispersion: 0.01, vitesse: 34, portee: 60, explosif: 4.5, rechargement: 2.4, couleur: 0xff4fd8, seulementLegendaire: true },
 };
 const ARMES_A_FEU = ["pistolet", "pompe", "assaut", "sniper", "bazooka"];
+
+// ----- Difficulté (choisie sur l'écran titre) -----
+// degats  = dégâts des bots CONTRE TOI (1 = normaux)
+// precision = multiplie l'erreur de visée des bots (plus grand = ils ratent plus)
+// reaction  = multiplie leur temps de réaction · credits = multiplie tes crédits gagnés
+const DIFFICULTES = {
+  facile:    { nom: "Tranquille", degats: 0.45, precision: 1.9, reaction: 1.7, credits: 0.7 },
+  normal:    { nom: "Normal",     degats: 0.7,  precision: 1.35, reaction: 1.25, credits: 1 },
+  difficile: { nom: "Sans pitié", degats: 1,    precision: 1,   reaction: 1,   credits: 1.4 },
+};
+// Les bots se font moins mal ENTRE EUX : sinon ils s'éliminent tous en une minute
+// et tu n'as jamais le temps de t'équiper.
+const DEGATS_ENTRE_BOTS = 0.5;
 
 // ----- Objets à ramasser (soins, grenades, munitions) -----
 const OBJETS = {

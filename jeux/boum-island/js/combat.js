@@ -8,8 +8,8 @@ const Combat = {
   init(scene) {
     this.scene = scene;
     this.projectiles = []; this.grenades = []; this.butins = []; this.effets = [];
-    this.geoBalle = new THREE.BoxGeometry(0.7, 0.07, 0.07);
-    this.matBalle = new THREE.MeshBasicMaterial({ color: 0xffe9a0 });
+    this.geoBalle = new THREE.BoxGeometry(1.3, 0.09, 0.09);
+    this.matBalle = new THREE.MeshBasicMaterial({ color: 0xfff0a0, toneMapped: false });
     this.matRoquette = new THREE.MeshBasicMaterial({ color: 0xff4fd8 });
     this.geoBoule = new THREE.SphereGeometry(1, 12, 8);
   },
@@ -221,14 +221,20 @@ const Combat = {
     if (contenu.arme) {
       const d = ARMES[contenu.arme.type];
       const L = { pistolet: 0.5, pompe: 0.9, assaut: 1.0, sniper: 1.3, bazooka: 1.1 }[contenu.arme.type];
-      const m = new THREE.Mesh(new THREE.BoxGeometry(L, 0.16, 0.14), new THREE.MeshStandardMaterial({ color: d.couleur, metalness: 0.5, roughness: 0.4 }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(L, 0.16, 0.14), Style3D.toon(d.couleur));
       const bande = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.19, 0.17), new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 0.6 }));
       objet.add(m, bande);
     } else {
       const forme = { bandage: new THREE.BoxGeometry(0.4, 0.2, 0.3), trousse: new THREE.BoxGeometry(0.5, 0.35, 0.35), smoothie: new THREE.CylinderGeometry(0.15, 0.12, 0.5, 12), grenade: new THREE.SphereGeometry(0.22, 10, 8), munitions: new THREE.BoxGeometry(0.5, 0.3, 0.35) }[contenu.objet];
-      objet.add(new THREE.Mesh(forme, new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.5, emissive: couleur, emissiveIntensity: 0.15 })));
+      objet.add(new THREE.Mesh(forme, Style3D.toon(couleur, { emissive: couleur, emissiveIntensity: 0.2 })));
     }
     g.add(anneau, objet);
+    if (contenu.arme && contenu.arme.rarete >= 1) {
+      const rayon = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.5, 6, 12, 1, true),
+        new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+      rayon.position.y = 2.5;
+      g.add(rayon);
+    }
     g.position.set(x, 0.55, z);
     g.traverse((o) => { if (o.isMesh && o !== anneau) o.castShadow = true; });
     this.scene.add(g);
@@ -240,7 +246,7 @@ const Combat = {
 
   genererButinInitial() {
     for (const p of Monde.pointsDeButin()) {
-      if (Math.random() < 0.47) {
+      if (p.arme || Math.random() < 0.55) {
         let rarete = tirerRarete(p.bonus);
         let type = choisir(["pistolet", "pistolet", "pistolet", "pompe", "pompe", "assaut", "assaut", "assaut", "sniper"]);
         if (rarete === 3 && Math.random() < 0.35) type = "bazooka";
@@ -253,6 +259,11 @@ const Combat = {
         this.creerButin(p.x, p.z, { objet, quantite });
       }
     }
+  },
+
+  // Y a-t-il un adversaire sous ce point ? (le viseur devient rouge)
+  cibleSous(x, z) {
+    return Jeu.combattants.some((o) => !o.joueur && o.vivant && o.etat === "sol" && distance(x, z, o.x, o.z) < 1.3);
   },
 
   butinProche(c, rayon = 1.6) {

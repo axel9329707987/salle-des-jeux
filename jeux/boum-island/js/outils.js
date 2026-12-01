@@ -25,7 +25,9 @@ function annonceKill(texte, moi = false) {
   const el = document.createElement("div");
   el.className = "kill" + (moi ? " moi" : "");
   el.innerHTML = texte;
-  $("#killfeed").prepend(el);
+  const fil = $("#killfeed");
+  fil.prepend(el);
+  while (fil.children.length > 4) fil.lastChild.remove(); // pas plus de 4 lignes à l'écran
   setTimeout(() => el.classList.add("part"), 5000);
   setTimeout(() => el.remove(), 5600);
 }

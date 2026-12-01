@@ -29,28 +29,54 @@ class Combattant {
   // ---------- Le corps en 3D ----------
   construire(chapeau) {
     const g = (this.mesh = new THREE.Group());
-    const peau = new THREE.MeshStandardMaterial({ color: choisir([0xf1c6a0, 0xd9a27a, 0x8d5a3c, 0xf5d7bd, 0xb87a55]), roughness: 0.7 });
-    const habits = new THREE.MeshStandardMaterial({ color: this.couleur, roughness: 0.6 });
+    const peau = Style3D.toon(choisir([0xf1c6a0, 0xd9a27a, 0x8d5a3c, 0xf5d7bd, 0xb87a55]));
+    const habits = Style3D.toon(this.couleur);
+    const pantalon = Style3D.toon(new THREE.Color(this.couleur).multiplyScalar(0.45));
     this.materiaux = [habits, peau];
-    const corps = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.55, 4, 12), habits);
-    corps.position.y = 0.85;
-    const tete = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12), peau);
-    tete.position.y = 1.72;
-    const oeil = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.3 });
+    // Le corps (avec un contour sombre, style dessin animé)
+    const geoCorps = new THREE.CapsuleGeometry(0.42, 0.42, 4, 14);
+    const corps = new THREE.Mesh(geoCorps, habits);
+    corps.position.y = 1.02;
+    const cCorps = Style3D.contour(geoCorps); cCorps.position.y = 1.02;
+    const geoTete = new THREE.SphereGeometry(0.38, 18, 14);
+    const tete = new THREE.Mesh(geoTete, peau);
+    tete.position.y = 1.86;
+    const cTete = Style3D.contour(geoTete); cTete.position.y = 1.86;
+    // Gros yeux blancs avec pupilles : on lit mieux où il regarde
+    const blanc = Style3D.toon(0xffffff), noir = new THREE.MeshBasicMaterial({ color: 0x111111 });
     for (const s of [-1, 1]) {
-      const o = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), oeil);
-      o.position.set(0.3, 1.78, s * 0.13);
-      g.add(o);
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), blanc);
+      o.position.set(0.31, 1.92, s * 0.14);
+      const pu = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), noir);
+      pu.position.set(0.39, 1.92, s * 0.14);
+      g.add(o, pu);
     }
-    g.add(corps, tete);
-    this.ajouterChapeau(g, chapeau);
+    g.add(corps, cCorps, tete, cTete);
+    // Les jambes : elles balancent quand il marche
+    this.jambes = [];
+    for (const s of [-1, 1]) {
+      const pivot = new THREE.Group();
+      pivot.position.set(0, 0.62, s * 0.18);
+      const j = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.3, 3, 8), pantalon);
+      j.position.y = -0.3;
+      const pied = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.2), Style3D.toon(0x2a2a2a));
+      pied.position.set(0.06, -0.55, 0);
+      pivot.add(j, pied);
+      g.add(pivot);
+      this.jambes.push(pivot);
+    }
+    const chapeaux = new THREE.Group();
+    chapeaux.position.y = 0.14; // la tête est un peu plus haute qu'avant
+    g.add(chapeaux);
+    this.ajouterChapeau(chapeaux, chapeau);
     // Les mains + l'arme
     this.porteArme = new THREE.Group();
-    this.porteArme.position.set(0.35, 1.05, 0.22);
+    this.porteArme.position.set(0.38, 1.12, 0.24);
     g.add(this.porteArme);
-    const main = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), peau);
-    main.position.set(0.32, 1.0, 0.25);
+    const main = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), peau);
+    main.position.set(0.36, 1.08, 0.27);
     g.add(main);
+    this.pas = 0;
     // Anneau jaune sous tes pieds pour te repérer
     if (this.joueur) {
       const anneau = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 32), new THREE.MeshBasicMaterial({ color: 0xffe14d, transparent: true, opacity: 0.85 }));
@@ -60,7 +86,7 @@ class Combattant {
     // Parachute (visible seulement pendant la chute)
     const para = (this.parachute = new THREE.Group());
     const voile = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.4),
-      new THREE.MeshStandardMaterial({ color: this.couleur, side: THREE.DoubleSide, roughness: 0.7 }));
+      Style3D.toon(this.couleur, { side: THREE.DoubleSide }));
     voile.position.y = 3.2; voile.scale.y = 0.6;
     para.add(voile);
     const fil = new THREE.LineBasicMaterial({ color: 0x333333 });
@@ -72,13 +98,14 @@ class Combattant {
     g.add(para);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     g.visible = false;
+    g.scale.setScalar(1.2); // un peu plus grands que nature : on les lit mieux vu de haut
     this.scene.add(g);
     this.majArme3D();
   }
 
   ajouterChapeau(g, type) {
     const m = (geo, couleur, y, extra = {}) => {
-      const o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.6, ...extra }));
+      const o = new THREE.Mesh(geo, Style3D.toon(couleur, extra));
       o.position.y = y; g.add(o); return o;
     };
     switch (type) {
@@ -95,7 +122,7 @@ class Combattant {
     const p = this.porteArme;
     while (p.children.length) p.remove(p.children[0]);
     const t = this.arme.type, d = ARMES[t];
-    const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.4 });
+    const mat = (c) => Style3D.toon(c);
     if (t === "poele") {
       const poele = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.08, 16), mat(0x2a2a2a));
       poele.position.set(0.55, 0.2, 0); poele.rotation.z = Math.PI / 2.2;
@@ -111,7 +138,7 @@ class Combattant {
       p.add(canon);
       // Petite bande de la couleur de la rareté
       const bande = new THREE.Mesh(new THREE.BoxGeometry(0.12, epaisseur + 0.02, epaisseur + 0.02),
-        new THREE.MeshStandardMaterial({ color: RARETES_ARMES[this.arme.rarete].couleur, emissive: RARETES_ARMES[this.arme.rarete].couleur, emissiveIntensity: 0.4 }));
+        Style3D.toon(RARETES_ARMES[this.arme.rarete].couleur, { emissive: RARETES_ARMES[this.arme.rarete].couleur, emissiveIntensity: 0.4 }));
       bande.position.x = longueur * 0.3;
       p.add(bande);
     }
@@ -126,10 +153,19 @@ class Combattant {
     g.position.set(this.x, this.y, this.z);
     g.rotation.y = -this.angle;
     this.parachute.visible = this.etat === "chute";
-    // Petit dandinement quand il marche
-    const vitesse = Math.hypot(this.vx, this.vz);
-    g.rotation.z = this.etat === "sol" ? Math.sin(temps * 14) * 0.06 * Math.min(1, vitesse / VITESSE) : 0;
-    g.position.y = this.y + (this.etat === "sol" ? Math.abs(Math.sin(temps * 14)) * 0.08 * Math.min(1, vitesse / VITESSE) : 0);
+    // Marche : les jambes balancent, le corps sautille un peu
+    const vitesse = Math.hypot(this.vx, this.vz) || 0; // (|| 0 : une image de durée nulle donnerait NaN)
+    const k = this.etat === "sol" ? Math.min(1, vitesse / VITESSE) : 0;
+    this.pas = (this.pas + dt * 12 * k) || 0;
+    const balance = Math.sin(this.pas) * 0.75 * k;
+    // On balance dans le sens de la marche (même en reculant ou en marchant de côté)
+    const sens = k ? Math.cos(Math.atan2(this.vz, this.vx) - this.angle) : 1;
+    this.jambes[0].rotation.z = balance * sens;
+    this.jambes[1].rotation.z = -balance * sens;
+    // En parachute : jambes qui pendouillent
+    if (this.etat === "chute") { this.jambes[0].rotation.z = Math.sin(temps * 3) * 0.3; this.jambes[1].rotation.z = -Math.sin(temps * 3) * 0.3; }
+    g.rotation.z = 0;
+    g.position.y = this.y + Math.abs(Math.sin(this.pas)) * 0.09 * k;
     // Flash rouge quand il est touché
     const flash = Math.max(0, 1 - (temps - this.dernierCoup) * 6);
     this.materiaux[0].emissive.setRGB(flash, 0, 0);
@@ -138,6 +174,8 @@ class Combattant {
   // ---------- Dégâts ----------
   recevoirDegats(n, source, cause) {
     if (!this.vivant || n <= 0) return;
+    // Un bot qui tape : moins fort contre toi (difficulté) et contre les autres bots
+    if (source && !source.joueur && source !== this) n *= this.joueur ? Jeu.difficulte.degats : DEGATS_ENTRE_BOTS;
     this.dernierCoup = Jeu.temps;
     this.soin = null; // être touché interrompt le soin
     const surBouclier = Math.min(this.bouclier, n);

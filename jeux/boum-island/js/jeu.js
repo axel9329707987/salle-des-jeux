@@ -11,6 +11,7 @@ const Jeu = {
   combattants: [], moi: null,
   zone: null, avion: null,
   secousse: 0,
+  difficulte: DIFFICULTES.normal,
 
   vivants() { return this.combattants.filter((c) => c.vivant); },
 
@@ -22,28 +23,30 @@ const Jeu = {
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true }));
     r.outputEncoding = THREE.sRGBEncoding;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
+    r.toneMappingExposure = 0.85;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     const scene = (this.scene = new THREE.Scene());
-    scene.background = new THREE.Color(0x8fd3ff);
-    scene.fog = new THREE.Fog(0x8fd3ff, 70, 160);
-    this.camera = new THREE.PerspectiveCamera(45, 1, 0.5, 400);
+    scene.background = new THREE.Color(0x9fd4ff);
+    scene.fog = new THREE.Fog(0xa9dcff, 70, 160);
+    this.camera = new THREE.PerspectiveCamera(45, 1, 0.5, 800);
 
-    // Lumière : un soleil qui suit le joueur (pour que les ombres restent nettes)
-    scene.add(new THREE.HemisphereLight(0xdff4ff, 0x4a6a2a, 0.9));
-    const soleil = (this.soleil = new THREE.DirectionalLight(0xfff1d6, 2.2));
+    // Lumière : un ciel doux + un soleil chaud qui suit le joueur (pour que les ombres restent nettes)
+    scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x557a3a, 0.65));
+    const soleil = (this.soleil = new THREE.DirectionalLight(0xffe4c0, 1.7));
     soleil.castShadow = true;
     soleil.shadow.mapSize.set(2048, 2048);
     const sc = soleil.shadow.camera; sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 1; sc.far = 120;
     soleil.shadow.bias = -0.0005;
+    soleil.shadow.normalBias = 0.03;
     scene.add(soleil, soleil.target);
 
     Monde.generer(scene);
     Combat.init(scene);
     Combat.genererButinInitial();
     this.creerZoneVisuelle();
+    this.creerViseur();
 
     // Les combattants : toi + les bots
     const noms = [...NOMS_BOTS].sort(() => Math.random() - 0.5);
@@ -71,12 +74,23 @@ const Jeu = {
     const av = (this.avion = { ax: Math.cos(a) * 125, az: Math.sin(a) * 125, bx: -Math.cos(a) * 125, bz: -Math.sin(a) * 125, t: 0, duree: 12, actif: true });
     av.angle = angleVers(av.ax, av.az, av.bx, av.bz);
     // Le modèle 3D de l'avion
-    const g = new THREE.Group(), mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 });
-    const corps = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 0.8, 12, 12), mat(0xf2f2f2)); corps.rotation.z = Math.PI / 2;
-    const ailes = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.25, 16), mat(0xff4d4d));
-    const queue = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3, 0.25), mat(0xff4d4d)); queue.position.set(-5.4, 1.4, 0);
-    const nez = new THREE.Mesh(new THREE.SphereGeometry(1.2, 12, 8), mat(0x3a6ad8)); nez.position.x = 6;
-    g.add(corps, ailes, queue, nez);
+    const g = new THREE.Group(), mat = (c) => Style3D.toon(c);
+    const corps = new THREE.Mesh(new THREE.CapsuleGeometry(1.25, 10, 6, 16), mat(0xf7f3ea)); corps.rotation.z = Math.PI / 2;
+    const contour = Style3D.contour(corps.geometry, 0.08); contour.rotation.z = Math.PI / 2;
+    const bande = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.28, 2, 16), mat(0xff4d4d)); bande.rotation.z = Math.PI / 2; bande.position.x = 1;
+    const ailes = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.3, 17), mat(0xff4d4d)); ailes.position.y = -0.3;
+    const aileron = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.2, 6), mat(0xff4d4d)); aileron.position.set(-5.6, 0.6, 0);
+    const queue = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3, 0.3), mat(0xffd23f)); queue.position.set(-5.6, 1.9, 0);
+    const vitre = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 8), mat(0x3a6ad8)); vitre.position.set(5.6, 0.6, 0); vitre.scale.set(1, 0.6, 1);
+    g.add(corps, contour, bande, ailes, aileron, queue, vitre);
+    // Moteurs + hélices qui tournent
+    av.helices = [];
+    for (const cote of [-1, 1]) {
+      const moteur = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 1.8, 12), mat(0x5a6070)); moteur.rotation.z = Math.PI / 2; moteur.position.set(1.4, -0.4, cote * 4.5);
+      const helice = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.2, 0.3), mat(0x222222)); helice.position.set(2.4, -0.4, cote * 4.5);
+      g.add(moteur, helice);
+      av.helices.push(helice);
+    }
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     g.rotation.y = -av.angle;
     this.scene.add(g);
@@ -95,6 +109,7 @@ const Jeu = {
     const k = av.t / av.duree;
     const x = av.ax + (av.bx - av.ax) * k, z = av.az + (av.bz - av.az) * k;
     av.mesh.position.set(x, 45, z);
+    for (const h of av.helices) h.rotation.x += dt * 40;
     for (const c of this.combattants) {
       if (c.etat !== "avion") continue;
       c.x = x; c.z = z; c.y = 45;
@@ -187,13 +202,21 @@ const Jeu = {
 
   creerZoneVisuelle() {
     // Un grand mur violet transparent autour du cercle + un cercle blanc au sol pour la prochaine zone
-    const mur = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 50, 96, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x9b3dff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+    const mur = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 50, 128, 1, true),
+      new THREE.ShaderMaterial({
+        transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { uTemps: Style3D.uniforms.uTemps },
+        vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader: `uniform float uTemps; varying vec2 vUv; void main() {
+          float bandes = smoothstep(0.35, 0.5, fract(vUv.x * 160.0 + vUv.y * 6.0 - uTemps * 0.8)) * 0.5;
+          float bas = 1.0 - smoothstep(0.0, 0.55, vUv.y);
+          float a = (0.16 + bandes * 0.18) * (0.35 + bas) + smoothstep(0.03, 0.0, vUv.y) * 0.5;
+          gl_FragColor = vec4(mix(vec3(0.55, 0.2, 1.0), vec3(1.0, 0.45, 0.95), bandes), a); }`,
+      }));
     mur.position.y = 20;
     this.scene.add(mur);
     const pts = [];
     for (let i = 0; i <= 96; i++) { const a = (i / 96) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a))); }
-    const cercle = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffffff }));
+    const cercle = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
     cercle.position.y = 0.15;
     this.scene.add(cercle);
     this.zoneVisuelle = { mur, cercle };
@@ -205,6 +228,35 @@ const Jeu = {
     v.cercle.position.set(z.px, 0.15, z.pz); v.cercle.scale.set(Math.max(0.1, z.pr), 1, Math.max(0.1, z.pr));
   },
 
+  // ---------- Viseur : un rond au sol là où tu vises + une ligne fine ----------
+  creerViseur() {
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false });
+    const rond = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.46, 24), mat);
+    rond.rotation.x = -Math.PI / 2; rond.renderOrder = 5;
+    const point = new THREE.Mesh(new THREE.CircleGeometry(0.08, 10), mat); point.rotation.x = -Math.PI / 2; point.renderOrder = 5;
+    const ligne = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1, 0, 0)]),
+      new THREE.LineDashedMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, dashSize: 0.5, gapSize: 0.35, depthTest: false }));
+    ligne.renderOrder = 5;
+    this.scene.add(rond, point, ligne);
+    this.viseur = { rond, point, ligne };
+  },
+  majViseur() {
+    const v = this.viseur, moi = this.moi;
+    const montre = moi.vivant && moi.etat === "sol" && !Controles.tactile && this.etat === "jeu";
+    v.rond.visible = v.point.visible = v.ligne.visible = montre;
+    if (!montre) return;
+    const portee = moi.def.melee ? 2.5 : moi.def.portee;
+    const d = Math.min(portee, distance(moi.x, moi.z, Controles.viseeX, Controles.viseeZ));
+    const x = moi.x + Math.cos(moi.angle) * d, z = moi.z + Math.sin(moi.angle) * d;
+    v.rond.position.set(x, 0.12, z); v.point.position.set(x, 0.12, z);
+    v.rond.scale.setScalar(1 + Math.sin(this.temps * 6) * 0.06);
+    v.rond.material.color.setHex(Combat.cibleSous(x, z) ? 0xff4d4d : 0xffffff);
+    const p = v.ligne.geometry.attributes.position;
+    p.setXYZ(0, moi.x + Math.cos(moi.angle) * 1.2, 1.1, moi.z + Math.sin(moi.angle) * 1.2);
+    p.setXYZ(1, x, 0.15, z); p.needsUpdate = true;
+    v.ligne.computeLineDistances();
+  },
+
   // ---------- Toi ----------
   majJoueur(dt) {
     const moi = this.moi;
@@ -214,7 +266,7 @@ const Jeu = {
     const d = Controles.direction();
     const vitesse = VITESSE * (moi.soin ? 0.35 : 1);
     const p = Monde.deplacer(moi.x, moi.z, d.x * vitesse * dt, d.z * vitesse * dt);
-    moi.vx = (p.x - moi.x) / dt; moi.vz = (p.z - moi.z) / dt;
+    moi.vx = (p.x - moi.x) / Math.max(dt, 1e-3); moi.vz = (p.z - moi.z) / Math.max(dt, 1e-3);
     moi.x = p.x; moi.z = p.z;
     Controles.majVisee(this.camera, moi);
     if (Controles.tactile && !Controles.joyVise.actif) { if (d.x || d.z) moi.angle = Math.atan2(d.z, d.x); }
@@ -257,7 +309,8 @@ const Jeu = {
     this.etat = "fin";
     const moi = this.moi;
     const place = victoire ? 1 : moi.place;
-    const credits = (place === 1 ? 60 : place <= 3 ? 30 : place <= 10 ? 12 : 4) + Math.min(30, moi.kills * 3);
+    const credits = Math.round(((place === 1 ? 60 : place <= 3 ? 30 : place <= 10 ? 12 : 4) + Math.min(30, moi.kills * 3)) * this.difficulte.credits);
+    $("#bandeau").classList.remove("visible"); // pas de gros message par-dessus l'écran de fin
     Plateforme.ajouterCredits(credits);
     Plateforme.enregistrerPartie(victoire);
     // Défis de la Salle des jeux
@@ -306,7 +359,7 @@ const Jeu = {
     this.scene.fog.near = cam.position.y + 30;
     this.scene.fog.far = cam.position.y + 140;
     // Le soleil (et ses ombres) suit la zone autour du joueur
-    this.soleil.position.set(cx + 25, 50, cz + 15);
+    this.soleil.position.set(cx + 38, 40, cz + 22); // soleil un peu bas : de belles ombres qui donnent du relief
     this.soleil.target.position.set(cx, 0, cz);
   },
 
@@ -327,6 +380,10 @@ const Jeu = {
       this.majZoneVisuelle();
       for (const c of this.combattants) c.majMesh(dt, this.temps);
       Monde.majToits(this.moi.x, this.moi.z);
+      Monde.maj(dt);
+      Style3D.uniforms.uTemps.value = this.temps;
+      Style3D.uniforms.uJoueur.value.set(this.moi.x, this.moi.y, this.moi.z);
+      this.majViseur();
       this.majCamera(dt);
       Hud.maj(this.camera);
     }
@@ -342,6 +399,18 @@ const Jeu = {
     }
   },
 };
+
+// Choix de la difficulté (retenu pour la prochaine fois)
+let choixDiff = localStorage.getItem("boum-difficulte");
+if (!DIFFICULTES[choixDiff]) choixDiff = "normal";
+function majDifficulte() {
+  Jeu.difficulte = DIFFICULTES[choixDiff];
+  document.querySelectorAll("#choix-diff button").forEach((b) => b.classList.toggle("actif", b.dataset.diff === choixDiff));
+}
+document.querySelectorAll("#choix-diff button").forEach((b) => {
+  b.onclick = () => { choixDiff = b.dataset.diff; localStorage.setItem("boum-difficulte", choixDiff); majDifficulte(); };
+});
+majDifficulte();
 
 // Boutons des écrans
 $("#btn-jouer").onclick = () => Jeu.demarrer();

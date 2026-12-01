@@ -157,8 +157,98 @@ const Monde = {
     this.genererNuages(scene);
   },
 
+  // Les modèles de végétation faits dans Blender, par espèce (plusieurs variantes chacune)
+  VARIANTES: {
+    feuillu: ["feuillu_1", "feuillu_2", "feuillu_3"],
+    sapin: ["sapin_1", "sapin_2"],
+    palmier: ["palmier_1", "palmier_2"],
+    rocher: ["rocher_1", "rocher_2", "rocher_3"],
+  },
+
+  // Arbres, rochers, herbe et fleurs avec les modèles Blender.
+  // Une InstancedMesh par modèle : des centaines d'arbres en quelques dessins seulement.
+  // Mêmes emplacements et mêmes collisions (cercles au pied) que l'ancienne végétation.
+  genererVegetationModeles(scene) {
+    const N = { feuillu: 95, sapin: 55, palmier: 28, rocher: 60 };
+    const inst = (nom, n, traversable, ombre = true) => {
+      const { geometrie, materiau } = Modeles.geometrie(nom);
+      // Les arbres deviennent transparents en damier quand ils cachent le joueur
+      const m = new THREE.InstancedMesh(geometrie, traversable ? Style3D.traversable(materiau.clone()) : materiau, n);
+      m.count = 0; m.castShadow = ombre; m.receiveShadow = true;
+      scene.add(m);
+      return m;
+    };
+    const modeles = {};
+    for (const [espece, noms] of Object.entries(this.VARIANTES))
+      modeles[espece] = noms.map((nom) => inst(nom, N[espece], espece !== "rocher"));
+
+    const mat = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), coul = new THREE.Color();
+    const poser = (im, x, y, z, sx, sy, sz, ry, couleur) => {
+      e.set(0, ry, 0); q.setFromEuler(e);
+      mat.compose(v.set(x, y, z), q, s.set(sx, sy, sz));
+      im.setMatrixAt(im.count, mat);
+      im.setColorAt(im.count, coul.setHex(couleur));
+      im.count++;
+    };
+    // Les couleurs sont déjà dans les modèles : on ne fait que nuancer un peu chaque arbre
+    const nuances = [0xffffff, 0xf2fff0, 0xe8f6e0, 0xfffbea, 0xdff0d6];
+
+    let restant = { ...N };
+    for (let essai = 0; essai < 4000 && (restant.feuillu + restant.sapin + restant.palmier + restant.rocher) > 0; essai++) {
+      // Palmiers près de la plage, le reste à l'intérieur (même tirage qu'avant)
+      const surPlage = restant.palmier > 0 && Math.random() < 0.25;
+      const p = surPlage ? this.pointPlage() : this.pointLibre(5, 2.5);
+      if (!p) continue;
+      const bordD = this.rayonIle(Math.atan2(p.z, p.x)) - Math.hypot(p.x, p.z);
+      let espece;
+      if (surPlage) espece = "palmier";
+      else if (restant.rocher > 0 && Math.random() < 0.28) espece = "rocher";
+      else espece = restant.sapin > 0 && (restant.feuillu === 0 || Math.random() < 0.35) ? "sapin" : restant.feuillu > 0 ? "feuillu" : restant.rocher > 0 ? "rocher" : null;
+      if (!espece || restant[espece] <= 0) continue;
+      if (espece !== "palmier" && bordD < 6) continue;
+      const k = espece === "rocher" ? hasard(0.7, 1.6) : hasard(0.85, 1.3);
+      const place = espece === "rocher" ? k + 1.2 : 2.2;
+      if (!this.estLibre(p.x, p.z, place)) continue;
+      restant[espece]--;
+      const im = choisir(modeles[espece]);
+      const ry = Math.random() * Math.PI * 2;
+      if (espece === "rocher") {
+        poser(im, p.x, 0, p.z, k, k * hasard(0.75, 1.1), k, ry, choisir([0xffffff, 0xf0ece4, 0xe4e8ee]));
+        this.ajouterCercle(p.x, p.z, k * 0.95);
+      } else if (espece === "palmier") {
+        // Le modèle penche vers +x : on le tourne pour qu'il penche vers la mer
+        poser(im, p.x, 0, p.z, k, k, k, -Math.atan2(p.z, p.x), choisir(nuances));
+        this.ajouterCercle(p.x, p.z, 0.35);
+      } else {
+        poser(im, p.x, 0, p.z, k, k, k, ry, choisir(nuances));
+        this.ajouterCercle(p.x, p.z, (espece === "sapin" ? 0.45 : 0.5) * k);
+      }
+    }
+    for (const liste of Object.values(modeles))
+      for (const m of liste) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    this.feuilles = modeles.feuillu[0];
+
+    // Touffes d'herbe et fleurs (décor, sans collision ni ombre)
+    const touffes = inst("herbe", 900, false, false);
+    const fleurs = inst("fleur", 260, false, false);
+    for (let i = 0; i < 900 && touffes.count < 900; i++) {
+      const p = this.pointLibre(4, 0.3);
+      const vert = choisir([0x3f9a3c, 0x56b545, 0x6cc24f]);
+      for (let j = 0; j < 3 && touffes.count < 900; j++)
+        poser(touffes, p.x + hasard(-0.2, 0.2), 0, p.z + hasard(-0.2, 0.2), 1, hasard(0.7, 1.3), 1, Math.random() * 6, vert);
+    }
+    for (let i = 0; i < 260; i++) {
+      const p = this.pointLibre(5, 0.3);
+      poser(fleurs, p.x, 0, p.z, 1, 1, 1, Math.random() * 6, choisir([0xffffff, 0xfff27a, 0xff8ac4, 0xb98aff]));
+    }
+    for (const m of [touffes, fleurs]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+  },
+
   // Arbres (3 espèces), rochers, touffes d'herbe et fleurs
   genererVegetation(scene) {
+    // Les vrais modèles (Blender) s'ils sont tous là, sinon l'ancienne végétation en formes de base
+    const noms = [...Object.values(this.VARIANTES).flat(), "herbe", "fleur"];
+    if (Modeles.tous(...noms)) return this.genererVegetationModeles(scene);
     const N = { feuillu: 95, sapin: 55, palmier: 28, rocher: 60 };
     const inst = (geo, mat, n, ombre = true) => {
       const m = new THREE.InstancedMesh(geo, mat, n);
@@ -290,7 +380,66 @@ const Monde = {
     }
   },
 
+  // Les murs (collisions) d'une maison : deux côtés ont une porte de 2,8 m au milieu.
+  // portesNS = portes au nord et au sud (murs le long de x), sinon à l'ouest et à l'est.
+  // Ce sont EXACTEMENT les mêmes murs que l'ancienne maison et que le modèle Blender.
+  mursMaison(x, z, w, d, portesNS) {
+    const ep = 0.45, porte = 2.8;
+    const x1 = x - w / 2, x2 = x + w / 2, z1 = z - d / 2, z2 = z + d / 2;
+    for (const zm of [z1, z2]) {           // murs le long de x
+      if (portesNS) { this.ajouterMur(x1 - ep / 2, zm - ep / 2, x - porte / 2, zm + ep / 2); this.ajouterMur(x + porte / 2, zm - ep / 2, x2 + ep / 2, zm + ep / 2); }
+      else this.ajouterMur(x1 - ep / 2, zm - ep / 2, x2 + ep / 2, zm + ep / 2);
+    }
+    for (const xm of [x1, x2]) {           // murs le long de z
+      if (!portesNS) { this.ajouterMur(xm - ep / 2, z1, xm + ep / 2, z - porte / 2); this.ajouterMur(xm - ep / 2, z + porte / 2, xm + ep / 2, z2); }
+      else this.ajouterMur(xm - ep / 2, z1, xm + ep / 2, z2);
+    }
+  },
+
+  // Maison faite dans Blender (portes au nord et au sud dans le modèle).
+  // Tournée d'un quart de tour une fois sur deux : les portes passent alors à l'ouest et à l'est.
+  construireMaisonModele(scene, x, z, w, d, modele) {
+    const tourne = Math.random() < 0.5;
+    const W = tourne ? d : w, D = tourne ? w : d;     // emprise au sol une fois tournée
+    modele.position.set(x, 0, z);
+    if (tourne) modele.rotation.y = Math.PI / 2;
+    this.mursMaison(x, z, W, D, !tourne);
+    // Couleurs propres à cette maison (murs et toit), comme avant
+    const couleurMur = choisir([0xfff0d6, 0xffe0c2, 0xd9ecff, 0xffd6dc, 0xe0f7d4, 0xfff6b8]);
+    const couleurToit = choisir([0xe0523a, 0x3f7fd9, 0x4aa85a, 0x9a5a3f, 0x8a5ad0, 0xf0a030]);
+    const toit = Modeles.noeud(modele, "Toit");
+    const materiaux = [], copies = new Map();
+    modele.traverse((o) => {
+      if (!o.isMesh) return;
+      const dansToit = toit && (o === toit || toit.getObjectById(o.id));
+      if (o.material.name === "Murs") { o.material = o.material.clone(); o.material.color.setHex(couleurMur); }
+      else if (dansToit) {
+        // Toit et cheminée : matériaux à elle, transparents quand on entre, troués quand ils cachent le joueur
+        if (!copies.has(o.material)) {
+          const m = Style3D.traversable(o.material.clone());
+          m.transparent = true;
+          if (m.name === "Toit") m.color.setHex(couleurToit);
+          copies.set(o.material, m);
+          materiaux.push(m);
+        }
+        o.material = copies.get(o.material);
+      }
+    });
+    scene.add(modele);
+    // Petites collisions du décor collé aux murs (tonneau, caisses, poteaux des porches),
+    // positions reprises de outils/blender/maisons.py (repère de la maison avant rotation)
+    const local = [[w / 2 + 0.75, -(d / 2 - 0.9), 0.36], [-w / 2 - 0.7, d / 2 - 1.0, 0.48], [-w / 2 - 0.65, d / 2 - 1.9, 0.38]];
+    for (const sz of [-1, 1]) for (const sx of [-1, 1]) local.push([sx * 1.75, sz * (d / 2 + 1.05), 0.12]);
+    for (const [lx, lz, r] of local) {
+      const [ox, oz] = tourne ? [lz, -lx] : [lx, lz];
+      this.ajouterCercle(x + ox, z + oz, r);
+    }
+    this.maisons.push({ x, z, w: W, d: D, toit: toit || new THREE.Group(), materiaux });
+  },
+
   construireMaison(scene, x, z, [w, d]) {
+    const modele = Modeles.cloner(`maison_${w}x${d}`);
+    if (modele) return this.construireMaisonModele(scene, x, z, w, d, modele);
     const ep = 0.45, h = 3.2, porte = 2.8;
     const couleurMur = choisir([0xfff0d6, 0xffe0c2, 0xd9ecff, 0xffd6dc, 0xe0f7d4, 0xfff6b8]);
     const matMur = Style3D.toon(couleurMur);

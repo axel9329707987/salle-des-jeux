@@ -132,6 +132,7 @@ async function boucleDuPoker() {
   while (PK.table) {
     await jouerUneMain();
     if (!PK.table) return;
+    Plateforme.signaler("vegas-manche"); // défis de la Salle des jeux
     sauverJetonsPoker();
     if (PK.joueurs[0].tapis <= 0) {
       PK.table = null;

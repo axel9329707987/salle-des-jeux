@@ -242,6 +242,7 @@ function victoire() {
   const nb = S.essais.length;
   Plateforme.ajouterCredits(gain);
   Plateforme.enregistrerPartie(true);
+  if (nb <= 25) Plateforme.signaler("ciel-rapide"); // défi « trouvé en 25 essais max »
   majCredits(true);
   radio(`🎉 C'est ça ! Cap sur la Porte de lumière : le mot était « ${MOTS[S.secret]} » !`);
   Son.decollage();

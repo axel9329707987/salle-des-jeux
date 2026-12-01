@@ -11,6 +11,8 @@
 //    Plateforme.ajouterCredits(nombre)
 //    Plateforme.enregistrerPartie(victoire)
 //    Plateforme.appliquerCosmetiques()
+//  Et, pour faire avancer des défis propres au jeu :
+//    Plateforme.signaler("nom-evenement", quantite)   (voir DEFIS_JOUR plus bas)
 // =====================================================================
 
 const NOM_PLATEFORME = "La Salle des Jeux";
@@ -137,6 +139,20 @@ const CATALOGUE = [
   { id: "trainee-etoiles", nom: "Poussière d'étoiles", emplacement: "trainee", rarete: "epique", style: "etoiles" },
   { id: "trainee-arcenciel", nom: "Arc-en-ciel", emplacement: "trainee", rarete: "epique", style: "arcenciel" },
   { id: "trainee-aurore", nom: "Ruban d'aurore", emplacement: "trainee", rarete: "legendaire", style: "aurore" },
+
+  // ===== Événement de Noël (objets limités : seulement dans le Coffre de Noël) =====
+  // evenement = l'objet n'est ni en boutique ni dans les coffres normaux
+  { id: "tromblon-sucre", nom: "Tromblon sucre d'orge", emplacement: "tromblon", rarete: "rare", evenement: "noel",
+    vars: { "--t-bois": "#7a1418", "--t-canon": "#f4f1ea", "--t-anneau": "#e0262e", "--t-lueur": "#ffd6d6" } },
+  { id: "lanterne-guirlande", nom: "Guirlande de Noël", emplacement: "lanterne", rarete: "rare", evenement: "noel",
+    vars: { "--lanterne": "#3ddc84", "--lanterne-clair": "#fff6c8", "--lanterne-fonce": "#b8141c" } },
+  { id: "titre-lutin", nom: "Lutin farceur", emplacement: "titre", rarete: "rare", evenement: "noel" },
+  { id: "trainee-flocons", nom: "Flocons", emplacement: "trainee", rarete: "rare", style: "neige", evenement: "noel" },
+  { id: "fond-noel", nom: "Nuit de Noël", emplacement: "fond", rarete: "epique", evenement: "noel",
+    vars: { "--fond-haut": "#123d4a", "--fond-bas": "#03080f" } },
+  { id: "avion-traineau", nom: "Traîneau express", emplacement: "avion", rarete: "epique", modele: "biplan", moteur: "255,215,140", evenement: "noel",
+    c: { haut: "#fff4f0", milieu: "#e0262e", bas: "#7a0f14", bande: "#ffd36b", aile: "#1f7a3e", aileClair: "#bff5cf", queue: "#ffd36b", vitre: "#ffe9a8" } },
+  { id: "titre-pere-noel", nom: "Père Noël des abysses", emplacement: "titre", rarete: "legendaire", evenement: "noel" },
 ];
 
 // ----- Coffres -----
@@ -146,7 +162,54 @@ const COFFRES = [
     chances: { commun: 70, rare: 25, epique: 5, legendaire: 0 } },
   { id: "coffre-capitaine", nom: "Coffre du Capitaine", icone: "🧰", prix: 160,
     chances: { commun: 30, rare: 42, epique: 22, legendaire: 6 } },
+  // Coffre d'événement : seulement pendant l'événement, ne contient que ses objets
+  { id: "coffre-noel", nom: "Coffre de Noël", icone: "🎄", prix: 120, evenement: "noel",
+    chances: { commun: 0, rare: 60, epique: 30, legendaire: 10 } },
 ];
+
+// ----- Événements saisonniers -----
+// debut / fin au format "MM-JJ" (fin incluse). Un événement peut passer le Nouvel An.
+const EVENEMENTS = {
+  noel: { nom: "Noël à la Salle des jeux", icone: "🎄", debut: "12-01", fin: "01-06", finTexte: "6 janvier" },
+};
+
+// ----- Cadeau quotidien -----
+// Ce qu'on reçoit au jour 1, 2, … 7 de la série (puis ça recommence).
+// "coffre" = un Coffre du Capitaine ouvert gratuitement.
+const CADEAUX_SERIE = [20, 25, 30, 40, 50, 60, "coffre"];
+const MULTIPLICATEUR_NOEL = 2; // pendant Noël, les crédits du cadeau sont doublés
+
+// ----- Défis -----
+// ev = l'événement à compter (voir Plateforme.signaler), but = combien il en faut, gain = crédits
+// Événements envoyés automatiquement : "partie", "victoire", "partie:<jeu>", "victoire:<jeu>",
+// "credits" (gagnés dans un jeu), "coffre". Les jeux en envoient d'autres (maree, boum-kill…).
+// Le cas spécial ev: "jeux" compte le nombre de jeux DIFFÉRENTS joués.
+const DEFIS_JOUR = [
+  { id: "jouer-3",     texte: "Joue 3 parties (n'importe quel jeu)",           ev: "partie",               but: 3,  gain: 25 },
+  { id: "gagner-1",    texte: "Gagne 1 partie",                                 ev: "victoire",             but: 1,  gain: 30 },
+  { id: "credits-80",  texte: "Gagne 80 crédits en jouant",                     ev: "credits",              but: 80, gain: 30 },
+  { id: "coffre-1",    texte: "Ouvre un coffre",                                ev: "coffre",               but: 1,  gain: 20 },
+  { id: "maree-2",     texte: "Remporte 2 marées à La Dernière Marée",          ev: "maree",                but: 2,  gain: 35, jeu: "derniere-maree" },
+  { id: "ciel-1",      texte: "Trouve un mot à Plein Ciel",                     ev: "victoire:plein-ciel",  but: 1,  gain: 35, jeu: "plein-ciel" },
+  { id: "ciel-rapide", texte: "Trouve un mot à Plein Ciel en 25 essais max",    ev: "ciel-rapide",          but: 1,  gain: 50, jeu: "plein-ciel" },
+  { id: "boum-top10",  texte: "Finis dans le top 10 à Boum Island",             ev: "boum-top10",           but: 1,  gain: 30, jeu: "boum-island" },
+  { id: "boum-kills",  texte: "Élimine 5 bots à Boum Island",                   ev: "boum-kill",            but: 5,  gain: 35, jeu: "boum-island" },
+  { id: "vegas-10",    texte: "Joue 10 mains ou tours au casino de Lost Vegas", ev: "vegas-manche",         but: 10, gain: 30, jeu: "las-petas" },
+  { id: "vegas-bj",    texte: "Gagne 3 mains de blackjack à Lost Vegas",        ev: "vegas-bj",             but: 3,  gain: 35, jeu: "las-petas" },
+];
+const DEFIS_SEMAINE = [
+  { id: "s-4jeux",     texte: "Joue aux 4 jeux de la Salle",                    ev: "jeux",                    but: 4,   gain: 100 },
+  { id: "s-gagner-8",  texte: "Gagne 8 parties",                                ev: "victoire",                but: 8,   gain: 120 },
+  { id: "s-credits",   texte: "Gagne 500 crédits en jouant",                    ev: "credits",                 but: 500, gain: 120 },
+  { id: "s-ciel-4",    texte: "Trouve 4 mots à Plein Ciel",                     ev: "victoire:plein-ciel",     but: 4,   gain: 120 },
+  { id: "s-boum-25",   texte: "Élimine 25 bots à Boum Island",                  ev: "boum-kill",               but: 25,  gain: 120 },
+  { id: "s-boum-top1", texte: "Fais TOP 1 à Boum Island",                       ev: "boum-top1",               but: 1,   gain: 150 },
+  { id: "s-maree",     texte: "Gagne une partie entière de La Dernière Marée",  ev: "victoire:derniere-maree", but: 1,   gain: 120 },
+  { id: "s-vegas-40",  texte: "Joue 40 mains ou tours à Lost Vegas",            ev: "vegas-manche",            but: 40,  gain: 100 },
+];
+const NB_DEFIS_JOUR = 3;
+const NB_DEFIS_SEMAINE = 3;
+const BONUS_TOUS_DEFIS_JOUR = 40; // en plus, quand les 3 défis du jour sont faits
 
 
 // =====================================================================
@@ -241,6 +304,11 @@ const Plateforme = {
       const parDefaut = CATALOGUE.find((x) => x.defaut && x.emplacement === e);
       d.equipe[e] = o && o.emplacement === e && d.inventaire.includes(o.id) ? o.id : parDefaut.id;
     });
+    // Le cadeau du jour et les défis ne sont pas dans le code : on garde ceux de ce navigateur
+    // (sinon on pourrait réclamer le cadeau plusieurs fois par jour en important un code).
+    const actuel = this.charger();
+    if (actuel.cadeau) d.cadeau = actuel.cadeau;
+    if (actuel.defis) d.defis = actuel.defis;
     this.donnees = d;
     this.sauver();
     return { ok: true, message: "Sauvegarde récupérée !" };
@@ -254,6 +322,7 @@ const Plateforme = {
     d.credits += n;
     if (n > 0) d.stats.creditsGagnes += n;
     this.sauver();
+    if (n > 0 && jeuActuel()) this.signaler("credits", n); // seuls les crédits gagnés EN JOUANT comptent
   },
 
   depenser(n) {
@@ -269,6 +338,13 @@ const Plateforme = {
     d.stats.parties++;
     if (victoire) d.stats.victoires++;
     this.sauver();
+    const jeu = jeuActuel();
+    this.signaler("partie");
+    if (jeu) this.signaler("partie:" + jeu);
+    if (victoire) {
+      this.signaler("victoire");
+      if (jeu) this.signaler("victoire:" + jeu);
+    }
   },
 
   // --- Objets ---
@@ -296,13 +372,27 @@ const Plateforme = {
     return "commun";
   },
 
-  ouvrirCoffre(idCoffre) {
-    const coffre = COFFRES.find((c) => c.id === idCoffre);
-    if (!this.depenser(coffre.prix)) return { ok: false, message: "Pas assez de crédits." };
+  // Un coffre d'événement n'existe que pendant son événement
+  coffresDisponibles() {
+    return COFFRES.filter((c) => !c.evenement || this.evenementActif() === c.evenement);
+  },
 
-    const rarete = this.tirerRarete(coffre.chances);
-    const possibles = CATALOGUE.filter((o) => o.rarete === rarete && !o.defaut);
+  // gratuit = true pour le coffre offert par le cadeau quotidien
+  ouvrirCoffre(idCoffre, gratuit = false) {
+    const coffre = COFFRES.find((c) => c.id === idCoffre);
+    if (coffre.evenement && this.evenementActif() !== coffre.evenement) return { ok: false, message: "Ce coffre n'est plus disponible." };
+    if (!gratuit && !this.depenser(coffre.prix)) return { ok: false, message: "Pas assez de crédits." };
+
+    // Objets possibles : ceux de l'événement pour un coffre d'événement, sinon les objets normaux
+    const dansCoffre = (o) => !o.defaut && (coffre.evenement ? o.evenement === coffre.evenement : !o.evenement);
+    let rarete = this.tirerRarete(coffre.chances);
+    let possibles = CATALOGUE.filter((o) => o.rarete === rarete && dansCoffre(o));
+    if (!possibles.length) { // aucune rareté de ce type dans ce coffre : on prend n'importe lequel
+      possibles = CATALOGUE.filter(dansCoffre);
+      rarete = possibles[0].rarete;
+    }
     const gagne = possibles[Math.floor(Math.random() * possibles.length)];
+    rarete = gagne.rarete;
 
     const d = this.charger();
     d.stats.coffresOuverts++;
@@ -315,6 +405,7 @@ const Plateforme = {
       d.inventaire.push(gagne.id);
     }
     this.sauver();
+    this.signaler("coffre");
     return { ok: true, objet: gagne, doublon, rembourse };
   },
 
@@ -338,7 +429,173 @@ const Plateforme = {
       appliquerObjetSur(this.equipe(emplacement), element, classesSur);
     }
   },
+
+  // --- Date du jour (une fonction à part pour pouvoir tester d'autres dates dans la console) ---
+  maintenant() { return new Date(); },
+
+  // --- Événements saisonniers ---
+  // Renvoie l'id de l'événement en cours ("noel") ou null
+  evenementActif() {
+    const md = dateTexte(this.maintenant()).slice(5); // "MM-JJ"
+    for (const [id, e] of Object.entries(EVENEMENTS)) {
+      const dedans = e.debut <= e.fin ? md >= e.debut && md <= e.fin : md >= e.debut || md <= e.fin;
+      if (dedans) return id;
+    }
+    return null;
+  },
+
+  // --- Cadeau quotidien ---
+  // disponible : peut-on le réclamer aujourd'hui ? jour : 1 à 7 dans la série
+  etatCadeau() {
+    const d = this.charger();
+    const c = d.cadeau || { dernier: null, serie: 0 };
+    const auj = this.maintenant();
+    if (c.dernier === dateTexte(auj)) {
+      return { disponible: false, serie: c.serie, jour: ((c.serie - 1) % 7) + 1 };
+    }
+    const hier = new Date(auj); hier.setDate(hier.getDate() - 1);
+    const serie = c.dernier === dateTexte(hier) ? c.serie + 1 : 1;
+    return { disponible: true, serie, jour: ((serie - 1) % 7) + 1, serieCassee: c.serie > 1 && serie === 1 };
+  },
+
+  // Crédits (ou "coffre") du jour n (1 à 7), en comptant le bonus de Noël
+  valeurCadeau(jour) {
+    const v = CADEAUX_SERIE[jour - 1];
+    return v === "coffre" ? v : v * (this.evenementActif() === "noel" ? MULTIPLICATEUR_NOEL : 1);
+  },
+
+  reclamerCadeau() {
+    const e = this.etatCadeau();
+    if (!e.disponible) return { ok: false };
+    const d = this.charger();
+    d.cadeau = { dernier: dateTexte(this.maintenant()), serie: e.serie };
+    this.sauver();
+    const v = this.valeurCadeau(e.jour);
+    if (v === "coffre") return { ok: true, jour: e.jour, serie: e.serie, coffre: this.ouvrirCoffre("coffre-capitaine", true) };
+    d.credits += v;
+    this.sauver();
+    return { ok: true, jour: e.jour, serie: e.serie, credits: v };
+  },
+
+  // --- Défis du jour et de la semaine ---
+  // Prépare les défis si on a changé de jour ou de semaine. Tout le monde a les mêmes défis
+  // le même jour (le tirage dépend seulement de la date).
+  majDefis() {
+    const d = this.charger();
+    const auj = this.maintenant();
+    const jour = dateTexte(auj), semaine = dateTexte(lundiDe(auj));
+    if (!d.defis) d.defis = {};
+    const f = d.defis;
+    if (f.jour !== jour) {
+      f.jour = jour;
+      f.liste = tirerDefis(DEFIS_JOUR, NB_DEFIS_JOUR, jour).map((x) => ({ id: x.id, p: 0, fini: false }));
+      f.bonus = false;
+    }
+    if (f.semaine !== semaine) {
+      f.semaine = semaine;
+      f.listeSemaine = tirerDefis(DEFIS_SEMAINE, NB_DEFIS_SEMAINE, "s" + semaine).map((x) => ({ id: x.id, p: 0, fini: false }));
+      f.jeux = [];
+    }
+    return f;
+  },
+
+  // Un jeu signale ce qui vient de se passer : Plateforme.signaler("boum-kill", 3)
+  signaler(ev, n = 1) {
+    const f = this.majDefis();
+    const d = this.charger();
+    const jeu = jeuActuel();
+    if (jeu && !f.jeux.includes(jeu)) f.jeux.push(jeu);
+
+    const avancer = (liste, defs, type) => {
+      for (const etat of liste) {
+        const def = defs.find((x) => x.id === etat.id);
+        if (!def || etat.fini) continue;
+        if (def.ev === "jeux") etat.p = Math.min(def.but, f.jeux.length);
+        else if (def.ev === ev) etat.p = Math.min(def.but, etat.p + n);
+        else continue;
+        if (etat.p >= def.but) {
+          etat.fini = true;
+          d.credits += def.gain;
+          this.annoncer(`✅ Défi ${type} réussi : ${def.texte} · +${def.gain} crédits`);
+        }
+      }
+    };
+    avancer(f.liste, DEFIS_JOUR, "du jour");
+    avancer(f.listeSemaine, DEFIS_SEMAINE, "de la semaine");
+    if (!f.bonus && f.liste.every((x) => x.fini)) {
+      f.bonus = true;
+      d.credits += BONUS_TOUS_DEFIS_JOUR;
+      this.annoncer(`🌟 Tous les défis du jour ! Bonus +${BONUS_TOUS_DEFIS_JOUR} crédits`);
+    }
+    this.sauver();
+  },
+
+  // Pour l'affichage : les défis avec leur texte, leur progression et le temps restant
+  etatDefis() {
+    const f = this.majDefis();
+    this.sauver();
+    const complet = (liste, defs) => liste.map((e) => ({ ...defs.find((x) => x.id === e.id), p: e.p, fini: e.fini }));
+    const auj = this.maintenant();
+    const minuit = new Date(auj); minuit.setHours(24, 0, 0, 0);
+    const lundi = lundiDe(auj); lundi.setDate(lundi.getDate() + 7);
+    return {
+      jour: complet(f.liste, DEFIS_JOUR), semaine: complet(f.listeSemaine, DEFIS_SEMAINE),
+      bonus: f.bonus, bonusGain: BONUS_TOUS_DEFIS_JOUR,
+      resteJour: minuit - auj, resteSemaine: lundi - auj,
+    };
+  },
+
+  // Petit message en haut de l'écran (marche sur l'accueil ET dans les jeux)
+  annoncer(texte) {
+    if (typeof document === "undefined" || !document.body) return;
+    let zone = document.getElementById("sdj-annonces");
+    if (!zone) {
+      zone = document.createElement("div");
+      zone.id = "sdj-annonces";
+      zone.style.cssText = "position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(520px,92vw)";
+      document.body.appendChild(zone);
+    }
+    const m = document.createElement("div");
+    m.textContent = texte;
+    m.style.cssText = "background:linear-gradient(90deg,#2a0f4a,#3d1260);color:#fff;border:1px solid #ffd23f;border-radius:14px;padding:10px 16px;font:600 0.95rem 'Segoe UI',system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,0.5);text-align:center;transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-12px)";
+    zone.appendChild(m);
+    requestAnimationFrame(() => { m.style.opacity = "1"; m.style.transform = "none"; });
+    setTimeout(() => { m.style.opacity = "0"; m.style.transform = "translateY(-12px)"; }, 4200);
+    setTimeout(() => m.remove(), 4700);
+  },
 };
+
+// ----- Petits outils de date et de tirage -----
+// "2026-12-01" (date de l'ordinateur, pas l'heure anglaise)
+function dateTexte(dt) {
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+// Le lundi de la semaine de cette date, à minuit
+function lundiDe(dt) {
+  const l = new Date(dt);
+  l.setHours(0, 0, 0, 0);
+  l.setDate(l.getDate() - ((l.getDay() + 6) % 7));
+  return l;
+}
+// Le jeu de la page actuelle ("plein-ciel"…), ou null sur l'accueil
+function jeuActuel() {
+  const m = typeof location !== "undefined" && location.pathname.match(/\/jeux\/([^/]+)\//);
+  return m ? m[1] : null;
+}
+// Tire n défis au hasard (toujours les mêmes pour une même graine), au plus un par jeu
+function tirerDefis(liste, n, graine) {
+  let h = parseInt(empreinte(graine), 36);
+  const hasard = () => { h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x6d2b79f5) >>> 0; return h / 4294967296; };
+  const melange = liste.map((x) => [hasard(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const choisis = [], jeux = new Set();
+  for (const x of melange) {
+    if (choisis.length >= n) break;
+    if (x.jeu && jeux.has(x.jeu)) continue;
+    choisis.push(x);
+    if (x.jeu) jeux.add(x.jeu);
+  }
+  return choisis;
+}
 
 // Calcule une "empreinte" de 6 caractères à partir d'un texte.
 // Si quelqu'un modifie son code (ex. pour se rajouter des crédits), l'empreinte ne correspond plus.

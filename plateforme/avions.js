@@ -342,6 +342,12 @@ const AvionsCiel = (() => {
         ? { forme: "etoile", couleur: "255,250,255", taille: alea(6, 11), vie: alea(0.8, 1.4), vx: alea(-40, -5), vy: alea(-15, 15), rot: alea(0, 3) }
         : { forme: "lueur", couleur: ["217,75,255", "255,95,168", "255,150,100"][Math.floor(Math.random() * 3)], taille: alea(8, 16), vie: alea(0.6, 1.3), vx: alea(-50, -10), vy: alea(-10, 10) },
     },
+    neige: { // Noël : flocons qui tombent doucement
+      ligne: (k) => `rgba(220, 240, 255, ${k * 0.4})`,
+      largeur: (k) => 1 + k * 3,
+      chance: 1.1,
+      particule: () => ({ forme: "etoile", couleur: Math.random() < 0.7 ? "240,248,255" : "170,215,255", taille: alea(5, 11), vie: alea(1, 1.8), vx: alea(-40, -8), vy: alea(-18, -4), rot: alea(0, 3) }),
+    },
   };
   const couleursRuban = ["217,75,255", "255,95,168", "255,150,100"];
 

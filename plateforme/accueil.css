@@ -360,3 +360,82 @@ main { max-width: 1100px; }
   nav.onglets { margin: 12px 10px; }
   nav.onglets .onglet { min-width: 0; font-size: 0.85rem; padding: 9px 4px; }
 }
+
+/* =====================================================================
+   AUJOURD'HUI : cadeau quotidien + défis
+   ===================================================================== */
+.aujourdhui { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; margin-bottom: 22px; }
+.bloc {
+  border-radius: 22px; padding: 18px 20px; color: #fff;
+  background: linear-gradient(160deg, rgba(40, 14, 70, 0.85), rgba(12, 6, 24, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+}
+.bloc-titre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.bloc-titre h2 { margin: 0; font-family: Impact, "Arial Black", sans-serif; font-weight: normal; letter-spacing: 1px; font-size: 1.35rem; }
+.bloc-titre .serie { margin-left: auto; font-size: 0.9rem; color: #ffd76a; }
+.bloc-titre .reste { margin-left: auto; font-size: 0.75rem; color: #b9a3d6; }
+.liste-defis + .bloc-titre, .bonus-defis + .bloc-titre { margin-top: 16px; }
+.pastille-noel { font-size: 0.75rem; font-weight: bold; padding: 3px 9px; border-radius: 12px; background: #c8102e; color: #fff; }
+
+.cases-cadeau { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.case-cadeau {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 12px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); font-size: 0.8rem;
+}
+.case-cadeau small { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 1px; color: #b9a3d6; }
+.case-cadeau b { font-size: 1.3rem; }
+.case-cadeau span { font-family: Impact, sans-serif; color: #ffd76a; }
+.case-cadeau.gros { background: rgba(255, 178, 31, 0.15); border-color: rgba(255, 178, 31, 0.5); }
+.case-cadeau.fait { opacity: 0.45; }
+.case-cadeau.fait b::after { content: "✔"; position: absolute; margin: -4px 0 0 -10px; font-size: 0.9rem; color: #3ddc84; }
+.case-cadeau.aujourdhui { opacity: 1; border-color: #ffd23f; box-shadow: 0 0 0 2px #ffd23f, 0 0 18px rgba(255, 210, 63, 0.5); }
+.aide-cadeau { font-size: 0.78rem; color: #b9a3d6; margin: 10px 0 0; }
+.bloc button.action { width: 100%; margin-top: 12px; padding: 11px; font-weight: bold; border-radius: 14px; border: none; background: linear-gradient(90deg, #ff9a1a, #ff4fd8); }
+.bloc button.action:disabled { background: rgba(255,255,255,0.1); color: #d8c8f0; opacity: 1; font-weight: normal; }
+.bloc button.action.brille { animation: appel 1.6s ease-in-out infinite; }
+
+.liste-defis { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.defi { padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.06); }
+.defi-haut { display: flex; justify-content: space-between; gap: 10px; font-size: 0.9rem; }
+.defi-haut b { font-family: Impact, sans-serif; font-weight: normal; color: #ffd76a; white-space: nowrap; }
+.defi-bas { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.defi-bas small { font-size: 0.72rem; color: #b9a3d6; min-width: 42px; text-align: right; }
+.defi-barre { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.defi-barre div { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #4de0d0, #b45cff); transition: width 0.5s; }
+.defi-jouer { font-size: 0.72rem; font-weight: bold; color: #1a0a00; background: #ffd23f; border-radius: 10px; padding: 3px 9px; text-decoration: none; white-space: nowrap; }
+.defi.fini { background: rgba(61, 220, 132, 0.12); }
+.defi.fini .defi-haut span { color: #a8f0c6; }
+.defi.fini .defi-barre div { background: #3ddc84; }
+.bonus-defis { margin: 10px 0 0; font-size: 0.85rem; color: #ffd76a; }
+.bonus-defis.fini { color: #3ddc84; }
+
+/* =====================================================================
+   ÉVÉNEMENT DE NOËL
+   ===================================================================== */
+#neige { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+.bandeau-evenement {
+  display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+  max-width: 1100px; width: calc(100% - 20px); margin: 14px auto 0; padding: 10px 16px; border-radius: 16px; cursor: pointer;
+  font: inherit; color: #fff; text-align: center; border: 1px solid rgba(255,255,255,0.25);
+  background: repeating-linear-gradient(135deg, #b0101f 0 18px, #c8182a 18px 36px);
+  box-shadow: 0 8px 26px rgba(200, 16, 46, 0.4);
+}
+.bandeau-evenement b { font-family: Impact, sans-serif; font-weight: normal; letter-spacing: 1px; font-size: 1.15rem; }
+.bandeau-evenement span { font-size: 0.85rem; }
+.bandeau-evenement:hover { filter: brightness(1.1); }
+body.evenement-noel .hero { border-color: rgba(255, 255, 255, 0.25); box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 3px 0 #fff; }
+.carte-coffre.coffre-evenement {
+  position: relative; overflow: hidden; border-color: #e0262e;
+  background: radial-gradient(ellipse at 50% 0%, rgba(224, 38, 46, 0.35), transparent 60%), rgba(5,20,28,0.85);
+  box-shadow: 0 0 24px rgba(224, 38, 46, 0.35);
+}
+.ruban-evenement { margin: -18px -18px 10px; padding: 6px; background: #c8102e; color: #fff; font-weight: bold; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; }
+.contenu-evenement { font-size: 0.8rem; color: #d8c8f0; margin: 6px 0; }
+.contenu-evenement span.possede { text-decoration: line-through; opacity: 0.6; }
+
+@media (max-width: 760px) {
+  .aujourdhui { grid-template-columns: 1fr; }
+  .cases-cadeau { gap: 4px; }
+  .case-cadeau b { font-size: 1rem; }
+  .case-cadeau small { font-size: 0.5rem; letter-spacing: 0; }
+}

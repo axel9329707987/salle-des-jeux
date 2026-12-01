@@ -47,6 +47,19 @@ Pour changer les mots secrets de Plein Ciel : modifie la liste `SECRETS` dans
 - **Nouvelle traînée** : une ligne dans `CATALOGUE` avec `style`, et l'effet dans `TRAINEES` (avions.js).
 - **Crédits gagnés dans La Dernière Marée** : `GAINS_MAREE` et `BONUS_VICTOIRE` en haut de `game.js`.
 
+## Cadeau du jour, défis et événements
+
+Tout se règle en haut de `plateforme/plateforme.js` :
+
+- **Cadeau quotidien** : `CADEAUX_SERIE` (crédits des jours 1 à 7 de la série, le 7e = coffre offert).
+  Rater un jour remet la série à 1.
+- **Défis** : `DEFIS_JOUR` et `DEFIS_SEMAINE`. Chaque jour, 3 défis sont tirés au hasard selon la date
+  (tout le monde a les mêmes), et 3 chaque semaine (le lundi). Les crédits arrivent tout seuls.
+  Un jeu fait avancer un défi avec `Plateforme.signaler("nom", quantite)`.
+- **Événements** : `EVENEMENTS` (dates de début et de fin). Les objets avec `evenement: "noel"` ne sont
+  ni en boutique ni dans les coffres normaux : seulement dans le Coffre de Noël, pendant l'événement.
+  Pendant Noël, l'accueil a de la neige et le cadeau du jour est doublé.
+
 ## Ajouter un nouveau jeu
 
 1. Crée un dossier `jeux/mon-jeu/` avec son `index.html`.

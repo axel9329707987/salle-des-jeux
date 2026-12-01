@@ -174,7 +174,7 @@ function afficherBoutique() {
   for (const [jeu, emplacements] of groupesParJeu()) {
     zone.insertAdjacentHTML("beforeend", `<h2 class="titre-jeu">${jeu}</h2>`);
     for (const emplacement of emplacements) {
-      const enVente = CATALOGUE.filter((o) => o.emplacement === emplacement && !o.defaut && RARETES[o.rarete].prix !== null);
+      const enVente = CATALOGUE.filter((o) => o.emplacement === emplacement && !o.defaut && !o.evenement && RARETES[o.rarete].prix !== null);
       if (!enVente.length) continue;
       zone.insertAdjacentHTML("beforeend", `<h3 class="emplacement">${EMPLACEMENTS[emplacement]}</h3>`);
       const grille = document.createElement("div");
@@ -212,9 +212,9 @@ function ajouterCarteBoutique(grille, o) {
 function afficherCoffres() {
   const grille = $("grille-coffres");
   grille.innerHTML = "";
-  for (const c of COFFRES) {
+  for (const c of Plateforme.coffresDisponibles()) {
     const div = document.createElement("div");
-    div.className = "carte-coffre";
+    div.className = "carte-coffre" + (c.evenement ? " coffre-evenement" : "");
     const lignes = Object.entries(c.chances)
       .filter(([, p]) => p > 0)
       .map(([r, p]) => `<li><span style="color:${RARETES[r].couleur}">${RARETES[r].nom}</span><span>${p} %</span></li>`)
@@ -223,6 +223,15 @@ function afficherCoffres() {
       <div class="icone">${c.icone}</div>
       <h3>${c.nom}</h3>
       <ul class="chances">${lignes}</ul>`;
+    if (c.evenement) {
+      const ev = EVENEMENTS[c.evenement];
+      const objets = CATALOGUE.filter((o) => o.evenement === c.evenement);
+      const possedes = objets.filter((o) => Plateforme.possede(o.id)).length;
+      div.insertAdjacentHTML("afterbegin", `<div class="ruban-evenement">Objets limités · jusqu'au ${ev.finTexte}</div>`);
+      div.insertAdjacentHTML("beforeend", `<p class="contenu-evenement">${objets.map((o) =>
+        `<span style="color:${RARETES[o.rarete].couleur}" class="${Plateforme.possede(o.id) ? "possede" : ""}">${o.nom}</span>`).join(" · ")}</p>
+        <p class="contenu-evenement">Tu en as ${possedes}/${objets.length}</p>`);
+    }
     const b = document.createElement("button");
     b.className = "action";
     b.textContent = `Ouvrir · 💰 ${c.prix}`;
@@ -236,6 +245,11 @@ function afficherCoffres() {
 async function ouvrirCoffre(coffre) {
   const r = Plateforme.ouvrirCoffre(coffre.id);
   if (!r.ok) { toast(r.message); return; }
+  await animerCoffre(coffre, r);
+}
+
+// Animation d'ouverture (aussi utilisée pour le coffre offert au 7e jour du cadeau)
+async function animerCoffre(coffre, r) {
   majEntete(true);
 
   // 1) Le coffre tremble
@@ -314,9 +328,120 @@ function afficherEmplacementInventaire(zone, emplacement) {
   zone.appendChild(grille);
 }
 
+// ----- AUJOURD'HUI : cadeau quotidien + défis -----
+function duree(ms) {
+  const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+  if (h >= 24) return `${Math.floor(h / 24)} j ${h % 24} h`;
+  return h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
+}
+
+function afficherCadeau() {
+  const e = Plateforme.etatCadeau();
+  const noel = Plateforme.evenementActif() === "noel";
+  let cases = "";
+  for (let j = 1; j <= 7; j++) {
+    const v = Plateforme.valeurCadeau(j);
+    const fait = e.disponible ? j < e.jour : j <= e.jour;
+    const classe = (fait ? " fait" : "") + (j === e.jour ? " aujourdhui" : "") + (v === "coffre" ? " gros" : "");
+    cases += `<div class="case-cadeau${classe}"><small>Jour ${j}</small><b>${v === "coffre" ? "🧰" : "💰"}</b><span>${v === "coffre" ? "Coffre" : v}</span></div>`;
+  }
+  const serie = e.disponible ? e.serie - 1 : e.serie;
+  const minuit = new Date(Plateforme.maintenant()); minuit.setHours(24, 0, 0, 0);
+  $("bloc-cadeau").innerHTML = `
+    <div class="bloc-titre">
+      <h2>🎁 Cadeau du jour</h2>
+      ${noel ? '<span class="pastille-noel">🎄 crédits ×2</span>' : ""}
+      <span class="serie">🔥 Série : <b>${serie}</b> jour${serie > 1 ? "s" : ""}</span>
+    </div>
+    <div class="cases-cadeau">${cases}</div>
+    <p class="aide-cadeau">${e.serieCassee ? "Ta série s'est arrêtée… elle repart du jour 1. " : ""}Reviens chaque jour : au 7e jour, un Coffre du Capitaine offert !</p>`;
+  const b = document.createElement("button");
+  b.className = "action" + (e.disponible ? " brille" : "");
+  b.disabled = !e.disponible;
+  b.textContent = e.disponible ? "Récupérer mon cadeau" : `Déjà récupéré · prochain dans ${duree(minuit - Plateforme.maintenant())}`;
+  b.onclick = reclamerCadeau;
+  $("bloc-cadeau").appendChild(b);
+}
+
+async function reclamerCadeau() {
+  const r = Plateforme.reclamerCadeau();
+  if (!r.ok) return;
+  if (r.coffre) {
+    await animerCoffre(COFFRES.find((c) => c.id === "coffre-capitaine"), r.coffre);
+  } else {
+    [659, 784, 1047].forEach((f, i) => note(f, 0.25, i * 0.1));
+    toast(`🎁 +${r.credits} crédits ! Série de ${r.serie} jour${r.serie > 1 ? "s" : ""} 🔥`);
+    majEntete(true);
+  }
+  afficherCadeau();
+  afficherDefis();
+}
+
+function ligneDefi(x) {
+  const pct = Math.round((x.p / x.but) * 100);
+  const jouer = x.jeu && !x.fini ? `<a class="defi-jouer" href="jeux/${x.jeu}/index.html">Jouer ▶</a>` : "";
+  return `<li class="defi${x.fini ? " fini" : ""}">
+    <div class="defi-haut"><span>${x.fini ? "✅" : "▫️"} ${x.texte}</span><b>+${x.gain}</b></div>
+    <div class="defi-bas"><div class="defi-barre"><div style="width:${pct}%"></div></div><small>${x.p}/${x.but}</small>${jouer}</div>
+  </li>`;
+}
+
+function afficherDefis() {
+  const e = Plateforme.etatDefis();
+  const nbFaits = e.jour.filter((x) => x.fini).length;
+  $("bloc-defis").innerHTML = `
+    <div class="bloc-titre"><h2>🎯 Défis du jour</h2><span class="reste">nouveaux dans ${duree(e.resteJour)}</span></div>
+    <ul class="liste-defis">${e.jour.map(ligneDefi).join("")}</ul>
+    <p class="bonus-defis${e.bonus ? " fini" : ""}">${e.bonus ? "🌟 Bonus des défis du jour récupéré !" : `🌟 Fais les ${e.jour.length} défis (${nbFaits}/${e.jour.length}) : bonus +${e.bonusGain}`}</p>
+    <div class="bloc-titre"><h2>📅 Défis de la semaine</h2><span class="reste">nouveaux dans ${duree(e.resteSemaine)}</span></div>
+    <ul class="liste-defis">${e.semaine.map(ligneDefi).join("")}</ul>
+    <p class="aide-cadeau">Les crédits arrivent tout seuls dès qu'un défi est réussi.</p>`;
+}
+
+// ----- Événement saisonnier (bandeau + neige) -----
+function afficherEvenement() {
+  const id = Plateforme.evenementActif();
+  document.body.classList.toggle("evenement-noel", id === "noel");
+  const bandeau = $("bandeau-evenement");
+  if (!id) { bandeau.classList.add("cache"); return; }
+  const ev = EVENEMENTS[id];
+  bandeau.classList.remove("cache");
+  bandeau.innerHTML = `<b>${ev.icone} ${ev.nom}</b><span>Coffre de Noël, 7 objets limités et cadeau du jour doublé · jusqu'au ${ev.finTexte}</span>`;
+  bandeau.onclick = () => document.querySelector('.onglet[data-page="coffres"]').click();
+}
+
+function lancerNeige() {
+  if (Plateforme.evenementActif() !== "noel") return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("neige"), ctx = c.getContext("2d");
+  let flocons = [];
+  const taille = () => {
+    c.width = innerWidth; c.height = innerHeight;
+    const n = Math.round(Math.min(90, innerWidth / 14));
+    flocons = Array.from({ length: n }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: 1 + Math.random() * 2.6, v: 20 + Math.random() * 40, o: Math.random() * 6 }));
+  };
+  taille();
+  addEventListener("resize", taille);
+  let avant = performance.now();
+  (function boucle(t) {
+    const dt = Math.min(0.05, Math.max(0, t - avant) / 1000); avant = t;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    for (const f of flocons) {
+      f.y += f.v * dt; f.x += Math.sin(t / 1000 + f.o) * 12 * dt;
+      if (f.y > c.height + 5) { f.y = -5; f.x = Math.random() * c.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(boucle);
+  })(avant);
+}
+
 // ----- Tout redessiner -----
 function afficherTout() {
   majEntete();
+  afficherEvenement();
+  afficherCadeau();
+  afficherDefis();
   afficherStats();
   afficherBoutique();
   afficherCoffres();
@@ -366,3 +491,4 @@ $("btn-importer").onclick = () => {
 window.addEventListener("pageshow", () => { Plateforme.donnees = null; afficherTout(); });
 
 afficherTout();
+lancerNeige();

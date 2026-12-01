@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>La Salle des Jeux</title>
-  <link rel="stylesheet" href="plateforme/cosmetiques.css?v=21">
-  <link rel="stylesheet" href="plateforme/accueil.css?v=21">
+  <link rel="stylesheet" href="plateforme/cosmetiques.css?v=22">
+  <link rel="stylesheet" href="plateforme/accueil.css?v=22">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1a0833">
@@ -17,6 +17,7 @@
   <script src="plateforme/pwa.js?v=1"></script>
 </head>
 <body>
+  <canvas id="neige" aria-hidden="true"></canvas>
   <!-- ===== En-tête : logo + ton profil ===== -->
   <header class="hero">
     <div class="hero-deco" aria-hidden="true">
@@ -44,6 +45,9 @@
     <div id="stats" class="stats-profil"></div>
   </header>
 
+  <!-- Bandeau de l'événement saisonnier (Noël…) : rempli par accueil.js -->
+  <button id="bandeau-evenement" class="bandeau-evenement cache"></button>
+
   <!-- Onglets -->
   <nav class="onglets">
     <button class="onglet actif" data-page="jeux">🎮 Jeux</button>
@@ -55,6 +59,11 @@
   <main>
     <!-- ===== JEUX ===== -->
     <section id="page-jeux" class="page">
+      <!-- Cadeau du jour + défis (remplis par accueil.js) -->
+      <div class="aujourdhui">
+        <div id="bloc-cadeau" class="bloc"></div>
+        <div id="bloc-defis" class="bloc"></div>
+      </div>
       <div class="jeux-grille">
 
         <a class="jeu-carte grande" href="jeux/boum-island/index.html" style="--c:#ffb21f">
@@ -189,8 +198,8 @@
     </div>
   </div>
 
-  <script src="plateforme/plateforme.js?v=21"></script>
-  <script src="plateforme/avions.js?v=21"></script>
-  <script src="plateforme/accueil.js?v=21"></script>
+  <script src="plateforme/plateforme.js?v=22"></script>
+  <script src="plateforme/avions.js?v=22"></script>
+  <script src="plateforme/accueil.js?v=22"></script>
 </body>
 </html>

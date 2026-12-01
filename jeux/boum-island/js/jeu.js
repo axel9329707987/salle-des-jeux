@@ -260,6 +260,10 @@ const Jeu = {
     const credits = (place === 1 ? 60 : place <= 3 ? 30 : place <= 10 ? 12 : 4) + Math.min(30, moi.kills * 3);
     Plateforme.ajouterCredits(credits);
     Plateforme.enregistrerPartie(victoire);
+    // Défis de la Salle des jeux
+    if (moi.kills) Plateforme.signaler("boum-kill", moi.kills);
+    if (place <= 10) Plateforme.signaler("boum-top10");
+    if (place === 1) Plateforme.signaler("boum-top1");
     victoire ? Son.victoire() : Son.defaite();
     $("#fin-titre").textContent = victoire ? "🏆 TOP 1 ! Champion de Boum Island" : place <= 3 ? `${place === 2 ? "🥈" : "🥉"} Top ${place} ! Si près…` : `💀 Éliminé — ${place}e sur ${NB_JOUEURS}`;
     const survie = moi.vivant ? this.temps : moi.mortA;

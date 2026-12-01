@@ -188,6 +188,7 @@ async function lancerRoulette() {
 
 function resultatRoulette(n) {
   RL.tourne = false;
+  Plateforme.signaler("vegas-manche"); // défis de la Salle des jeux
   RL.historique.unshift(n);
   RL.historique = RL.historique.slice(0, 12);
   const res = $("#rl-resultat");

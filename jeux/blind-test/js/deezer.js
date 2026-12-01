@@ -50,7 +50,7 @@ const Deezer = (() => {
 
   // Une musique de Deezer → notre format à nous (on garde ce qui sert au jeu)
   function versMorceau(t) {
-    if (!t || !t.preview || t.readable === false || !t.artist) return null;
+    if (!t || typeof t.preview !== "string" || !t.preview.trim() || t.readable === false || !t.artist) return null;
     return {
       id: t.id,
       titre: t.title_short || t.title,

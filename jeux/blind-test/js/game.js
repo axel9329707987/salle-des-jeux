@@ -85,30 +85,54 @@ let partie = null;
 let manche = null;
 
 // =====================================================================
-//  Son : 2 lecteurs (un qui joue, un qui précharge la suite) + visualiseur + petits bruitages
+//  Son : 1 lecteur unique débloqué au clic + 1 lecteur de préchargement + visualiseur + bruitages
 // =====================================================================
 const Son = (() => {
-  const lecteurs = [$("audio-a"), $("audio-b")];
-  let actif = 0;
+  const lecteur = $("audio-a");
+  const prechargeur = $("audio-b");
+  prechargeur.preload = "auto";
+  const SILENCE_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+  const DELAI_CHARGEMENT_MS = 4000;
+
   let ctx = null, analyseur = null, gainMusique = null, gainBruits = null, donnees = null;
   let volume = parseFloat(localStorage.getItem(CLE_VOLUME) ?? "0.8");
+  let debloque = false;
+  let minuteurFondu = null;
+  let annulerChargement = null;
 
   function demarrerContexte() {
-    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
-    try {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      analyseur = ctx.createAnalyser();
-      analyseur.fftSize = 256;
-      analyseur.smoothingTimeConstant = 0.78;
-      donnees = new Uint8Array(analyseur.frequencyBinCount);
-      gainMusique = ctx.createGain();
-      gainBruits = ctx.createGain();
-      gainBruits.connect(ctx.destination);
-      analyseur.connect(gainMusique).connect(ctx.destination);
-      for (const l of lecteurs) ctx.createMediaElementSource(l).connect(analyseur);
-      appliquerVolume();
-    } catch (e) {
-      ctx = null; // pas de Web Audio : la musique marche quand même, le visualiseur fera semblant
+    if (!ctx) {
+      try {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        analyseur = ctx.createAnalyser();
+        analyseur.fftSize = 256;
+        analyseur.smoothingTimeConstant = 0.78;
+        donnees = new Uint8Array(analyseur.frequencyBinCount);
+        gainMusique = ctx.createGain();
+        gainBruits = ctx.createGain();
+        gainBruits.connect(ctx.destination);
+        analyseur.connect(gainMusique).connect(ctx.destination);
+        ctx.createMediaElementSource(lecteur).connect(analyseur);
+        appliquerVolume();
+      } catch (e) {
+        ctx = null; // pas de Web Audio : la musique marche quand même, le visualiseur fera semblant
+      }
+    } else if (ctx.state === "suspended") {
+      ctx.resume();
+    }
+
+    // Débloque l'instance Audio unique dès le premier geste utilisateur (mobile/Chrome)
+    if (!debloque) {
+      debloque = true;
+      if (!lecteur.getAttribute("src")) {
+        lecteur.src = SILENCE_WAV;
+        const p = lecteur.play();
+        if (p && p.then) {
+          p.then(() => {
+            if (lecteur.src === SILENCE_WAV) lecteur.pause();
+          }).catch(() => { debloque = false; });
+        }
+      }
     }
   }
 
@@ -117,50 +141,84 @@ const Son = (() => {
       gainMusique.gain.cancelScheduledValues(ctx.currentTime); // annule un fondu en cours
       gainMusique.gain.setValueAtTime(volume, ctx.currentTime);
       gainBruits.gain.value = volume * 0.6;
-      for (const l of lecteurs) l.volume = 1;
+      lecteur.volume = 1;
+    } else {
+      lecteur.volume = volume;
     }
-    else for (const l of lecteurs) l.volume = volume;
   }
   function regler(v) { volume = v; localStorage.setItem(CLE_VOLUME, v); appliquerVolume(); }
 
-  // Prépare la musique suivante dans l'autre lecteur
+  // Précharge la piste suivante en arrière-plan sans jamais la lancer
   function precharger(url) {
-    const l = lecteurs[1 - actif];
-    if (l.dataset.url !== url) { l.dataset.url = url; l.src = url; l.load(); }
+    if (!url || typeof url !== "string" || !url.trim()) return;
+    if (prechargeur.dataset.url === url) return;
+    prechargeur.dataset.url = url;
+    prechargeur.src = url;
+    prechargeur.load();
   }
 
-  // Lance une musique (en utilisant le lecteur préchargé si c'est elle). Renvoie une promesse
-  // qui se résout quand le son démarre vraiment (ou échoue si l'extrait est cassé).
+  // Lance une musique sur l'instance Audio unique. Ne résout la promesse que lorsque
+  // l'événement `playing` se déclenche (avec garde-fou 4 s, error et stalled).
   function jouer(url) {
     arreter();
-    if (lecteurs[1 - actif].dataset.url === url) actif = 1 - actif;
-    const l = lecteurs[actif];
-    if (l.dataset.url !== url) { l.dataset.url = url; l.src = url; }
-    l.currentTime = 0;
+    if (!url || typeof url !== "string" || !url.trim()) {
+      return Promise.reject(new Error("extrait manquant"));
+    }
+    if (lecteur.dataset.url !== url || lecteur.error) {
+      lecteur.dataset.url = url;
+      lecteur.src = url;
+      lecteur.load();
+    } else {
+      lecteur.currentTime = 0;
+    }
+    appliquerVolume();
     return new Promise((ok, ko) => {
-      const finir = (f, x) => { l.removeEventListener("playing", surJoue); l.removeEventListener("error", surErreur); clearTimeout(t); f(x); };
+      let termine = false;
+      const nettoyer = () => {
+        lecteur.removeEventListener("playing", surJoue);
+        lecteur.removeEventListener("error", surErreur);
+        lecteur.removeEventListener("stalled", surBloque);
+        clearTimeout(minuteur);
+        if (annulerChargement === stopper) annulerChargement = null;
+      };
+      const finir = (fn, arg) => {
+        if (termine) return;
+        termine = true;
+        nettoyer();
+        fn(arg);
+      };
+      const stopper = () => finir(ko, new Error("chargement annulé"));
+      annulerChargement = stopper;
       const surJoue = () => finir(ok);
       const surErreur = () => finir(ko, new Error("extrait illisible"));
-      const t = setTimeout(() => finir(ko, new Error("extrait trop long à charger")), 10000);
-      l.addEventListener("playing", surJoue);
-      l.addEventListener("error", surErreur);
-      l.play().catch((e) => finir(ko, e));
+      const surBloque = () => finir(ko, new Error("extrait bloqué"));
+      const minuteur = setTimeout(() => finir(ko, new Error("extrait trop long à charger")), DELAI_CHARGEMENT_MS);
+      lecteur.addEventListener("playing", surJoue);
+      lecteur.addEventListener("error", surErreur);
+      lecteur.addEventListener("stalled", surBloque);
+      const promesse = lecteur.play();
+      if (promesse && promesse.catch) promesse.catch((e) => finir(ko, e));
     });
   }
 
-  function arreter() { for (const l of lecteurs) l.pause(); }
-  function enLecture() { return !lecteurs[actif].paused; }
+  function arreter() {
+    clearTimeout(minuteurFondu);
+    if (annulerChargement) annulerChargement();
+    lecteur.pause();
+    appliquerVolume();
+  }
+  function enLecture() { return !lecteur.paused; }
 
   // Fondu puis pause (entre deux manches)
   function fondu() {
-    const l = lecteurs[actif];
-    if (l.paused) return;
-    if (!gainMusique) { l.pause(); return; }
+    clearTimeout(minuteurFondu);
+    if (lecteur.paused) return;
+    if (!gainMusique) { lecteur.pause(); return; }
     const t = ctx.currentTime;
     gainMusique.gain.cancelScheduledValues(t);
     gainMusique.gain.setValueAtTime(gainMusique.gain.value, t);
     gainMusique.gain.linearRampToValueAtTime(0, t + 0.6);
-    setTimeout(() => { l.pause(); appliquerVolume(); }, 650);
+    minuteurFondu = setTimeout(() => { lecteur.pause(); appliquerVolume(); }, 650);
   }
 
   // Spectre (0-255) pour le visualiseur, ou null s'il n'y a pas de Web Audio
@@ -526,6 +584,7 @@ function nouvellePartie() {
     i: -1, score: 0, serie: 0, meilleureSerie: 0, trouves: 0,
     creditsArtiste: 0, creditsTitre: 0, creditsQcm: 0,
     resultats: [], jokerDispo: true,
+    ignores: new Set(), sautsConsecutifs: 0,
   };
   $("theme-nom").textContent = themeActuel.nom;
   $("score").textContent = "0 pts";
@@ -539,7 +598,7 @@ function nouvellePartie() {
 // =====================================================================
 //  Une manche
 // =====================================================================
-function mancheSuivante() {
+function mancheSuivante(sansDecompte = false) {
   Son.fondu();
   partie.i++;
   if (partie.i >= partie.morceaux.length) { setTimeout(finPartie, 300); return; }
@@ -559,10 +618,11 @@ function mancheSuivante() {
   majCases();
   majJoker();
   $("btn-passer").disabled = true;
-  Son.precharger(m.extrait);
+  if (!sansDecompte) Son.precharger(m.extrait);
   if (partie.mode === "qcm") preparerPropositions(m);
   else { $("saisie-reponse").value = ""; $("saisie-reponse").disabled = true; }
-  decompte(3);
+  if (sansDecompte) demarrerEcoute();
+  else decompte(3);
 }
 
 function decompte(n) {
@@ -577,20 +637,39 @@ function decompte(n) {
 
 async function demarrerEcoute() {
   const m = manche.morceau, ici = manche;
+  $("decompte").classList.remove("cache");
   $("decompte").textContent = "♪";
+  $("minuteur-texte").textContent = "Chargement...";
   try {
     await Son.jouer(m.extrait);
   } catch (e) {
-    // Extrait cassé ou expiré : on le remplace par une autre musique du thème
-    if (ici !== manche) return;
-    const autre = melanger(pool).find((x) => !partie.morceaux.includes(x));
-    if (!autre) { toast("😕 Extrait illisible, on passe."); partie.morceaux.splice(partie.i, 1); partie.i--; mancheSuivante(); return; }
-    partie.morceaux[partie.i] = autre;
+    // Extrait vide, illisible, bloqué ou expiré (> 4 s) : on passe à une autre piste sans pénaliser le joueur
+    if (ici !== manche || manche.fini) { Son.arreter(); return; }
+    partie.ignores.add(m.id);
+    const autre = melanger(pool).find((x) => x.extrait && !partie.ignores.has(x.id) && !partie.morceaux.includes(x));
+    if (autre && partie.sautsConsecutifs < 5) {
+      partie.sautsConsecutifs++;
+      toast("Extrait indisponible, piste suivante…");
+      partie.morceaux[partie.i] = autre;
+      partie.i--;
+      mancheSuivante(true);
+      return;
+    }
+    if (partie.sautsConsecutifs >= 5) {
+      Son.arreter();
+      manche = null;
+      montrer("ecran-menu");
+      toast("😕 Impossible de charger les extraits audio.");
+      return;
+    }
+    toast("😕 Extrait illisible, on passe.");
+    partie.morceaux.splice(partie.i, 1);
     partie.i--;
-    mancheSuivante();
+    mancheSuivante(true);
     return;
   }
-  if (ici !== manche) return;
+  if (ici !== manche || manche.fini) { Son.arreter(); return; }
+  partie.sautsConsecutifs = 0;
   noterJoue(m);
   $("decompte").classList.add("cache");
   Son.bruits.go();
@@ -598,9 +677,9 @@ async function demarrerEcoute() {
   $("btn-passer").disabled = false;
   if (partie.mode === "qcm") $("propositions").querySelectorAll("button").forEach((b) => (b.disabled = false));
   else { $("saisie-reponse").disabled = false; $("saisie-reponse").focus(); }
-  // Précharge la musique d'après pendant qu'on écoute celle-ci
+  // Précharge la musique suivante en arrière-plan pendant la manche en cours
   const suivante = partie.morceaux[partie.i + 1];
-  if (suivante) setTimeout(() => { if (ici === manche) Son.precharger(suivante.extrait); }, 1500);
+  if (suivante && suivante.extrait) setTimeout(() => { if (ici === manche && !manche.fini) Son.precharger(suivante.extrait); }, 1000);
   tic();
 }
 
@@ -852,6 +931,7 @@ function flotter(texte) {
 function finPartie() {
   Son.fondu();
   const n = partie.morceaux.length;
+  if (!n) { montrer("ecran-menu"); return; }
   const sansFaute = partie.resultats.every((r) => r.complet);
   const victoire = partie.trouves / n >= VICTOIRE_SI;
   const credits = partie.creditsQcm + partie.creditsArtiste + partie.creditsTitre + (sansFaute ? BONUS_SANS_FAUTE : 0);
@@ -890,7 +970,12 @@ function finPartie() {
 }
 
 $("btn-rejouer").addEventListener("click", () => { Son.demarrerContexte(); nouvellePartie(); });
-$("btn-menu").addEventListener("click", () => { Son.arreter(); afficherThemes(); montrer("ecran-menu"); });
+$("btn-menu").addEventListener("click", () => {
+  if (manche) { clearTimeout(manche.attente); cancelAnimationFrame(manche.minuteur); manche.fini = true; manche = null; }
+  Son.arreter();
+  afficherThemes();
+  montrer("ecran-menu");
+});
 
 // =====================================================================
 //  Petits utilitaires

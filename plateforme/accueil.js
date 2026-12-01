@@ -21,6 +21,15 @@ const COULEURS_JEUX = {
   "Boum Island": "#10B981", "Blind Test": "#D946EF", "Lost Vegas": "#F59E0B",
   "Plein Ciel": "#06B6D4", "La Dernière Marée": "#EF4444", "Partout": "#e7e7ea",
 };
+const COULEURS_RARETE = {
+  commun: "#94A3B8", rare: "#06B6D4", epique: "#D946EF", legendaire: "#F59E0B",
+};
+const couleurRarete = (r) => COULEURS_RARETE[r] || RARETES[r].couleur;
+const jouerSonEquipement = () => {
+  SonsUI.ton(520, 0.12, { type: "triangle", vol: 0.045 });
+  note(660, 0.14);
+  note(880, 0.22, 0.07);
+};
 
 // =====================================================================
 //  SONS D'INTERFACE — tout est fabriqué par le code (Web Audio), aucun fichier.
@@ -233,7 +242,8 @@ const SVG_TROMBLON = `
 function carteObjet(o) {
   const carte = document.createElement("div");
   carte.className = "carte-objet";
-  carte.style.setProperty("--couleur-rarete", RARETES[o.rarete].couleur);
+  carte.dataset.rarete = o.rarete;
+  carte.style.setProperty("--couleur-rarete", couleurRarete(o.rarete));
 
   const apercu = document.createElement("div");
   apercu.className = "apercu apercu-" + o.emplacement;
@@ -327,15 +337,45 @@ $("btn-fermer-ios").onclick = () => $("fenetre-ios").classList.add("cache");
 majBoutonInstaller();
 
 // ----- Page BOUTIQUE -----
+let filtreBoutique = "Tout";
+
 function afficherBoutique() {
+  const filtres = $("filtres-boutique");
   const zone = $("grille-boutique");
+  const groupes = groupesParJeu().map(([jeu, emplacements]) => ({
+    jeu,
+    sections: emplacements
+      .map((emplacement) => ({
+        emplacement,
+        enVente: CATALOGUE.filter((o) => o.emplacement === emplacement && !o.defaut && !o.evenement && RARETES[o.rarete].prix !== null),
+      }))
+      .filter((s) => s.enVente.length),
+  })).filter((g) => g.sections.length);
+
+  if (filtreBoutique !== "Tout" && !groupes.some((g) => g.jeu === filtreBoutique)) filtreBoutique = "Tout";
+
+  if (filtres) {
+    filtres.innerHTML = "";
+    const noms = ["Tout", ...groupes.map((g) => g.jeu)];
+    for (const nom of noms) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filtre-boutique" + (filtreBoutique === nom ? " actif" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(filtreBoutique === nom));
+      btn.style.setProperty("--c-filtre", COULEURS_JEUX[nom] || "#F59E0B");
+      btn.innerHTML = `${nom !== "Tout" ? '<i aria-hidden="true"></i>' : ""}<span>${nom}</span>`;
+      btn.onclick = () => { filtreBoutique = nom; afficherBoutique(); };
+      filtres.appendChild(btn);
+    }
+  }
+
   zone.innerHTML = "";
-  for (const [jeu, emplacements] of groupesParJeu()) {
+  for (const { jeu, sections } of groupes) {
+    if (filtreBoutique !== "Tout" && jeu !== filtreBoutique) continue;
     zone.insertAdjacentHTML("beforeend", titreJeu(jeu));
-    for (const emplacement of emplacements) {
-      const enVente = CATALOGUE.filter((o) => o.emplacement === emplacement && !o.defaut && !o.evenement && RARETES[o.rarete].prix !== null);
-      if (!enVente.length) continue;
-      zone.insertAdjacentHTML("beforeend", `<h3 class="emplacement">${EMPLACEMENTS[emplacement]}</h3>`);
+    for (const { emplacement, enVente } of sections) {
+      zone.insertAdjacentHTML("beforeend", `<h3 class="emplacement"><span>${EMPLACEMENTS[emplacement]}</span></h3>`);
       const grille = document.createElement("div");
       grille.className = "grille-objets";
       zone.appendChild(grille);
@@ -347,23 +387,24 @@ function afficherBoutique() {
 function ajouterCarteBoutique(grille, o) {
   const carte = carteObjet(o);
   const prix = RARETES[o.rarete].prix;
-  const b = document.createElement("button");
-  b.className = "action";
   if (Plateforme.possede(o.id)) {
-    b.innerHTML = `${ic("check")}Déjà possédé`;
-    b.disabled = true;
+    carte.classList.add("possedee");
+    carte.insertAdjacentHTML("beforeend", `<div class="badge-possede">${ic("check")}<span>Possédé</span></div>`);
   } else {
-    b.innerHTML = `Acheter ${prixHTML(prix)}`;
+    const b = document.createElement("button");
+    b.className = "action";
+    b.innerHTML = `<span>Acheter</span>${prixHTML(prix)}`;
     b.disabled = Plateforme.credits() < prix;
     b.onclick = () => {
       const r = Plateforme.acheter(o.id);
       toast(r.message);
-      if (r.ok) { note(784, 0.2); note(1047, 0.3, 0.1); }
+      if (r.ok) { note(784, 0.16); note(1047, 0.26, 0.09); }
+      else SonsUI.ton(180, 0.16, { type: "sawtooth", vol: 0.03 });
       majEntete(r.ok);
       afficherBoutique();
     };
+    carte.appendChild(b);
   }
-  carte.appendChild(b);
   grille.appendChild(carte);
 }
 
@@ -375,26 +416,32 @@ function afficherCoffres() {
     const div = document.createElement("div");
     div.className = "carte-coffre" + (c.evenement ? " coffre-evenement" : "");
     div.style.setProperty("--c", (ICONES_COFFRES[c.id] || ICONES_COFFRES["coffre-bois"]).couleur);
-    const lignes = Object.entries(c.chances)
-      .filter(([, p]) => p > 0)
-      .map(([r, p]) => `<li><span style="color:${RARETES[r].couleur}">${RARETES[r].nom}</span><span>${p} %</span></li>`)
+    const chances = Object.entries(c.chances).filter(([, p]) => p > 0);
+    const jauge = chances
+      .map(([r, p]) => `<span style="width:${p}%;background:${couleurRarete(r)}" title="${RARETES[r].nom} : ${p} %"></span>`)
+      .join("");
+    const legende = chances
+      .map(([r, p]) => `<li style="--c-r:${couleurRarete(r)}"><i aria-hidden="true"></i><span>${RARETES[r].nom}</span><b>${p}%</b></li>`)
       .join("");
     div.innerHTML = `
       <div class="icone">${iconeCoffre(c)}</div>
       <h3>${c.nom}</h3>
-      <ul class="chances">${lignes}</ul>`;
+      <div class="coffre-chances">
+        <div class="jauge-raretes" aria-hidden="true">${jauge}</div>
+        <ul class="legende-raretes">${legende}</ul>
+      </div>`;
     if (c.evenement) {
       const ev = EVENEMENTS[c.evenement];
       const objets = CATALOGUE.filter((o) => o.evenement === c.evenement);
       const possedes = objets.filter((o) => Plateforme.possede(o.id)).length;
-      div.insertAdjacentHTML("afterbegin", `<div class="ruban-evenement">Objets limités · jusqu'au ${ev.finTexte}</div>`);
+      div.insertAdjacentHTML("afterbegin", `<div class="ruban-evenement">${ic("sapin")}<span>Objets limités · jusqu'au ${ev.finTexte}</span></div>`);
       div.insertAdjacentHTML("beforeend", `<p class="contenu-evenement">${objets.map((o) =>
-        `<span style="color:${RARETES[o.rarete].couleur}" class="${Plateforme.possede(o.id) ? "possede" : ""}">${o.nom}</span>`).join(" · ")}</p>
-        <p class="contenu-evenement">Tu en as ${possedes}/${objets.length}</p>`);
+        `<span style="color:${couleurRarete(o.rarete)}" class="${Plateforme.possede(o.id) ? "possede" : ""}">${o.nom}</span>`).join(" · ")}</p>
+        <p class="contenu-evenement compteur-evenement">Collection événement · ${possedes}/${objets.length}</p>`);
     }
     const b = document.createElement("button");
     b.className = "action";
-    b.innerHTML = `Ouvrir ${prixHTML(c.prix)}`;
+    b.innerHTML = `<span>Ouvrir</span>${prixHTML(c.prix)}`;
     b.disabled = Plateforme.credits() < c.prix;
     b.onclick = () => ouvrirCoffre(c);
     div.appendChild(b);
@@ -412,39 +459,52 @@ async function ouvrirCoffre(coffre) {
 async function animerCoffre(coffre, r) {
   majEntete();
 
-  // 1) Le coffre tremble
+  // 1) Secousse et charge rapide du coffre
   const zone = $("ouverture-contenu");
   $("ouverture").classList.remove("cache");
-  zone.innerHTML = `<div class="coffre-anim" style="color:${(ICONES_COFFRES[coffre.id] || ICONES_COFFRES["coffre-bois"]).couleur}">${iconeCoffre(coffre)}</div>`;
+  const couleurCoffre = (ICONES_COFFRES[coffre.id] || ICONES_COFFRES["coffre-bois"]).couleur;
+  zone.innerHTML = `
+    <div class="coffre-anim" style="--c-coffre:${couleurCoffre}">
+      <div class="coffre-aura" aria-hidden="true"></div>
+      ${iconeCoffre(coffre)}
+      <span class="coffre-statut">Ouverture en cours…</span>
+    </div>`;
   zone.querySelector("svg").style.color = "inherit";
-  for (let i = 0; i < 6; i++) note(200 + i * 40, 0.08, i * 0.22, "square", 0.08);
-  await attendre(1500);
+  SonsUI.impulsion({ freq: 420, q: 1.5, duree: 0.12, vol: 0.04, type: "lowpass" });
+  for (let i = 0; i < 6; i++) note(210 + i * 48, 0.08, i * 0.19, "square", 0.075);
+  await attendre(1350);
 
-  // 2) Révélation
+  // 2) Révélation avec halo de rareté
   const o = r.objet;
-  const couleur = RARETES[o.rarete].couleur;
+  const couleur = couleurRarete(o.rarete);
   zone.innerHTML = "";
   const rev = document.createElement("div");
   rev.className = "revelation";
   rev.style.setProperty("--couleur-rarete", couleur);
-  rev.innerHTML = `<div class="rayons"></div><div class="grosse-rarete">${RARETES[o.rarete].nom} !</div>`;
+  rev.innerHTML = `<div class="rayons"></div><div class="grosse-rarete">${RARETES[o.rarete].nom}</div>`;
   rev.appendChild(carteObjet(o));
-  rev.insertAdjacentHTML("beforeend", `<div class="note">${
-    r.doublon ? `Doublon ! Tu récupères ${JETON}<b>${r.rembourse}</b> jetons.` : "Nouvel objet ajouté à ton inventaire !"
-  }</div>`);
-  SONS_RARETE[o.rarete].forEach((f, i) => note(f, 0.35, i * 0.12));
+  rev.insertAdjacentHTML("beforeend", r.doublon
+    ? `<div class="note doublon">${ic("jeton", "jeton-mini")}<span>Doublon · remboursement</span><b>+${r.rembourse}</b></div>`
+    : `<div class="note nouveau">${ic("check")}<span>Nouvel objet ajouté à l'inventaire</span></div>`);
+  SONS_RARETE[o.rarete].forEach((f, i) => note(f, 0.35, i * 0.11));
   SonsUI.tintement(r.doublon ? 4 : 3);
 
   const boutons = document.createElement("div");
+  boutons.className = "revelation-actions";
   if (!r.doublon) {
     const eq = document.createElement("button");
     eq.className = "action";
-    eq.textContent = "Équiper";
-    eq.onclick = () => { Plateforme.equiper(o.id); fermerOuverture(); toast(`${o.nom} équipé !`); };
+    eq.innerHTML = `${ic("check")}<span>Équiper</span>`;
+    eq.onclick = () => {
+      Plateforme.equiper(o.id);
+      jouerSonEquipement();
+      fermerOuverture();
+      toast(`${o.nom} équipé !`);
+    };
     boutons.appendChild(eq);
   }
   const fermer = document.createElement("button");
-  fermer.className = "action secondaire";
+  fermer.className = r.doublon ? "action" : "action secondaire";
   fermer.textContent = "Fermer";
   fermer.onclick = fermerOuverture;
   boutons.appendChild(fermer);
@@ -462,7 +522,9 @@ function afficherInventaire() {
   const zone = $("inventaire");
   zone.innerHTML = "";
   for (const [jeu, emplacements] of groupesParJeu()) {
-    zone.insertAdjacentHTML("beforeend", titreJeu(jeu));
+    const totalJeu = CATALOGUE.filter((o) => emplacements.includes(o.emplacement)).length;
+    const possedesJeu = CATALOGUE.filter((o) => emplacements.includes(o.emplacement) && Plateforme.possede(o.id)).length;
+    zone.insertAdjacentHTML("beforeend", `<h2 class="titre-jeu" style="--c-jeu:${COULEURS_JEUX[jeu] || "#F59E0B"}"><span>${jeu}</span><span class="compteur-jeu">${possedesJeu}/${totalJeu}</span></h2>`);
     for (const emplacement of emplacements) afficherEmplacementInventaire(zone, emplacement);
   }
 }
@@ -470,18 +532,23 @@ function afficherInventaire() {
 function afficherEmplacementInventaire(zone, emplacement) {
   const objets = CATALOGUE.filter((o) => o.emplacement === emplacement && Plateforme.possede(o.id));
   const total = CATALOGUE.filter((o) => o.emplacement === emplacement).length;
-  zone.insertAdjacentHTML("beforeend", `<h3 class="emplacement">${EMPLACEMENTS[emplacement]} (${objets.length}/${total})</h3>`);
+  zone.insertAdjacentHTML("beforeend", `<h3 class="emplacement"><span>${EMPLACEMENTS[emplacement]}</span><span class="compteur-section">${objets.length}/${total}</span></h3>`);
   const grille = document.createElement("div");
   grille.className = "grille-objets";
   for (const o of objets) {
     const carte = carteObjet(o);
     if (Plateforme.equipe(emplacement).id === o.id) {
-      carte.insertAdjacentHTML("beforeend", `<div class="equipe">${ic("check")}Équipé</div>`);
+      carte.classList.add("equipee");
+      carte.insertAdjacentHTML("beforeend", `<div class="equipe">${ic("check")}<span>Équipé</span></div>`);
     } else {
       const b = document.createElement("button");
       b.className = "action secondaire";
       b.textContent = "Équiper";
-      b.onclick = () => { Plateforme.equiper(o.id); note(660, 0.15); afficherTout(); };
+      b.onclick = () => {
+        Plateforme.equiper(o.id);
+        jouerSonEquipement();
+        afficherTout();
+      };
       carte.appendChild(b);
     }
     grille.appendChild(carte);

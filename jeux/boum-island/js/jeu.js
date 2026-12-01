@@ -18,6 +18,8 @@ const Jeu = {
   // ---------- Démarrage ----------
   demarrer() {
     Son.init();
+    Son.ambiance();
+    Son.moteurAvion(true);
     $("#ecran-titre").classList.add("cache");
     const canvas = $("#jeu3d");
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true }));
@@ -51,10 +53,12 @@ const Jeu = {
     // Les combattants : toi + les bots
     const noms = [...NOMS_BOTS].sort(() => Math.random() - 0.5);
     this.combattants = [];
-    this.moi = new Combattant(scene, { nom: "Toi", joueur: true, couleur: 0xffe14d, chapeau: "casquette" });
+    this.moi = new Combattant(scene, { nom: "Toi", joueur: true, couleur: 0xffe14d, costume: choixCostume });
     this.combattants.push(this.moi);
     for (let i = 0; i < NB_JOUEURS - 1; i++) {
-      const c = new Combattant(scene, { nom: noms[i % noms.length], couleur: COULEURS_PERSOS[i % COULEURS_PERSOS.length], chapeau: choisir(CHAPEAUX) });
+      // Les costumes tournent pour qu'il y ait de tout sur l'île
+      const costume = COSTUMES[(i + entier(0, COSTUMES.length - 1)) % COSTUMES.length].id;
+      const c = new Combattant(scene, { nom: noms[i % noms.length], couleur: COULEURS_PERSOS[i % COULEURS_PERSOS.length], costume });
       Bots.equiper(c);
       this.combattants.push(c);
     }
@@ -123,6 +127,7 @@ const Jeu = {
 
   faireSauter(c) {
     c.etat = "chute"; c.y = 44;
+    if (c.joueur) Son.moteurAvion(false);
     if (!c.joueur) {
       // Atterrissage visé : souvent une maison (il y a du butin), sinon un coin au hasard
       const maison = Math.random() < 0.55 ? choisir(Monde.maisons) : null;
@@ -282,6 +287,8 @@ const Jeu = {
   },
 
   ramasserProche() {
+    const k = Combat.coffreProche(this.moi);
+    if (k) { Combat.ouvrirCoffre(this.moi, k); return; }
     const b = Combat.butinProche(this.moi, 2.2);
     if (!b) return;
     const t = Combat.ramasser(this.moi, b);
@@ -411,6 +418,18 @@ document.querySelectorAll("#choix-diff button").forEach((b) => {
   b.onclick = () => { choixDiff = b.dataset.diff; localStorage.setItem("boum-difficulte", choixDiff); majDifficulte(); };
 });
 majDifficulte();
+
+// Choix du costume (retenu aussi)
+let choixCostume = localStorage.getItem("boum-costume");
+if (!COSTUMES.some((c) => c.id === choixCostume)) choixCostume = "bonnet";
+$("#choix-costume").innerHTML = COSTUMES.map((c) => `<button data-costume="${c.id}" title="${c.nom}"><span>${c.icone}</span><small>${c.nom}</small></button>`).join("");
+function majCostume() {
+  document.querySelectorAll("#choix-costume button").forEach((b) => b.classList.toggle("actif", b.dataset.costume === choixCostume));
+}
+document.querySelectorAll("#choix-costume button").forEach((b) => {
+  b.onclick = () => { choixCostume = b.dataset.costume; localStorage.setItem("boum-costume", choixCostume); majCostume(); };
+});
+majCostume();
 
 // Boutons des écrans
 $("#btn-jouer").onclick = () => Jeu.demarrer();

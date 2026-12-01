@@ -70,7 +70,6 @@ const NOMS_BOTS = [
   "Brenda Paillette", "Rain Woman", "M. Loup", "Jean-Mi", "Pascal le Grand Frère", "Tonton Pétard", "Lady Kalach",
 ];
 const COULEURS_PERSOS = [0xff5a5a, 0x5ab4ff, 0xffd34d, 0x6be36b, 0xff8a3d, 0xc77dff, 0x4de0d0, 0xff6fb5, 0xa0a0a0, 0x8b5a2b];
-const CHAPEAUX = ["aucun", "casquette", "cone", "haut-de-forme", "bandeau", "couronne"];
 
 // ----- Phrases du fil des éliminations -----
 const PHRASES_KILL = {

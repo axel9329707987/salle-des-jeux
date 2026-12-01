@@ -3,11 +3,11 @@
 // =====================================================================
 
 const Combat = {
-  projectiles: [], grenades: [], butins: [], effets: [],
+  projectiles: [], grenades: [], butins: [], effets: [], coffres: [],
 
   init(scene) {
     this.scene = scene;
-    this.projectiles = []; this.grenades = []; this.butins = []; this.effets = [];
+    this.projectiles = []; this.grenades = []; this.butins = []; this.effets = []; this.coffres = [];
     this.geoBalle = new THREE.BoxGeometry(1.3, 0.09, 0.09);
     this.matBalle = new THREE.MeshBasicMaterial({ color: 0xfff0a0, toneMapped: false });
     this.matRoquette = new THREE.MeshBasicMaterial({ color: 0xff4fd8 });
@@ -73,7 +73,7 @@ const Combat = {
     if (d.melee || c.recharge || a.chargeur >= d.chargeur || a.reserve <= 0) return;
     c.soin = null;
     c.recharge = { fin: Jeu.temps + d.rechargement, arme: a };
-    if (c.joueur) Son.recharge();
+    if (c.joueur) Son.recharge(d.rechargement);
   },
   finirRecharge(c) {
     const r = c.recharge;
@@ -120,9 +120,9 @@ const Combat = {
     }
   },
 
-  confettis(x, z) {
+  confettis(x, z, couleurs = [0xff4fd8, 0xffe14d, 0x39ff88, 0x5ab4ff, 0xffffff]) {
     for (let i = 0; i < 40; i++) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.15), new THREE.MeshBasicMaterial({ color: choisir([0xff4fd8, 0xffe14d, 0x39ff88, 0x5ab4ff, 0xffffff]), side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.15), new THREE.MeshBasicMaterial({ color: choisir(couleurs), side: THREE.DoubleSide }));
       m.position.set(x, 1, z);
       this.scene.add(m);
       this.effets.push({ mesh: m, t: 0, duree: 1.6, confetti: true, vx: hasard(-6, 6), vy: hasard(4, 10), vz: hasard(-6, 6) });
@@ -203,6 +203,24 @@ const Combat = {
     }
     this.effets = this.effets.filter((e) => !e.fini);
 
+    // Coffres : couvercle qui s'ouvre, étincelles, et un tintement quand tu es près d'un coffre fermé
+    for (const k of this.coffres) {
+      if (k.ouvert) {
+        k.t += dt;
+        k.charniere.rotation.x = -Math.min(1, k.t / 0.35) * 1.9;
+        k.halo.material.opacity = Math.max(0, 0.5 - k.t);
+        k.etincelles.visible = k.t < 0.6;
+        continue;
+      }
+      k.etincelles.rotation.y += dt * 1.6;
+      k.halo.material.opacity = 0.35 + Math.sin(Jeu.temps * 3 + k.x) * 0.15;
+      k.prochainSon -= dt;
+      if (k.prochainSon <= 0) {
+        k.prochainSon = 1.6;
+        if (Jeu.moi && distance(k.x, k.z, Jeu.moi.x, Jeu.moi.z) < 22) Son.coffreProche(k.x, k.z);
+      }
+    }
+
     // Butin qui tourne et flotte
     for (const b of this.butins) {
       b.mesh.rotation.y += dt * 1.5;
@@ -219,14 +237,12 @@ const Combat = {
     anneau.rotation.x = -Math.PI / 2; anneau.position.y = -0.5;
     const objet = new THREE.Group();
     if (contenu.arme) {
-      const d = ARMES[contenu.arme.type];
-      const L = { pistolet: 0.5, pompe: 0.9, assaut: 1.0, sniper: 1.3, bazooka: 1.1 }[contenu.arme.type];
-      const m = new THREE.Mesh(new THREE.BoxGeometry(L, 0.16, 0.14), Style3D.toon(d.couleur));
-      const bande = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.19, 0.17), new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 0.6 }));
-      objet.add(m, bande);
+      const m = ModelesArmes.creer(contenu.arme.type, contenu.arme.rarete);
+      const L = { pistolet: 0.4, pompe: 1.0, assaut: 1.1, sniper: 1.5, bazooka: 1.2 }[contenu.arme.type] || 1;
+      m.position.x = -L * 0.35; m.scale.setScalar(1.35);
+      objet.add(m);
     } else {
-      const forme = { bandage: new THREE.BoxGeometry(0.4, 0.2, 0.3), trousse: new THREE.BoxGeometry(0.5, 0.35, 0.35), smoothie: new THREE.CylinderGeometry(0.15, 0.12, 0.5, 12), grenade: new THREE.SphereGeometry(0.22, 10, 8), munitions: new THREE.BoxGeometry(0.5, 0.3, 0.35) }[contenu.objet];
-      objet.add(new THREE.Mesh(forme, Style3D.toon(couleur, { emissive: couleur, emissiveIntensity: 0.2 })));
+      objet.add(this.modeleObjet(contenu.objet));
     }
     g.add(anneau, objet);
     if (contenu.arme && contenu.arme.rarete >= 1) {
@@ -242,9 +258,117 @@ const Combat = {
     this.butins.push(b);
     return b;
   },
+  // Petits modèles des objets à ramasser
+  modeleObjet(type) {
+    const g = new THREE.Group(), t = (c, e) => Style3D.toon(c, e);
+    const m = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
+    switch (type) {
+      case "bandage":
+        m(new THREE.CylinderGeometry(0.14, 0.14, 0.26, 16), t(0xf5f0e6), 0, 0, 0, Math.PI / 2);
+        m(new THREE.CylinderGeometry(0.05, 0.05, 0.27, 10), t(0xd8cfc0), 0, 0, 0, Math.PI / 2);
+        m(new THREE.BoxGeometry(0.2, 0.01, 0.2), t(0xf5f0e6), 0.12, -0.13, 0);
+        break;
+      case "trousse":
+        m(new THREE.BoxGeometry(0.55, 0.36, 0.38), t(0xe8323a));
+        m(new THREE.BoxGeometry(0.06, 0.2, 0.39), t(0xffffff), 0, 0.02, 0);
+        m(new THREE.BoxGeometry(0.2, 0.06, 0.39), t(0xffffff), 0, 0.02, 0);
+        m(new THREE.TorusGeometry(0.09, 0.025, 6, 12, Math.PI), t(0x333333), 0, 0.18, 0);
+        break;
+      case "smoothie":
+        m(new THREE.CylinderGeometry(0.15, 0.11, 0.42, 14), t(0x4dc3ff, { emissive: 0x1a6aa0, emissiveIntensity: 0.4 }));
+        m(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 14), t(0xffffff), 0, 0.23, 0);
+        m(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6), t(0xff5fa8), 0.04, 0.36, 0, 0, 0, -0.3);
+        break;
+      case "grenade":
+        m(new THREE.SphereGeometry(0.17, 12, 10), t(0x4a7a32, { flatShading: true }));
+        m(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), t(0x777777), 0, 0.18, 0);
+        m(new THREE.TorusGeometry(0.06, 0.015, 6, 12), t(0xcccccc), 0.08, 0.22, 0, 0, Math.PI / 2);
+        break;
+      case "munitions":
+        m(new THREE.BoxGeometry(0.5, 0.26, 0.32), t(0x5a6a3a));
+        m(new THREE.BoxGeometry(0.52, 0.05, 0.34), t(0x3a4a28), 0, 0.12, 0);
+        for (let i = 0; i < 4; i++) {
+          m(new THREE.CylinderGeometry(0.03, 0.03, 0.14, 8), t(0xe8b830), -0.15 + i * 0.1, 0.22, 0);
+          m(new THREE.ConeGeometry(0.03, 0.06, 8), t(0xc07a2a), -0.15 + i * 0.1, 0.32, 0);
+        }
+        break;
+    }
+    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    return g;
+  },
+
+  // ---------- Coffres de butin ----------
+  creerCoffre(x, z) {
+    const g = new THREE.Group();
+    const bois = Style3D.toon(0x9a5a2a), or = Style3D.toon(0xffc53a, { emissive: 0xb07a10, emissiveIntensity: 0.35 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.7), bois); base.position.y = 0.28;
+    g.add(base);
+    for (const bx of [-0.42, 0.42]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.57, 0.72), or); b.position.set(bx, 0.28, 0); g.add(b); }
+    // Couvercle arrondi, articulé à l'arrière
+    const charniere = new THREE.Group(); charniere.position.set(0, 0.55, -0.35);
+    const couvercle = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.1, 16, 1, false, 0, Math.PI), bois);
+    couvercle.rotation.z = Math.PI / 2; couvercle.rotation.y = 0; couvercle.position.z = 0.35;
+    charniere.add(couvercle);
+    for (const bx of [-0.42, 0.42]) {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 16, 1, false, 0, Math.PI), or);
+      b.rotation.z = Math.PI / 2; b.position.set(bx, 0, 0.35); charniere.add(b);
+    }
+    const serrure = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.06), or); serrure.position.set(0, 0.0, 0.72); charniere.add(serrure);
+    g.add(charniere);
+    // Lueur dorée au sol + petites étincelles qui tournent
+    const halo = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.15, 32), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.5, toneMapped: false, depthWrite: false }));
+    halo.rotation.x = -Math.PI / 2; halo.position.y = 0.06; g.add(halo);
+    const etincelles = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const e = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), new THREE.MeshBasicMaterial({ color: 0xfff2a0, toneMapped: false }));
+      e.position.set(Math.cos(i * 1.57) * 0.8, 0.5 + (i % 2) * 0.4, Math.sin(i * 1.57) * 0.8);
+      etincelles.add(e);
+    }
+    g.add(etincelles);
+    g.traverse((o) => { if (o.isMesh && o.material.toneMapped !== false) { o.castShadow = true; o.receiveShadow = true; } });
+    g.position.set(x, 0, z);
+    g.rotation.y = Math.random() * Math.PI * 2;
+    this.scene.add(g);
+    Monde.ajouterCercle(x, z, 0.55);
+    const c = { x, z, ouvert: false, t: 0, mesh: g, charniere, halo, etincelles, prochainSon: Math.random() * 1.5 };
+    this.coffres.push(c);
+    return c;
+  },
+
+  coffreProche(c, rayon = 2.4) {
+    let meilleur = null, dmin = rayon;
+    for (const k of this.coffres) { if (k.ouvert) continue; const d = distance(c.x, c.z, k.x, k.z); if (d < dmin) { dmin = d; meilleur = k; } }
+    return meilleur;
+  },
+
+  // Ouvre un coffre : une arme (rare au minimum) + munitions + un objet utile, éparpillés devant
+  ouvrirCoffre(qui, k) {
+    if (k.ouvert) return;
+    k.ouvert = true; k.t = 0;
+    let rarete = Math.max(1, tirerRarete(1.5));
+    let type = choisir(["pistolet", "pompe", "pompe", "assaut", "assaut", "assaut", "sniper"]);
+    if (rarete === 3 && Math.random() < 0.4) type = "bazooka";
+    const contenus = [
+      { arme: this.nouvelleArme(type, rarete) },
+      { objet: "munitions", quantite: 1 },
+      choisir([{ objet: "smoothie", quantite: 1 }, { objet: "bandage", quantite: 3 }, { objet: "grenade", quantite: 2 }, { objet: "trousse", quantite: 1 }]),
+    ];
+    const face = angleVers(k.x, k.z, qui.x, qui.z);
+    contenus.forEach((ct, i) => {
+      const a = face + (i - 1) * 0.7;
+      const p = Monde.deplacer(k.x, k.z, Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0.3);
+      this.creerButin(p.x, p.z, ct);
+    });
+    this.confettis(k.x, k.z, [0xffd23f, 0xfff2a0, 0xffffff, 0xffb21f]);
+    Son.coffre(k.x, k.z);
+  },
+
   retirerButin(b) { this.scene.remove(b.mesh); this.butins = this.butins.filter((x) => x !== b); },
 
   genererButinInitial() {
+    // Un coffre dans chaque maison + une douzaine dehors
+    for (const m of Monde.maisons) this.creerCoffre(m.x + hasard(-m.w / 4, m.w / 4), m.z + hasard(-m.d / 4, m.d / 4));
+    for (let i = 0; i < 12; i++) { const p = Monde.pointLibre(8, 1.8); this.creerCoffre(p.x, p.z); }
     for (const p of Monde.pointsDeButin()) {
       if (p.arme || Math.random() < 0.55) {
         let rarete = tirerRarete(p.bonus);

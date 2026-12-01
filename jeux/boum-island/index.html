@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Boum Island</title>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#1a0833">
@@ -76,6 +76,9 @@
         <b>PC :</b> ZQSD pour bouger · souris pour viser · clic pour tirer · R recharger · E ramasser ·
         1-4 ou molette = armes · G grenade · X bandage · C trousse · V smoothie · Échap pause
       </div>
+      <p class="titre-choix">Ton perso</p>
+      <div class="choix-costume" id="choix-costume"></div>
+      <p class="titre-choix">Difficulté</p>
       <div class="choix-diff" id="choix-diff">
         <button data-diff="facile">😎 Tranquille<small>bots maladroits · crédits ×0,7</small></button>
         <button data-diff="normal">🙂 Normal<small>le bon dosage</small></button>
@@ -101,18 +104,20 @@
     </div>
   </div>
 
-  <script src="../../plateforme/plateforme.js?v=13"></script>
+  <script src="../../plateforme/plateforme.js?v=14"></script>
   <script src="../../plateforme/lib/three.min.js?v=149"></script>
-  <script src="js/donnees.js?v=13"></script>
-  <script src="js/outils.js?v=13"></script>
-  <script src="js/style3d.js?v=13"></script>
-  <script src="js/sons.js?v=13"></script>
-  <script src="js/monde.js?v=13"></script>
-  <script src="js/persos.js?v=13"></script>
-  <script src="js/combat.js?v=13"></script>
-  <script src="js/bots.js?v=13"></script>
-  <script src="js/controles.js?v=13"></script>
-  <script src="js/hud.js?v=13"></script>
-  <script src="js/jeu.js?v=13"></script>
+  <script src="js/donnees.js?v=14"></script>
+  <script src="js/outils.js?v=14"></script>
+  <script src="js/style3d.js?v=14"></script>
+  <script src="js/armes3d.js?v=14"></script>
+  <script src="js/costumes.js?v=14"></script>
+  <script src="js/sons.js?v=14"></script>
+  <script src="js/monde.js?v=14"></script>
+  <script src="js/persos.js?v=14"></script>
+  <script src="js/combat.js?v=14"></script>
+  <script src="js/bots.js?v=14"></script>
+  <script src="js/controles.js?v=14"></script>
+  <script src="js/hud.js?v=14"></script>
+  <script src="js/jeu.js?v=14"></script>
 </body>
 </html>

@@ -29,6 +29,8 @@ const Bots = {
     // Ramasse ce qui traîne à ses pieds
     const b = Combat.butinProche(c, 1.3);
     if (b) Combat.ramasser(c, b);
+    const k = Combat.coffreProche(c, 1.9);
+    if (k) Combat.ouvrirCoffre(c, k);
 
     if (Jeu.temps >= ia.prochaineDecision) { this.decider(c); ia.prochaineDecision = Jeu.temps + 0.25; }
 
@@ -154,6 +156,13 @@ const Bots = {
         s /= 1 + d / 8;
         if (!Monde.dansIle(b.x, b.z, 0) || distance(b.x, b.z, zone.cx, zone.cz) > zone.r) s = 0;
         if (s > score) { score = s; meilleur = b; }
+      }
+      for (const k of Combat.coffres) {
+        if (k.ouvert) continue;
+        const d = distance(c.x, c.z, k.x, k.z);
+        if (d > 30 || distance(k.x, k.z, zone.cx, zone.cz) > zone.r) continue;
+        const s = (aUneArme ? 18 : 35) / (1 + d / 8);
+        if (s > score) { score = s; meilleur = k; }
       }
       if (meilleur && score > 0.4) { ia.mode = "butin"; ia.but = { x: meilleur.x, z: meilleur.z }; return; }
       // 6) Rien à faire : se balader vers l'intérieur de la prochaine zone

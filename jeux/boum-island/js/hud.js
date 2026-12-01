@@ -86,7 +86,8 @@ const Hud = {
     else if (moi.etat === "chute") texte = "Dirige ton parachute !";
     else {
       const b = Combat.butinProche(moi, 2.2);
-      if (b && b.arme) texte = `${Controles.tactile ? "✋" : "E"} — Ramasser <span style="color:${RARETES_ARMES[b.arme.rarete].couleur}">${ARMES[b.arme.type].nom} ${RARETES_ARMES[b.arme.rarete].nom}</span>`;
+      if (Combat.coffreProche(moi)) texte = `${Controles.tactile ? "✋" : "E"} — <span style="color:#ffd23f">Ouvrir le coffre</span>`;
+      else if (b && b.arme) texte = `${Controles.tactile ? "✋" : "E"} — Ramasser <span style="color:${RARETES_ARMES[b.arme.rarete].couleur}">${ARMES[b.arme.type].nom} ${RARETES_ARMES[b.arme.rarete].nom}</span>`;
     }
     el.innerHTML = texte;
     el.classList.toggle("visible", !!texte);
@@ -98,7 +99,7 @@ const Hud = {
     for (const [c, el] of this.etiquettes) {
       const visible = c.vivant && c.etat === "sol" && moi.etat === "sol" && distance(c.x, c.z, moi.x, moi.z) < 26;
       if (!visible) { el.style.display = "none"; continue; }
-      v.set(c.x, c.y + 2.6, c.z).project(camera);
+      v.set(c.x, c.y + 3.0, c.z).project(camera);
       if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) { el.style.display = "none"; continue; }
       el.style.display = "";
       el.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px, ${(-v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%, -100%)`;
@@ -135,6 +136,9 @@ const Hud = {
     g.fillStyle = "#5fa83f"; g.fill();
     g.fillStyle = "#a0723f";
     for (const m of Monde.maisons) g.fillRect(X(m.x - m.w / 2), Z(m.z - m.d / 2), m.w * k, m.d * k);
+    // Coffres pas encore ouverts : petits points dorés
+    g.fillStyle = "#ffd23f";
+    for (const c of Combat.coffres) if (!c.ouvert) { g.beginPath(); g.arc(X(c.x), Z(c.z), 2.2, 0, Math.PI * 2); g.fill(); }
     // Zone actuelle (blanche) et prochaine (pointillés)
     const z = Jeu.zone;
     g.fillStyle = "rgba(120, 40, 200, 0.35)";

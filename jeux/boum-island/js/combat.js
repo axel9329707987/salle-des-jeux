@@ -30,7 +30,11 @@ const Combat = {
     if (a.chargeur <= 0) { if (a.reserve > 0) this.recharger(c); else if (c.joueur) Son.vide(); c.prochainTir = Jeu.temps + 0.25; return false; }
     a.chargeur--;
     c.prochainTir = Jeu.temps + 1 / d.cadence;
-    const departX = c.x + Math.cos(c.angle) * 1.2, departZ = c.z + Math.sin(c.angle) * 1.2;
+    // La balle part du bout du canon, mais jamais de l'autre côté d'un mur
+    const cos = Math.cos(c.angle), sin = Math.sin(c.angle);
+    const mur = Monde.segmentTouche(c.x, c.z, c.x + cos * 1.2, c.z + sin * 1.2);
+    const canon = mur === null ? 1.2 : mur * 1.2 * 0.9;
+    const departX = c.x + cos * canon, departZ = c.z + sin * canon;
     const plombs = d.plombs || 1;
     for (let i = 0; i < plombs; i++) {
       const ang = c.angle + (Math.random() - 0.5) * 2 * d.dispersion * (c.precisionBot || 1);
@@ -65,6 +69,7 @@ const Combat = {
       const d = distance(c.x, c.z, o.x, o.z);
       if (d > ARMES.poele.portee + RAYON_PERSO) continue;
       if (Math.abs(angleNormal(angleVers(c.x, c.z, o.x, o.z) - c.angle)) > 1.0) continue;
+      if (!Monde.ligneDeVue(c.x, c.z, o.x, o.z)) continue; // pas à travers un mur
       if (d < meilleure) { meilleure = d; cible = o; }
     }
     if (cible) cible.recevoirDegats(ARMES.poele.degats, c, "poele");
@@ -89,7 +94,7 @@ const Combat = {
 
   // ---------- Grenades ----------
   lancerGrenade(c, tx, tz) {
-    if (c.grenades <= 0 || c.etat !== "sol" || Jeu.temps < c.prochainTir) return false;
+    if (!c.vivant || c.grenades <= 0 || c.etat !== "sol" || Jeu.temps < c.prochainTir) return false;
     c.grenades--;
     c.prochainTir = Jeu.temps + 0.6;
     c.geste("lancer");

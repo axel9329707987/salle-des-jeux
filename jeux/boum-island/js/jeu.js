@@ -211,7 +211,12 @@ const Jeu = {
 
   majZone(dt) {
     const z = this.zone;
-    if (z.finie) return;
+    if (!z.finie) this.rapprocherZone(dt);
+    this.brulerHorsZone(dt);
+  },
+
+  rapprocherZone(dt) {
+    const z = this.zone;
     z.reste -= dt;
     const p = PHASES_ZONE[z.indice];
     if (z.phase === "attente") {
@@ -237,11 +242,17 @@ const Jeu = {
         z.phase = "attente"; z.reste = n.attente;
       }
     }
-    // Ceux qui sont dehors perdent de la vie
+  },
+
+  // Ceux qui sont dehors perdent de la vie (à la fin, la zone est partout)
+  brulerHorsZone(dt) {
+    const z = this.zone;
     this.tickZone = (this.tickZone || 0) + dt;
     if (this.tickZone >= 1) {
       this.tickZone = 0;
-      for (const c of this.combattants) {
+      // Les plus faibles d'abord : le dernier debout gagne, même si la zone touche tout le monde
+      for (const c of [...this.combattants].sort((a, b) => a.pv - b.pv)) {
+        if (z.finie && this.vivants().length <= 1) break;
         if (c.vivant && c.etat === "sol" && distance(c.x, c.z, z.cx, z.cz) > z.r) {
           const surBouclier = c.bouclier; c.bouclier = 0; // la zone ignore le bouclier
           c.recevoirDegats(z.degats, null, "zone");
@@ -333,11 +344,13 @@ const Jeu = {
   },
 
   ramasserProche() {
+    if (!this.moi.vivant) return;
     const k = Combat.coffreProche(this.moi);
-    if (k) { Combat.ouvrirCoffre(this.moi, k); return; }
+    if (k) { this.moi.aJoue = true; Combat.ouvrirCoffre(this.moi, k); return; }
     const b = Combat.butinProche(this.moi, 2.2);
     if (!b) return;
     const t = Combat.ramasser(this.moi, b);
+    if (t) this.moi.aJoue = true;
     if (t) annonceKill(`<span class="ramasse">+ ${t}</span>`);
   },
 
@@ -353,8 +366,12 @@ const Jeu = {
     else texte = `${v} s'est éliminé tout seul 🤦`;
     annonceKill(texte, victime.joueur || (tueur && tueur.joueur));
     if (tueur && tueur.joueur && victime !== tueur) { Son.elimine(); bandeau(`💀 ${victime.nom}`, `Éliminé ! (${tueur.kills} kill${tueur.kills > 1 ? "s" : ""})`, 1500); }
-    if (victime.joueur) setTimeout(() => this.fin(false), 1800);
-    else if (this.vivants().length === 1 && this.moi.vivant) setTimeout(() => this.fin(true), 1200);
+    // L'écran de fin arrive un peu après (en temps de jeu : la pause l'arrête aussi)
+    if (victime.joueur) this.finPrevue = { a: this.temps + 1.8, victoire: false };
+    else if (this.vivants().length === 1 && this.moi.vivant) {
+      this.gagne = true; // dernier debout : plus rien ne peut te tuer
+      this.finPrevue = { a: this.temps + 1.2, victoire: true };
+    }
   },
 
   fin(victoire) {
@@ -362,14 +379,17 @@ const Jeu = {
     this.etat = "fin";
     const moi = this.moi;
     const place = victoire ? 1 : moi.place;
-    const credits = Math.round(((place === 1 ? 100 : place <= 3 ? 55 : place <= 10 ? 25 : 8) + Math.min(50, moi.kills * 5)) * this.difficulte.credits);
+    // Rester sans rien faire ne rapporte rien (voir aJoue : arme, coffre ou coup porté)
+    const credits = !moi.aJoue ? 0 : Math.round(((place === 1 ? 100 : place <= 3 ? 55 : place <= 10 ? 25 : 8) + Math.min(50, moi.kills * 5)) * this.difficulte.credits);
     $("#bandeau").classList.remove("visible"); // pas de gros message par-dessus l'écran de fin
-    Plateforme.ajouterCredits(credits);
-    Plateforme.enregistrerPartie(victoire);
-    // Défis de la Salle des jeux
-    if (moi.kills) Plateforme.signaler("boum-kill", moi.kills);
-    if (place <= 10) Plateforme.signaler("boum-top10");
-    if (place === 1) Plateforme.signaler("boum-top1");
+    if (moi.aJoue) {
+      Plateforme.ajouterCredits(credits);
+      Plateforme.enregistrerPartie(victoire);
+      // Défis de la Salle des jeux
+      if (moi.kills) Plateforme.signaler("boum-kill", moi.kills);
+      if (place <= 10) Plateforme.signaler("boum-top10");
+      if (place === 1) Plateforme.signaler("boum-top1");
+    }
     victoire ? Son.victoire() : Son.defaite();
     $("#fin-titre").textContent = victoire ? "🏆 TOP 1 ! Champion de Boum Island" : place <= 3 ? `${place === 2 ? "🥈" : "🥉"} Top ${place} ! Si près…` : `💀 Éliminé — ${place}e sur ${NB_JOUEURS}`;
     const survie = moi.vivant ? this.temps : moi.mortA;
@@ -377,13 +397,22 @@ const Jeu = {
       <div><b>${place}</b><span>Classement</span></div>
       <div><b>${moi.kills}</b><span>Éliminations</span></div>
       <div><b>${Math.floor(survie / 60)}:${String(Math.floor(survie % 60)).padStart(2, "0")}</b><span>Survie</span></div>`;
-    $("#fin-credits").textContent = `+${jetons(credits)} pour la Salle des jeux`;
+    $("#fin-credits").textContent = moi.aJoue ? `+${jetons(credits)} pour la Salle des jeux` : "Pas de jetons : ramasse une arme, ouvre un coffre ou touche un ennemi.";
     $("#ecran-fin").classList.remove("cache");
   },
 
   pause() {
-    if (this.etat === "jeu") { this.etat = "pause"; $("#ecran-pause").classList.remove("cache"); }
-    else if (this.etat === "pause") { this.etat = "jeu"; $("#ecran-pause").classList.add("cache"); this.dernier = performance.now(); }
+    if (this.etat === "jeu") {
+      this.etat = "pause";
+      $("#ecran-pause").classList.remove("cache");
+      Controles.relacher();
+      Son.suspendre(true);
+    } else if (this.etat === "pause") {
+      this.etat = "jeu";
+      $("#ecran-pause").classList.add("cache");
+      this.dernier = performance.now();
+      Son.suspendre(false);
+    }
   },
 
   secouer(force) { this.secousse = Math.max(this.secousse, force); },
@@ -439,6 +468,7 @@ const Jeu = {
       this.majViseur();
       this.majCamera(dt);
       Hud.maj(this.camera);
+      if (this.finPrevue && this.temps >= this.finPrevue.a) { const f = this.finPrevue; this.finPrevue = null; this.fin(f.victoire); }
     }
     this.rendre(dt);
   },
@@ -543,5 +573,11 @@ const chargementModeles = Modeles.chargerTout((f) => {
 $("#btn-jouer").onclick = () => chargementModeles.then(() => Jeu.demarrer());
 $("#btn-rejouer").onclick = () => location.reload();
 $("#btn-reprendre").onclick = () => Jeu.pause();
-$("#btn-son").onclick = () => { $("#btn-son").textContent = Son.basculer() ? "🔇" : "🔊"; };
+// blur() : sinon la barre d'espace rappuierait sur le bouton
+$("#btn-pause").onclick = () => { $("#btn-pause").blur(); Jeu.pause(); };
+// On change d'application ou d'onglet : pause
+const pauseAuto = () => { if (Jeu.etat === "jeu") Jeu.pause(); };
+addEventListener("blur", pauseAuto);
+document.addEventListener("visibilitychange", () => { if (document.hidden) pauseAuto(); });
+$("#btn-son").onclick = () => { $("#btn-son").blur();  $("#btn-son").textContent = Son.basculer() ? "🔇" : "🔊"; };
 $("#btn-son").textContent = Son.muet ? "🔇" : "🔊";

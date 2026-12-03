@@ -33,6 +33,7 @@ const Son = {
     this.echo = ctx.createGain(); this.echo.gain.value = 0.22;
     this.echo.connect(conv).connect(this.maitre);
   },
+  suspendre(oui) { if (this.ctx) oui ? this.ctx.suspend() : this.ctx.resume(); },
   basculer() {
     this.muet = !this.muet;
     localStorage.setItem("boum-muet", this.muet ? "1" : "0");

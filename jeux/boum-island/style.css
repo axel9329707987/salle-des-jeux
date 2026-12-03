@@ -203,3 +203,13 @@ body.tactile #bandeau div { font-size: 2rem; }
 .choix-costume button:hover { transform: translateY(-2px); }
 .choix-costume button.actif { border-color: var(--jaune); background: rgba(255, 210, 63, 0.14); box-shadow: 0 0 14px rgba(255, 210, 63, 0.3); }
 .carte { max-height: 96vh; overflow-y: auto; }
+#btn-pause { background: var(--verre); border: 1px solid var(--bord); color: #fff; border-radius: 20px; padding: 4px 10px; font-size: 1rem; cursor: pointer; }
+/* Écran étroit : la mini-carte ne cache plus les compteurs ni la zone */
+@media (max-width: 800px) {
+  #minimap { width: 120px; height: 120px; }
+  #killfeed { top: 144px; width: 240px; }
+  #compteurs { top: 52px; left: 12px; transform: none; }
+  .compteur { min-width: 56px; padding: 2px 8px; }
+  .compteur span { font-size: 1.2rem; }
+  #zone-info { top: 104px; left: 12px; transform: none; font-size: 0.75rem; }
+}

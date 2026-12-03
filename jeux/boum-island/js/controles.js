@@ -25,6 +25,7 @@ const Controles = {
       if (e.repeat) return;
       const k = e.key.toLowerCase();
       this.touches.add(k);
+      if (k === "escape") { Jeu.pause(); return; } // met en pause ET reprend
       if (Jeu.etat !== "jeu") return;
       const moi = Jeu.moi;
       if (k === " " || k === "spacebar") { e.preventDefault(); Jeu.sauter(); }
@@ -35,10 +36,9 @@ const Controles = {
       if (k === "x") moi.commencerSoin("bandage");
       if (k === "c") moi.commencerSoin("trousse");
       if (k === "v") moi.commencerSoin("smoothie");
-      if (k === "escape") Jeu.pause();
     });
     addEventListener("keyup", (e) => this.touches.delete(e.key.toLowerCase()));
-    addEventListener("blur", () => { this.touches.clear(); this.clic = false; });
+    addEventListener("blur", () => this.relacher());
 
     const zone = $("#jeu3d");
     zone.addEventListener("mousemove", (e) => { this.sourisX = e.clientX; this.sourisY = e.clientY; });
@@ -54,6 +54,8 @@ const Controles = {
 
     if (this.tactile) this.initJoysticks();
   },
+
+  relacher() { this.touches.clear(); this.clic = false; },
 
   // n = 1 à 4 (1 = la poêle)
   choisirArme(n) {

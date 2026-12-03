@@ -296,7 +296,8 @@ class Combattant {
 
   // ---------- Dégâts ----------
   recevoirDegats(n, source, cause) {
-    if (!this.vivant || n <= 0) return;
+    if (!this.vivant || n <= 0 || (this.joueur && Jeu.gagne)) return;
+    if (source && source.joueur && source !== this) source.aJoue = true;
     // Un bot qui tape : moins fort contre toi (difficulté) et contre les autres bots
     if (source && !source.joueur && source !== this) n *= this.joueur ? Jeu.difficulte.degats : DEGATS_ENTRE_BOTS;
     this.dernierCoup = Jeu.temps;
@@ -322,7 +323,7 @@ class Combattant {
   }
 
   commencerSoin(type) {
-    if (this.soin || this.etat !== "sol") return false;
+    if (!this.vivant || this.soin || this.etat !== "sol") return false;
     const o = OBJETS[type];
     const stock = { bandage: this.bandages, trousse: this.trousses, smoothie: this.smoothies }[type];
     if (!stock) return false;

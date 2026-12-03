@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blind Test</title>
-  <link rel="stylesheet" href="style.css?v=4bae2ec8">
+  <link rel="stylesheet" href="style.css?v=4eaeed21">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#030603">
@@ -44,6 +44,7 @@
           <div class="choix" id="choix-mode">
             <button data-v="qcm" class="actif">🎯 4 propositions</button>
             <button data-v="clavier">⌨️ Au clavier <small>× 2 jetons</small></button>
+            <button data-v="soiree">🎉 Soirée <small>2 à 6 joueurs</small></button>
           </div>
         </div>
         <div class="option">
@@ -63,6 +64,13 @@
             <button data-v="pointu">💎 Pointu <small>+ de points</small></button>
           </div>
         </div>
+      </div>
+
+      <!-- Mode soirée : les joueurs -->
+      <div id="panneau-soiree" class="cache">
+        <div id="soiree-joueurs"></div>
+        <p class="petit">Le premier qui buzze coupe la musique et choisit parmi 4 réponses. Juste : 100 à 200 points. Faux : −75, et bloqué jusqu'à la musique suivante.
+          Au clavier, chacun a sa touche. Sur téléphone ou tablette, chacun touche son bouton. Choisis ensuite un thème pour lancer la partie.</p>
       </div>
 
       <nav class="onglets" id="onglets">
@@ -131,7 +139,7 @@
       <div class="barre-haut">
         <span id="manche">Manche 1 / 10</span>
         <span id="theme-nom"></span>
-        <span id="score">0 pts</span>
+        <span id="score" class="sans-soiree">0 pts</span>
       </div>
 
       <div id="scene">
@@ -145,6 +153,9 @@
       </div>
 
       <div id="minuteur"><div id="minuteur-barre"></div><span id="minuteur-texte"></span></div>
+
+      <!-- Mode soirée : qui joue ? -->
+      <div id="soiree-annonce" class="pour-soiree cache" aria-live="polite"></div>
 
       <!-- Révélation (après chaque manche) -->
       <div id="revelation" class="cache">
@@ -174,8 +185,11 @@
         <div id="essais"></div>
       </div>
 
+      <!-- Mode soirée : un buzzer par joueur -->
+      <div id="soiree-buzzers" class="pour-soiree cache"></div>
+
       <div class="actions">
-        <button id="btn-joker" class="btn secondaire"></button>
+        <button id="btn-joker" class="btn secondaire sans-soiree"></button>
         <button id="btn-passer" class="btn discret">Je passe ⏭</button>
       </div>
     </section>
@@ -183,7 +197,8 @@
     <!-- ===== 4. Fin ===== -->
     <section id="ecran-fin" class="ecran-jeu cache">
       <h2 id="fin-titre"></h2>
-      <div class="fin-chiffres">
+      <div id="soiree-podium" class="pour-soiree cache"></div>
+      <div class="fin-chiffres sans-soiree">
         <div><b id="fin-score">0</b><span>points</span></div>
         <div><b id="fin-trouves">0/10</b><span>trouvées</span></div>
         <div><b id="fin-serie">0</b><span>meilleure série</span></div>
@@ -228,7 +243,8 @@
   <script src="js/deezer.js?v=e2214013"></script>
   <script src="js/reponses.js?v=224d5c8a"></script>
   <script src="js/avatars.js?v=b8d0e7f9"></script>
-  <script src="js/game.js?v=1dc07ee8"></script>
+  <script src="js/soiree.js?v=6b213cb8"></script>
+  <script src="js/game.js?v=5555580e"></script>
   <script src="js/boites.js?v=7b753989"></script>
 </body>
 </html>

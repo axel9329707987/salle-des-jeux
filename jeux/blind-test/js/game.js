@@ -236,6 +236,13 @@ const Son = (() => {
     lecteur.pause();
     appliquerVolume();
   }
+  // Pause au milieu d'un extrait (mode soirée)
+  function pause() { clearTimeout(minuteurFondu); lecteur.pause(); }
+  function reprendre() {
+    if (lecteur.ended) return;
+    const p = lecteur.play();
+    if (p && p.catch) p.catch(() => {});
+  }
   function enLecture() { return !lecteur.paused; }
 
   // Fondu puis pause (entre deux manches)
@@ -278,7 +285,7 @@ const Son = (() => {
     fin: () => [523, 659, 784, 1047].forEach((f, i) => bip(f, 0.3, "triangle", i * 0.12)),
   };
 
-  return { demarrerContexte, regler, precharger, jouer, arreter, fondu, spectre, enLecture, bruits, get volume() { return volume; } };
+  return { demarrerContexte, regler, precharger, jouer, arreter, pause, reprendre, fondu, spectre, enLecture, bruits, get volume() { return volume; } };
 })();
 
 // =====================================================================
@@ -376,6 +383,7 @@ function brancherChoix(id, cle, conv = (x) => x) {
   }
 }
 brancherChoix("choix-mode", "mode");
+$("choix-mode").addEventListener("click", () => Soiree.menu());
 brancherChoix("choix-manches", "manches", Number);
 brancherChoix("choix-niveau", "niveau");
 
@@ -617,6 +625,12 @@ function nouvellePartie() {
   };
   $("theme-nom").textContent = themeActuel.nom;
   $("score").textContent = "0 pts";
+  const soiree = partie.mode === "soiree";
+  for (const el of document.querySelectorAll(".pour-soiree")) el.classList.toggle("cache", !soiree);
+  for (const el of document.querySelectorAll(".sans-soiree")) el.classList.toggle("cache", soiree);
+  if (soiree) Soiree.commencer();
+  $("btn-passer").textContent = soiree ? "Personne ne sait ⏭" : "Je passe ⏭";
+  afficherCombo();
   $("zone-qcm").classList.toggle("cache", partie.mode !== "qcm");
   $("zone-clavier").classList.toggle("cache", partie.mode !== "clavier");
   $("btn-joker").textContent = partie.mode === "qcm" ? "🃏 50 / 50" : "💡 Indice";
@@ -633,7 +647,8 @@ function mancheSuivante(sansDecompte = false) {
   if (partie.i >= partie.morceaux.length) { setTimeout(finPartie, 300); return; }
   const m = partie.morceaux[partie.i];
   manche = {
-    morceau: m, fini: false, debut: 0, duree: partie.mode === "qcm" ? DUREE_QCM : DUREE_CLAVIER,
+    morceau: m, fini: false, debut: 0, duree: { qcm: DUREE_QCM, clavier: DUREE_CLAVIER, soiree: SOIREE.duree }[partie.mode],
+    buzzeur: null, gagnant: null,
     artiste: false, titre: false, essais: 0, joker: false, minuteur: null, choix: null,
   };
   $("manche").textContent = `Manche ${partie.i + 1} / ${partie.morceaux.length}`;
@@ -648,7 +663,8 @@ function mancheSuivante(sansDecompte = false) {
   majJoker();
   $("btn-passer").disabled = true;
   if (!sansDecompte) Son.precharger(m.extrait);
-  if (partie.mode === "qcm") preparerPropositions(m);
+  if (partie.mode === "soiree") { preparerPropositions(m); Soiree.preparer(); }
+  else if (partie.mode === "qcm") preparerPropositions(m);
   else { $("saisie-reponse").value = ""; $("saisie-reponse").disabled = true; }
   if (sansDecompte) demarrerEcoute();
   else decompte(3);
@@ -704,7 +720,8 @@ async function demarrerEcoute() {
   Son.bruits.go();
   manche.debut = performance.now();
   $("btn-passer").disabled = false;
-  if (partie.mode === "qcm") $("propositions").querySelectorAll("button").forEach((b) => (b.disabled = false));
+  if (partie.mode === "soiree") Soiree.ouvrir();
+  else if (partie.mode === "qcm") $("propositions").querySelectorAll("button").forEach((b) => (b.disabled = false));
   else { $("saisie-reponse").disabled = false; $("saisie-reponse").focus(); }
   // Précharge la musique suivante en arrière-plan pendant la manche en cours
   const suivante = partie.morceaux[partie.i + 1];
@@ -767,6 +784,7 @@ function preparerPropositions(m) {
 
 function repondreQcm(i) {
   if (manche.fini || !manche.debut) return;
+  if (partie.mode === "soiree") { Soiree.repondre(i); return; }
   const o = manche.options[i];
   manche.choix = o;
   if (o === manche.morceau) {
@@ -874,7 +892,7 @@ function finManche() {
   const parArtiste = themeActuel.parArtiste;
   const complet = manche.titre && (manche.artiste || parArtiste);
   const partiel = !complet && (manche.titre || manche.artiste);
-  const trouve = partie.mode === "qcm" ? complet : manche.titre;
+  const trouve = partie.mode === "clavier" ? manche.titre : complet;
   if (trouve) partie.trouves++;
   if (!complet && !partiel) partie.serie = 0;
   else if (partiel) partie.serie = 0; // la série ne continue que si tout est trouvé
@@ -886,7 +904,7 @@ function finManche() {
   afficherCombo();
 
   // QCM : on colore les boutons
-  if (partie.mode === "qcm") {
+  if (partie.mode !== "clavier") {
     $("propositions").querySelectorAll("button").forEach((b) => {
       const o = manche.options[b.dataset.i];
       b.disabled = true;
@@ -916,9 +934,11 @@ function finManche() {
   const rare = (rarete.get(m) ?? 0) >= 0.66;
   $("rev-points").textContent = (manche.points ? `+${manche.points} points` : "") + (rare ? `${manche.points ? " · " : ""}💎 titre pointu` : "");
   $("rev-lien").href = m.lien;
+  if (partie.mode === "soiree") Soiree.finDeManche();
   $("btn-suivant").textContent = partie.i + 1 >= partie.morceaux.length ? "Voir le résultat 🏁" : "Suivant ▶";
   $("revelation").classList.remove("cache");
-  $("btn-suivant").focus();
+  // En soirée, un buzz tardif (Espace, Entrée) ne doit pas faire sauter la révélation
+  if (partie.mode !== "soiree") $("btn-suivant").focus();
 }
 
 $("btn-suivant").addEventListener("click", () => { if (manche && manche.fini) mancheSuivante(); });
@@ -926,10 +946,13 @@ $("btn-suivant").addEventListener("click", () => { if (manche && manche.fini) ma
 // Raccourcis : 1-4 pour répondre, Entrée/espace pour passer à la suite
 addEventListener("keydown", (e) => {
   if ($("ecran-partie").classList.contains("cache") || !manche) return;
-  if (partie.mode === "qcm" && !manche.fini && /^[1-4]$/.test(e.key)) {
-    const b = $("propositions").querySelector(`[data-i="${Number(e.key) - 1}"]`);
-    if (b && !b.disabled) repondreQcm(Number(e.key) - 1);
-  }
+  // (e.code : marche aussi sur les claviers français, où les chiffres demandent Maj)
+  const chiffre = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
+  if (partie.mode !== "clavier" && !manche.fini && chiffre) {
+    const k = Number(chiffre[1]) - 1;
+    const b = $("propositions").querySelector(`[data-i="${k}"]`);
+    if (b && !b.disabled) repondreQcm(k);
+  } else Soiree.touche(e);
 });
 
 function afficherCombo() {
@@ -961,6 +984,20 @@ function finPartie() {
   Son.fondu();
   const n = partie.morceaux.length;
   if (!n) { montrer("ecran-menu"); return; }
+  const soiree = partie.mode === "soiree";
+  if (soiree) Soiree.fin(); else finSolo(n);
+  $("fin-liste").innerHTML = partie.resultats.map((r) => `
+    <a class="ligne-res ${r.complet ? "bon" : r.partiel ? "demi" : "faux"}" href="${echapper(r.morceau.lien)}" target="_blank" rel="noopener">
+      <img src="${echapper(r.morceau.pochettePetite)}" alt="">
+      <span><b>${echapper(Reponses.simplifierTitre(r.morceau.titre))}</b><small>${echapper(r.morceau.artiste)}</small></span>
+      <em>${r.complet ? "✔" : r.partiel ? "½" : "✘"}${r.points ? ` +${r.points}` : ""}</em>
+    </a>`).join("");
+  Son.bruits.fin();
+  montrer("ecran-fin");
+}
+
+// Jetons, défis et records d'une partie en solo
+function finSolo(n) {
   const sansFaute = partie.resultats.every((r) => r.complet);
   const victoire = partie.trouves / n >= VICTOIRE_SI;
   const bonusParfait = !sansFaute ? 0 : n >= 10 ? BONUS_SANS_FAUTE : BONUS_SANS_FAUTE / 2;
@@ -989,14 +1026,6 @@ function finPartie() {
     : `Record pour « ${themeActuel.nom} » : ${ancien} pts`;
   $("fin-credits").textContent = credits > 0 ? `+${jetons(credits)}${sansFaute ? ` (dont ${bonusParfait} de bonus sans-faute)` : ""}` : "Aucun jeton cette fois.";
   if (cadeauBoite) $("fin-credits").textContent += " · " + cadeauBoite;
-  $("fin-liste").innerHTML = partie.resultats.map((r) => `
-    <a class="ligne-res ${r.complet ? "bon" : r.partiel ? "demi" : "faux"}" href="${echapper(r.morceau.lien)}" target="_blank" rel="noopener">
-      <img src="${echapper(r.morceau.pochettePetite)}" alt="">
-      <span><b>${echapper(Reponses.simplifierTitre(r.morceau.titre))}</b><small>${echapper(r.morceau.artiste)}</small></span>
-      <em>${r.complet ? "✔" : r.partiel ? "½" : "✘"}${r.points ? ` +${r.points}` : ""}</em>
-    </a>`).join("");
-  Son.bruits.fin();
-  montrer("ecran-fin");
 }
 
 $("btn-rejouer").addEventListener("click", () => { Son.demarrerContexte(); nouvellePartie(); });

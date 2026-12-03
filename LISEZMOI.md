@@ -46,6 +46,7 @@ jeux/
     js/catalogue.js         ← les genres précis (rage FR, techno uptempo…) = listes d'artistes avec leur numéro Deezer
     js/deezer.js            ← va chercher les musiques sur l'API publique de Deezer (sans compte)
     js/reponses.js          ← vérifie les réponses tapées (fautes, accents, « feat. » tolérés)
+    js/soiree.js            ← le mode soirée (2 à 6 joueurs, buzzers) ; réglages tout en haut
     js/game.js              ← le jeu ; THEMES et réglages (durées, points, crédits) tout en haut
     js/boites.js            ← les Boîtes d'artistes : raretés, prix et chances des boîtes en haut
     js/avatars.js           ← les persos 3D cartoon des têtes d'affiche (LOOKS : une ligne par artiste)

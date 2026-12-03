@@ -487,3 +487,46 @@ body.sans-defilement { overflow: hidden; }
   .cf-nom { font-size: 0.66rem; }
   .resume-carte { width: 30vw; }
 }
+
+/* ===== MODE SOIRÉE ===== */
+#panneau-soiree { margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: var(--panneau); border: 1px solid var(--bord-fort); }
+#panneau-soiree .petit { margin: 10px 0 0; }
+#soiree-joueurs { display: flex; flex-wrap: wrap; gap: 8px; }
+.soiree-nom { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 10px; background: #000; border: 1px solid var(--joueur); }
+.soiree-nom input { width: 120px; padding: 6px 4px; border: none; background: none; color: var(--texte); font: inherit; font-size: 1rem; outline-offset: 2px; }
+.soiree-nom button { width: 30px; height: 30px; border: none; background: none; color: var(--texte-doux); cursor: pointer; }
+.soiree-nom kbd, #soiree-buzzers kbd {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px;
+  background: var(--joueur); color: #031003; font: 900 0.9rem var(--mono);
+}
+#soiree-annonce { min-height: 1.6em; margin: 10px 0; text-align: center; font-size: 1.15rem; font-weight: 800; }
+#soiree-buzzers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+#soiree-buzzers button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 108px; padding: 10px; border-radius: 18px;
+  border: 2px solid var(--joueur); background: color-mix(in srgb, var(--joueur) 8%, var(--nuit)); color: var(--texte); font: inherit;
+  cursor: pointer; opacity: 0.55; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: opacity 0.15s, background 0.15s;
+}
+#soiree-buzzers b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#soiree-buzzers span { font: bold 0.95rem var(--mono); color: var(--joueur); }
+#soiree-buzzers .tete b::before { content: "👑 "; }
+#soiree-buzzers .pret { opacity: 1; background: color-mix(in srgb, var(--joueur) 22%, var(--nuit)); }
+#soiree-buzzers .repond, #soiree-buzzers .gagnant { opacity: 1; background: var(--joueur); color: #031003; box-shadow: 0 0 26px var(--joueur); }
+#soiree-buzzers .repond span, #soiree-buzzers .gagnant span { color: #031003; }
+#soiree-buzzers .repond kbd, #soiree-buzzers .gagnant kbd { background: #031003; color: var(--joueur); }
+#soiree-buzzers .bloque { opacity: 0.28; border-style: dashed; }
+#soiree-podium { max-width: 520px; margin: 0 auto 14px; display: grid; gap: 8px; }
+#soiree-podium > div { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: var(--verre); border: 1px solid var(--bord); border-left: 5px solid var(--joueur); text-align: left; }
+#soiree-podium .rang-1 { padding: 18px 16px; font-size: 1.25rem; border-color: var(--joueur); }
+#soiree-podium em { width: 34px; font-style: normal; text-align: center; font-size: 1.4rem; }
+#soiree-podium b { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#soiree-podium small { color: var(--texte-doux); }
+#soiree-podium span { font: bold 1.05rem var(--mono); color: var(--joueur); white-space: nowrap; }
+@media (max-width: 640px) {
+  .choix { flex-wrap: wrap; }
+  #soiree-buzzers { grid-template-columns: 1fr 1fr; }
+  #soiree-buzzers button { min-height: 92px; }
+}
+/* Écran tactile : pas de clavier, donc pas de touche affichée */
+@media (hover: none) and (pointer: coarse) {
+  .soiree-nom kbd, #soiree-buzzers kbd { display: none; }
+}

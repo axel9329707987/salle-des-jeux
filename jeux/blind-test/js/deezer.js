@@ -110,12 +110,16 @@ const Deezer = (() => {
 
   // Un thème « genre précis » = une liste d'artistes : on prend les titres les plus écoutés de chacun.
   // (par paquets de 8 pour rester sous la limite d'appels de Deezer)
-  async function parArtistes(ids, parArtiste = 12) {
+  // Seuls comptent les morceaux dont l'artiste PRINCIPAL est dans la liste : un duo sorti par quelqu'un
+  // d'un autre style est refusé. refuser(morceau) : voir TITRES_EXCLUS (grands-themes.js).
+  async function parArtistes(ids, refuser = () => false, parArtiste = 12) {
+    const voulus = new Set(ids);
     const listes = [];
     for (let i = 0; i < ids.length; i += 8) {
       listes.push(...await Promise.all(ids.slice(i, i + 8).map((id) =>
-        appeler(`/artist/${id}/top`, { limit: parArtiste })
-          .then((j) => (j.data || []).map(versMorceau))
+        appeler(`/artist/${id}/top`, { limit: 30 })
+          .then((j) => (j.data || []).filter((t) => t.artist && voulus.has(t.artist.id)).map(versMorceau)
+            .filter((m) => m && !refuser(m)).slice(0, parArtiste))
           .catch(() => []))));
     }
     return sansDoublons(listes.flat());

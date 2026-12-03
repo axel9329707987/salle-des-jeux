@@ -29,7 +29,7 @@ const COMBOS = [{ serie: 5, mult: 2 }, { serie: 3, mult: 1.5 }];
 //    (CATALOGUE_THEMES, généré avec les numéros Deezer des artistes). Pour ajouter un genre : une ligne là-bas.
 // 2) Des thèmes faits à partir de classements Deezer (genre = numéro de genre Deezer)
 //    ou de recherches de playlists (recherches = mots-clés ; on mélange les meilleures, on garde les tubes).
-const CATEGORIES = ["Du moment", "Rap FR", "Rap US & UK", "Électro", "Pop, R&B & monde", "Rock & métal", "Époques & ambiances"];
+const CATEGORIES = ["Grands thèmes", "Du moment", "Rap FR", "Rap US & UK", "Électro", "Pop, R&B & monde", "Rock & métal", "Époques & ambiances"];
 
 const THEMES_DEEZER = [
   { categorie: "Du moment", id: "hits",       nom: "Hits du moment",        emoji: "🔥", genre: 0 },
@@ -65,6 +65,7 @@ const EMOJIS = {
 };
 
 const THEMES = [
+  ...GRANDS_THEMES,
   ...THEMES_DEEZER.filter((t) => t.categorie === "Du moment"),
   ...CATALOGUE_THEMES.map((t) => ({ ...t, emoji: EMOJIS[t.id] || "🎵" })),
   ...THEMES_DEEZER.filter((t) => t.categorie !== "Du moment"),
@@ -395,7 +396,7 @@ for (const b of $("onglets").querySelectorAll("button")) {
 // ----- Onglet « Thèmes » : catégories + filtre + tuiles -----
 let categorieActive = "Tout";
 const sansAccents = (t) => Reponses.nettoyer(t);
-const motsDuTheme = (t) => sansAccents([t.nom, t.categorie, t.id, ...(t.artistes || []).map((a) => a[1])].join(" "));
+const motsDuTheme = (t) => sansAccents([t.nom, t.categorie, t.id, ...(t.large ? [] : t.artistes || []).map((a) => a[1])].join(" "));
 
 function afficherCategories() {
   $("categories").innerHTML = ["Tout", ...CATEGORIES].map((c) =>
@@ -438,7 +439,7 @@ function afficherThemes() {
       const t = THEMES.find((x) => x.id === b.dataset.id);
       lancerTheme({
         id: t.id, nom: t.nom,
-        charger: () => t.artistes ? Deezer.parArtistes(t.artistes.map((a) => a[0]))
+        charger: () => t.artistes ? Deezer.parArtistes(artistesAJouer(t), titreRefuse(t))
           : t.genre !== undefined ? Deezer.classement(t.genre)
           : Deezer.parRecherche(t.recherches),
       });

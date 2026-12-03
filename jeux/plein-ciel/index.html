@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Plein Ciel</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#1a0833">
@@ -36,6 +36,14 @@
         <div id="altitude-affichage"><span id="altitude-nombre">0</span> m</div>
         <div id="zone-nom">Piste</div>
       </div>
+    </section>
+
+    <!-- ===== Mode Ascension : la question et ses 4 réponses ===== -->
+    <section id="ascension">
+      <div class="asc-infos"><span id="asc-numero"></span><span id="asc-serie"></span><span id="asc-record"></span></div>
+      <div id="asc-temps"><div id="asc-barre"></div></div>
+      <p id="asc-question"></p>
+      <div id="asc-reponses"></div>
     </section>
 
     <!-- ===== Saisie ===== -->
@@ -78,6 +86,14 @@
     <div class="carte">
       <div class="logo">✈</div>
       <h1>Plein Ciel</h1>
+      <div class="choix-ascension">
+        <h2>Ascension</h2>
+        <p>Une question de culture générale, quatre réponses. Juste, tu montes. Faux, le vol s'arrête.
+          Plus tu réponds vite, plus tu montes.</p>
+        <p id="asc-titre-record"></p>
+        <button id="btn-ascension" class="btn gros">Jouer à Ascension</button>
+      </div>
+      <h2>Mot secret</h2>
       <p>Un mot secret t'attend tout là-haut, derrière la <strong>Porte de lumière</strong>, à 20 000 m.
         Plus ton mot est <strong>proche par le sens</strong>, plus ton avion monte.</p>
       <div class="exemple">
@@ -95,7 +111,7 @@
         <li>Moins d'essais = plus de jetons.</li>
       </ul>
       <p id="equipement" class="equipement"></p>
-      <button id="btn-jouer" class="btn gros">Démarrer le moteur</button>
+      <button id="btn-jouer" class="btn gros">Jouer au mot secret</button>
     </div>
   </div>
 
@@ -109,6 +125,27 @@
       <div id="fin-voisins"></div>
       <div class="boutons-fin">
         <button id="btn-rejouer" class="btn gros">Nouveau mot</button>
+        <button id="btn-mot-modes" class="btn secondaire gros">Modes</button>
+        <a href="../../index.html" class="btn secondaire gros">Salle des jeux</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Fin d'un vol en mode Ascension ===== -->
+  <div id="ecran-fin-ascension" class="ecran cache">
+    <div class="carte">
+      <h1 id="asc-fin-titre"></h1>
+      <p id="asc-fin-altitude"></p>
+      <p id="asc-fin-record"></p>
+      <p id="asc-fin-details"></p>
+      <div class="exemple">
+        <div class="exemple-titre" id="asc-fin-question"></div>
+        <div>Bonne réponse : <strong id="asc-fin-reponse"></strong></div>
+      </div>
+      <p id="asc-fin-jetons" class="gain-credits"></p>
+      <div class="boutons-fin">
+        <button id="btn-asc-rejouer" class="btn gros">Rejouer</button>
+        <button id="btn-asc-modes" class="btn secondaire gros">Modes</button>
         <a href="../../index.html" class="btn secondaire gros">Salle des jeux</a>
       </div>
     </div>
@@ -117,6 +154,8 @@
   <script src="../../plateforme/plateforme.js?v=25"></script>
   <script src="../../plateforme/avions.js?v=10"></script>
   <script src="donnees.js?v=10"></script>
-  <script src="game.js?v=11"></script>
+  <script src="game.js?v=12"></script>
+  <script src="questions.js?v=1"></script>
+  <script src="ascension.js?v=1"></script>
 </body>
 </html>

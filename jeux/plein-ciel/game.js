@@ -32,6 +32,12 @@ const ZONES = [
 ];
 
 
+// Le mode Ascension (ascension.js) n'a pas de plafond : une zone de plus au-dessus de la Porte
+const ZONES_ASCENSION = [...ZONES, { nom: "L'Espace", depuis: ALTITUDE_MAX }];
+let MODE = "mot"; // "mot" = trouver le mot secret, "ascension" = questions
+const zonesActives = () => (MODE === "ascension" ? ZONES_ASCENSION : ZONES);
+
+
 // ===================== 2. DONNÉES DE MOTS =====================
 
 const MOTS = DONNEES_MOTS.mots.split("\n");
@@ -357,6 +363,8 @@ const TUILE = 2600; // le décor se répète tous les 2 600 px
 
 const ETOILES = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), r: hasard(0.4, 1.6), p: hasard(0, 6) }));
 const NEBULEUSES = Array.from({ length: 5 }, (_, i) => ({ x: hasard(0, TUILE), alt: hasard(14500, 19500), r: hasard(180, 320), s: [LUEUR.magenta, LUEUR.rose, LUEUR.corail][i % 3] }));
+// Nébuleuses de l'espace, au-dessus de la Porte (mode Ascension)
+for (let i = 0; i < 12; i++) NEBULEUSES.push({ x: hasard(0, TUILE), alt: 21500 + i * 2800, r: hasard(200, 340), s: [LUEUR.rose, LUEUR.magenta, LUEUR.corail][i % 3] });
 const NUAGES = [];
 for (const para of [0.55, 0.8, 1.0, 1.3]) {
   const nb = para > 1 ? 10 : 24;
@@ -505,18 +513,20 @@ function maj(dt) {
 
   // Zones : bannière quand on entre dans une nouvelle zone
   let z = 0;
-  ZONES.forEach((zone, i) => { if (A.alt >= zone.depuis) z = i; });
-  $("zone-nom").textContent = A.alt < 1 ? "Piste" : ZONES[z].nom;
+  const zones = zonesActives();
+  zones.forEach((zone, i) => { if (A.alt >= zone.depuis) z = i; });
+  $("zone-nom").textContent = A.alt < 1 ? "Piste" : zones[z].nom;
   if (z > zoneMax) {
     zoneMax = z;
     const b = $("zone-banniere");
-    b.textContent = ZONES[z].nom;
+    b.textContent = zones[z].nom;
     b.classList.remove("visible"); void b.offsetWidth; b.classList.add("visible");
     Son.zone();
   }
 
   // Porte de lumière franchie ?
-  if (!porte.franchie && A.cible === ALTITUDE_MAX && A.alt > ALTITUDE_MAX - 150) {
+  const passePorte = MODE === "ascension" ? A.alt > ALTITUDE_MAX : A.cible === ALTITUDE_MAX && A.alt > ALTITUDE_MAX - 150;
+  if (!porte.franchie && passePorte) {
     porte.franchie = true;
     flash = 1;
     for (let i = 0; i < 180; i++) {
@@ -732,8 +742,10 @@ function dessinerNuages(filtre) {
 }
 
 function dessinerRecord() {
-  if (!S || S.record <= 0 || S.fini) return;
-  const y = yEcran(S.record) - 16;
+  const enAscension = MODE === "ascension";
+  const record = enAscension ? Ascension.record : S ? S.record : 0;
+  if (record <= 0 || (enAscension ? Ascension.recordPasse : S.fini)) return;
+  const y = yEcran(record) - 16;
   if (y < -10 || y > H + 10) return;
   ctx.save();
   ctx.setLineDash([8, 8]);
@@ -745,7 +757,7 @@ function dessinerRecord() {
   ctx.font = "bold 12px Segoe UI, sans-serif";
   ctx.fillStyle = "#ffc2a3";
   ctx.textAlign = "right";
-  ctx.fillText(`🏆 record ${fmt(S.record)} m`, W - 14, y - 6);
+  ctx.fillText(`🏆 record ${fmt(record)} m`, W - 14, y - 6);
 }
 
 function dessinerTrainee() {
@@ -836,7 +848,7 @@ function dessinerAltimetre() {
   }
   // Noms de zones sur l'altimètre
   ctx.font = "bold 10px Segoe UI, sans-serif";
-  for (const z of ZONES) {
+  for (const z of zonesActives()) {
     if (z.depuis === 0) continue;
     const y = yEcran(z.depuis) - 16;
     if (y < 0 || y > H) continue;

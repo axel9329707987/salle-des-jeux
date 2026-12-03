@@ -23,6 +23,8 @@ jeux/
     index.html, style.css, game.js
   plein-ciel/               ← le 2e jeu (devine le mot, l'avion monte)
     index.html, style.css, game.js
+    questions.js            ← les questions du mode Ascension (une par ligne, faciles à ajouter)
+    ascension.js            ← le mode Ascension (questions, altitude, record)
     donnees.js              ← GÉNÉRÉ par outils/preparer_mots.py (ne pas modifier à la main)
   las-petas/                ← le 3e jeu : Lost Vegas (casino + ville, humour noir et refs de films)
     index.html, style.css

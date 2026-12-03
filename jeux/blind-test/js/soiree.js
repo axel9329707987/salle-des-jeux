@@ -30,6 +30,7 @@ const Soiree = {
       this.noms = this.noms.slice(0, SOIREE.maxJoueurs).map((n) => String(n).slice(0, 14));
     }
     $("panneau-soiree").classList.toggle("cache", reglages.mode !== "soiree");
+    $("aide-muet").classList.toggle("cache", reglages.mode !== "muet");
     const zone = $("soiree-joueurs");
     zone.innerHTML = this.noms.map((n, i) => `
       <div class="soiree-nom" style="--joueur:${SOIREE.couleurs[i]}">

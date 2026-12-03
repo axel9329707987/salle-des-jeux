@@ -215,6 +215,12 @@ input::placeholder { color: #6d737d; }
 #disque.revele { border-radius: 18px; transition: border-radius 0.5s; }
 #disque.revele #pochette { opacity: 1; transform: none; border-radius: 18px; }
 #disque.revele::before { opacity: 0; }
+/* Mode sans son : la pochette en carrés, sans la waveform */
+#pixels { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 3; }
+#disque.devine #pixels { display: block; }
+.muet #visu { visibility: hidden; }
+.muet #disque { width: auto; height: 86%; aspect-ratio: 1; border-radius: 18px; transform: none; }
+.muet #disque::before { animation: none; }
 .trou { position: absolute; inset: 47%; border-radius: 50%; background: var(--nuit); z-index: 2; }
 #disque.revele .trou { display: none; }
 

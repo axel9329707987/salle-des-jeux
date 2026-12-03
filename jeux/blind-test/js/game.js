@@ -7,6 +7,7 @@
 // ----- Réglages faciles -----
 const DUREE_QCM = 20;              // secondes pour répondre avec 4 propositions
 const DUREE_CLAVIER = 30;          // secondes au clavier (l'extrait Deezer dure 30 s)
+const PIXELS_DEBUT = 4, PIXELS_FIN = 44; // mode sans son : carrés par côté, au début et à la fin
 const POINTS_QCM = { base: 50, vitesse: 150 };       // bonne réponse : 50 + jusqu'à 150 si très rapide
 const POINTS_CLAVIER = { base: 50, vitesse: 100 };   // pour l'artiste ET pour le titre
 const CREDITS_QCM = 10;            // jetons par musique trouvée (4 propositions)
@@ -260,10 +261,11 @@ const Son = (() => {
     return donnees;
   }
 
-  const bruits = creerBruits(() => ctx, () => gainBruits); // voir bruits.js
+  let muet = false; // mode « Sans son » : aucun bruitage
+  const bruits = creerBruits(() => (muet ? null : ctx), () => gainBruits); // voir bruits.js
   const musiqueBoites = creerMusiqueBoites(() => ctx, () => gainBruits); // voir musique-boites.js
 
-  return { demarrerContexte, regler, precharger, jouer, arreter, pause, reprendre, fondu, spectre, enLecture, bruits, musiqueBoites, get volume() { return volume; } };
+  return { demarrerContexte, regler, precharger, jouer, arreter, pause, reprendre, fondu, spectre, enLecture, bruits, musiqueBoites, rendreMuet(oui) { muet = oui; }, get volume() { return volume; } };
 })();
 
 // =====================================================================
@@ -341,6 +343,7 @@ function montrer(ecran) {
   for (const e of document.querySelectorAll(".ecran-jeu")) e.classList.toggle("cache", e.id !== ecran);
   $("retour").classList.toggle("invisible", ecran === "ecran-partie" || ecran === "ecran-chargement");
   if (ecran === "ecran-partie") Visu.taille();
+  if (ecran === "ecran-menu") Son.rendreMuet(false);
   scrollTo({ top: 0 });
 }
 
@@ -542,6 +545,7 @@ function choisirMorceaux(n) {
   for (const m of candidats) {
     if (choisis.length >= n) break;
     if (!themeActuel.parArtiste && artistes.has(m.artiste.toLowerCase())) continue;
+    if (reglages.mode === "muet" && choisis.some((x) => x.pochette === m.pochette)) continue;
     choisis.push(m);
     artistes.add(m.artiste.toLowerCase());
   }
@@ -549,6 +553,9 @@ function choisirMorceaux(n) {
   for (const m of candidats) { if (choisis.length >= n) break; if (!choisis.includes(m)) choisis.push(m); }
   return melanger(choisis);
 }
+
+// 4 propositions, avec ou sans musique
+const enQcm = () => partie.mode === "qcm" || partie.mode === "muet";
 
 function nouvellePartie() {
   const nb = Math.min(reglages.manches, pool.length - 3);
@@ -562,15 +569,17 @@ function nouvellePartie() {
   };
   $("theme-nom").textContent = themeActuel.nom;
   $("score").textContent = "0 pts";
-  const soiree = partie.mode === "soiree";
+  const soiree = partie.mode === "soiree", muet = partie.mode === "muet";
+  Son.rendreMuet(muet);
+  $("scene").classList.toggle("muet", muet);
   for (const el of document.querySelectorAll(".pour-soiree")) el.classList.toggle("cache", !soiree);
   for (const el of document.querySelectorAll(".sans-soiree")) el.classList.toggle("cache", soiree);
   if (soiree) Soiree.commencer();
   $("btn-passer").textContent = soiree ? "Personne ne sait" : "Je passe";
   afficherCombo();
-  $("zone-qcm").classList.toggle("cache", partie.mode !== "qcm");
+  $("zone-qcm").classList.toggle("cache", !enQcm());
   $("zone-clavier").classList.toggle("cache", partie.mode !== "clavier");
-  $("btn-joker").textContent = partie.mode === "qcm" ? "50 / 50" : "Indice";
+  $("btn-joker").textContent = enQcm() ? "50 / 50" : "Indice";
   montrer("ecran-partie");
   mancheSuivante();
 }
@@ -584,7 +593,7 @@ function mancheSuivante(sansDecompte = false) {
   if (partie.i >= partie.morceaux.length) { manche.attente = setTimeout(finPartie, 300); return; }
   const m = partie.morceaux[partie.i];
   manche = {
-    morceau: m, fini: false, debut: 0, duree: { qcm: DUREE_QCM, clavier: DUREE_CLAVIER, soiree: SOIREE.duree }[partie.mode],
+    morceau: m, fini: false, debut: 0, duree: { qcm: DUREE_QCM, muet: DUREE_QCM, clavier: DUREE_CLAVIER, soiree: SOIREE.duree }[partie.mode],
     buzzeur: null, gagnant: null,
     artiste: false, titre: false, essais: 0, joker: false, minuteur: null, choix: null,
   };
@@ -599,9 +608,11 @@ function mancheSuivante(sansDecompte = false) {
   majCases();
   majJoker();
   $("btn-passer").disabled = true;
-  if (!sansDecompte) Son.precharger(m.extrait);
+  $("disque").classList.remove("devine");
+  if (partie.mode === "muet") Pochettes.charger(m).catch(() => {});
+  else if (!sansDecompte) Son.precharger(m.extrait);
   if (partie.mode === "soiree") { preparerPropositions(m); Soiree.preparer(); }
-  else if (partie.mode === "qcm") preparerPropositions(m);
+  else if (enQcm()) preparerPropositions(m);
   else { $("saisie-reponse").value = ""; $("saisie-reponse").disabled = true; }
   if (sansDecompte) demarrerEcoute();
   else decompte(3);
@@ -620,10 +631,11 @@ function decompte(n) {
 async function demarrerEcoute() {
   const m = manche.morceau, ici = manche;
   $("decompte").classList.remove("cache");
-  $("decompte").textContent = "♪";
+  const muet = partie.mode === "muet";
+  $("decompte").textContent = muet ? "" : "♪";
   $("minuteur-texte").textContent = "Chargement...";
   try {
-    await Son.jouer(m.extrait);
+    if (muet) ici.image = await Pochettes.charger(m); else await Son.jouer(m.extrait);
   } catch (e) {
     // Extrait vide, illisible, bloqué ou expiré (> 4 s) : on passe à une autre piste sans pénaliser le joueur
     if (ici !== manche || manche.fini) { Son.arreter(); return; }
@@ -631,7 +643,7 @@ async function demarrerEcoute() {
     const autre = melanger(pool).find((x) => x.extrait && !partie.ignores.has(x.id) && !partie.morceaux.includes(x));
     if (autre && partie.sautsConsecutifs < 5) {
       partie.sautsConsecutifs++;
-      toast("Extrait indisponible, piste suivante…");
+      toast(muet ? "Pochette indisponible, morceau suivant…" : "Extrait indisponible, piste suivante…");
       partie.morceaux[partie.i] = autre;
       partie.i--;
       mancheSuivante(true);
@@ -641,10 +653,10 @@ async function demarrerEcoute() {
       Son.arreter();
       manche = null;
       montrer("ecran-menu");
-      toast("Impossible de charger les extraits audio.");
+      toast(muet ? "Impossible de charger les pochettes." : "Impossible de charger les extraits audio.");
       return;
     }
-    toast("Extrait illisible, on passe.");
+    toast(muet ? "Pochette introuvable, on passe." : "Extrait illisible, on passe.");
     partie.morceaux.splice(partie.i, 1);
     partie.i--;
     mancheSuivante(true);
@@ -658,11 +670,12 @@ async function demarrerEcoute() {
   manche.debut = performance.now();
   $("btn-passer").disabled = false;
   if (partie.mode === "soiree") Soiree.ouvrir();
-  else if (partie.mode === "qcm") $("propositions").querySelectorAll("button").forEach((b) => (b.disabled = false));
+  else if (enQcm()) $("propositions").querySelectorAll("button").forEach((b) => (b.disabled = false));
   else { $("saisie-reponse").disabled = false; $("saisie-reponse").focus(); }
   // Précharge la musique suivante en arrière-plan pendant la manche en cours
   const suivante = partie.morceaux[partie.i + 1];
-  if (suivante && suivante.extrait) setTimeout(() => { if (ici === manche && !manche.fini) Son.precharger(suivante.extrait); }, 1000);
+  if (muet) { if (suivante) Pochettes.charger(suivante).catch(() => {}); }
+  else if (suivante && suivante.extrait) setTimeout(() => { if (ici === manche && !manche.fini) Son.precharger(suivante.extrait); }, 1000);
   tic();
 }
 
@@ -672,6 +685,7 @@ function tic() {
   if (manche.fini) return;
   const r = tempsRestant();
   $("minuteur-barre").style.transform = `scaleX(${r / manche.duree})`;
+  if (manche.image) Pochettes.dessiner(manche.image, 1 - r / manche.duree);
   $("minuteur-texte").textContent = Math.ceil(r) + " s";
   $("minuteur").classList.toggle("urgent", r < 5);
   if (r <= 0) { finManche(); return; }
@@ -693,9 +707,38 @@ function gagnerPoints(regle) {
   return p;
 }
 
+// ----- Mode sans son : la pochette en gros carrés, de plus en plus fins -----
+const Pochettes = (() => {
+  const canvas = $("pixels"), g = canvas.getContext("2d"), petit = document.createElement("canvas"), p = petit.getContext("2d");
+  const images = new Map();
+  function charger(m) {
+    if (!images.has(m.id)) images.set(m.id, new Promise((ok, ko) => {
+      if (!m.pochette) { ko(new Error("pas de pochette")); return; }
+      const i = new Image(), minuteur = setTimeout(() => ko(new Error("pochette trop longue à charger")), 6000);
+      i.onload = () => { clearTimeout(minuteur); ok(i); };
+      i.onerror = () => { clearTimeout(minuteur); images.delete(m.id); ko(new Error("pochette illisible")); };
+      i.src = m.pochette;
+    }));
+    return images.get(m.id);
+  }
+  // avance : 0 au début de la manche, 1 à la fin
+  function dessiner(image, avance) {
+    const n = Math.round(PIXELS_DEBUT * Math.pow(PIXELS_FIN / PIXELS_DEBUT, avance));
+    if (petit.width !== n || canvas.image !== image) {
+      canvas.image = image;
+      petit.width = petit.height = n;
+      p.drawImage(image, 0, 0, n, n);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(petit, 0, 0, canvas.width, canvas.height);
+    }
+    $("disque").classList.add("devine");
+  }
+  return { charger, dessiner };
+})();
+
 // ----- Mode 4 propositions -----
 function preparerPropositions(m) {
-  const parTitre = themeActuel.parArtiste;
+  const parTitre = themeActuel.parArtiste, muet = partie.mode === "muet", pochettes = new Set([m.pochette]);
   const faux = [], vus = new Set([parTitre ? Reponses.nettoyer(m.titre) : m.artiste.toLowerCase()]);
   // Des leurres crédibles : à peu près aussi connus que la bonne réponse (sinon on devine le tube
   // juste en lisant les noms), avec un peu de hasard pour varier. Même album = encore plus piégeux.
@@ -707,6 +750,9 @@ function preparerPropositions(m) {
     if (faux.length >= 3) break;
     const cle = parTitre ? Reponses.nettoyer(x.titre) : x.artiste.toLowerCase();
     if (x === m || vus.has(cle)) continue;
+    // Sans son, deux morceaux de la même pochette seraient impossibles à départager
+    if (muet && pochettes.has(x.pochette)) continue;
+    pochettes.add(x.pochette);
     vus.add(cle);
     faux.push(x);
   }
@@ -714,7 +760,7 @@ function preparerPropositions(m) {
   manche.options = options;
   $("propositions").innerHTML = options.map((o, i) => `<button data-i="${i}" disabled>
       <kbd>${i + 1}</kbd>
-      <span><b>${echapper(Reponses.simplifierTitre(o.titre))}</b>${parTitre ? "" : `<small>${echapper(o.artiste)}</small>`}</span>
+      <span><b>${echapper(Reponses.simplifierTitre(o.titre))}</b>${parTitre ? (muet && o.album ? `<small>${echapper(o.album)}</small>` : "") : `<small>${echapper(o.artiste)}</small>`}</span>
     </button>`).join("");
   $("propositions").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => repondreQcm(Number(b.dataset.i))));
 }
@@ -800,7 +846,7 @@ $("btn-joker").addEventListener("click", () => {
   partie.jokerDispo = false;
   manche.joker = true;
   majJoker();
-  if (partie.mode === "qcm") {
+  if (enQcm()) {
     // 50/50 : on enlève deux mauvaises réponses
     let enleves = 0;
     manche.options.forEach((o, i) => {
@@ -857,11 +903,12 @@ function finManche() {
 
   // La pochette apparaît sur le disque
   $("pochette").src = m.pochette;
+  $("disque").classList.remove("devine");
   $("disque").classList.add("revele");
   $("fond-pochette").style.backgroundImage = `url("${m.pochette}")`;
 
   const verdicts = complet
-    ? ["Bien joué !", "Exact !", "Trop fort !", "Oreille absolue !", "Imbattable !"]
+    ? ["Bien joué !", "Exact !", "Trop fort !", partie.mode === "muet" ? "Bien vu !" : "Oreille absolue !", "Imbattable !"]
     : partiel ? ["Presque !", "À moitié !"]
     : manche.choix ? ["Raté !", "Eh non…", "Perdu !"] : ["Trop tard !", "Le temps est écoulé…", "Dommage !"];
   $("rev-verdict").textContent = verdicts[hasard(verdicts.length)];
@@ -955,7 +1002,7 @@ function finSolo(n) {
   if (partie.score > ancien) { rec[cle] = partie.score; localStorage.setItem(CLE_RECORDS, JSON.stringify(rec)); }
 
   const ratio = partie.trouves / n;
-  $("fin-titre").textContent = sansFaute ? "Sans-faute !" : ratio >= 0.8 ? "Oreille d'or !" : ratio >= VICTOIRE_SI ? "Bien joué !" : ratio >= 0.3 ? "Pas mal…" : "Aïe, les oreilles…";
+  $("fin-titre").textContent = sansFaute ? "Sans-faute !" : ratio >= 0.8 ? (partie.mode === "muet" ? "Œil de lynx !" : "Oreille d'or !") : ratio >= VICTOIRE_SI ? "Bien joué !" : ratio >= 0.3 ? "Pas mal…" : (partie.mode === "muet" ? "Aïe…" : "Aïe, les oreilles…");
   $("fin-score").textContent = partie.score;
   $("fin-trouves").textContent = `${partie.trouves}/${n}`;
   $("fin-serie").textContent = partie.meilleureSerie;

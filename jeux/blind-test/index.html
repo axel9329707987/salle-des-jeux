@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blind Test</title>
-  <link rel="stylesheet" href="style.css?v=f58af0c4">
+  <link rel="stylesheet" href="style.css?v=7298f509">
   <link rel="stylesheet" href="accueil.css">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
@@ -44,6 +44,7 @@
           <span class="option-nom">Mode</span>
           <div class="choix" id="choix-mode">
             <button data-v="qcm" class="actif">4 propositions</button>
+            <button data-v="muet">Sans son</button>
             <button data-v="clavier">Au clavier <small>× 2 jetons</small></button>
             <button data-v="soiree">Soirée <small>2 à 6 joueurs</small></button>
           </div>
@@ -66,6 +67,8 @@
           </div>
         </div>
       </div>
+
+      <p id="aide-muet" class="petit cache">Pas de musique : la pochette apparaît en gros carrés et devient de plus en plus nette. Plus tu trouves vite, plus tu marques de points.</p>
 
       <!-- Mode soirée : les joueurs -->
       <div id="panneau-soiree" class="cache">
@@ -150,7 +153,7 @@
       <div id="scene">
         <canvas id="visu"></canvas>
         <div id="platine">
-          <div id="disque"><img id="pochette" alt=""><i class="trou"></i></div>
+          <div id="disque"><img id="pochette" alt=""><canvas id="pixels" width="440" height="440"></canvas><i class="trou"></i></div>
         </div>
         <div id="decompte" class="cache">3</div>
         <div id="combo" class="cache"></div>
@@ -259,11 +262,11 @@
   <script src="js/deezer.js?v=e2214013"></script>
   <script src="js/reponses.js?v=224d5c8a"></script>
   <script src="js/avatars.js?v=b8d0e7f9"></script>
-  <script src="js/soiree.js?v=bb359ee0"></script>
+  <script src="js/soiree.js?v=a52a6ea6"></script>
   <script src="js/themes.js?v=29ab66e9"></script>
   <script src="js/bruits.js?v=c902e28f"></script>
   <script src="js/musique-boites.js"></script>
-  <script src="js/game.js?v=1a0335b4"></script>
+  <script src="js/game.js?v=e24ce96b"></script>
   <script src="js/ambiance.js?v=bf2b7ec0"></script>
   <script src="js/planant.js"></script>
   <script src="js/raretes.js?v=5886a504"></script>

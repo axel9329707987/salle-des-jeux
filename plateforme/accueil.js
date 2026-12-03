@@ -658,6 +658,7 @@ async function reclamerCadeau() {
   }
   afficherCadeau();
   afficherDefis();
+  afficherProgramme();
 }
 
 function ligneDefi(x) {
@@ -727,6 +728,7 @@ function afficherTout() {
   afficherEvenement();
   afficherCadeau();
   afficherDefis();
+  afficherProgramme();
   afficherStats();
   afficherBoutique();
   afficherCoffres();
@@ -776,7 +778,9 @@ $("btn-importer").onclick = async () => {
 // Si on revient sur l'accueil (bouton "précédent"), on recharge les jetons à jour
 window.addEventListener("pageshow", () => afficherTout());
 // Un jeu ouvert dans un autre onglet vient d'enregistrer : on met l'accueil à jour
-window.addEventListener("storage", (e) => { if (e.key === CLE_SAUVEGARDE || e.key === null) afficherTout(); });
+window.addEventListener("storage", (e) => { if (e.key === CLE_SAUVEGARDE || e.key === "plein-ciel-vol-du-jour" || e.key === null) afficherTout(); });
+// La page reste ouverte après minuit : nouveau programme au retour
+document.addEventListener("visibilitychange", () => { if (!document.hidden) afficherTout(); });
 
 afficherTout();
 lancerNeige();

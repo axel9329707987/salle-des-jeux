@@ -1174,3 +1174,17 @@ footer { text-align: center; padding: 10px 20px 34px; }
 @media (max-width: 680px) {
   .echelle { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ----- Programme du jour ----- */
+#bloc-programme { margin-bottom: 18px; }
+.programme { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 8px; }
+.programme li { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 9px 12px; border-radius: 12px; background: #0b0b0e; border: 1px solid var(--trait); }
+.programme li > .ic { flex: none; width: 20px; height: 20px; color: var(--texte-faible); }
+.programme li > span { flex: 1; min-width: 0; }
+.programme b, .programme small { display: block; }
+.programme b { font-size: 0.9rem; }
+.programme small { margin-top: 2px; font-size: 0.75rem; color: var(--texte-doux); }
+.programme .defi-jouer { padding: 8px 10px; background: none; cursor: pointer; }
+.programme .defi-jouer:hover { background: var(--or); }
+.programme .fait { border-color: rgba(52, 211, 153, 0.3); }
+.programme .fait > .ic, .programme .fait b { color: #34d399; }

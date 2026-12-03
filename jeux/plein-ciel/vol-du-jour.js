@@ -57,7 +57,7 @@ const VolDuJour = {
     if (this.faitAujourdhui()) return false;
     const serie = this.serie() + 1;
     this.jour = this.numero();
-    ecrireStockage(CLE_VOL_JOUR, { jour: this.jour, fini: false, alt: 0, nb: 0, carres: "", serie });
+    ecrireStockage(CLE_VOL_JOUR, { jour: this.jour, date: dateTexte(Plateforme.maintenant()), fini: false, alt: 0, nb: 0, carres: "", serie });
     const alea = this.aleatoire(this.jour);
     this.tirages = QUESTIONS.map((niveau) => this.melange(niveau, alea).map((x) => ({ ...x, ordre: this.melange(x.choix, alea) })));
     return true;
@@ -120,3 +120,9 @@ for (const id of ["btn-vj-copier", "btn-asc-copier"]) $(id).onclick = () => VolD
 // Si la page reste ouverte après minuit, le nouveau vol apparaît au retour sur la page
 document.addEventListener("visibilitychange", () => { if (!document.hidden) VolDuJour.majTitre(); });
 VolDuJour.majTitre();
+// Depuis le programme du jour de l'accueil (#vol-du-jour) : on montre directement le bouton
+if (location.hash === "#vol-du-jour") {
+  const b = $(VolDuJour.faitAujourdhui() ? "btn-vj-copier" : "btn-vol-jour");
+  b.scrollIntoView({ block: "center" });
+  b.focus();
+}

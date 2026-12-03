@@ -376,6 +376,7 @@ const Plateforme = {
       d.club.variete = [...new Set([...d.club.variete, ...actuel.club.variete])];
     }
     d.defis = fusionnerDefis(actuel.defis, d.defis);
+    if ((actuel.programme || "") > (d.programme || "")) d.programme = actuel.programme; // bonus déjà pris
     this.donnees = d;
     if (!this.sauver()) { this.donnees = avant; throw new Error("stockage plein"); }
     this.donnees = null; // on relira : charger() ajoute les objets de départ qui manqueraient
@@ -383,13 +384,14 @@ const Plateforme = {
 
   reinitialiser() {
     // Le cadeau et les défis du jour restent faits (sinon on pourrait les reprendre à l'infini)
-    const { cadeau, defis } = this.charger();
+    const { cadeau, defis, programme } = this.charger();
     try { localStorage.removeItem(CLE_SAUVEGARDE); localStorage.removeItem(CLE_SECOURS); } catch (e) { /* bloqué */ }
     this.donnees = null;
     this.brut = null;
     const d = this.charger();
     if (cadeau) d.cadeau = cadeau;
     if (defis) d.defis = defis;
+    if (programme) d.programme = programme;
     this.sauver();
   },
 
@@ -716,6 +718,7 @@ function normaliserSauvegarde(d) {
   if (!objet(d.cadeau) || typeof d.cadeau.dernier !== "string" || !Number.isFinite(d.cadeau.serie)) delete d.cadeau;
   const listeOk = (l) => Array.isArray(l) && l.every((x) => objet(x) && Number.isFinite(x.p));
   if (!objet(d.defis) || !listeOk(d.defis.liste) || !listeOk(d.defis.listeSemaine) || !Array.isArray(d.defis.jeux)) delete d.defis;
+  if (typeof d.programme !== "string") delete d.programme; // date du dernier bonus du programme du jour
   if (d.club !== undefined && typeof normaliserClub === "function") normaliserClub(d);
   return d;
 }

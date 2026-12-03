@@ -17,6 +17,7 @@ plateforme/
   liens.js                  ← fabrique et lit les liens de défi, partage, pseudo
   club.js                   ← réputation, rangs et succès communs (réglages en haut)
   accueil-club.js           ← la page Club de l'accueil
+  programme.js              ← le programme du jour, en haut de l'accueil
   sauvegarde.js             ← le code de sauvegarde complet (Salle + jeux) : ajoute-y la clé d'un nouveau jeu
   plateforme.js             ← crédits, catalogue d'objets, coffres, sauvegarde  ⭐
   cosmetiques.css           ← l'apparence des objets (couleurs, effets légendaires)

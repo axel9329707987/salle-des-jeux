@@ -97,7 +97,7 @@ function ouvrirContenu(boite, categorie) {
 let promesse3D = null;
 function charger3D() {
   if (promesse3D) return promesse3D;
-  const scripts = ["../../plateforme/lib/three.min.js?v=149", "../../plateforme/lib/three-addons.js?v=1", "js/scene-boites.js?v=4"];
+  const scripts = ["../../plateforme/lib/three.min.js?v=149", "../../plateforme/lib/three-addons.js?v=1", "js/scene-boites.js?v=5"];
   promesse3D = scripts.reduce((p, src) => p.then(() => new Promise((ok, ko) => {
     const s = document.createElement("script");
     s.src = src; s.onload = ok; s.onerror = () => ko(new Error("Impossible de charger " + src));
@@ -115,19 +115,37 @@ let categorieBoites = "Tout";
 let filtreCollection = "tout";
 
 function carteHTML(c, { cachee = false, badge = "" } = {}) {
-  const R = c.rarete;
+  const R = c.rarete, style = `style="--r:${R.couleur};--rs:${R.sombre}"`;
   if (cachee) {
-    return `<div class="carte-fifa cachee" style="--r:${R.couleur};--rs:${R.sombre}"><div class="cf-note">?</div><div class="cf-photo"></div><div class="cf-nom">${echapper(c.nom)}</div><div class="cf-genre">${R.nom}</div></div>`;
+    return `<div class="carte-artiste cachee" ${style}><div class="ca-dedans"><b class="ca-mystere">?</b>
+      <div class="ca-bas"><div class="ca-nom">${echapper(c.nom)}</div><div class="ca-ligne">${R.nom}</div></div></div></div>`;
   }
-  return `<div class="carte-fifa r-${c.idRarete}" data-id="${c.id}" style="--r:${R.couleur};--rs:${R.sombre}">
-    ${badge}
-    <div class="cf-note">${c.note}<small>${R.nom}</small></div>
-    ${c.perso ? `<div class="cf-perso" title="Perso 3D">3D</div>` : ""}
-    <img class="cf-photo" loading="lazy" src="${Deezer.photoArtiste(c.id, "medium", c.photo)}" alt="">
-    <div class="cf-nom">${echapper(c.nom)}</div>
-    <div class="cf-genre">${echapper(c.genres[0])}</div>
-    <div class="cf-fans">${c.fans.toLocaleString("fr-FR")} fans</div>
-  </div>`;
+  return `<div class="carte-artiste r-${c.idRarete}" data-id="${c.id}" ${style}><div class="ca-dedans">
+    <b class="ca-initiale">${echapper(c.nom.slice(0, 1))}</b>
+    <img class="ca-photo" loading="lazy" src="${Deezer.photoArtiste(c.id, "medium", c.photo)}" alt="" onerror="this.remove()">
+    <div class="ca-note"><b>${c.note}</b><small>${R.nom}</small></div>
+    ${c.perso ? `<div class="ca-perso" title="Perso 3D">3D</div>` : ""}
+    <div class="ca-bas"><div class="ca-nom">${echapper(c.nom)}</div>
+      <div class="ca-ligne">${echapper(c.genres[0])}</div><div class="ca-fans">${c.fans.toLocaleString("fr-FR")} fans</div></div>
+    <i class="ca-reflet"></i></div>${badge}</div>`;
+}
+
+// La carte s'incline et brille sous la souris
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let penchee = null;
+  const redresser = () => { if (penchee) { for (const v of ["--ix", "--iy", "--mx", "--my"]) penchee.style.removeProperty(v); penchee = null; } };
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const carte = e.target.closest && e.target.closest(".carte-artiste:not(.cachee)");
+    if (carte !== penchee) redresser();
+    if (!carte) return;
+    penchee = carte;
+    const b = carte.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+    carte.style.setProperty("--ix", `${((0.5 - y) * 16).toFixed(1)}deg`);
+    carte.style.setProperty("--iy", `${((x - 0.5) * 16).toFixed(1)}deg`);
+    carte.style.setProperty("--mx", `${(x * 100).toFixed(0)}%`);
+    carte.style.setProperty("--my", `${(y * 100).toFixed(0)}%`);
+  });
 }
 
 function afficherBoites() {
@@ -171,7 +189,7 @@ function afficherCollection() {
   liste.sort((a, b) => Collection.possede(b.id) - Collection.possede(a.id) || b.fans - a.fans);
   $("grille-collection").innerHTML = liste.slice(0, 240).map((c) => carteHTML(c, { cachee: !Collection.possede(c.id) })).join("") +
     (liste.length > 240 ? `<p class="petit">… et ${liste.length - 240} autres.</p>` : "");
-  $("grille-collection").querySelectorAll(".carte-fifa[data-id]").forEach((el) => el.addEventListener("click", () => {
+  $("grille-collection").querySelectorAll(".carte-artiste[data-id]").forEach((el) => el.addEventListener("click", () => {
     const c = CARTES.find((x) => String(x.id) === el.dataset.id);
     voirSurScene(c, false);
   }));
@@ -195,9 +213,11 @@ async function acheterBoite(idBoite, gratuit) {
   if (rendu) { Plateforme.ajouterCredits(rendu); }
   ouverture = { boite, resultats, rendu };
 
+  const ici = ouverture;
   montrerEcranBoites();
   etatOverlay("chargement");
   try { await charger3D(); } catch (e) { toast("😕 " + e.message); fermerBoites(); return; }
+  if (ouverture !== ici) return;
   SceneBoites.demarrer();
   SceneBoites.montrerBoite(RARETES_CARTES[boite.id]);
   // On prépare la meilleure carte pendant que le joueur regarde la boîte
@@ -218,68 +238,110 @@ async function preparerArtiste(carte) {
 }
 
 async function lancerOuverture() {
-  const o = ouverture; // si on ferme l'écran en route, on arrête tout
-  if (!o) return;
+  const o = ouverture; // si on ferme l'écran ou si on passe, on arrête tout
+  if (!o || o.lancee) return;
+  o.lancee = true;
+  const stop = () => ouverture !== o || o.passer;
   const meilleure = o.resultats[0].carte;
   etatOverlay("vide");
-  Son.bruits.tic();
-  // petit roulement qui monte pendant que la boîte tremble
-  for (let i = 0; i < 14; i++) setTimeout(() => Son.bruits.tic(), i * (140 - i * 6));
-  await SceneBoites.ouvrirBoite(meilleure.rarete.couleur);
-  if (ouverture !== o) return;
+  // La lumière change de couleur en montant les raretés, jusqu'à celle de la meilleure carte
+  const couleurs = Object.values(RARETES_CARTES).filter((R) => R.ordre <= meilleure.rarete.ordre).map((R) => R.couleur);
+  const roulement = setInterval(() => { if (stop()) clearInterval(roulement); else Son.bruits.tic(); }, 130);
+  await SceneBoites.ouvrirBoite(couleurs, () => { if (!stop()) Son.bruits.demi(); }, stop);
+  clearInterval(roulement);
+  if (stop()) return;
   Son.bruits.go();
-  // Indices façon FIFA, un par un
-  const p = o.prep;
-  const indices = [
-    ["Genre", `${EMOJIS_DE_GENRE(meilleure.genres[0])} ${meilleure.genres[0]}`],
-    ["Fans Deezer", meilleure.fans.toLocaleString("fr-FR")],
-    ["Note", `${meilleure.note} · ${meilleure.rarete.nom}`],
-  ];
-  for (const [etiquette, valeur] of indices) {
-    if (ouverture !== o || o.passer) break;
-    $("ob-indice").innerHTML = `<small>${etiquette}</small><b>${echapper(valeur)}</b>`;
-    $("ob-indice").classList.remove("cache", "pop"); void $("ob-indice").offsetWidth; $("ob-indice").classList.add("pop");
-    Son.bruits.demi();
-    await attendre(1500);
-  }
-  $("ob-indice").classList.add("cache");
-  const prep = await p;
-  if (ouverture !== o) return;
-  await revelerArtiste(meilleure, prep, true);
-  etatOverlay("revele");
+  await attendre(700);
+  if (stop()) return;
+  distribuerCartes(o);
 }
+
+// Les cartes face cachée : on les retourne une par une, la meilleure en dernier
+function distribuerCartes(o) {
+  const stop = () => ouverture !== o || o.passer;
+  const ordre = [...o.resultats].reverse();
+  let i = 0, occupe = false;
+  $("ob-cartes-aide").textContent = "Touche une carte pour la retourner";
+  $("ob-cartes-liste").innerHTML = ordre.map((r, k) => `<button type="button" class="carte-double" aria-label="Carte ${k + 1}" style="--r:${r.carte.rarete.couleur};--d:${k * 0.12}s">
+      <span class="cd-tourne"><span class="cd-dos"><i></i><b>BLIND TEST</b></span><span class="cd-face">${carteHTML(r.carte, { badge: badgeCarte(r) })}</span></span></button>`).join("");
+  const boutons = [...$("ob-cartes-liste").children];
+  boutons[0].classList.add("prochaine");
+  etatOverlay("cartes");
+  const suivante = async () => {
+    if (occupe || i >= ordre.length || stop()) return;
+    occupe = true;
+    const carte = ordre[i].carte, derniere = i === ordre.length - 1, b = boutons[i];
+    if (derniere) { // un peu de suspense avant la meilleure
+      b.classList.add("suspense");
+      for (const [nom, valeur] of [["Genre", `${EMOJIS_DE_GENRE(carte.genres[0])} ${carte.genres[0]}`], ["Fans Deezer", carte.fans.toLocaleString("fr-FR")]]) {
+        $("ob-cartes-aide").innerHTML = `${nom} : <b>${echapper(valeur)}</b>`;
+        Son.bruits.tic();
+        await attendre(1000);
+        if (stop()) return;
+      }
+    }
+    b.classList.remove("prochaine", "suspense");
+    b.classList.add("retournee", "r-" + carte.idRarete);
+    b.setAttribute("aria-label", `${carte.nom}, ${carte.rarete.nom}`);
+    if (carte.rarete.ordre >= 2) { Son.bruits.bon(); SceneBoites.feter(carte.rarete.couleur); } else Son.bruits.demi();
+    i++;
+    if (!derniere) {
+      boutons[i].classList.add("prochaine");
+      await attendre(500);
+      occupe = false;
+      return;
+    }
+    $("ob-cartes-aide").textContent = `${carte.nom} arrive sur scène…`;
+    const [prep] = await Promise.all([o.prep, attendre(1900)]);
+    if (stop()) return;
+    etatOverlay("vide");
+    await revelerArtiste(carte, prep, () => !stop());
+    if (!stop()) etatOverlay("revele");
+  };
+  boutons.forEach((b) => b.addEventListener("click", suivante));
+}
+const badgeCarte = (r) => (r.nouveau ? `<em class="badge-nouveau">NOUVEAU</em>` : `<em class="badge-doublon">DOUBLON +${r.carte.rarete.doublon} 💰</em>`);
 const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
 function EMOJIS_DE_GENRE(nomGenre) {
   const t = CATALOGUE_THEMES.find((x) => x.nom === nomGenre);
   return (t && EMOJIS[t.id]) || "🎵";
 }
 
-async function revelerArtiste(carte, prep, apparition) {
-  await SceneBoites.montrerArtiste(carte, prep.photo, apparition);
+async function revelerArtiste(carte, prep, encore) {
+  await SceneBoites.montrerArtiste(carte, prep.photo, true, encore);
+  if (!encore()) return;
   Son.bruits.bon();
   if (prep.titre) Son.jouer(prep.titre.extrait).catch(() => {});
-  $("ob-artiste").innerHTML = `
+  // Sans perso 3D, la carte sur scène montre déjà le nom : on n'affiche que le titre
+  $("ob-artiste").innerHTML = `${carte.perso ? `
     <div class="ob-rarete" style="color:${carte.rarete.couleur}">${carte.rarete.nom.toUpperCase()} · ${carte.note}</div>
-    <div class="ob-nom">${echapper(carte.nom)}</div>
+    <div class="ob-nom">${echapper(carte.nom)}</div>` : ""}
     <div class="ob-titre">${prep.titre ? `♪ ${echapper(Reponses.simplifierTitre(prep.titre.titre))}` : "Aucun extrait disponible"}</div>`;
   $("ob-artiste").classList.remove("cache");
 }
 
+let vueScene = 0; // change quand on quitte la scène : ce qui chargeait encore s'arrête
 async function voirSurScene(carte, depuisOuverture = true) {
+  const ici = ++vueScene;
+  Son.demarrerContexte();
   montrerEcranBoites();
   etatOverlay("chargement");
-  await charger3D();
+  try { await charger3D(); } catch (e) { toast("😕 " + e.message); fermerBoites(); return; }
+  if (ici !== vueScene) return;
   SceneBoites.demarrer();
   const prep = await preparerArtiste(carte);
-  await revelerArtiste(carte, prep, true);
-  etatOverlay(depuisOuverture ? "scene-ouverture" : "scene-collection");
+  if (ici !== vueScene) return;
+  etatOverlay("rien");
+  await revelerArtiste(carte, prep, () => ici === vueScene);
+  if (ici === vueScene) etatOverlay(depuisOuverture ? "scene-ouverture" : "scene-collection");
 }
 
 function afficherResume() {
+  vueScene++;
   Son.fondu();
   const { resultats, rendu } = ouverture;
   $("ob-resume-cartes").innerHTML = resultats.map((r, i) => `<div class="resume-carte" style="animation-delay:${i * 0.25}s">
-      ${carteHTML(r.carte, { badge: r.nouveau ? `<em class="badge-nouveau">NOUVEAU</em>` : `<em class="badge-doublon">DOUBLON +${r.carte.rarete.doublon} 💰</em>` })}
+      ${carteHTML(r.carte, { badge: badgeCarte(r) })}
       <button class="btn secondaire" data-i="${i}">▶ Sur scène</button>
     </div>`).join("");
   $("ob-resume-texte").textContent = rendu ? `Doublons : +${rendu} jetons rendus.` : "Que des nouvelles cartes !";
@@ -293,12 +355,13 @@ function etatOverlay(etat) {
     chargement: ["ob-chargement"],
     boite: ["ob-ouvrir"],
     vide: ["ob-passer"],
+    cartes: ["ob-cartes", "ob-passer"],
     revele: ["ob-artiste", "ob-suite"],
     resume: ["ob-resume"],
     "scene-ouverture": ["ob-artiste", "ob-retour-resume"],
     "scene-collection": ["ob-artiste", "ob-fermer"],
   }[etat] || [];
-  for (const id of ["ob-chargement", "ob-ouvrir", "ob-passer", "ob-artiste", "ob-suite", "ob-resume", "ob-retour-resume", "ob-fermer", "ob-indice"]) {
+  for (const id of ["ob-chargement", "ob-ouvrir", "ob-passer", "ob-artiste", "ob-suite", "ob-resume", "ob-retour-resume", "ob-fermer", "ob-cartes"]) {
     $(id).classList.toggle("cache", !vis.includes(id));
   }
 }
@@ -309,7 +372,8 @@ function montrerEcranBoites() {
   setTimeout(() => window.SceneBoites && SceneBoites.taille(), 30);
 }
 function fermerBoites() {
-  Son.fondu();
+  vueScene++;
+  Son.arreter();
   $("ecran-boites").classList.add("cache");
   document.body.classList.remove("sans-defilement");
   window.SceneBoites && SceneBoites.arreter();
@@ -318,7 +382,13 @@ function fermerBoites() {
 }
 
 $("ob-ouvrir").addEventListener("click", lancerOuverture);
-$("ob-passer").addEventListener("click", () => { if (ouverture) ouverture.passer = true; });
+$("ob-passer").addEventListener("click", () => {
+  if (!ouverture) return;
+  ouverture.passer = true; // tout s'arrête et on va droit aux cartes
+  Son.arreter();
+  SceneBoites.nettoyer();
+  afficherResume();
+});
 $("ob-suite").addEventListener("click", afficherResume);
 $("ob-retour-resume").addEventListener("click", afficherResume);
 $("ob-fermer").addEventListener("click", fermerBoites);

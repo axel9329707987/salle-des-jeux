@@ -294,9 +294,8 @@ const Son = (() => {
 const Visu = (() => {
   const canvas = $("visu");
   const g = canvas.getContext("2d");
-  // Couleurs : celles du visualiseur équipé à la Salle des jeux (vert radium au départ)
-  const skinVisu = (() => { try { return Plateforme.equipe("bt-visu"); } catch (e) { return null; } })();
-  let couleurs = Skins.couleursVisu(skinVisu, 0);
+  // Couleurs : celles de la waveform équipée (données par ambiance.js)
+  let couleurs = Skins.couleursVisu(null, 0);
   const lisse = new Float32Array(64);
   let t = 0;
 
@@ -326,7 +325,6 @@ const Visu = (() => {
       lisse[i] += (v - lisse[i]) * 0.35;
     }
     // Barres en cercle, symétriques (gauche/droite)
-    if (skinVisu && skinVisu.anime) couleurs = Skins.couleursVisu(skinVisu, t);
     const grad = g.createLinearGradient(0, cy - rayon * 1.6, 0, cy + rayon * 1.6);
     grad.addColorStop(0, couleurs[0]);
     grad.addColorStop(1, couleurs[1]);
@@ -363,6 +361,7 @@ const Visu = (() => {
 // =====================================================================
 function montrer(ecran) {
   for (const e of document.querySelectorAll(".ecran-jeu")) e.classList.toggle("cache", e.id !== ecran);
+  $("retour").classList.toggle("invisible", ecran === "ecran-partie" || ecran === "ecran-chargement");
   if (ecran === "ecran-partie") Visu.taille();
   scrollTo({ top: 0 });
 }
@@ -416,45 +415,7 @@ function afficherCategories() {
   }));
 }
 
-function tuileTheme(t, rec) {
-  const r = rec[cleRecord(t.id)];
-  const visuel = t.artistes
-    ? `<span class="theme-photos">${t.artistes.slice(0, 3).map((a) => `<img loading="lazy" src="${Deezer.photoArtiste(a[0], "medium", a[3])}" alt="">`).join("")}</span>`
-    : `<span class="theme-photos emoji">${t.emoji}</span>`;
-  const sous = t.artistes
-    ? t.artistes.slice(0, 4).map((a) => a[1]).join(", ") + "…"
-    : t.genre !== undefined ? "Classement Deezer en direct" : "Les plus gros tubes";
-  return `<button class="theme" data-id="${t.id}">
-    ${visuel}
-    <span class="theme-nom">${t.artistes ? `<i>${t.emoji}</i> ` : ""}${echapper(t.nom)}</span>
-    <span class="theme-sous">${echapper(sous)}</span>
-    <span class="theme-pied">${t.artistes ? `${t.artistes.length} artistes` : ""}${r ? `<b>🏆 ${r}</b>` : ""}</span>
-  </button>`;
-}
-
-function afficherThemes() {
-  const rec = records();
-  const filtre = sansAccents($("filtre-themes").value);
-  const visibles = THEMES.filter((t) =>
-    (filtre ? motsDuTheme(t).includes(filtre) : categorieActive === "Tout" || t.categorie === categorieActive));
-  const parCategorie = CATEGORIES.map((c) => [c, visibles.filter((t) => t.categorie === c)]).filter(([, l]) => l.length);
-  $("grille-themes").innerHTML = parCategorie.length
-    ? parCategorie.map(([c, liste]) => `<h3 class="sous-titre">${echapper(c)} <small>${liste.length}</small></h3>
-        <div class="grille">${liste.map((t) => tuileTheme(t, rec)).join("")}</div>`).join("")
-    : `<p class="petit">Aucun thème pour « ${echapper($("filtre-themes").value)} ». Essaie l'onglet « Un artiste » : tu peux y chercher n'importe qui.</p>`;
-  for (const b of $("grille-themes").querySelectorAll(".theme")) {
-    b.addEventListener("click", () => {
-      const t = THEMES.find((x) => x.id === b.dataset.id);
-      lancerTheme({
-        id: t.id, nom: t.nom,
-        charger: () => t.artistes ? Deezer.parArtistes(artistesAJouer(t), titreRefuse(t))
-          : t.genre !== undefined ? Deezer.classement(t.genre)
-          : Deezer.parRecherche(t.recherches),
-      });
-    });
-  }
-}
-$("filtre-themes").addEventListener("input", afficherThemes);
+const afficherThemes = () => Themes.afficher();
 // Les records dépendent du mode et du nombre de manches : on réaffiche quand ils changent
 for (const id of ["choix-mode", "choix-manches", "choix-niveau"]) $(id).addEventListener("click", () => setTimeout(afficherThemes));
 
@@ -540,14 +501,20 @@ $("form-playlist").addEventListener("submit", (e) => {
 // =====================================================================
 //  Lancer une partie
 // =====================================================================
+let chargementEnCours = 0; // change si on annule ou si on lance autre chose
 async function lancerTheme(theme) {
+  const ici = ++chargementEnCours;
   Son.demarrerContexte(); // le navigateur n'autorise le son qu'après un clic : on en profite
   themeActuel = theme;
   montrer("ecran-chargement");
   const phrases = ["On fouille dans les bacs à vinyles…", "On dépoussière les platines…", "On accorde les guitares…", "On réveille le DJ…"];
   $("chargement-texte").textContent = phrases[hasard(phrases.length)];
   try {
-    if (!cachePools[theme.id]) cachePools[theme.id] = await theme.charger();
+    if (!cachePools[theme.id]) {
+      const morceaux = await theme.charger();
+      if (ici !== chargementEnCours) return;
+      cachePools[theme.id] = morceaux;
+    }
     pool = cachePools[theme.id];
     rarete = calculerRarete(pool);
     const minimum = Math.min(reglages.manches, 5) + 3;
@@ -555,8 +522,11 @@ async function lancerTheme(theme) {
       delete cachePools[theme.id];
       throw new Error(pool.length ? `Pas assez de musiques avec un extrait (${pool.length}). Essaie un autre thème.` : "Aucune musique avec un extrait n'a été trouvée.");
     }
+    Themes.noterJoue(theme.id);
     nouvellePartie();
   } catch (err) {
+    if (ici !== chargementEnCours) return;
+    afficherThemes();
     montrer("ecran-menu");
     toast("😕 " + err.message);
   }
@@ -644,7 +614,7 @@ function nouvellePartie() {
 function mancheSuivante(sansDecompte = false) {
   Son.fondu();
   partie.i++;
-  if (partie.i >= partie.morceaux.length) { setTimeout(finPartie, 300); return; }
+  if (partie.i >= partie.morceaux.length) { manche.attente = setTimeout(finPartie, 300); return; }
   const m = partie.morceaux[partie.i];
   manche = {
     morceau: m, fini: false, debut: 0, duree: { qcm: DUREE_QCM, clavier: DUREE_CLAVIER, soiree: SOIREE.duree }[partie.mode],
@@ -941,11 +911,11 @@ function finManche() {
   if (partie.mode !== "soiree") $("btn-suivant").focus();
 }
 
-$("btn-suivant").addEventListener("click", () => { if (manche && manche.fini) mancheSuivante(); });
+$("btn-suivant").addEventListener("click", () => { if (manche && manche.fini && partie.i < partie.morceaux.length) mancheSuivante(); });
 
 // Raccourcis : 1-4 pour répondre, Entrée/espace pour passer à la suite
 addEventListener("keydown", (e) => {
-  if ($("ecran-partie").classList.contains("cache") || !manche) return;
+  if ($("ecran-partie").classList.contains("cache") || !manche || $("dialogue-quitter").open) return;
   // (e.code : marche aussi sur les claviers français, où les chiffres demandent Maj)
   const chiffre = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
   if (partie.mode !== "clavier" && !manche.fini && chiffre) {
@@ -981,6 +951,7 @@ function flotter(texte) {
 //  Fin de partie
 // =====================================================================
 function finPartie() {
+  $("dialogue-quitter").close();
   Son.fondu();
   const n = partie.morceaux.length;
   if (!n) { montrer("ecran-menu"); return; }
@@ -1029,11 +1000,25 @@ function finSolo(n) {
 }
 
 $("btn-rejouer").addEventListener("click", () => { Son.demarrerContexte(); nouvellePartie(); });
-$("btn-menu").addEventListener("click", () => {
+
+// Retour au menu : on coupe tout (compte à rebours, minuteur, musique, chargement)
+function retourMenu() {
+  chargementEnCours++;
   if (manche) { clearTimeout(manche.attente); cancelAnimationFrame(manche.minuteur); manche.fini = true; manche = null; }
   Son.arreter();
+  $("fond-pochette").style.backgroundImage = "";
+  $("minuteur").classList.remove("urgent");
   afficherThemes();
   montrer("ecran-menu");
+}
+$("btn-menu").addEventListener("click", retourMenu);
+$("btn-annuler").addEventListener("click", retourMenu);
+// Quitter en pleine partie : on demande d'abord
+$("btn-quitter").addEventListener("click", () => $("dialogue-quitter").showModal());
+$("quitter-non").addEventListener("click", () => $("dialogue-quitter").close());
+$("quitter-oui").addEventListener("click", () => {
+  $("dialogue-quitter").close();
+  if (!$("ecran-partie").classList.contains("cache")) retourMenu();
 });
 
 // =====================================================================
@@ -1053,6 +1038,7 @@ $("volume").addEventListener("input", (e) => Son.regler(parseFloat(e.target.valu
 
 // ----- Démarrage -----
 majCredits();
+Themes.brancher();
 afficherCategories();
 afficherThemes();
 Visu.demarrer();

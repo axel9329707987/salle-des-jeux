@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blind Test</title>
-  <link rel="stylesheet" href="style.css?v=4eaeed21">
+  <link rel="stylesheet" href="style.css?v=c5381340">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#030603">
@@ -16,6 +16,7 @@
   <script src="../../plateforme/pwa.js?v=920670b7"></script>
 </head>
 <body>
+  <div id="fond" aria-hidden="true"><i></i><i></i><canvas id="fond-onde"></canvas></div>
   <div id="fond-pochette" aria-hidden="true"></div>
 
   <main id="jeu">
@@ -86,8 +87,21 @@
           <span>⌕</span>
           <input id="filtre-themes" type="text" placeholder="Cherche un genre : phonk, drill, hardstyle, k-pop, rage…" spellcheck="false" autocomplete="off">
         </div>
+        <div class="outils-themes">
+          <button id="btn-surprise" class="btn secondaire">🎲 Surprise</button>
+          <button id="btn-melange" class="btn secondaire">🎛️ Mon mélange</button>
+          <label>Trier <select id="tri-themes">
+            <option value="famille">Par famille</option><option value="nom">De A à Z</option>
+            <option value="artistes">Le plus d'artistes</option><option value="record">Mes records</option>
+          </select></label>
+        </div>
         <div id="categories" class="puces"></div>
         <div id="grille-themes"></div>
+        <div id="barre-melange" class="cache">
+          <span id="melange-texte" aria-live="polite"></span>
+          <button id="melange-annuler" class="btn discret">Annuler</button>
+          <button id="melange-jouer" class="btn">Jouer ▶</button>
+        </div>
       </div>
 
       <!-- Onglet : un artiste (catalogue + recherche Deezer) -->
@@ -132,11 +146,13 @@
     <section id="ecran-chargement" class="ecran-jeu cache">
       <div class="disque-logo tourne" aria-hidden="true"><i></i></div>
       <p id="chargement-texte">On fouille dans les bacs à vinyles…</p>
+      <button id="btn-annuler" class="btn secondaire">← Retour</button>
     </section>
 
     <!-- ===== 3. La partie ===== -->
     <section id="ecran-partie" class="ecran-jeu cache">
       <div class="barre-haut">
+        <button id="btn-quitter" class="btn secondaire petit-btn">← Retour</button>
         <span id="manche">Manche 1 / 10</span>
         <span id="theme-nom"></span>
         <span id="score" class="sans-soiree">0 pts</span>
@@ -213,6 +229,12 @@
     </section>
   </main>
 
+  <dialog id="dialogue-quitter" aria-labelledby="quitter-titre">
+    <h2 id="quitter-titre">Quitter la partie ?</h2>
+    <p>Elle ne comptera pas : pas de jetons, pas de record.</p>
+    <div class="ligne"><button id="quitter-non" class="btn">Continuer</button><button id="quitter-oui" class="btn secondaire">Quitter</button></div>
+  </dialog>
+
   <!-- ===== Ouverture des boîtes : scène 3D plein écran ===== -->
   <div id="ecran-boites" class="cache">
     <canvas id="canvas-boites"></canvas>
@@ -220,7 +242,10 @@
     <div id="ob-chargement" class="ob-centre"><div class="disque-logo"><i></i></div><p>On installe la scène…</p></div>
     <button id="ob-ouvrir" class="btn gros ob-bas">📦 Ouvrir la boîte</button>
     <button id="ob-passer" class="btn discret ob-bas">Passer ⏩</button>
-    <div id="ob-indice" class="cache"></div>
+    <div id="ob-cartes" class="cache">
+      <p id="ob-cartes-aide" aria-live="polite"></p>
+      <div id="ob-cartes-liste"></div>
+    </div>
     <div id="ob-artiste" class="cache"></div>
     <button id="ob-suite" class="btn gros ob-bas">Voir mes cartes ▶</button>
     <button id="ob-retour-resume" class="btn gros ob-bas">◀ Mes cartes</button>
@@ -244,7 +269,9 @@
   <script src="js/reponses.js?v=224d5c8a"></script>
   <script src="js/avatars.js?v=b8d0e7f9"></script>
   <script src="js/soiree.js?v=6b213cb8"></script>
-  <script src="js/game.js?v=5555580e"></script>
-  <script src="js/boites.js?v=7b753989"></script>
+  <script src="js/themes.js?v=6923ef9c"></script>
+  <script src="js/game.js?v=6801af0a"></script>
+  <script src="js/ambiance.js?v=bf2b7ec0"></script>
+  <script src="js/boites.js?v=f0c0bd45"></script>
 </body>
 </html>

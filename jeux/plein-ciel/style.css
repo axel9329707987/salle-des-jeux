@@ -271,3 +271,7 @@ header h1 {
   .asc-reponse { font-size: 0.95rem; padding: 8px 10px; }
   .asc-reponse kbd { display: none; }
 }
+.vol-jour { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255, 95, 168, 0.25); }
+.vol-jour h3 { margin: 0; }
+.vol-jour p { margin: 4px 0 12px; color: var(--texte-doux); }
+#asc-fin-jour { margin: 0 0 6px; color: var(--lilas); }

@@ -54,6 +54,61 @@ Quel empereur français a été vaincu à Waterloo ? | Napoléon Ier | Napoléon
 Quel pays a la forme d'une botte ? | Italie | Grèce | Portugal | Croatie
 Comment appelle-t-on un animal qui ne mange que des végétaux ? | Un herbivore | Un carnivore | Un omnivore | Un insectivore
 De quel pays vient la pizza ? | Italie | France | Grèce | États-Unis
+Quelle est la capitale du Portugal ? | Lisbonne | Porto | Faro | Coimbra
+Combien de pattes a un insecte ? | 6 | 8 | 4 | 10
+Quel animal est surnommé le roi de la savane ? | Le lion | L'éléphant | Le léopard | Le rhinocéros
+Quelle est la couleur de l'émeraude ? | Vert | Rouge | Bleu | Jaune
+Combien y a-t-il de lettres dans l'alphabet français ? | 26 | 24 | 25 | 28
+Dans quelle ville se trouve le Colisée ? | Rome | Athènes | Naples | Florence
+Quel est le contraire de « concave » ? | Convexe | Plat | Creux | Droit
+Quel pays a pour capitale Athènes ? | Grèce | Turquie | Chypre | Bulgarie
+Combien de secondes y a-t-il dans une minute ? | 60 | 100 | 30 | 90
+Quel fruit séché appelle-t-on un pruneau ? | La prune | Le raisin | L'abricot | La figue
+Dans quel sport marque-t-on des essais ? | Le rugby | Le handball | Le basket | Le hockey sur glace
+Quelle est la capitale de la Belgique ? | Bruxelles | Anvers | Liège | Bruges
+Comment s'appelle le petit du cheval ? | Le poulain | Le veau | L'ânon | Le faon
+Quelle saison vient après l'été ? | L'automne | L'hiver | Le printemps | La mousson
+Quel célèbre monument parisien a été construit pour l'Exposition universelle de 1889 ? | La tour Eiffel | L'Arc de triomphe | Le Panthéon | Le Sacré-Cœur
+Combien font 12 × 12 ? | 144 | 124 | 132 | 156
+Dans quel pays vivent les kangourous à l'état sauvage ? | Australie | Afrique du Sud | Argentine | Inde
+Quel instrument à clavier a des touches noires et blanches ? | Le piano | La trompette | La guitare | La batterie
+Quel est le nom du sorcier à lunettes inventé par J. K. Rowling ? | Harry Potter | Ron Weasley | Merlin | Gandalf
+Quel sens utilise-t-on avec le nez ? | L'odorat | Le goût | Le toucher | L'ouïe
+Combien de côtés a un triangle ? | 3 | 4 | 5 | 6
+Quel est l'ingrédient principal du pain ? | La farine | Le sucre | Le riz | Le maïs
+Quelle est la capitale du Royaume-Uni ? | Londres | Manchester | Liverpool | Dublin
+Quel animal fabrique des toiles pour attraper ses proies ? | L'araignée | La fourmi | Le scorpion | Le mille-pattes
+Combien de mois compte une année ? | 12 | 10 | 11 | 13
+Quel pays est célèbre pour ses tulipes et ses moulins ? | Pays-Bas | Suisse | Norvège | Irlande
+Combien de cordes a une guitare classique ? | 6 | 4 | 5 | 8
+Dans quel océan se trouve l'archipel d'Hawaï ? | Le Pacifique | L'Atlantique | L'océan Indien | L'Arctique
+Quel chien de bande dessinée accompagne Tintin ? | Milou | Idéfix | Rantanplan | Snoopy
+Combien de roues a un tricycle ? | 3 | 2 | 4 | 1
+Quelle langue parle-t-on majoritairement en Argentine ? | L'espagnol | Le portugais | L'italien | L'anglais
+À quelle température l'eau pure gèle-t-elle au niveau de la mer ? | 0 °C | 10 °C | -10 °C | 4 °C
+Quel est le plus grand félin du monde ? | Le tigre | Le lion | Le jaguar | Le léopard
+Quel oiseau nocturne est aussi appelé « dame blanche » ? | La chouette effraie | Le hibou grand-duc | La chauve-souris | Le corbeau
+Comment s'appelle la maison de glace des Inuits ? | Un igloo | Une yourte | Un tipi | Une isba
+Quel jour fête-t-on Noël en France ? | Le 25 décembre | Le 31 décembre | Le 1er janvier | Le 6 décembre
+Qui est le frère jumeau de Romulus dans la légende ? | Rémus | Brutus | César | Énée
+Quelle ville est surnommée « la Ville Lumière » ? | Paris | Lyon | New York | Las Vegas
+Quel légume fait pleurer quand on l'épluche ? | L'oignon | La carotte | Le navet | Le poireau
+Combien de zéros y a-t-il dans un million ? | 6 | 5 | 7 | 9
+Quel pays a inventé les sushis tels qu'on les connaît aujourd'hui ? | Japon | Chine | Vietnam | Thaïlande
+Quelle partie de la plante se trouve le plus souvent sous la terre ? | La racine | La feuille | La fleur | Le pistil
+Sur quel continent se trouve l'Inde ? | Asie | Afrique | Europe | Océanie
+Quel est le symbole de la paix le plus connu parmi ces oiseaux ? | La colombe | L'aigle | Le corbeau | Le faucon
+Quel continent est entouré par l'océan Austral ? | L'Antarctique | L'Europe | L'Asie | L'Amérique
+Quel animal dort parfois debout et a une crinière ? | Le cheval | La vache | Le mouton | Le cochon
+Comment appelle-t-on un bébé grenouille ? | Un têtard | Un alevin | Une larve | Un axolotl
+Quelle machine Gutenberg a-t-il perfectionnée en Europe ? | L'imprimerie | La machine à vapeur | Le télescope | Le moulin à vent
+Quelle figure géométrique n'a ni côté ni angle ? | Le cercle | Le carré | Le losange | Le rectangle
+Quel plat italien se prépare avec des feuilles de pâte superposées ? | Les lasagnes | Le risotto | La polenta | Les gnocchis
+Quelle est la capitale de la Russie ? | Moscou | Saint-Pétersbourg | Kazan | Kiev
+Où vivent les abeilles domestiques élevées par un apiculteur ? | Une ruche | Une fourmilière | Un terrier | Une volière
+Quel héros vole aux riches pour donner aux pauvres ? | Robin des Bois | Zorro | Ivanhoé | D'Artagnan
+Quel est le plus grand pays d'Amérique du Sud ? | Brésil | Argentine | Pérou | Colombie
+Quel appareil sert à regarder les étoiles de plus près ? | Le télescope | Le microscope | Le périscope | Le stéthoscope
 `,
 
 // ----- Niveau 2 : moyen -----
@@ -103,6 +158,61 @@ Dans quelle mer se jette le Rhône ? | La Méditerranée | La mer du Nord | La m
 Quel peintre espagnol a peint « Guernica » ? | Pablo Picasso | Salvador Dalí | Joan Miró | Francisco de Goya
 Quelle vitamine le corps fabrique-t-il grâce au soleil ? | La vitamine D | La vitamine C | La vitamine A | La vitamine B12
 Quel sorcier est le directeur de Poudlard au début de « Harry Potter » ? | Albus Dumbledore | Severus Rogue | Sirius Black | Rubeus Hagrid
+Quelle est la capitale de la Suisse ? | Berne | Genève | Zurich | Lausanne
+Qui a écrit « Le Tour du monde en quatre-vingts jours » ? | Jules Verne | Alexandre Dumas | Victor Hugo | Guy de Maupassant
+Quel est le symbole chimique du fer ? | Fe | Fr | F | Ir
+Combien de dents compte la dentition complète d'un adulte ? | 32 | 28 | 30 | 36
+Quel pays a remporté la Coupe du monde de football 2022 ? | Argentine | France | Maroc | Croatie
+Quelle est la plus haute montagne de France ? | Le mont Blanc | Le Vignemale | La Meije | Le mont Ventoux
+Qui a écrit « Le Malade imaginaire » ? | Molière | Racine | Corneille | Beaumarchais
+Dans quel pays se trouve le Taj Mahal ? | Inde | Pakistan | Iran | Bangladesh
+Quelle planète est connue pour ses grands anneaux visibles ? | Saturne | Mars | Vénus | Mercure
+Quel est le plus grand pays d'Afrique par la superficie ? | Algérie | Égypte | Nigeria | Afrique du Sud
+Qui a été le premier homme à voyager dans l'espace ? | Youri Gagarine | Neil Armstrong | Buzz Aldrin | John Glenn
+En quelle année a commencé la Première Guerre mondiale ? | 1914 | 1912 | 1918 | 1939
+Quel fleuve traverse Londres ? | La Tamise | La Severn | Le Rhin | La Clyde
+Quel peintre a réalisé la série des « Nymphéas » ? | Claude Monet | Auguste Renoir | Édouard Manet | Edgar Degas
+Quelle est la capitale de l'Argentine ? | Buenos Aires | Santiago | Montevideo | Lima
+Combien de points vaut un panier marqué derrière la grande ligne au basket ? | 3 | 2 | 1 | 4
+Quel organe filtre le sang pour produire l'urine ? | Le rein | Le foie | Le cœur | La rate
+Quel est le plus petit nombre premier ? | 2 | 1 | 3 | 0
+Qui est le dieu suprême de la mythologie grecque ? | Zeus | Apollon | Hermès | Héphaïstos
+Dans quel pays a été inventée la poudre à canon ? | Chine | Italie | Allemagne | Égypte
+Quel détective vit au 221B Baker Street ? | Sherlock Holmes | Hercule Poirot | Arsène Lupin | Jules Maigret
+Quelle est la monnaie du Japon ? | Le yen | Le yuan | Le won | Le baht
+Quelle mer se trouve entre l'Europe et l'Afrique ? | La Méditerranée | La mer Noire | La mer Rouge | La mer Baltique
+Qui a réalisé « E.T., l'extraterrestre » ? | Steven Spielberg | George Lucas | James Cameron | Tim Burton
+Quelle est la capitale de la Pologne ? | Varsovie | Cracovie | Gdansk | Poznan
+Quel roi de France a été guillotiné en 1793 ? | Louis XVI | Louis XV | Charles X | Louis-Philippe
+Comment appelle-t-on un angle qui mesure exactement 90 degrés ? | Un angle droit | Un angle aigu | Un angle obtus | Un angle plat
+Quel animal est le plus grand primate vivant ? | Le gorille | Le chimpanzé | L'orang-outan | Le babouin
+Dans quelle ville se trouve le Parthénon antique ? | Athènes | Rome | Sparte | Istanbul
+Quel héros grec a pour point faible son talon ? | Achille | Hercule | Ulysse | Thésée
+Qui a écrit « Germinal » ? | Émile Zola | Gustave Flaubert | Honoré de Balzac | Stendhal
+Quel vaisseau sanguin ramène le sang vers le cœur ? | La veine | L'artère | Le nerf | Le tendon
+Quel pays a pour capitale Nairobi ? | Kenya | Tanzanie | Ouganda | Éthiopie
+Quel sport a rendu célèbre Rafael Nadal ? | Le tennis | Le golf | Le football | Le cyclisme
+Quel groupe anglais a chanté « Yesterday » et « Let It Be » ? | The Beatles | The Rolling Stones | Queen | Pink Floyd
+Combien d'étoiles compte le drapeau des États-Unis ? | 50 | 48 | 52 | 13
+Qui a peint « Les Tournesols » ? | Vincent van Gogh | Claude Monet | Henri Matisse | Paul Klee
+Quel est le plus haut sommet d'Afrique ? | Le Kilimandjaro | Le mont Kenya | L'Atlas | Le Ruwenzori
+Quel scientifique anglais est associé à la théorie de l'évolution ? | Charles Darwin | Isaac Newton | Stephen Hawking | Michael Faraday
+Dans quelle ville se trouve la Maison-Blanche ? | Washington | New York | Boston | Philadelphie
+Combien de temps la Terre met-elle pour faire le tour du Soleil ? | Environ 365 jours | Environ 30 jours | Environ 24 heures | Environ 100 jours
+De quel pays le flamenco est-il originaire ? | Espagne | Italie | Argentine | Brésil
+Quel peuple nordique est célèbre pour ses drakkars ? | Les Vikings | Les Romains | Les Huns | Les Francs
+Quelle est la capitale de la Suède ? | Stockholm | Oslo | Copenhague | Helsinki
+Quel métal a pour symbole chimique Ag ? | L'argent | L'or | L'aluminium | Le cuivre
+Qui a écrit « Les Trois Mousquetaires » ? | Alexandre Dumas | Victor Hugo | Jules Verne | Théophile Gautier
+Quel est l'océan qui borde la côte ouest de la France ? | L'Atlantique | Le Pacifique | L'Arctique | L'océan Indien
+Quelle femme a guidé les Français contre les Anglais à Orléans en 1429 ? | Jeanne d'Arc | Aliénor d'Aquitaine | Catherine de Médicis | Anne de Bretagne
+Quel est le plus long mur de défense du monde ? | La Grande Muraille de Chine | Le mur d'Hadrien | La ligne Maginot | Le mur de Berlin
+Combien de planètes compte le système solaire ? | 8 | 7 | 9 | 10
+Dans quel pays se trouve la ville de Marrakech ? | Maroc | Tunisie | Algérie | Égypte
+Soleil exclu, quelle est l'étoile la plus brillante du ciel nocturne ? | Sirius | L'étoile polaire | Bételgeuse | Véga
+Quelle actrice a joué le rôle d'Amélie Poulain dans le film de 2001 ? | Audrey Tautou | Marion Cotillard | Juliette Binoche | Isabelle Adjani
+Quel arbre produit des glands ? | Le chêne | Le hêtre | Le sapin | Le bouleau
+Quel mot désigne un mot qui se lit dans les deux sens, comme « kayak » ? | Un palindrome | Une anagramme | Un synonyme | Un acronyme
 `,
 
 // ----- Niveau 3 : difficile -----
@@ -143,7 +253,7 @@ Quelle est la langue la plus parlée en Autriche ? | L'allemand | Le hongrois | 
 Dans quelle mythologie trouve-t-on le dieu Anubis ? | Égyptienne | Grecque | Nordique | Inca
 Quelle est la valeur de la racine carrée de 196 ? | 14 | 13 | 16 | 12
 Quelle ville est la capitale de l'Écosse ? | Édimbourg | Glasgow | Aberdeen | Inverness
-Quel scientifique a établi le premier tableau périodique des éléments en 1869 ? | Dmitri Mendeleïev | Antoine Lavoisier | John Dalton | Niels Bohr
+Quel chimiste russe a publié en 1869 un tableau périodique des éléments ? | Dmitri Mendeleïev | Antoine Lavoisier | John Dalton | Niels Bohr
 Qui a écrit « 1984 » ? | George Orwell | Aldous Huxley | Ray Bradbury | H. G. Wells
 Sur quelle île se trouve la ville de Palerme ? | La Sicile | La Sardaigne | La Corse | La Crète
 En quelle année la Révolution russe d'Octobre a-t-elle eu lieu ? | 1917 | 1905 | 1922 | 1914
@@ -152,6 +262,61 @@ Quel peintre est connu pour ses montres molles ? | Salvador Dalí | René Magrit
 Combien de temps dure officiellement un match de rugby à XV ? | 80 minutes | 90 minutes | 70 minutes | 60 minutes
 Quel scientifique a formulé la loi de la gravitation universelle ? | Isaac Newton | Albert Einstein | Galilée | Johannes Kepler
 Quel pays est surnommé « le pays du Matin calme » ? | Corée | Japon | Chine | Mongolie
+Quelle est la capitale du Vietnam ? | Hanoï | Hô Chi Minh-Ville | Hué | Da Nang
+Qui a écrit « Madame Bovary » ? | Gustave Flaubert | Stendhal | Honoré de Balzac | Émile Zola
+En quelle année l'expédition de Magellan est-elle partie pour le premier tour du monde ? | 1519 | 1492 | 1588 | 1610
+Quel est le symbole chimique du potassium ? | K | P | Po | Pt
+Quelle est la capitale du Pérou ? | Lima | Cuzco | Quito | Arequipa
+Quel compositeur français est l'auteur du « Boléro » ? | Maurice Ravel | Claude Debussy | Erik Satie | Camille Saint-Saëns
+Dans quel pays se trouve le mont Fuji ? | Japon | Chine | Corée du Sud | Philippines
+Quel empereur romain a légalisé le christianisme avec l'édit de Milan en 313 ? | Constantin | Néron | Auguste | Trajan
+Sur quelle île est né Napoléon Bonaparte ? | La Corse | La Sardaigne | L'île d'Elbe | Malte
+Qui a peint « Le Cri » ? | Edvard Munch | Gustav Klimt | Vincent van Gogh | Egon Schiele
+Quel vaisseau de la mission Apollo a été victime d'une explosion en route vers la Lune en 1970 ? | Apollo 13 | Apollo 11 | Apollo 8 | Apollo 17
+Quel est le plus grand pays d'Amérique centrale par la superficie ? | Nicaragua | Costa Rica | Panama | Guatemala
+Qui a écrit « Les Fleurs du mal » ? | Charles Baudelaire | Arthur Rimbaud | Paul Verlaine | Stéphane Mallarmé
+Quel muscle sépare la poitrine de l'abdomen ? | Le diaphragme | Le deltoïde | Le biceps | Le trapèze
+Quelle est la capitale de la Hongrie ? | Budapest | Bucarest | Belgrade | Prague
+En quelle année les États-Unis ont-ils déclaré leur indépendance ? | 1776 | 1789 | 1763 | 1812
+Quelle est l'unité de mesure de la résistance électrique ? | L'ohm | Le volt | Le watt | L'ampère
+Quel dieu nordique manie le marteau Mjöllnir ? | Thor | Odin | Loki | Freyr
+Quel pays a pour capitale Reykjavik ? | Islande | Norvège | Finlande | Estonie
+Qui a réalisé « Psychose » en 1960 ? | Alfred Hitchcock | Orson Welles | Billy Wilder | Stanley Kubrick
+Quelle partie de l'œil donne sa couleur ? | L'iris | La rétine | La cornée | Le cristallin
+Quelle reine d'Égypte a eu une relation avec Jules César et Marc Antoine ? | Cléopâtre VII | Néfertiti | Hatchepsout | Néfertari
+Dans quelle ville se trouve le musée de l'Ermitage ? | Saint-Pétersbourg | Moscou | Vienne | Berlin
+Quel est le plus long fleuve d'Europe ? | La Volga | Le Danube | Le Rhin | Le Dniepr
+Qui a écrit « L'Étranger » ? | Albert Camus | Jean-Paul Sartre | André Gide | André Malraux
+Quelle chercheuse britannique dirigeait le travail du « cliché 51 » sur l'ADN, en 1952 ? | Rosalind Franklin | Marie Curie | Ada Lovelace | Jane Goodall
+Quelle est la somme des angles d'un triangle ? | 180 degrés | 90 degrés | 270 degrés | 360 degrés
+Quel pays a pour capitale Addis-Abeba ? | Éthiopie | Somalie | Soudan | Kenya
+Quel navire réputé insubmersible a coulé en avril 1912 ? | Le Titanic | Le Lusitania | Le Bismarck | L'Olympic
+Qui a composé « Le Lac des cygnes » ? | Piotr Tchaïkovski | Igor Stravinsky | Franz Liszt | Antonín Dvořák
+Quel gaz les plantes absorbent-elles pour la photosynthèse ? | Le dioxyde de carbone | L'azote | L'hélium | L'ozone
+Sur quelle île se trouve la ville de Jakarta ? | Java | Sumatra | Bornéo | Bali
+Quel mur, construit en Grande-Bretagne, marquait la frontière nord de l'Empire romain ? | Le mur d'Hadrien | Le mur d'Aurélien | Le mur de Servius | Le limes de Trajan
+Quel philosophe grec a été condamné à boire la ciguë ? | Socrate | Platon | Aristote | Diogène
+Quel est le sport national traditionnel du Japon, opposant deux lutteurs ? | Le sumo | Le judo | Le karaté | Le kendo
+Quelle mer borde la ville d'Odessa ? | La mer Noire | La mer Caspienne | La mer d'Azov | La mer Égée
+Qui a été assassiné aux ides de mars en 44 avant J.-C. ? | Jules César | Auguste | Pompée | Marc Antoine
+Quelle roche naît de la transformation du calcaire sous l'effet de la chaleur et de la pression ? | Le marbre | Le basalte | Le granite | L'ardoise
+Qui a écrit « Les Liaisons dangereuses » ? | Pierre Choderlos de Laclos | Denis Diderot | Marivaux | Stendhal
+Dans quelle ville a été assassiné l'archiduc François-Ferdinand en 1914 ? | Sarajevo | Vienne | Belgrade | Budapest
+Quel chiffre romain représente 500 ? | D | C | L | M
+Quelle est la planète la plus chaude du système solaire ? | Vénus | Mercure | Mars | Jupiter
+Quel pays a pour capitale Bogota ? | Colombie | Venezuela | Équateur | Bolivie
+Qui a peint « La Naissance de Vénus », vers 1485 ? | Sandro Botticelli | Raphaël | Titien | Léonard de Vinci
+Dans quel pays coule principalement le fleuve Gange ? | Inde | Pakistan | Chine | Népal
+Quel nom porte la peur des araignées ? | L'arachnophobie | L'acrophobie | La claustrophobie | L'ophiophobie
+Quel président américain a été assassiné dans un théâtre en 1865 ? | Abraham Lincoln | John F. Kennedy | James Garfield | Andrew Jackson
+Combien de cœurs possède une pieuvre ? | 3 | 1 | 2 | 8
+Quelle est la capitale de la Roumanie ? | Bucarest | Budapest | Sofia | Chisinau
+Quel Italien a observé les quatre grandes lunes de Jupiter en 1610 ? | Galilée | Léonard de Vinci | Giordano Bruno | Cassini
+Quelle chaîne de montagnes sépare traditionnellement l'Europe de l'Asie en Russie ? | L'Oural | Le Caucase | L'Altaï | Les Carpates
+Dans quel roman trouve-t-on le capitaine Achab ? | Moby Dick | L'Île au trésor | Robinson Crusoé | Vingt mille lieues sous les mers
+Quel pays d'Amérique latine a été dirigé par Fidel Castro ? | Cuba | Venezuela | Chili | Nicaragua
+Quelle est la principale matière première du verre ? | Le sable | L'argile | Le calcaire | Le charbon
+Quel architecte a conçu la pyramide du Louvre ? | Ieoh Ming Pei | Jean Nouvel | Le Corbusier | Renzo Piano
 `,
 
 // ----- Niveau 4 : expert -----
@@ -197,10 +362,65 @@ Quelle ville a donné son nom au traité de 1992 qui a créé l'Union européenn
 Quel est le seul métal liquide à température ambiante parmi ceux-ci ? | Le mercure | Le plomb | L'étain | Le zinc
 Quelle est la capitale du Suriname ? | Paramaribo | Georgetown | Cayenne | Port-d'Espagne
 Quel explorateur norvégien a atteint le pôle Sud le premier ? | Roald Amundsen | Robert Scott | Ernest Shackleton | Fridtjof Nansen
-Quelle ville était la capitale de l'Empire inca ? | Cuzco | Machu Picchu | Tenochtitlan | Quito
+Quelle ville était la capitale principale de l'Empire inca ? | Cuzco | Machu Picchu | Tenochtitlan | Quito
 Quel gaz donne à Neptune sa couleur bleue ? | Le méthane | L'ammoniac | L'azote | L'hélium
 Quelle est la capitale de la Slovénie ? | Ljubljana | Bratislava | Zagreb | Sarajevo
 Qui a écrit « Ulysse », publié en 1922 ? | James Joyce | Samuel Beckett | Virginia Woolf | W. B. Yeats
+Quelle est la capitale du Kirghizistan ? | Bichkek | Douchanbé | Tachkent | Achgabat
+Qui a écrit « Le Maître et Marguerite » ? | Mikhaïl Boulgakov | Boris Pasternak | Ivan Tourgueniev | Alexandre Soljenitsyne
+Quel est le symbole chimique de l'antimoine ? | Sb | An | Sn | At
+En quelle année la paix de Westphalie a-t-elle été signée ? | 1648 | 1618 | 1713 | 1598
+Quelle est la capitale des Fidji ? | Suva | Apia | Port-Vila | Honiara
+Qui a peint « Le Jardin des délices » ? | Jérôme Bosch | Pieter Bruegel l'Ancien | Albrecht Dürer | Jan van Eyck
+Quel mathématicien a donné son nom à une hypothèse célèbre sur la fonction zêta ? | Bernhard Riemann | Carl Friedrich Gauss | David Hilbert | Georg Cantor
+Quelle bataille de 1571 a opposé la Sainte Ligue à la flotte ottomane ? | Lépante | Trafalgar | Aboukir | Salamine
+Quel élément a pour numéro atomique 79 ? | L'or | L'argent | Le platine | Le mercure
+Quelle est la capitale du Bénin selon sa Constitution ? | Porto-Novo | Cotonou | Lomé | Abomey
+Qui a composé « La Flûte enchantée » ? | Mozart | Rossini | Haydn | Haendel
+Quel écrivain japonais a écrit « Le Pavillon d'or » ? | Yukio Mishima | Haruki Murakami | Yasunari Kawabata | Kenzaburo Oe
+Quelle lune de Jupiter est connue pour son intense activité volcanique ? | Io | Europe | Callisto | Ganymède
+Quel empereur byzantin a fait construire l'actuelle Sainte-Sophie au VIe siècle ? | Justinien | Constantin | Théodose | Héraclius
+Quel fleuve forme les chutes Victoria ? | Le Zambèze | Le Congo | Le Nil | Le Limpopo
+Qui a réalisé « Le Septième Sceau » ? | Ingmar Bergman | Federico Fellini | Carl Dreyer | Andreï Tarkovski
+Quelle hormone est surtout produite par la glande pinéale ? | La mélatonine | L'adrénaline | L'insuline | Le cortisol
+Quel pays a pour capitale Windhoek ? | Namibie | Botswana | Zimbabwe | Zambie
+Quel philosophe a écrit « Critique de la raison pure » ? | Emmanuel Kant | Friedrich Hegel | Friedrich Nietzsche | Arthur Schopenhauer
+Quel traité de 1494 a partagé le Nouveau Monde entre l'Espagne et le Portugal ? | Tordesillas | Utrecht | Cateau-Cambrésis | Madrid
+Quelle est l'unité de mesure de l'induction magnétique dans le système international ? | Le tesla | Le henry | Le farad | Le siemens
+Quel sommet est le plus haut d'Amérique ? | L'Aconcagua | Le Denali | Le Chimborazo | Le Huascarán
+Qui a écrit « La Montagne magique » ? | Thomas Mann | Hermann Hesse | Franz Kafka | Stefan Zweig
+Quel scientifique a découvert l'électron en 1897 ? | J. J. Thomson | Ernest Rutherford | James Chadwick | Niels Bohr
+Quelle ville antique était la grande rivale de Rome pendant les guerres puniques ? | Carthage | Corinthe | Alexandrie | Syracuse
+Quelle est la capitale du Laos ? | Vientiane | Luang Prabang | Phnom Penh | Naypyidaw
+Qui a sculpté « L'Extase de sainte Thérèse » ? | Le Bernin | Donatello | Antonio Canova | Benvenuto Cellini
+Quel compositeur hongrois a écrit les « Rhapsodies hongroises » ? | Franz Liszt | Béla Bartók | Zoltán Kodály | Johannes Brahms
+Dans quel pays se trouve le site de Göbekli Tepe ? | Turquie | Irak | Iran | Syrie
+Quel roi de France est mort après un tournoi en 1559 ? | Henri II | François II | Charles IX | Louis XII
+Quelle particule, prédite en 1964, a été annoncée découverte au CERN en 2012 ? | Le boson de Higgs | Le neutrino | Le quark top | Le muon
+Quelle femme a dirigé Israël comme Première ministre de 1969 à 1974 ? | Golda Meir | Tzipi Livni | Indira Gandhi | Shulamit Aloni
+Quel lac est reconnu comme le plus haut lac commercialement navigable du monde ? | Le lac Titicaca | Le lac Baïkal | Le lac Victoria | Le lac Supérieur
+Qui a écrit « Les Contes de Canterbury » ? | Geoffrey Chaucer | John Milton | Thomas More | Edmund Spenser
+Quelle est la capitale du Turkménistan ? | Achgabat | Douchanbé | Bakou | Samarcande
+Quel peintre néerlandais est connu pour ses grilles de rouge, jaune et bleu ? | Piet Mondrian | Theo van Doesburg | Karel Appel | Vincent van Gogh
+Quel gaz noble a pour symbole Xe ? | Le xénon | Le krypton | Le néon | Le radon
+Quelle bataille de 1805 est une victoire de Napoléon contre les Russes et les Autrichiens ? | Austerlitz | Iéna | Wagram | Friedland
+Dans quelle ville se trouve la galerie des Offices ? | Florence | Venise | Milan | Turin
+Quel dramaturge norvégien a écrit « Une maison de poupée » ? | Henrik Ibsen | August Strindberg | Knut Hamsun | Bjørnstjerne Bjørnson
+Quel détroit sépare l'Asie de l'Amérique ? | Béring | Malacca | Magellan | Cook
+Quelle dynastie chinoise a construit l'essentiel de la Grande Muraille visible aujourd'hui ? | Les Ming | Les Han | Les Qing | Les Tang
+Qui a découvert la planète Uranus en 1781 ? | William Herschel | Johann Galle | Percival Lowell | Charles Messier
+Quel est le plus petit pays d'Afrique continentale par la superficie ? | Gambie | Togo | Rwanda | Eswatini
+Quel physicien a proposé un célèbre paradoxe avec un chat dans une boîte ? | Erwin Schrödinger | Werner Heisenberg | Max Born | Wolfgang Pauli
+Quel auteur italien a écrit « Le Prince » ? | Nicolas Machiavel | Dante | Pétrarque | Boccace
+Quelle mission a déposé le premier engin à se poser en douceur sur la Lune, en 1966 ? | Luna 9 | Surveyor 1 | Apollo 8 | Ranger 7
+Quelle est la langue officielle du Suriname ? | Le néerlandais | L'anglais | L'espagnol | Le portugais
+Quel roi macédonien était le père d'Alexandre le Grand ? | Philippe II | Antigone | Ptolémée | Cassandre
+Quel élément chimique doit son nom au mot grec signifiant « Soleil » ? | L'hélium | Le sélénium | Le lithium | L'hydrogène
+Quel romancier a écrit « Voyage au bout de la nuit » ? | Louis-Ferdinand Céline | André Malraux | Marcel Proust | François Mauriac
+Quelle île grecque abrite le palais de Cnossos ? | La Crète | Rhodes | Santorin | Corfou
+Quelle partie de la cellule produit l'essentiel de son énergie ? | La mitochondrie | Le noyau | Le ribosome | L'appareil de Golgi
+Qui a inventé le World Wide Web au CERN en 1989 ? | Tim Berners-Lee | Vint Cerf | Alan Turing | Bill Gates
+Quel État américain a été acheté à la Russie en 1867 ? | Alaska | Hawaï | Oregon | Montana
 `,
 ];
 

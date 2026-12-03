@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Plein Ciel</title>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#1a0833">
@@ -92,6 +92,12 @@
           Plus tu réponds vite, plus tu montes.</p>
         <p id="asc-titre-record"></p>
         <button id="btn-ascension" class="btn gros">Jouer à Ascension</button>
+        <div class="vol-jour">
+          <h3 id="vj-titre"></h3>
+          <p id="vj-etat"></p>
+          <button id="btn-vol-jour" class="btn secondaire">Jouer le vol du jour</button>
+          <button id="btn-vj-copier" class="btn secondaire cache">Copier mon score</button>
+        </div>
       </div>
       <h2>Mot secret</h2>
       <p>Un mot secret t'attend tout là-haut, derrière la <strong>Porte de lumière</strong>, à 20 000 m.
@@ -135,6 +141,7 @@
   <div id="ecran-fin-ascension" class="ecran cache">
     <div class="carte">
       <h1 id="asc-fin-titre"></h1>
+      <p id="asc-fin-jour" class="cache"></p>
       <p id="asc-fin-altitude"></p>
       <p id="asc-fin-record"></p>
       <p id="asc-fin-details"></p>
@@ -144,6 +151,7 @@
       </div>
       <p id="asc-fin-jetons" class="gain-credits"></p>
       <div class="boutons-fin">
+        <button id="btn-asc-copier" class="btn gros cache">Copier mon score</button>
         <button id="btn-asc-rejouer" class="btn gros">Rejouer</button>
         <button id="btn-asc-modes" class="btn secondaire gros">Modes</button>
         <a href="../../index.html" class="btn secondaire gros">Salle des jeux</a>
@@ -155,7 +163,8 @@
   <script src="../../plateforme/avions.js?v=10"></script>
   <script src="donnees.js?v=10"></script>
   <script src="game.js?v=12"></script>
-  <script src="questions.js?v=1"></script>
-  <script src="ascension.js?v=1"></script>
+  <script src="questions.js?v=2"></script>
+  <script src="ascension.js?v=2"></script>
+  <script src="vol-du-jour.js?v=1"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ const ASC = {
   seuils: [3000, 8000, 14000], // altitudes où les questions deviennent plus dures
   metresParJeton: 400,
   bonusRecord: 15,
-  memoire: 110,            // nombre de questions récentes qu'on évite de reposer
+  memoire: 260,            // nombre de questions récentes qu'on évite de reposer
 };
 const CLE_RECORD_ASC = "plein-ciel-ascension-record";
 const CLE_VUES_ASC = "plein-ciel-ascension-vues";
@@ -37,8 +37,14 @@ const Ascension = {
   recordPasse: false, recordProche: false,
   fin: 0, duree: 0, minuteur: null, suite: null,
 
-  commencer() {
+  duJour: false,        // vol du jour (voir vol-du-jour.js) ou vol libre ?
+  carres: "",           // "1" = bonne réponse, "0" = erreur (pour le partage)
+
+  commencer(duJour = false) {
     this.arreter();
+    if (duJour && !VolDuJour.demarrer()) { VolDuJour.majTitre(); return; } // déjà joué aujourd'hui
+    this.duJour = duJour;
+    this.carres = "";
     MODE = "ascension";
     document.body.classList.add("mode-ascension");
     $("ecran-titre").classList.add("cache");
@@ -46,7 +52,7 @@ const Ascension = {
     Object.assign(this, { alt: 0, serie: 0, meilleureSerie: 0, nb: 0, recordPasse: false, recordProche: false });
     Monde.reinitialiser();
     Son.decollage();
-    radio(this.record ? `Ton record : ${fmt(this.record)} m. La piste est à toi.` : "Premier vol : monte aussi haut que tu peux.");
+    radio(duJour ? `Vol du jour n° ${VolDuJour.jour} : un seul essai.` : this.record ? `Ton record : ${fmt(this.record)} m. La piste est à toi.` : "Premier vol : monte aussi haut que tu peux.");
     this.poser();
   },
 
@@ -67,12 +73,17 @@ const Ascension = {
   niveau() { return ASC.seuils.filter((s) => this.alt >= s).length; },
 
   tirer() {
+    if (this.duJour) return this.retenir(VolDuJour.question(this.nb));
     let n = this.niveau();
     if (n > 0 && Math.random() < 0.2) n--; // de temps en temps, une question plus douce
     const neuves = QUESTIONS[n].filter((x) => !this.vues.includes(x.q));
     // Tout a déjà été vu : on reprend celle qui date le plus
     const x = neuves.length ? neuves[Math.floor(Math.random() * neuves.length)]
       : [...QUESTIONS[n]].sort((a, b) => this.vues.lastIndexOf(a.q) - this.vues.lastIndexOf(b.q))[0];
+    return this.retenir(x);
+  },
+
+  retenir(x) {
     this.vues = [...this.vues.filter((q) => q !== x.q), x.q].slice(-ASC.memoire);
     ecrireStockage(CLE_VUES_ASC, this.vues);
     return x;
@@ -80,8 +91,8 @@ const Ascension = {
 
   poser() {
     this.question = this.tirer();
-    const choix = [...this.question.choix];
-    for (let i = choix.length - 1; i > 0; i--) {
+    const choix = [...(this.question.ordre || this.question.choix)];
+    if (!this.question.ordre) for (let i = choix.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [choix[i], choix[j]] = [choix[j], choix[i]];
     }
@@ -144,6 +155,8 @@ const Ascension = {
     const turbo = this.serie > ASC.serieTurbo; // le turbo s'allume à la 5e, il agit dès la suivante
     const gain = Math.round((ASC.gainMin + ASC.gainVitesse * reste) * (turbo ? ASC.turbo : 1));
     this.alt += gain;
+    this.carres += "1";
+    if (this.duJour) VolDuJour.noter(this.alt, this.nb, this.carres, false);
     Monde.allerA(this.alt);
     Monde.ajouterRepere(`+${fmt(gain)} m`, this.alt, turbo);
 
@@ -169,10 +182,12 @@ const Ascension = {
 
   perdre(texte) {
     const altitude = this.alt;
+    this.carres += "0";
+    if (this.duJour) VolDuJour.noter(altitude, this.nb, this.carres, true);
     const ancien = this.record;
     const battu = altitude > ancien;
     if (battu) { this.record = altitude; ecrireStockage(CLE_RECORD_ASC, altitude); }
-    const jetons = Math.floor(altitude / ASC.metresParJeton) + (battu && ancien ? ASC.bonusRecord : 0);
+    const jetons = Math.floor(altitude / ASC.metresParJeton) + (battu && ancien ? ASC.bonusRecord : 0) + (this.duJour && this.nb ? VJ.bonus : 0);
     if (jetons) Plateforme.ajouterCredits(jetons);
     Plateforme.enregistrerPartie(false); // une « victoire » à Plein Ciel = trouver un mot
     majCredits(jetons > 0);
@@ -187,6 +202,13 @@ const Ascension = {
       ? (ancien ? `Ton ancien record était de ${fmt(ancien)} m.` : "C'est ton premier record.")
       : ancien > altitude ? `Il te manquait ${fmt(ancien - altitude)} m pour ton record (${fmt(ancien)} m).` : "Réponds à une première question pour décoller.";
     $("asc-fin-details").textContent = `${this.nb} bonne${this.nb > 1 ? "s" : ""} réponse${this.nb > 1 ? "s" : ""}`;
+    $("asc-fin-jour").classList.toggle("cache", !this.duJour);
+    $("btn-asc-copier").classList.toggle("cache", !this.duJour);
+    $("btn-asc-rejouer").textContent = this.duJour ? "Vol libre" : "Rejouer";
+    if (this.duJour) {
+      const serie = VolDuJour.serie();
+      $("asc-fin-jour").textContent = `Vol du jour n° ${VolDuJour.jour}${serie > 1 ? ` · ${serie} jours de suite` : ""}`;
+    }
     $("asc-fin-question").textContent = this.question.q;
     $("asc-fin-reponse").textContent = this.question.choix[0];
     $("asc-fin-jetons").textContent = jetons ? `💰 +${jetons} jetons` : "";
@@ -207,6 +229,7 @@ for (const id of ["btn-asc-modes", "btn-mot-modes"]) {
     $("ecran-fin").classList.add("cache");
     nouvellePartie();
     majTitreAscension();
+    VolDuJour.majTitre();
     $("ecran-titre").classList.remove("cache");
   };
 }

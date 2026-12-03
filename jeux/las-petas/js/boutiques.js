@@ -227,7 +227,9 @@ function ouvrirGages() {
     a.innerHTML = `${dessinBien(id)}<h3>${b.nom}</h3><div class="prix">Momo t'en donne ${dollars(prix)}</div>`;
     const btn = document.createElement("button");
     btn.className = "btn rouge"; btn.textContent = "Vendre à Momo";
-    btn.onclick = () => { Etat.retirerBien(id); Etat.modifier(prix); Son.caisse(); toast(`Momo : « ${b.nom} ? Pfff… ok, ${dollars(prix)}. »`); ouvrirGages(); reagirPerso($("#momo"), "rage"); };
+    btn.onclick = () => {
+      if (Etat.charger().bienEnJeu === id) { toast("Momo : « Il est sur la table de blackjack, ton truc. Finis ta main. »", "mauvais"); return; }
+      Etat.retirerBien(id); Etat.modifier(prix); Son.caisse(); toast(`Momo : « ${b.nom} ? Pfff… ok, ${dollars(prix)}. »`); ouvrirGages(); reagirPerso($("#momo"), "rage"); };
     a.appendChild(btn);
     v.appendChild(a);
   }

@@ -22,9 +22,11 @@ const HABITUES = {
   rocco: {
     minimum: 2,
     refus: ["C'est quoi ça ? Je suis le Nettoyeur, pas une poubelle.", "Avec ce verre-là, je nettoie rien. Même pas tes taches."],
-    effet() {
-      Etat.donnerBonus("portebonheur");
-      return "Je suis M. Loup. Je règle les problèmes. Ta prochaine main gagnée au blackjack paiera double. Et si quelqu'un te demande : tu ne m'as jamais vu. 🍀";
+    effet(boisson) {
+      // Le bonus est limité à 2 fois le prix du verre (sinon : argent infini)
+      const max = Math.max(boisson.prix * 2, +Etat.bonus("portebonheur") || 0);
+      Etat.donnerBonus("portebonheur", max);
+      return `Je suis M. Loup. Je règle les problèmes. Si tu gagnes ta prochaine main de blackjack, elle paie double (${dollars(max)} de bonus maximum). Si tu perds, tu ne m'as jamais vu. 🍀`;
     },
   },
   sandra: {
@@ -44,7 +46,7 @@ const HABITUES = {
     refus: [],
     effet(boisson) {
       if (Math.random() < 0.3) {
-        const gain = hasard(2, 10) * 100 * boisson.niveau * boisson.niveau;
+        const gain = boisson.prix * hasard(1, 4); // en moyenne, tu perds : pas de machine à sous gratuite
         Etat.modifier(gain);
         Son.gros();
         return `J'ai trouvé ça dans la poche du marié. Le marié, on l'a perdu en 2009. Tiens, ${dollars(gain)}. 🎟️`;

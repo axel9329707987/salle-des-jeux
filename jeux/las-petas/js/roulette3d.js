@@ -230,10 +230,10 @@ const Roue3D = (() => {
     return Y_POCHE + ((r - R_POCHE) / (2.3 - R_POCHE)) * (0.44 + R_BILLE - Y_POCHE);
   }
 
-  function lancer(numero) {
+  function lancer(numero, niveau = 1) { // niveau de tension : 0 = lancer rapide, 2 = suspense
     if (!pret) return attendre(1200);
     return new Promise((fini) => {
-      const T_LIBRE = 4.4, T_DESCENTE = 1.0, T_REBONDS = 1.5;
+      const [T_LIBRE, T_DESCENTE, T_REBONDS] = [[2.2, 0.8, 1.1], [4.4, 1.0, 1.6], [5.4, 1.2, 2.2]][niveau];
       const TL = T_LIBRE + T_DESCENTE, TE = TL + T_REBONDS;
       const phi = ORDRE_ROUE.indexOf(numero) * PAS;
       // La roue : elle accélère d'un coup puis ralentit (formule exacte → on sait où elle sera)

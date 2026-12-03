@@ -39,8 +39,9 @@ function ouvrirBlackjack() {
   BJ.t3d.demarrer();
   if (!BJ.mise) BJ.mise = creerMise($("#bj-mise"), { surChangement: majBJ });
   if (BJ.phase === "fin") BJ.phase = "mise";
+  if (BJ.phase !== "mise") Tension.regler("#ecran-blackjack", BJ.niveau); // main laissée en cours : l'ambiance revient
   if (BJ.phase === "mise") { BJ.mise.bloquer(false); BJ.mise.redessiner(); }
-  parler($("#bj-gerard"), choisir(GERARD.accueil));
+  parler($("#bj-gerard"), Gerard.accueil());
   majBJ();
 }
 
@@ -49,12 +50,20 @@ async function distribuerBJ() {
   const m = BJ.mise;
   if (!m.valide()) { toast(`Mise minimum : 10 $. Et pas plus que ce que t'as.`, "mauvais"); Son.erreur(); return; }
   BJ.derniereMise = m.cash;
+  BJ.avant = Etat.argent();
+  if (m.bien) Etat.charger().bienEnJeu = m.bien; // noté : recharger la page ne sauve pas le bien
   if (m.cash > 0) Etat.modifier(-m.cash);
+  Etat.sauver();
   BJ.mains = [{ cartes: [], mise: m.cash, bien: m.bien, finie: false, resultat: "" }];
   BJ.croupier = [];
   BJ.active = 0;
   BJ.cacheRetournee = false;
   BJ.phase = "distribution";
+  BJ.niveau = Tension.calculer(m.cash, BJ.avant, !!m.bien);
+  Tension.regler("#ecran-blackjack", BJ.niveau);
+  BJ.t3d?.zoomer(BJ.niveau);
+  const pique = Gerard.surMise(m.cash, BJ.niveau, m.bien ? BIENS[m.bien].nom : "");
+  if (pique) parler($("#bj-gerard"), pique);
   m.bloquer(true);
   message("");
   Etat.charger().stats.mains++;
@@ -63,7 +72,7 @@ async function distribuerBJ() {
   for (const cible of ["joueur", "croupier", "joueur", "croupier"]) {
     (cible === "joueur" ? main.cartes : BJ.croupier).push(tirerCarteBJ());
     majBJ();
-    await attendre(380);
+    await Tension.pause(380);
   }
   if (Math.random() < 0.07) { peter($("#bj-gerard")); parler($("#bj-gerard"), choisir(GERARD.pet)); }
 
@@ -86,7 +95,7 @@ async function tirerBJ() {
   const main = mainActive();
   main.cartes.push(tirerCarteBJ());
   const v = valeurBJ(main.cartes);
-  if (v > 21) { main.finie = true; main.resultat = "SAUTÉ"; parler($("#bj-gerard"), choisir(GERARD.bust)); setTimeout(() => reagirPerso($("#bj-gerard"), "joie"), 500); }
+  if (v > 21) { main.finie = true; main.resultat = "SAUTÉ"; parler($("#bj-gerard"), Gerard.phrase(GERARD.bust)); setTimeout(() => reagirPerso($("#bj-gerard"), "joie"), 500); }
   else if (v === 21) main.finie = true;
   majBJ();
   if (main.finie) await mainSuivanteBJ();
@@ -97,12 +106,25 @@ async function resterBJ() {
   await mainSuivanteBJ();
 }
 
+// Tu as remis de l'argent en jeu (doubler, séparer) : la tension peut monter
+function monterTensionBJ() {
+  const total = BJ.mains.reduce((s, m) => s + m.mise, 0);
+  BJ.niveau = Math.max(BJ.niveau, Tension.calculer(total, BJ.avant));
+  Tension.regler("#ecran-blackjack", BJ.niveau);
+  BJ.t3d?.zoomer(BJ.niveau);
+}
+
 async function doublerBJ() {
   const main = mainActive();
   if (!Etat.payer(main.mise)) return;
   main.mise *= 2;
   main.double = true;
   Son.jeton();
+  monterTensionBJ();
+  BJ.phase = "attente"; // pas de bouton pendant le suspense
+  majBJ();
+  await Tension.suspense(600);
+  BJ.phase = "jeu";
   await tirerBJ();
   if (!main.finie) { main.finie = true; await mainSuivanteBJ(); }
 }
@@ -112,6 +134,7 @@ async function separerBJ() {
   if (!Etat.payer(main.mise)) return;
   const seconde = { cartes: [main.cartes.pop()], mise: main.mise, bien: null, finie: false, resultat: "" };
   BJ.mains.push(seconde);
+  monterTensionBJ();
   const asSepares = main.cartes[0].r === 14;
   main.cartes.push(tirerCarteBJ()); majBJ(); await attendre(300);
   seconde.cartes.push(tirerCarteBJ()); majBJ();
@@ -134,17 +157,19 @@ async function mainSuivanteBJ() {
 async function finDeMainBJ() {
   Plateforme.signaler("vegas-manche"); // défis de la Salle des jeux
   BJ.phase = "croupier";
+  if (BJ.niveau) { majBJ(); message("Gérard retourne sa carte…"); await Tension.suspense(700); message(""); }
   BJ.cacheRetournee = true;
   BJ.croupier[1]._retourner = true;
   majBJ();
-  await attendre(600);
+  await Tension.pause(600);
   const toutesSautees = BJ.mains.every((m) => valeurBJ(m.cartes) > 21);
   const naturel = BJ.mains.length === 1 && estBlackjack(BJ.mains[0].cartes);
   if (!toutesSautees && !naturel && !estBlackjack(BJ.croupier)) {
     while (valeurBJ(BJ.croupier) < 17) {
+      await Tension.suspense(450); // la carte suivante se fait attendre
       BJ.croupier.push(tirerCarteBJ());
       majBJ();
-      await attendre(650);
+      await Tension.pause(650);
     }
   }
   const vc = valeurBJ(BJ.croupier);
@@ -155,7 +180,11 @@ async function finDeMainBJ() {
     if (Math.random() < 0.4) setTimeout(() => peter($("#bj-gerard")), 900);
   }
 
-  let bilan = 0;
+  // Porte-bonheur de M. Loup : il sert pour cette main, gagnée ou perdue
+  const bonusLoup = Etat.utiliserBonus("portebonheur");
+  let chance = bonusLoup === true ? 300 : bonusLoup || 0; // (true = anciennes sauvegardes)
+  let bilan = 0, bienPerdu = false;
+  const bienMise = BJ.mains[0].bien;
   for (const main of BJ.mains) {
     const v = valeurBJ(main.cartes);
     const bj = estBlackjack(main.cartes) && BJ.mains.length === 1;
@@ -173,10 +202,11 @@ async function finDeMainBJ() {
     if (resultat === "bj") gain = main.mise * 2.5 + valeurBien * 1.5;
     if (resultat === "gagne") gain = main.mise * 2 + valeurBien;
     if (resultat === "egal") gain = main.mise;
-    if ((resultat === "gagne" || resultat === "bj") && Etat.bonus("portebonheur")) {
-      Etat.utiliserBonus("portebonheur");
-      gain += main.mise;
-      toast("🍀 M. Loup a réglé le problème : ton gain est doublé !");
+    if ((resultat === "gagne" || resultat === "bj") && chance > 0) {
+      const plus = Math.min(main.mise, chance);
+      chance = 0;
+      gain += plus;
+      toast(`🍀 M. Loup a réglé le problème : +${dollars(plus)} !`);
     }
     if (gain) Etat.modifier(gain);
     bilan += gain - main.mise;
@@ -188,6 +218,7 @@ async function finDeMainBJ() {
         toast(`💀 Gérard empoche les clés de ton bien : ${b.nom}.`, "mauvais");
         debloquer("pari-perdu");
         bilan -= valeurBien;
+        bienPerdu = true;
       } else if (resultat !== "egal") {
         toast(`🎉 Tu gardes ${b.nom} ET tu touches ${dollars(gain - main.mise * 2)} !`);
         debloquer("pari-gagne");
@@ -200,23 +231,29 @@ async function finDeMainBJ() {
     payerBJ3D(main, BJ.mains.indexOf(main), resultat, gain);
   }
 
+  const coup = { bilan, niveau: BJ.niveau, bien: bienMise ? BIENS[bienMise].nom : "", bienPerdu };
+  BJ.t3d?.zoomer(0);
+  if (bilan === 0) Tension.arreter(); else Tension.final("#ecran-blackjack", BJ.niveau, bilan > 0);
+
   if (bilan > 0) {
     message(`+${dollars(bilan)}`, "gagne");
     const bjNaturel = BJ.mains.some((m) => m.resultat === "BLACKJACK !");
-    parler($("#bj-gerard"), choisir(bjNaturel ? GERARD.blackjack : GERARD.gagne));
+    parler($("#bj-gerard"), Gerard.resultat(coup, bjNaturel ? GERARD.blackjack : GERARD.gagne));
     // Tu gagnes : Gérard enrage (ou tombe de sa chaise sur un blackjack)
     setTimeout(() => reagirPerso($("#bj-gerard"), bjNaturel || bilan > 5000 ? "choc" : "rage"), vc > 21 ? 1500 : 0);
-    bilan > 5000 ? Son.gros() : Son.gain();
+    bilan > 5000 || BJ.niveau ? Son.gros() : Son.gain();
   } else if (bilan < 0) {
     message(`−${dollars(-bilan)}`, "perdu");
-    if (vc <= 21) parler($("#bj-gerard"), choisir(GERARD.perd));
+    parler($("#bj-gerard"), Gerard.resultat(coup, GERARD.perd));
     reagirPerso($("#bj-gerard"), "joie"); // tu perds : Gérard jubile
     Son.perte();
   } else {
     message("Égalité", "");
-    parler($("#bj-gerard"), choisir(GERARD.egalite));
+    parler($("#bj-gerard"), Gerard.resultat(coup, GERARD.egalite));
   }
 
+  delete Etat.charger().bienEnJeu;
+  Etat.sauver();
   BJ.phase = "fin";
   BJ.tFin = performance.now();
   setTimeout(() => { if (BJ.phase === "fin") majBJ(); }, 2000);
@@ -286,6 +323,7 @@ function ajouterBoutonPitie(zone, apres) {
     const attente = 3 * 60 * 1000 - (Date.now() - d.dernierePitie);
     if (attente > 0) { toast(`Gérard : « Reviens dans ${Math.ceil(attente / 60000)} min, j'ai pas que ça à faire. »`, "mauvais"); return; }
     d.dernierePitie = Date.now();
+    Gerard.memoire().suppliques++;
     Etat.modifier(300);
     const g = $(".ecran.actif .perso");
     if (g) { parler(g, choisir(GERARD.pitie)); peter(g); setTimeout(() => reagirPerso(g, "triste"), 1500); }

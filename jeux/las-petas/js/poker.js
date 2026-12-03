@@ -109,6 +109,13 @@ function sauverJetonsPoker() {
   Etat.sauver();
 }
 function rendreJetonsOublies() {
+  // Page rechargée en pleine main de blackjack avec un bien en jeu : il est perdu, comme la mise
+  const bien = Etat.charger().bienEnJeu;
+  if (bien) {
+    delete Etat.charger().bienEnJeu;
+    Etat.retirerBien(bien);
+    toast(`Tu t'es enfui en pleine main : Gérard garde ${BIENS[bien].nom}.`, "mauvais");
+  }
   const j = Etat.charger().jetonsPoker;
   if (j > 0) {
     Etat.charger().jetonsPoker = 0;
@@ -135,6 +142,7 @@ async function boucleDuPoker() {
     Plateforme.signaler("vegas-manche"); // défis de la Salle des jeux
     sauverJetonsPoker();
     if (PK.joueurs[0].tapis <= 0) {
+      Gerard.memoire().plume = true;
       PK.table = null;
       sauverJetonsPoker();
       fenetre("💀 Plus de jetons", "<p>Tu t'es fait plumer. Kévin crie « TO THE MOON » et Mamie Corleone te fait un petit signe… de la main qui tient le couteau à gâteau.</p>", [{ texte: "Retour au casino", action: () => allerA("casino") }]);
@@ -205,6 +213,7 @@ async function jouerUneMain() {
     for (const p of PK.joueurs) { p.mise = 0; p.aAgi = false; if (!p.toutDedans && !p.couche) p.action = ""; }
     PK.miseActuelle = 0; PK.relanceMin = gb;
     PK.paquet.pop(); // carte "brûlée"
+    if (nb === 1) await Tension.suspense(600); // la carte suivante se fait attendre
     for (let i = 0; i < nb; i++) { PK.board.push(PK.paquet.pop()); Son.carte(); majPK(); await attendre(250); }
     await attendre(300);
     const peuventMiser = PK.joueurs.filter((p) => !p.couche && !p.toutDedans).length;
@@ -247,6 +256,7 @@ function miserPK(p, montant) {
   p.tapis -= montant; p.mise += montant; p.totale += montant;
   PK.pot += montant;
   if (p.tapis === 0) p.toutDedans = true;
+  if (p.id === "toi") sauverJetonsPoker(); // noté tout de suite : recharger la page n'annule pas une mise
   if (montant > 0) Son.jeton();
 }
 
@@ -273,11 +283,21 @@ function appliquerAction(p, a) {
     }
   }
   p.aAgi = true;
+  majTensionPK();
+}
+
+// La tension dépend de la part de tes jetons déjà dans le pot
+function majTensionPK() {
+  const moi = PK.joueurs[0];
+  const n = moi.couche ? 0 : Tension.calculer(moi.totale, moi.totale + moi.tapis);
+  Tension.regler("#ecran-poker", n);
+  PK.t3d?.zoomer(n);
 }
 
 // ----- Les décisions des adversaires -----
 async function actionAdversaire(p) {
-  await attendre(500 + Math.random() * 700);
+  // Si tu es couché, les autres jouent vite : on ne te fait pas attendre
+  await attendre((500 + Math.random() * 700) * (PK.joueurs[0].couche ? 0.4 : 1));
   const st = STYLES_POKER[p.id];
   const aSuivre = PK.miseActuelle - p.mise;
   const adversaires = PK.joueurs.filter((q) => !q.couche && q !== p).length;
@@ -352,8 +372,11 @@ async function abattage() {
   await attendre(500);
   const enJeu = PK.joueurs.filter((p) => !p.couche);
   const moi = PK.joueurs[0];
+  const niveau = Tension.niveau; // pour la mise en scène de la fin
+  PK.t3d?.zoomer(0);
 
   if (enJeu.length === 1) {
+    Tension.arreter();
     const g = enJeu[0];
     g.tapis += PK.pot;
     g.gagnant = true;
@@ -361,8 +384,7 @@ async function abattage() {
     info(`${g.nom} ramasse ${dollars(PK.pot)}`);
     if (g === moi) {
       debloquer("pk-pot");
-      const force = meilleureMain(moi.cartes.concat(PK.board));
-      if (PK.board.length >= 3 && categorie(force.score) === 0) debloquer("pk-bluff");
+      if (PK.board.length >= 3 && categorie(meilleureMain(moi.cartes.concat(PK.board)).score) === 0) debloquer("pk-bluff");
       Son.gain();
     } else direPK(g, "gagne", 0.7);
     PK.pot = 0;
@@ -371,6 +393,7 @@ async function abattage() {
   }
 
   // On retourne les cartes
+  await Tension.suspense(600);
   for (const p of enJeu) {
     p.montre = true;
     p.score = meilleureMain(p.cartes.concat(PK.board)).score;
@@ -411,6 +434,8 @@ async function abattage() {
   info(textes.join(" · "));
   // Les adversaires qui ont perdu le coup enragent
   PK.joueurs.forEach((p, i) => { if (p.id !== "toi" && !p.couche && !p.gagnant) reagirPerso($(`#pk-siege-${i} .perso`), "rage"); });
+  const gainNet = (gains.get(moi) || 0) - moi.totale;
+  if (moi.couche || gainNet === 0) Tension.arreter(); else Tension.final("#ecran-poker", niveau, gainNet > 0);
   if (moi.gagnant) Son.gros(); else if (!moi.couche) Son.perte();
 
   // Éliminations

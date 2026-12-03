@@ -301,7 +301,8 @@ class Table3D {
     const n1 = new THREE.PointLight(0xff2e4d, 0.9, 20); n1.position.set(-7, 3, -4); scene.add(n1);
     const n2 = new THREE.PointLight(0xffe14d, 0.6, 20); n2.position.set(7, 2.5, -3); scene.add(n2);
 
-    this.camera = new THREE.PerspectiveCamera(bj ? 40 : 42, 1, 0.1, 100);
+    this.fovBase = bj ? 40 : 42;
+    this.camera = new THREE.PerspectiveCamera(this.fovBase, 1, 0.1, 100);
     if (bj) { this.camera.position.set(0, 6.1, 6.3); this.regard = new THREE.Vector3(0, 0, 0.35); }
     else { this.camera.position.set(0, 8.9, 6.6); this.regard = new THREE.Vector3(0, 0, 0.3); }
 
@@ -470,6 +471,8 @@ class Table3D {
       this.dernier = maintenant;
       this.redimensionner();
       this.majTweens(dt);
+      const fov = this.fovBase * (1 - 0.09 * (this.zoom || 0)); // zoom lent pendant les gros paris
+      if (Math.abs(this.camera.fov - fov) > 0.02) { this.camera.fov += (fov - this.camera.fov) * 0.03; this.camera.updateProjectionMatrix(); }
       this.camera.lookAt(this.regard);
       this.renderer.render(this.scene, this.camera);
       requestAnimationFrame(boucle);
@@ -477,6 +480,7 @@ class Table3D {
     requestAnimationFrame(boucle);
   }
   arreter() { this.actif = false; }
+  zoomer(niveau) { this.zoom = niveau; } // 0, 1 ou 2 (voir tension.js)
 
   redimensionner() {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;

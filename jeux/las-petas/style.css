@@ -524,3 +524,32 @@ button { font-family: inherit; }
 .momo-comptoir .astuce { text-align: left; margin: 0; }
 /* Les portraits 3D posés sur les tables ne prennent pas toute la scène comme la table */
 .scene-cartes .perso canvas, .rl-scene .perso canvas { position: static; inset: auto; width: 120px; height: 120px; }
+
+/* ----- Gros paris (js/tension.js) ----- */
+.scene-cartes::after, .rl-scene::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 1;
+  border-radius: inherit; transition: opacity 0.8s;
+  background: radial-gradient(ellipse at 50% 55%, transparent 35%, rgba(0, 0, 0, 0.8) 100%);
+}
+.tension-1 .scene-cartes::after, .tension-1 .rl-scene::after { opacity: 0.75; }
+.tension-2 .scene-cartes::after, .tension-2 .rl-scene::after {
+  opacity: 1; box-shadow: inset 0 0 60px rgba(255, 46, 77, 0.75); animation: pouls 0.62s infinite;
+}
+@keyframes pouls { 0% { opacity: 1; } 60% { opacity: 0.72; } 100% { opacity: 1; } }
+.gros-perdu .scene-cartes, .gros-perdu .rl-scene { animation: trembleEcran 0.6s; }
+@keyframes trembleEcran {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-10px, 4px); } 30% { transform: translate(9px, -5px); }
+  45% { transform: translate(-7px, -3px); } 60% { transform: translate(6px, 4px); } 80% { transform: translate(-3px, 1px); }
+}
+.gros-gagne .scene-cartes, .gros-gagne .rl-scene { animation: flashGain 0.7s; }
+@keyframes flashGain { 0% { filter: brightness(1.9) saturate(1.4); } 100% { filter: none; } }
+.billet-qui-tombe {
+  position: fixed; top: -50px; z-index: 60; font-size: 1.9rem; pointer-events: none;
+  animation: billetTombe 2.2s ease-in both;
+}
+@keyframes billetTombe { to { transform: translateY(110vh) rotate(420deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .gros-perdu .scene-cartes, .gros-perdu .rl-scene, .gros-gagne .scene-cartes, .gros-gagne .rl-scene, .tension-2 .scene-cartes::after, .tension-2 .rl-scene::after { animation: none; }
+  .billet-qui-tombe { display: none; }
+}

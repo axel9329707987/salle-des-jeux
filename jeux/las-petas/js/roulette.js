@@ -105,7 +105,7 @@ function ouvrirRoulette() {
     construirePlateau();
     RL.init = true;
   }
-  parler($("#rl-gerard"), choisir(GERARD.accueil));
+  parler($("#rl-gerard"), Gerard.accueil());
   majRoulette();
 }
 
@@ -161,11 +161,13 @@ async function lancerRoulette() {
   Son.init();
   RL.tourne = true;
   RL.derniereMises = { ...RL.mises };
+  RL.niveau = Tension.calculer(total, Etat.argent());
   Etat.modifier(-total);
+  Tension.regler("#ecran-roulette", RL.niveau);
   $$("#rl-plateau .case").forEach((c) => c.classList.remove("gagnante"));
   $("#rl-message").className = "message-table rl-annonce";
   $("#rl-message").textContent = "Rien ne va plus !";
-  parler($("#rl-gerard"), choisir(GERARD.roulette));
+  parler($("#rl-gerard"), Gerard.surMise(total, RL.niveau) || Gerard.phrase(GERARD.roulette));
   reagirPerso($("#rl-gerard"), "lance"); // Gérard lance la bille
   if (Math.random() < 0.12) setTimeout(() => { peter($("#rl-gerard")); parler($("#rl-gerard"), choisir(GERARD.pet)); }, 1800);
   // Les Jumelles débarquent (parfois), ou encouragent si elles sont déjà là
@@ -182,7 +184,7 @@ async function lancerRoulette() {
     RL.souffle = true;
   }
   // La roue 3D lance la bille, qui finira dans la case n
-  await Roue3D.lancer(n);
+  await Roue3D.lancer(n, RL.niveau);
   resultatRoulette(n);
 }
 
@@ -206,20 +208,22 @@ function resultatRoulette(n) {
 
   const mise = totalMisesRL();
   const msg = $("#rl-message");
+  const coup = { bilan: gain - mise, niveau: RL.niveau };
+  if (gain === mise) Tension.arreter(); else Tension.final("#ecran-roulette", RL.niveau, gain > mise);
   if (gain > 0) Etat.modifier(gain);
   if (gain > mise) {
     msg.className = "message-table rl-annonce gagne";
     msg.textContent = `${n} ${couleurNumero(n).toUpperCase()} · +${dollars(gain - mise)}`;
-    parler($("#rl-gerard"), choisir(GERARD.gagne));
+    parler($("#rl-gerard"), Gerard.resultat(coup, GERARD.gagne));
     reagirPerso($("#rl-gerard"), gain - mise > 10000 ? "choc" : "rage");
-    gain - mise > 10000 ? Son.gros() : Son.gain();
+    gain - mise > 10000 || RL.niveau ? Son.gros() : Son.gain();
   } else if (gain === mise) {
     msg.className = "message-table rl-annonce";
     msg.textContent = `${n} · Tu récupères ta mise`;
   } else {
     msg.className = "message-table rl-annonce perdu";
     msg.textContent = `${n} ${couleurNumero(n).toUpperCase()} · −${dollars(mise - gain)}`;
-    parler($("#rl-gerard"), choisir(GERARD.perd));
+    parler($("#rl-gerard"), Gerard.resultat(coup, GERARD.perd));
     reagirPerso($("#rl-gerard"), "joie");
     Son.perte();
   }
@@ -284,5 +288,5 @@ function majRoulette() {
   const derniere = Object.values(RL.derniereMises).reduce((s, v) => s + v, 0);
   bouton(`Même mise (${dollars(derniere)})`, "sombre", () => { RL.mises = { ...RL.derniereMises }; majRoulette(); },
     derniere > 0 && derniere <= Etat.argent() && !RL.tourne && total === 0);
-  ajouterBoutonPitie(actions, majRoulette);
+  if (!RL.tourne) ajouterBoutonPitie(actions, majRoulette);
 }

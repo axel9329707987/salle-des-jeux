@@ -90,6 +90,8 @@ const Son = {
   gain()    { [523, 659, 784, 1047].forEach((f, i) => this.note(f, f, 0.25, "square", 0.06, i * 0.08)); },
   gros()    { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => this.note(f, f, 0.28, "square", 0.07, i * 0.09)); },
   perte()   { [392, 370, 349, 262].forEach((f, i) => this.note(f, f * 0.98, 0.35, "sawtooth", 0.06, i * 0.18)); },
+  coeur(n)  { const v = 0.12 + n * 0.09; this.note(75, 45, 0.16, "sine", v); this.note(65, 40, 0.18, "sine", v * 0.75, 0.2); }, // boum-boum
+  boum()    { this.note(110, 28, 0.9, "sine", 0.4); this.bruit(0.5, "lowpass", 220, 0.3); },
   erreur()  { this.note(200, 140, 0.25, "square", 0.06); },
   succes()  { [784, 988, 1175, 1568].forEach((f, i) => this.note(f, f, 0.3, "triangle", 0.12, i * 0.1)); },
   verre()   { this.note(2637, 2637, 0.25, "sine", 0.1); this.note(3520, 3520, 0.4, "sine", 0.06, 0.05); },

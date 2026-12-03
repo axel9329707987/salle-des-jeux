@@ -1,0 +1,73 @@
+/* ===== BLIND TEST — l'accueil =====
+   Même style que les parties : des cases sombres arrondies, comme les réponses. Se charge après style.css. */
+
+.onglets { margin: 8px 0 14px; }
+#ecran-menu:has(.onglet-boites.actif) .options { display: none; }
+
+.ligne-themes { display: flex; gap: 8px; margin-top: 14px; }
+.ligne-themes .barre-recherche { flex: 1; min-width: 0; background: var(--verre); border-color: var(--bord); box-shadow: none; }
+.ligne-themes .barre-recherche input { min-width: 0; }
+.ligne-themes .btn.actif { background: var(--radium); color: #0a0b0e; }
+
+#familles { margin: 16px 0 14px; }
+#familles button { font-size: 0.86rem; padding: 8px 11px; }
+
+#grille-themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-case { position: relative; min-width: 0; }
+.theme {
+  display: flex; align-items: center; gap: 14px; width: 100%; height: 100%; padding: 14px 46px 14px 16px; border-radius: 14px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid transparent; color: var(--texte); font: inherit; text-align: left; transition: transform 0.35s cubic-bezier(.2, .7, .2, 1), background 0.35s, box-shadow 0.35s;
+}
+.theme:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); transform: translateY(-4px); box-shadow: 0 16px 40px -12px color-mix(in srgb, var(--radium) 35%, transparent); }
+.theme:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.theme:disabled { opacity: 0.25; cursor: default; }
+.theme span { display: flex; flex-direction: column; min-width: 0; }
+.theme b { font-size: 1.05rem; font-weight: 600; }
+.theme small { color: var(--texte-doux); font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme em { color: var(--radium); font-style: normal; }
+.barres { flex: none; display: flex; align-items: center; gap: 3px; width: 25px; height: 30px; }
+.barres u { width: 4px; border-radius: 2px; background: linear-gradient(var(--theme1), var(--theme2)); transform-origin: center; }
+.theme:hover:not(:disabled) .barres u { animation: barre 0.5s ease-in-out infinite alternate; }
+.barres u:nth-child(2) { animation-delay: -0.3s !important; } .barres u:nth-child(3) { animation-delay: -0.15s !important; } .barres u:nth-child(4) { animation-delay: -0.42s !important; }
+@keyframes barre { from { transform: scaleY(0.45); } to { transform: scaleY(1.1); } }
+.coche .theme { border-color: var(--radium); background: color-mix(in srgb, var(--radium) 20%, var(--nuit)); }
+.etoile { position: absolute; right: 2px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border: none; background: none; color: var(--texte-doux); font-size: 1.15rem; opacity: 0.6; cursor: pointer; }
+.etoile:hover, .etoile.active { opacity: 1; color: #ffd23f; }
+
+@media (min-width: 1060px) { .options { flex-wrap: nowrap; justify-content: space-between; gap: 12px; } .option { flex-wrap: nowrap; gap: 8px; white-space: nowrap; } .choix button { padding: 7px 8px; font-size: 0.92rem; } }
+@media (max-width: 900px) { #grille-themes { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) {
+  #grille-themes { grid-template-columns: 1fr; gap: 8px; }
+  .theme { padding-top: 11px; padding-bottom: 11px; }
+  .ligne-themes { flex-wrap: wrap; }
+  .ligne-themes .barre-recherche { flex-basis: 100%; }
+  .ligne-themes .btn { flex: 1; }
+  #familles { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; }
+  #familles button { flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { .theme:hover:not(:disabled) .barres u { animation: none; } }
+
+/* ----- L'atmosphère planante (l'accueil seulement : les parties ne changent pas) ----- */
+#ciel { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
+body:has(#ecran-menu:not(.cache)) #ciel { opacity: 0.9; }
+body:has(#ecran-menu:not(.cache)) #fond-onde { opacity: 0; }
+#fond-onde { transition: opacity 1.2s; }
+#ecran-menu .onglets { border-bottom: none; gap: 6px; }
+#ecran-menu .onglets button { font-weight: 600; padding: 10px 14px; }
+#ecran-menu .options { background: none; border: none; padding: 4px 0; }
+#ecran-menu .choix { background: rgba(255, 255, 255, 0.05); border: none; border-radius: 12px; }
+#ecran-menu .choix button { border-radius: 9px; transition: background 0.3s, color 0.3s; }
+#ecran-menu .choix button.actif { background: rgba(255, 255, 255, 0.15); color: #fff; font-weight: 600; }
+#ecran-menu .choix button.actif small { color: var(--radium); }
+.ligne-themes { margin-top: 20px; }
+.ligne-themes .barre-recherche { background: rgba(255, 255, 255, 0.05); border-color: transparent; border-radius: 14px; }
+.ligne-themes .barre-recherche:focus-within { border-color: transparent; background: rgba(255, 255, 255, 0.09); box-shadow: none; }
+.ligne-themes .btn { border-radius: 14px; font-weight: 600; }
+#familles { margin: 22px 0 18px; }
+#familles button { border-color: transparent; font-family: inherit; transition: background 0.3s, color 0.3s; }
+#familles button:hover { background: rgba(255, 255, 255, 0.07); }
+#familles button.actif { background: rgba(255, 255, 255, 0.15); color: #fff; font-weight: 600; }
+#grille-themes { gap: 12px; }
+#grille-themes.entre .theme-case { animation: flotteEntree 0.7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 28ms); }
+@keyframes flotteEntree { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) { #grille-themes.entre .theme-case { animation: none; } }

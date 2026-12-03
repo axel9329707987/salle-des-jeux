@@ -5,20 +5,20 @@
 // =====================================================================
 
 const CATALOGUE_THEMES = [
-  { categorie: "Rap FR", id: "nouvelle-vague", nom: "Rage \u0026 plugg FR", artistes: [
+  { categorie: "Rap FR", id: "nouvelle-vague", nom: "Nouvelle vague", alias: "Rage \u0026 plugg FR", artistes: [
     [101165312, "Jeune Morty", 29228, "9119e50126751da215ffe85f3e15382f"], [212383257, "Bedry", 6991, "7d9ab48d9974bc3c126f3443710e975a"], [102204242, "La Fève", 245593, "cc0a6977ddba9529bd92e05b54284037"], [84312522, "Khali", 112198, "9b013e67198e2c378e0a4d6df662461f"],
     [14954881, "8ruki", 40767, "67d612f7723f475dee55ec86479080ee"], [11330964, "Kosei", 41000, "c596e340d10c575b2f63ff7f42aac3b4"], [104543062, "H JeuneCrack", 52388, "8ebae987904b2524c1fe134b3df5590a"], [14415029, "Realo", 13804, "fb76868b5535afaf8324b64bddeb7ba0"],
     [88895962, "winnterzuko", 51926, "4c5984bdfeb7576decc2d98c43378ee6"], [14698879, "Rounhaa", 92067, "2d5405d3aefb228df1f99fbc61abfd01"], [132179322, "Jolagreen23", 101390, "ee7069da951e11e206128ffb55e1f3d7"], [130998972, "Ptite Soeur", 39233, "ca945e11c2a3edadc7985675718922c9"],
     [13715731, "Jwles", 12414, "9e1c1624261d73813221985fbc018b2e"], [179190817, "Gemroz", 13100, "7b0420f2c566dd5e0e393ac928df77d2"], [161626742, "Luther", 191922, "78a4173c8e882bae13bb2466eab3bca0"], [194146027, "Nono La Grinta", 313693, "56e556e44611ea9ed6e054f43b00463a"],
   ] },
-  { categorie: "Rap FR", id: "cloud-fr", nom: "Cloud \u0026 mélo FR", artistes: [
-    [4510044, "Laylow", 592749, "bbcb2b1a7a1500d7fce0705a7769e93e"], [12727341, "Lala \u0026Ce", 33643, "9082f2c013fb9db840d3f7a61e6d39ed"], [1519461, "PNL", 6051903, "9277fdce45b79945918c24f69cb6e8e3"], [7365500, "Josman", 1101138, "982bd2b0bdaad585a01fddf069339ae6"],
+  { categorie: "Rap FR", id: "cloud-fr", nom: "Cloud", alias: "Cloud \u0026 mélo FR", artistes: [
+    [4510044, "Laylow", 592749, "bbcb2b1a7a1500d7fce0705a7769e93e"], [12727341, "Lala \u0026Ce", 33643, "9082f2c013fb9db840d3f7a61e6d39ed"], [7365500, "Josman", 1101138, "982bd2b0bdaad585a01fddf069339ae6"],
     [171998, "Hamza", 1247646, "943814c7c1558fd0afd0aafbc2ebef03"], [53325902, "Luv Resval", 319873, "1b440744ee59e944d2151d87187793a1"], [500574, "Wit.", 18985, "14a432f8a51cb5daea27268f8dcd0305"], [84312522, "Khali", 112198, "9b013e67198e2c378e0a4d6df662461f"],
-    [5877213, "Doums", 119297, "d575a5f6d319ee0e0e43f07913d2f806"], [11001974, "Ademo", 3771, "e99eae3a956935db51817611bb166752"], [68553672, "So La Lune", 136880, "d930d123b3c5f7162c334526baece108"], [9430902, "TIF", 97019, "8f1881ac874cfa2d7fa8857c86bc58c4"],
+    [5877213, "Doums", 119297, "d575a5f6d319ee0e0e43f07913d2f806"], [68553672, "So La Lune", 136880, "d930d123b3c5f7162c334526baece108"], [9430902, "TIF", 97019, "8f1881ac874cfa2d7fa8857c86bc58c4"],
     [12121826, "Varnish La Piscine", 16147, "942e250d1778d248f48d55f480ca4ab4"], [10615109, "Sopico", 79629, "2f1db28aeb4d73f764299fb52daddce7"], [5111084, "Lomepal", 1185382, "4922191a231c95a4190f78561501a542"], [13152245, "Zamdane", 149225, "148f2cabc4720a92f081a1443c1c4266"],
     [61271262, "YUZMV", 168643, "7f7d0380ffb760d0b5e11fa6585bf968"], [7569500, "Ashh", 157560, "8316319434fa02ae159d2f71c0fd4108"], [87813262, "Tuerie", 15294, "784b180b09da1aced5385780f110777f"],
   ] },
-  { categorie: "Rap FR", id: "rapfr-lyrical", nom: "Rap FR technique", artistes: [
+  { categorie: "Rap FR", id: "rapfr-lyrical", nom: "Lyricistes", alias: "Rap FR technique", artistes: [
     [4428187, "Alpha Wann", 493482, "418669334bffc682465ad946569dbda7"], [10147346, "Caballero \u0026 JeanJass", 177751, "e8bfc10326543050161030a2080d838d"], [4409884, "Jazzy Bazz", 211121, "c9bc5d50723bab902575c9614cc68925"], [308440, "Népal", 401578, "d985eaeb702a8ddf8ca83f928ed36c0b"],
     [8352118, "Kekra", 242108, "f0ebbe2edc28f7e7c07a99f81144e5a3"], [5531672, "Infinit\u0027", 43814, "18056a786b6f525a5f982db2d549bedd"], [292949, "Dinos", 610763, "ea884540eefa9e2d66b1dfe219b8f79c"], [6745115, "Prince Waly", 31741, "592841fd9cbcaf00287084fcb5f87625"],
     [4626477, "Bekar", 133766, "27e93a2a2c3349ffcaf648a021ac249f"], [4542822, "Hugo TSR", 268214, "24c4a393297efc86caaf8543577bf115"], [183727, "Georgio", 309405, "ddbc18c42f2c0c3a298085864a10bdfb"], [2331311, "Deen Burbigo", 223980, "7e8ea70650d1aba4e75ac65037d4ecc4"],
@@ -31,7 +31,7 @@ const CATALOGUE_THEMES = [
     [60864502, "ASHE 22", 261227, "c0825d8331f939cc676d33fea7dbdcce"], [14562407, "Osirus Jack", 111197, "ac3233dd146a73e6d5056699592e12e4"], [85082932, "1PLIKÉ140", 523569, "279733ee0bc5acb56db1d21becbd98ba"], [14562403, "Norsacce Berlusconi", 29091, "ea52bfc9d3f0141ee5b25053fc874d2a"],
     [14526589, "CG6", 71980, "7966e83c32f9fefb2f4d82cae36bcf2e"], [54184972, "Lyonzon", 98840, "d2659a1829d879ab51f8d9cbdca2c380"],
   ] },
-  { categorie: "Rap FR", id: "trap-fr", nom: "Trap FR \u0026 rap actuel", artistes: [
+  { categorie: "Rap FR", id: "trap-fr", nom: "Trap FR", alias: "Trap FR \u0026 rap actuel", artistes: [
     [5542343, "Ninho", 9095057, "7601c5c0e2bd16cb585898316fd0dfec"], [121672292, "Werenoi", 2197716, "c9a941ffdfec123385b9e0b8b20f9ac0"], [604107, "SDM", 1877281, "330038fdb64b558777faf2fc04a78389"], [455796, "Leto", 1319096, "1167ea13ff15793dab8528f7cef9e9ac"],
     [13962203, "Zola", 1856554, "5d4f7e9995868d0cc9b23259a681f7f8"], [168275777, "Favé", 506645, "2f93a8d42f138e19085beefd838f6642"], [11026886, "Guy2Bezbar", 568224, "5e0754aa0d3ebef5753966a98452dd30"], [1479842, "PLK", 2444194, "f57f9dca944e55afdd99802491c49823"],
     [74463, "Timal", 1009894, "49a230282599d7354c95a5be736c906c"], [5288900, "Niska", 4686687, "f03af182a46b9f16be9c3a16d0771286"], [4842061, "Naps", 2834028, "9ee5c26686a77948eee226920b48c8c0"], [388973, "Kaaris", 2162978, "8a9a1bab807db8050351e3278ef56483"],
@@ -40,27 +40,27 @@ const CATALOGUE_THEMES = [
     [10452069, "Kalash Criminel", 948952, "0c04d18674e1b9a6bbe8f14c1fc8e320"], [184573357, "La Mano 1.9", 672635, "6ac788f888e460f7429e91b5def7265b"], [337973, "Bouss", 538684, "76f414b6e2dba3ff2d0e7c4b4dd87bc4"], [1322415, "Cinco", 14431, "75e21d09a4fe609d37f78fcb18c21b60"],
     [56741282, "Bené", 52946, "964af0044dd03808814f4c49bbf51a60"], [9930130, "Djadja \u0026 Dinaz", 3144643, "b7c945a7b8143161b5e112d6dac78e24"], [174484227, "La Rvfleuze", 336517, "5d55b6b4ffc4d8510250b2043ca66999"],
   ] },
-  { categorie: "Rap FR", id: "rap-marseille", nom: "Rap marseillais", artistes: [
+  { categorie: "Rap FR", id: "rap-marseille", nom: "Marseille", alias: "Rap marseillais", artistes: [
     [1191615, "Jul", 11443833, "16eb681d72934d4db17088dfc216669d"], [162665, "SCH", 3001353, "50e50c8c9204a9bb953303de2ff52fe8"], [4842061, "Naps", 2834028, "9ee5c26686a77948eee226920b48c8c0"], [5594859, "Soso Maness", 616292, "218551e40776b71f0c24659ed061cfc2"],
     [13501, "L\u0027Algérino", 1229334, "5898cee032513664ddb789535c403902"], [259729, "Alonzo", 1974746, "6135b5af00e064cc9582748d3c51612a"], [5593078, "Kofs", 454001, "c5661c438528160ad5c33f7a2b98055e"], [7637436, "Elams", 415432, "bb492b57d9afd5ac4e16b48221782ecc"],
     [363229, "Houari", 132881, "1802c836d8c4311391f435da56fdc3f7"], [73205432, "Moha K", 400715, "6b7370561cabb4ba46695b55fe1de095"], [48, "IAM", 785815, "b9c2f09d7fd9dc2fd0030048b897cdeb"], [753, "Psy 4 de la Rime", 615600, "81ba86a43067b8379605221d1f680c72"],
     [13011, "Soprano", 3171465, "45f842b249d802e78c8c9051532cf240"], [1210800, "Kalif Hardcore", 41084, "4d16f2967c1a63a0e5681b31b8ae4350"], [12271282, "Zbig", 319424, "607e3b6c1e61736ca1a990c28965e254"],
   ] },
-  { categorie: "Rap FR", id: "rap-belge", nom: "Rap belge", artistes: [
+  { categorie: "Rap FR", id: "rap-belge", nom: "Belgique", alias: "Rap belge", artistes: [
     [9197980, "Damso", 5180389, "f1a596b126611260994271ce4cb54bb0"], [171998, "Hamza", 1247646, "943814c7c1558fd0afd0aafbc2ebef03"], [314777, "Shay", 498633, "407b92533e5e3b49d691cd1425ccddb5"], [7217724, "Krisy", 86957, "8c502bb085254d76c21e3c25dfd47398"],
     [2272071, "Frenetik", 64639, "f1a21acbb2310b18ba722c322aa3b9fc"], [15337813, "Green Montana", 200944, "e6ebf7c5f862ec2e87392094d0d45e9f"], [1236609, "ISHA", 85957, "430746e1e71c20b8217e87167a43d888"], [10147346, "Caballero \u0026 JeanJass", 177751, "e8bfc10326543050161030a2080d838d"],
     [7961408, "Roméo Elvis", 517644, "5c97df977b58f0fe9eb52b13c5879933"], [1397111, "Kobo", 9397, "bb19d371bf21c411f5ac3b1f4af4b585"], [53240292, "Geeeko", 5220, "416a4bc9e867c8f80c86ad8812995189"], [310260, "Stromae", 3512266, "3634186855460543a9476870a912a31a"],
     [293826, "Swing", 40831, "0c7f6d2e595597cb3497c1d2c9e1a035"], [483582, "Ico", 168370, "d151d2d11fe4b0eac66f6fa9e2de34cc"], [12283786, "Zwangere Guy", 4355, "e914e0c1aad5bb33ac997fab682df37a"], [8847786, "Le Motel", 62960, "4d7edb2d319a5040f76879fa7906262b"],
     [5232535, "Senamo", 20499, "a342f589f0fb9a0c025a1132097c36bc"],
   ] },
-  { categorie: "Rap FR", id: "afro-trap", nom: "Afro-trap \u0026 afro FR", artistes: [
+  { categorie: "Rap FR", id: "afro-trap", nom: "Afro FR", alias: "Afro-trap \u0026 afro FR", artistes: [
     [881751, "MHD", 2004865, "af0378d7b69daf3c1ef39a2f1dded73e"], [13918545, "Tiakola", 1729041, "0df16db136e7417eeef74988208859c3"], [7459270, "Naza", 1081018, "151dee5608b02df4b5b36190c1b74df6"], [7459268, "KeBlack", 1330815, "7478b5c1c63a039103ec52f9eb99b17c"],
     [10695573, "Franglish", 996502, "37fb94bf06c7ea564d0a9c62ede80ef1"], [4803754, "Dadju", 3323933, "cc3b1efce691fc86644748dba8affa21"], [5288900, "Niska", 4686687, "f03af182a46b9f16be9c3a16d0771286"], [8909272, "Aya Nakamura", 2806959, "c8bca3e6aed3da8de8cbe0edd91bc156"],
     [66228482, "Ronisia", 539385, "03b9451df779bc1a2fde3771241b3762"], [9281246, "Joé Dwèt Filé", 511470, "3b19d72f5575c99e6cbbf45a236ddfeb"], [12526056, "Tayc", 1512115, "017316ab248a00003e34b8eae9ed551c"], [49569672, "Imen Es", 968228, "291ab0e31d6aef891e7c1cf1b7afe514"],
     [10930872, "Bramsito", 392663, "2f160fbbb3b133dad7a1db3d7b737eb7"], [4429712, "GIMS", 7049900, "ba02785ee0a58180ca0e8dd37190d107"], [73018, "Kalash", 788379, "b3f5e700735ab156511ec65e9c164fe0"], [455796, "Leto", 1319096, "1167ea13ff15793dab8528f7cef9e9ac"],
     [6329070, "Abou Debeing", 250628, "e264de3517f76d0ecfa6e8470d4f5527"], [9370, "Hiro", 258734, "a7faf12f6afda7692b58b7ed7f46cc8c"], [9976422, "Rsko", 294083, "154f477c302890af598f67d74332603a"], [6066854, "Gaz Mawete", 35159, "316b0468775dcc368c26759d7b2e6b39"],
   ] },
-  { categorie: "Rap FR", id: "rapfr-2010", nom: "Rap FR 2010-2018", artistes: [
+  { categorie: "Rap FR", id: "rapfr-2010", nom: "Rap FR 2010s", alias: "Rap FR 2010-2018", artistes: [
     [1519461, "PNL", 6051903, "9277fdce45b79945918c24f69cb6e8e3"], [1412564, "Nekfeu", 2910833, "0c093e137a288db8d08133ecf092c213"], [1191615, "Jul", 11443833, "16eb681d72934d4db17088dfc216669d"], [5288900, "Niska", 4686687, "f03af182a46b9f16be9c3a16d0771286"],
     [9197980, "Damso", 5180389, "f1a596b126611260994271ce4cb54bb0"], [390, "Booba", 6317698, "38b687e97c6874e744d305ef2ca8d0d0"], [162665, "SCH", 3001353, "50e50c8c9204a9bb953303de2ff52fe8"], [4087782, "Lacrim", 3821470, "69f34d0c06dd1393ed2fc981bd75391f"],
     [388973, "Kaaris", 2162978, "8a9a1bab807db8050351e3278ef56483"], [5175734, "Vald", 1410898, "c49cad70e83b5dccd3ebd0c96cb098d4"], [259467, "Orelsan", 2744047, "cb21b6617783e6050240ba76ca9b3034"], [259729, "Alonzo", 1974746, "6135b5af00e064cc9582748d3c51612a"],
@@ -68,7 +68,7 @@ const CATALOGUE_THEMES = [
     [13918541, "4Keus", 923400, "5f49ed18d4fcc5609ce1c89d0f4a848d"], [10189104, "Soolking", 1900391, "590841214b6ab3cb5fecc5245ff5db6b"], [5497121, "Bigflo \u0026 Oli", 1511660, "07408e0ffeeae4b388e5b35c22c3ede3"], [881751, "MHD", 2004865, "af0378d7b69daf3c1ef39a2f1dded73e"],
     [156726, "Mac Tyer", 443661, "c579eaf9e95dae530e34032342363011"], [13020, "Youssoupha", 993894, "46e670f3d01c33706c35b58a61e14c55"], [1670355, "Lartiste", 1658389, "bebf28cdc0e98b16049580bd08423144"], [256681, "Mister you", 1872430, "241b9a05a0f8b8d511c4d03f13ea8845"],
   ] },
-  { categorie: "Rap FR", id: "rapfr-classique", nom: "Rap FR années 90-2000", artistes: [
+  { categorie: "Rap FR", id: "rapfr-classique", nom: "Classiques FR", alias: "Rap FR années 90-2000", artistes: [
     [48, "IAM", 785815, "b9c2f09d7fd9dc2fd0030048b897cdeb"], [752, "Suprême NTM", 793542, "68936b560d0397e4e38eac45dd964b5c"], [390, "Booba", 6317698, "38b687e97c6874e744d305ef2ca8d0d0"], [3574, "Lunatic", 174615, "29a62dc04159dc69873d972056a72775"],
     [388, "Diam\u0027s", 699075, "036f68bb15324a652893117075e8c789"], [750, "Rohff", 1035781, "ecc370565ea0075d56d25aebc1eb97fc"], [5025, "Kery James", 457128, "204d0395b9be1f5586808572d7477473"], [252, "113", 524313, "71e742a0e1c0e53f780e4de6922283db"],
     [7983, "Oxmo Puccino", 342715, "3fba27c1cf3deb85d0c71fa7b61ec3ad"], [63, "MC Solaar", 308918, "eb6e0984cbeb0ee73371502692da226f"], [751, "Sinik", 348597, "bf55e244a6f5b146290a417a06d79efb"], [12778, "La Fouine", 2136163, "d9347b8837fa512b438fd83cfb44a0bf"],
@@ -76,12 +76,12 @@ const CATALOGUE_THEMES = [
     [460, "Sniper", 525558, "53e0073a8c996f212762190ed7a28c55"], [64085, "Tunisiano", 148060, "ca1f2f539331413d08b62b31330b77b7"], [292, "disiz", 464199, "f431aeec12ae460ce1029bb316f77094"], [6245, "Ideal J", 25997, "4cedefac7d9c989a6946e71c326b6990"],
     [234, "Saïan Supa Crew", 87681, "8cceecde3246f5226b603b1bfa3f4933"], [2521, "Assassin", 48222, "42551d0ad0cdddaabe6529ffd2b53f46"], [1003, "Ministère A.M.E.R.", 11261, "c8f6ea6935aa63fc74b808cd2c6425e6"], [4975, "Passi", 87711, "e3c21e3c73a917fee0007799c9d02dc1"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "opium", nom: "Opium \u0026 rage (Carti)", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "opium", nom: "Rage", alias: "Opium \u0026 rage (Carti)", artistes: [
     [10002824, "Playboi Carti", 852377, "b90097972a60d9d8598a79a786be1a3a"], [2568121, "Ken Carson", 113569, "25192e014750bb940db6acbcd89cfbcc"], [14063641, "Destroy Lonely", 68767, "98e2c760520bd23457374facecf803fd"], [131241772, "Homixide Gang", 20863, "3e7cf329231c857bbe939015ca3f5e8a"],
     [10284448, "Lancey Foux", 12752, "e2692e73b319542fb4d3c4ce3f906742"], [13639985, "Yeat", 233845, "87f49e3c06e20dcb431717d5ed502bf6"], [7101343, "Lil Uzi Vert", 1257993, "aee2db9a69abb62ae05b644d0ea68055"], [11934257, "Trippie Redd", 733531, "60c5c67b39409eefb8fa892c0363979c"],
     [6828755, "Pi\u0027erre Bourne", 36862, "2a1d3d8429789098abbe1a6adee0c3ec"], [14492701, "Lil Tecca", 725370, "9f9692bbbbbce78c031416ad11a0d1f0"], [13631667, "Don Toliver", 520394, "2670219ffd5035c27aab2295dca242dd"], [62201372, "SoFaygo", 36165, "a8c5fe348eac43f6cf1f84a4d0386dc1"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "underground-us", nom: "Plugg, jerk \u0026 underground US", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "underground-us", nom: "Underground US", alias: "Plugg, jerk \u0026 underground US", artistes: [
     [195353567, "Nettspend", 13627, "402fdad7fe48b37eaef512681f4d5cb7"], [141771412, "OsamaSon", 21468, "7cc62ff8aa97ea0ac01868742073b6e2"], [399574001, "che", 3114, "40ba9c819c2313a0f75edc2c6ddc2da6"], [13807305, "Summrs", 10744, "eda36d832f5b9538d11028548e853e51"],
     [58709932, "Autumn!", 10219, "23595dff7497d31567b7b76b70636911"], [10548057, "Lucki", 43625, "7ed1364aaf4af20a506f9d245a8269b7"], [107932982, "Xaviersobased", 8398, "9997917c54d4d2f504d8f4d9c011a687"], [186508137, "Kankan", 5418, "9e68e4a12e1cc0b5ef82e802192794b8"],
     [159929712, "LAZER DIM 700", 7005, "6026c15e14d8b5b76cad9074a1df025a"], [100365202, "Glokk40Spaz", 11412, "f86ef78faeac482eb9f1678ffd7f3816"], [79864142, "Babyxsosa", 2167, "e667c4a8ac58b95df6d28751a8c7613d"], [49095831, "Molly Santana", 2621, "a624cfe6c7409c1b100de003039206b1"],
@@ -89,25 +89,25 @@ const CATALOGUE_THEMES = [
     [53305692, "Jaydes", 6216, "ac0b6807a897fde2a64d5c2d110c454e"], [79197392, "Rich Amiri", 20559, "28fb7cafd2ed13912c46b666d0786960"], [7248126, "Cash Cobain", 4598, "14a94e5b6f2275467cef68ffbd3cddd0"], [137933292, "BLP KOSHER", 2847, "9250caa73bba2a2efd965f24aff359b9"],
     [120288282, "Kyle Richh", 14273, ""], [333974761, "Ian", 2963, "fbb9e099963f0e0741fb8a0486cd869d"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "emo-rap", nom: "Emo rap \u0026 SoundCloud", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "emo-rap", nom: "Emo rap", alias: "Emo rap \u0026 SoundCloud", artistes: [
     [9822974, "XXXTentacion", 4715702, "62e6edfaf5461eeb5b7310903229607a"], [14456487, "Juice Wrld", 2517654, "2ecf2968fbbc8eb042b241b8e60e5d7e"], [11420468, "Lil Peep", 1278565, "9c3749d65aa59626a0a876ca9381e10e"], [10159994, "$uicideboy$", 702974, "6e1c90401ea0548202794939bd7dd4de"],
     [11347866, "Ski Mask the Slump God", 326120, "2a4c612826cd83bf1a4fe371f410abaf"], [11674815, "Lil Tracy", 141365, "a222f00b6f427a668ca42e00d34b53fa"], [11934257, "Trippie Redd", 733531, "60c5c67b39409eefb8fa892c0363979c"], [11167720, "Lil Xan", 266643, "4309afebdc7f6eac90f7c8acfd2add34"],
     [10502441, "Smokepurpp", 88904, "251f158a62f9d2cf8c3e4b18d0cdd302"], [10668131, "Lil Pump", 675233, "eba502bbc2aa1df50ecc7b914664f92c"], [13124535, "6IX9INE", 761937, "3f42e5e18d7a652069a9a512afa9c771"], [10427460, "Wifisfuneral", 6063, "06a5314035e8cd532fdbf68e208fcf16"],
     [277893, "Bones", 145303, "fef01b3db53141bc21c0b4dadede863a"], [7150049, "Ghostemane", 445041, "e3c956338610941c310a743c8ca8079a"], [10541089, "Scarlxrd", 171748, "49934b73ad229f9bd2a52d01f984f182"], [10138676, "nothing,nowhere.", 21674, "18243705c5bbc13807f886204be76e0b"],
     [59936352, "Iann Dior", 181023, "0342a66e5de4b9b5502726badd0b8a17"], [51204222, "The Kid Laroi", 458204, "ced3d1693e8b8add20a9e40bd01eeb2e"], [12835615, "Lil Skies", 369278, "e2bdf4a320e932d2bdc2c54e8c5721b8"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "drain", nom: "Drain \u0026 Sad Boys", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "drain", nom: "Drain", alias: "Drain \u0026 Sad Boys", artistes: [
     [5804578, "Bladee", 23667, "d502fdda3c318e4955383c0ebfd86bad"], [5097674, "Yung Lean", 64824, "05cf655c2c15407e544e69e2491be43b"], [6073616, "Ecco2k", 14735, "0311cb01721233b9a8f3062c4ae63ed0"], [6073614, "Thaiboy Digital", 7571, "dd3604f83409838bc4cefafc7e784802"],
     [13959065, "Whitearmor", 892, "b018ad3917a4c6c1fea4c1a32e6f5c5e"], [9668502, "Sickboyrari", 3617, "c2289f3b6b5bf914deba898cd95e345a"], [68815142, "Varg² ™", 324, ""], [10491475, "Uli K", 110, "2f78379ee2d67143eb3a42970017656e"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "atlanta", nom: "Trap d\u0027Atlanta", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "atlanta", nom: "Atlanta", alias: "Trap d\u0027Atlanta", artistes: [
     [165930, "Future", 4002472, "1a695ee9c2cb49fab81d408836100ff3"], [1590752, "Young Thug", 1564970, "89833703db63ec93f85f7979c2fb37f3"], [4344192, "Gunna", 744258, "f6ae30d19f7e865c79b070de2087bd96"], [6853403, "21 Savage", 1541427, "76b4cd56c7e94e8d2bdc3e2157e1080f"],
     [398521, "Lil Baby", 1457120, "40eb91eecca8f455b0ce06da80509775"], [4962010, "Migos", 2929781, "dc75c88ae1982a4187a3b806899e17ab"], [5059044, "Quavo", 772532, "dc5dc20993ecaaf6acf9fb56b6abf609"], [68334, "Offset", 854762, "a0bad53a629385f5435457cb72684c38"],
     [7972, "Gucci Mane", 939737, "887fe074ecf8b10e4a16f897a5eaf761"], [4495513, "Travis Scott", 3168427, "8d8316146026d7e6ce377e314536df62"], [4968870, "Metro Boomin", 766796, "bc031b73f958987fa103031070be5c16"], [1384338, "2 Chainz", 1355251, "873921e514293393713418ecfe96ea81"],
     [9776678, "Lil Yachty", 460499, "951e2a9c9941001954d1d8685f84a65d"], [8000730, "Young Nudy", 48268, "f401a1ae3644e3df4e51efb2ae4cd5d0"], [13053535, "Lil Keed", 29917, "873ef941f1d0afc0eed2b15de15ccacb"], [4312845, "Rich Homie Quan", 512497, "7b8d50e92dd1a559944ca496bf2df945"],
     [2527, "T.I.", 2643390, "77f8109f2a8f6bf0ebaf7214d9e964ab"], [1338623, "Jeezy", 310224, "3e24cb05b71d0fe71e187ec1a1f1eabc"], [413051, "Waka Flocka Flame", 417934, "6a44788d75dc02a62e25139d15b30722"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "rapus-hits", nom: "Rap US mainstream", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "rapus-hits", nom: "Hits US", alias: "Rap US mainstream", artistes: [
     [246791, "Drake", 24152789, "eb0ed5b21d1ea5af021fc074ded0e91f"], [525046, "Kendrick Lamar", 6216169, "be0a7c550567f4af0ed202d7235b74d6"], [230, "Kanye West", 4570395, "bb76c2ee3b068726ab4c37b0aabdb57a"], [339209, "J. Cole", 2753751, "dc8d97f19855c8ea3f15ee6db784198e"],
     [7543848, "Post Malone", 4230282, "a5a8cca44e7eab2db7d44e039bed2574"], [15166511, "Lil Nas X", 1735398, "1ca412353f85efec0825c88cc1a5f24c"], [9064930, "Cardi B", 2611416, "af776cd99efbc010c3782030df0e7e1e"], [382937, "Nicki Minaj", 7427389, "cf30ba4b709168aee196dcf16f259f22"],
     [1194083, "Tyler, The Creator", 1401631, "5eceecd683beab6dd901a7931294a121"], [1518490, "A$AP Rocky", 2122541, "5eebb137c5f4d0eb8fb5f9227e1b6288"], [74309, "Lil Wayne", 5851934, "3ced6f5ba94b771cf704fec83c58c798"], [12816021, "Megan Thee Stallion", 942629, "55a20b812fec74d0a72d870545fc2123"],
@@ -115,19 +115,19 @@ const CATALOGUE_THEMES = [
     [72660, "Logic", 486464, "6929bd41e02067da3d8640f4d4c7114a"], [15427, "Big Sean", 1644863, "8710634599612079efa18e1bfe192c76"], [75832332, "BigXthaPlug", 52612, "3f6d083ad4de06b9cab0c838083cc3fe"], [3977201, "Lil Durk", 643454, "a444b8a46557331b3bc96e49f1aa3d8f"],
     [49818632, "POLO G", 758758, "9faf91af495202aeab93e2d91b975851"], [51464362, "Lil Tjay", 707628, "2690e04c06a90b848e394278ae37c020"], [102426952, "Ice Spice", 228381, "175bb716a4289c50e39c048ad35b491e"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "memphis", nom: "Memphis \u0026 phonk rap", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "memphis", nom: "Memphis", alias: "Memphis \u0026 phonk rap", artistes: [
     [291, "Three 6 Mafia", 161940, "7922771c15b17477573be4e73552eae5"], [12161, "Project Pat", 47768, "de9b019f8b8a66e4111297baeac81349"], [12214, "DJ Paul", 5718, "a3fc9d747de9abe116d97092a8d01e6f"], [12294, "Juicy J", 1032901, "3f7901018e2802df71a0626dbeb8978e"],
     [12220, "Gangsta Boo", 5312, "d7b504f052f30fdc7baa0e6a289bae4c"], [4713807, "Tommy Wright III", 905, "a7cf507bb2a6f83395074a73157a874e"], [1218444, "Lord Infamous", 2098, "d81587cccd1e95bea3e96c87dde49020"], [11816945, "Key Glock", 98471, "7d3c7abd0ac968025f4aeb1fd373eeb9"],
     [4099751, "Young Dolph", 188169, "47349f837edf60064944d96f519c9c29"], [61799192, "Pooh Shiesty", 86077, "7c762377bf93183c6c353389b57779f0"], [7889792, "Moneybagg Yo", 329311, "55e79fe57e97cb7b9349351c6df7790e"], [57203182, "NLE Choppa", 680820, "d71038f6c1c2010102550e5fad6743a4"],
     [9960968, "Duke Deuce", 3486, "a1a7366bdaa7de357189d4fd8e3b4d29"], [59691632, "GloRilla", 114280, "6bccd80c250c642b7d5262480e8af617"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "drill-us", nom: "Drill NY \u0026 Chicago", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "drill-us", nom: "Drill US", alias: "Drill NY \u0026 Chicago", artistes: [
     [58447102, "Pop Smoke", 1514024, "ba0332d0d6755b6def09154da8d1736b"], [55158992, "Fivio Foreign", 100343, "6b5da92f68c73923061676bef1e06984"], [12778971, "Sheff G", 41970, "e1982acba7ccd13d20532c5181e7ea86"], [111754582, "Kay Flock", 26506, "fd1047114cd93d56df5cf58c1306050c"],
     [14800995, "Sleepy Hallow", 75462, "30ebada71f1e12c9dd62d877e49ee8df"], [2934901, "Chief Keef", 401845, "a29d10aa80b1b1caf5772bc258dfc563"], [12431462, "King Von", 312423, "b09e4a95b142b80f4730ab0c64356e3c"], [97547272, "Sha Ek", 5495, "8b5994325ec34ae230f86d046610fbf1"],
     [74393902, "Bizzy Banks", 2393, "8e03959e9c59a03b0a7fec19656557a2"], [127949802, "Dougie B", 6750, "075a7a89b6fbe783b8ada21e7784d2dc"], [9089666, "G Herbo", 85066, "469692441b42616e0b194ffd4fa26d04"], [3833981, "Lil Reese", 10968, "9103ba266e62642dd0b7bafecd349365"],
     [4496761, "Fredo Santana", 28107, "e760d1c9399714de5c173a76a2a8b23f"], [12539116, "22Gz", 12748, "7a44ef65e937af8bc2f4f385003ecb44"], [12644421, "Dthang", 8705, "69a120fd6679efd2ecd2808b882a03e6"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "uk-rap", nom: "Drill \u0026 rap UK", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "uk-rap", nom: "Rap UK", alias: "Drill \u0026 rap UK", artistes: [
     [12096038, "Central Cee", 676193, "25fe719f51af3ee2de27aa267e2a6ac9"], [14291017, "Digga D", 114596, "3e2cbadd1df9aca427ef9ae95097bd3c"], [12676237, "Headie One", 107893, "ca5b97695d26045d952ea62a0243bf08"], [14613391, "Unknown T", 38168, "b23686075b7cb2b3963ac1d202ec65b5"],
     [11256100, "Dave", 545609, "eb2c8952b7328fdf32b3546d5ffab8c2"], [4841158, "Stormzy", 859643, "8f531132c8216f5141171900525c88e1"], [432022, "Skepta", 351918, "270070c6ac943c910418695f9b2bf3ff"], [9444014, "AJ Tracey", 171797, "2d1b82ffc6e8a0976c149f4d8846384d"],
     [507896, "Aitch", 168606, "c17d03daafa22e101246fba24548bc53"], [7682224, "Loski", 47566, "2bf2b478a8b044e4250bbc955986b9ab"], [87033922, "Russ Millions", 125878, "afe36fb2ee7659323422851927f358ab"], [8686994, "Tion Wayne", 124307, "0a749ac0296a5e83429e9ee242c2a514"],
@@ -135,7 +135,7 @@ const CATALOGUE_THEMES = [
     [4578590, "Little Simz", 104210, "f36e7a6e40e7d6f79116ba30365ad9f9"], [14181947, "D-Block Europe", 126965, "e8f38ba3e08860a1aa3ccbd9e96187e7"], [713451, "Nines", 38384, "5010f48236ec002161360f10a7c72b0b"], [1250092, "OFB", 35346, "8c77121f1dfabcd1018fe025825c92d8"],
     [12269520, "K-Trap", 16756, "47087b68c1ba93ea2126184a20d86c66"], [10712363, "Abra Cadabra", 40636, "09fc5c6f8cd93f3cb5218c19516d1744"], [7307870, "Pozer", 2498, "ef3c6aaac2f44741ebacd07da423d452"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "rapus-oldschool", nom: "Old school \u0026 boom bap US", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "rapus-oldschool", nom: "Boom bap", alias: "Old school \u0026 boom bap US", artistes: [
     [167095, "2Pac", 4153505, "dc2743d871b5935004292eed2cd55f68"], [2519, "The Notorious B.I.G.", 1973239, "87e928a899c183eb10f1da14db7485dd"], [73, "Nas", 1219015, "f6e4f9d1f6be43c36339a9a96dcee725"], [273, "Wu-Tang Clan", 1262965, "103e32678e5f4e8d53bd3e5224f13df1"],
     [2513, "Mobb Deep", 709376, "6091301866ae1bb1caa54a33a4033f23"], [1862, "A Tribe Called Quest", 317284, "2eb7a7b91b203c9df637fce85bcaa295"], [3807, "Gang Starr", 201031, "a7a3ce15ba569a061d9e74d75598bc74"], [79236, "Run-DMC", 292759, "19b54ef583e6e709239ad8ea020526e0"],
     [194746, "Beastie Boys", 691288, "3b406c3a4395492869c2328ca194086c"], [3233, "Public Enemy", 245799, "077ea2a7a0e05d7ec0fb5a792a5e94a7"], [8839, "Big L", 99764, "93a141128e51c82bf7b3eb29c338454d"], [2857, "MF DOOM", 299110, "7dc35cb3ac1a39d02ddad6b153b473dc"],
@@ -143,21 +143,21 @@ const CATALOGUE_THEMES = [
     [796, "Busta Rhymes", 1272660, "0dfa75a361550a333e8df6e68b1ef6bb"], [267, "DMX", 1451722, "6c9736b65a2a759dda59b6bba2329a62"], [1309, "JAY Z", 3587131, "a59aabd18e84d732ce3b9f6f5c4e5f50"], [2605, "Method Man", 675903, "2eb3d1ebab063c389cd31bcd61badab9"],
     [12000, "Prodigy", 54756, "847dfbf3d6d0e359f40bac44cf1be2b0"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "west-coast", nom: "West Coast \u0026 G-funk", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "west-coast", nom: "West Coast", alias: "West Coast \u0026 G-funk", artistes: [
     [763, "Dr. Dre", 4506208, "5af98b093efb7b818e4e084621c76b85"], [3, "Snoop Dogg", 8007553, "ecee555cd9f4af2617272852ff8562d2"], [2353, "Ice Cube", 2577724, "fed698ba00e781ff0064c34682762c32"], [1004, "N.W.A", 718959, "f8d0cb760644456277d6b80ca54d8459"],
     [12316, "Eazy-E", 674494, "41a201f08b0db5a7699f8d0f29fc4f99"], [712, "Warren G", 331353, "fe64bdc84f9799a4dc9b88dc5ae6e85a"], [359, "Nate Dogg", 993762, "35e509e5a4a385f58936fb388f108ee8"], [9142, "Kurupt", 86616, "e155c0c6f4377a1cfaf24ffaef4f8f8e"],
     [13385, "Tha Dogg Pound", 62311, "e8fa515d7ca44b7162e6d4186844c3ee"], [393, "The Game", 1935741, "2ae3ca3551516cf84058ac22122658b3"], [469671, "YG", 1055504, "8a9371b0d2f6b389f8e15d077cd1a475"], [525046, "Kendrick Lamar", 6216169, "be0a7c550567f4af0ed202d7235b74d6"],
     [99, "Coolio", 280552, "0724e94c3a5dce2b270702cfbebc376a"], [504125, "Too Short", 151820, "884eabba4096fdf8455cc92454425bfe"], [5056, "E-40", 211899, "ec7efd59bcf544fdab908c8b42c125fb"], [464618, "Mac Dre", 21591, "90ca5b96a455c9771fc6250b002d7bd5"],
     [1057597, "Schoolboy Q", 546386, "712254b1fdbf8ee516eb25cd991b9bae"], [257128, "Nipsey Hussle", 210510, "f670fa3474ef2f2391239ea1dd461633"], [6658, "DJ Quik", 82986, "1112c99b37ea5852422dc6bc0d1a65c1"],
   ] },
-  { categorie: "Rap US \u0026 UK", id: "rapus-2000", nom: "Rap US années 2000", artistes: [
+  { categorie: "Rap US \u0026 UK", id: "rapus-2000", nom: "Rap US 2000s", alias: "Rap US années 2000", artistes: [
     [66, "50 Cent", 7898355, "58da3cca2d598e43c7a7823cf75277e5"], [13, "Eminem", 19207674, "0f30bbd33a680030054af004d698d6ac"], [105, "Nelly", 1614326, "dc43f109ef8abdcfe23c1894ac1d54ce"], [110587, "Lil Jon", 2045010, "f9337a38797e6b8a8e71c60e85a234a0"],
     [91, "Missy Elliott", 848458, "e2028aa97337e6ebb6dc9219b5edd600"], [78, "Ludacris", 2213501, "06bf939a7ae7e65f6ce44c63d2b10213"], [323, "T-Pain", 1939833, "3ca1402cee3996233fd2ebc944407181"], [38, "Akon", 4797309, "2b0f21d5b1c6d7a674d9a60d4a6207b2"],
     [230, "Kanye West", 4570395, "bb76c2ee3b068726ab4c37b0aabdb57a"], [74309, "Lil Wayne", 5851934, "3ced6f5ba94b771cf704fec83c58c798"], [9, "Outkast", 930622, "32b909447841adfe4fd4770b1c1530ed"], [3813, "Fat Joe", 465585, "7ee24fafbb40a4748da87f1b71c8d152"],
     [378, "Chamillionaire", 204357, "9afd9624a221e96ce66b8deb453e6056"], [9240, "Mims", 14393, "3a8d954190d350e44fa7875ab9091a9c"], [352219, "Soulja Boy", 592935, "ca25cc9090f2a4606b13923a6485960e"], [776, "Pitbull", 7287373, "f755bcad19948129e670598a52d3f874"],
     [796, "Busta Rhymes", 1272660, "0dfa75a361550a333e8df6e68b1ef6bb"], [837, "Eve", 157138, "9f2e6d75d4de466c50da8ba3b312dbb8"],
   ] },
-  { categorie: "Électro", id: "techno-uptempo", nom: "Techno uptempo", artistes: [
+  { categorie: "Électro", id: "techno-uptempo", nom: "Hard techno", alias: "Techno uptempo", artistes: [
     [11199104, "I Hate Models", 28347, "7d0aa499f17559d34daf84762232b400"], [10201844, "Nico Moreno", 28240, "3837d34520c140c816d98ea206e8befa"], [4219770, "Trym", 19267, "82582ee3e21cf8566042ad93cd6a19b6"], [60518932, "Funk Tribu", 13446, "c94766e0c75cfb8c61f5c42a04de5ee7"],
     [49333652, "DYEN", 3527, "0875460a407797d82ff9f0a11f0183eb"], [4139900, "HOLY PRIEST", 39273, "69cdaf42371c7b5182f592ad90f51e10"], [186647907, "Kuko", 2755, "cb1a8a1f4fced40cd21d37b2add69451"], [14105097, "Sara Landry", 19232, "685207b0b8596b07bd5cda9504e7e2bc"],
     [3561421, "Klangkuenstler", 39401, "ea8f1d873365784f8c13e77b8976f4e3"], [4066344, "Vendex", 1027, "7cce114db8e78313ce23f883c15cc7f8"], [5584486, "999999999", 9586, "3274a0a4834b06549fde814ebc54e533"], [1669858, "Shlømo", 5204, "1ec42c99da2c0e99dfe03795f8c210e6"],
@@ -166,7 +166,7 @@ const CATALOGUE_THEMES = [
     [340804201, "SPFDJ", 103, "2dbe8ab5f06e952199f3f7524fdf4843"], [5576719, "Indira Paganotto", 9475, "ae14be4ebea3e1ed982a77884506ba4f"], [54768282, "Lucinee", 166, "eb5b1f430f904072b26b1bb67f1398f5"], [6324212, "VIOT", 1703, "f06bcbf79b9f6a12296d243a843c2756"],
     [75433512, "Basswell", 5583, "8f25803e690647737948bc7534d75883"], [440110, "Nifra", 5644, "8c2a0d0fdb2aaf64c0af1b3de891aeef"],
   ] },
-  { categorie: "Électro", id: "techno-classique", nom: "Techno mélodique \u0026 Berlin", artistes: [
+  { categorie: "Électro", id: "techno-classique", nom: "Techno", alias: "Techno mélodique \u0026 Berlin", artistes: [
     [9757762, "Amelie Lens", 104761, "1660fae3331d94973c21fd212978ae92"], [5384533, "Charlotte de Witte", 164868, "e9fa1d3d578c32f2a5786f0d6d932649"], [5593232, "Kobosil", 7882, "25bab0e6562db63b3a3bcb717f8ef553"], [1682313, "Lilly Palmer", 12369, "1f7a2bae3415c7c2df679fc00ada34ed"],
     [518352, "Dax J", 8737, "3653b5878e761cdd7b1239ea58b4bf49"], [1672623, "Reinier Zonneveld", 25009, "fae72cba89b6f66544fa06873fb5a9d8"], [4319865, "Fjaak", 10988, "19c67b842576d01fa870872d2193591d"], [182672, "Randomer", 4100, "6b74e1b387fafa1f3065dded1b69cdf5"],
     [135086, "Rebekah", 8368, "32d11d6be5b8aa1b7f69e1479cd241b3"], [262460, "Adam Beyer", 107972, "d7734315ee4f0fa9e40cfd622c4ddf92"], [1433784, "Enrico Sangiuliano", 21205, "1fabbfefa427fd0a921e6ab4fe3f1395"], [88901492, "ANNA", 23752, "c2ed6bf8c38868bf72d4a11aee7decba"],
@@ -174,21 +174,21 @@ const CATALOGUE_THEMES = [
     [7249232, "Mathame", 11746, "36fe4bc4dd81abe51791dbd7542dc82d"], [15417, "Stephan Bodzin", 63902, "c51e2fdf97eb264bf1cf4f020c8500b9"], [6377, "Paul Kalkbrenner", 725149, "d3180b33575d922741dd974f629b0a8c"], [1576244, "Kölsch", 80891, "5beb8b8ff88d60cb09b75f44bbdae4f2"],
     [169897, "Joris Voorn", 51920, "3cc863620c17261e92db9474f0c5aeb7"],
   ] },
-  { categorie: "Électro", id: "hardstyle", nom: "Hardstyle \u0026 rawstyle", artistes: [
+  { categorie: "Électro", id: "hardstyle", nom: "Hardstyle", alias: "Hardstyle \u0026 rawstyle", artistes: [
     [194172, "Headhunterz", 328295, "c6a56f10698927589e84fb346424d9f7"], [191736, "Da Tweekaz", 73457, "452f87ad8345607aa6b429f83569c94f"], [5555104, "Sub Zero Project", 42154, "523c4f4bf73261b5520658496cd3dd2a"], [271920, "D-block \u0026 S-te-fan", 70338, "d79d45ddf74144a87abeb86c46eb3c31"],
     [535396, "Brennan Heart", 158482, "73b59733193d90c33c7407d1eb54b88e"], [271938, "Wildstylez", 134247, "61032de403efcef508df68003a1c0aa3"], [199130, "Coone", 151492, "ecac3c235046c3d0a51fc9b616299e26"], [1394082, "Phuture Noize", 15390, "60d42a3fa2558a09fef3a220cd6d4c02"],
     [6798579, "Rebelión", 14063, "c72dc8559221cb2507053d0cb7438b60"], [2863651, "Warface", 23992, "013cdd9d10efb8a145235f0310550d12"], [1457778, "Act of Rage", 13961, "6a138d57c37e69616e814516c11988f9"], [271922, "Showtek", 1327202, "e17eed9ba4884f57e1f4bc5dc6960584"],
     [204234, "Noisecontrollers", 223795, "cb591449df70d287371ce42c1864b95a"], [271933, "Atmozfears", 35037, "703288f575e995bebc25ef15ebd5ae5a"], [5424860, "Sound Rush", 17050, "51a731c5adaf4c4a9998749cdf3b40f1"], [535490, "Ran-D", 60153, "485eca9ee956fb1e9f84566613b34a30"],
     [7115841, "Devin Wild", 6239, "86fdb20bf2d985e94965a5a2d90f5690"], [11494, "Aftershock", 2425, "eae7aa9e63d2224222ae8b0f70be5ee3"], [7812700, "Rooler", 16531, "4232db08e7d1f6a9290b6743e5316662"], [68012562, "Vertile", 5376, "63104b85c7bf75c988b4a95960e62546"],
   ] },
-  { categorie: "Électro", id: "hardcore", nom: "Frenchcore \u0026 hardcore", artistes: [
+  { categorie: "Électro", id: "hardcore", nom: "Hardcore", alias: "Frenchcore \u0026 hardcore", artistes: [
     [4244987, "Dr. Peacock", 115045, "fcee4ec0be297df5460d24b2593efbe8"], [804443, "Sefa", 36717, "fb70d2c02246cbb8632941e4f1a88cf6"], [15746, "Angerfist", 212109, "3c5b7788a18f08af1c486c3acba5e125"], [2471181, "Miss K8", 61683, "a556e1023083878ef3d5a832ad112fcc"],
     [4084122, "Partyraiser", 22306, "24ddf912bb2153cdf950a76714bddc13"], [151149, "The Sickest Squad", 16263, "eb68539293c34450c66e8bea653447e5"], [289099, "Billx", 59076, "65e3eea0debbfd370a13e33956500037"], [15002385, "Juliex", 958, "ee0cf323515a232b8f05507c60b13845"],
     [190662, "MAD DOG", 4490, "b2aeaaac1bdd5cb8986018aef61c407a"], [468074, "Korsakoff", 77507, "ccb1815f84876a901c7296621efaed64"], [1473286, "Destructive Tendencies", 7405, "c523a0955de6761f3fa81bc66ffd0f31"], [211470317, "Thunder Dome", 45, "a5c18eef46eacbc682b3038d4025b746"],
     [58372, "Neophyte", 29643, "152a9d88255cb2bd83dbd9a7a28bd53b"], [1742751, "Furyan", 5680, "ef995d99eeccd6fe0498d9561246d440"], [433230, "Tha Playah", 22625, "30858fcb25b67bf5265d7aa74db73247"], [469572, "Le Bask", 37333, "aa6cbb40bc7f08ede356e9c72a45e4ac"],
     [57582, "Radium", 39379, "39298bae8d60ecdbdd9259606404a7b4"], [57754, "Maissouille", 27960, "57898ddf89fbf78588b3e301e0837f20"],
   ] },
-  { categorie: "Électro", id: "tekno", nom: "Hardtek \u0026 tekno free party", artistes: [
+  { categorie: "Électro", id: "tekno", nom: "Tekno", alias: "Hardtek \u0026 tekno free party", artistes: [
     [469572, "Le Bask", 37333, "aa6cbb40bc7f08ede356e9c72a45e4ac"], [57582, "Radium", 39379, "39298bae8d60ecdbdd9259606404a7b4"], [57754, "Maissouille", 27960, "57898ddf89fbf78588b3e301e0837f20"], [157985, "Guigoo", 14580, "695bbc1a90076dc655d0e2acd49cff47"],
     [1269627, "Heretik System", 41511, "206c83797b96eb3c28ce4541c5877850"], [1708400, "Mat Weasel Busters", 8285, "8bd96e347c44152567f5a5bfe82bfc01"], [158255, "69DB", 2371, "5286af41412126ff844fd98bcc769329"], [11319, "Kaos", 11537, "c5638d5c13512a6ebc03a3f819f46552"],
     [56804, "Mandragore", 342, "23798fbccfe984581f6fe6e3b4cc7c41"], [372106, "Spiral Tribe", 43041, "6ee82df6e17d07e8e6085712927883bf"], [87637, "Hellfish", 1959, "8b1746fbe9c831555c27c1011e18e91a"],
@@ -207,28 +207,28 @@ const CATALOGUE_THEMES = [
     [4886285, "Bou", 12348, "9008f733c0f12432462a7b776689bcae"], [1562, "High Contrast", 50183, "f4b1ea373dbad5f62e83d76d3cccd76c"], [1396170, "Hybrid Minds", 27003, "4d2ce5b8b2f11ba7b401a46e5517a410"], [1137396, "Kanine", 8435, "006391ccf5c50a351d1df3b549113c14"],
     [6455, "Noisia", 101055, "665fc51fb4d3b85ff42651d92b7f89d6"], [469495, "Metrik", 22374, "bc1842616a3bbd64e84c61c660d7b967"], [12186, "Shy FX", 38020, "8d39bc664110dff2c08a988bad9e8178"],
   ] },
-  { categorie: "Électro", id: "jungle", nom: "Jungle \u0026 breakbeat", artistes: [
+  { categorie: "Électro", id: "jungle", nom: "Jungle", alias: "Jungle \u0026 breakbeat", artistes: [
     [96293712, "Nia Archives", 9596, "2849ee9699cad1cb64a53f017b67a164"], [5523, "Goldie", 16916, "12cea6644c2a6770d1419abe219a5d21"], [12186, "Shy FX", 38020, "8d39bc664110dff2c08a988bad9e8178"], [85, "The Prodigy", 1747087, "4d884e6864623a3446040eaa8e9fb18d"],
     [15617, "Chase \u0026 Status", 304043, "348cebc5204d437cb0329dc399a15c49"], [7743396, "Pola \u0026 Bryson", 5086, "f1fab89bafd563ea4a552f8fec0647c9"], [4776340, "Conducta", 1454, "08e2776f4360420ebc38db712032dda8"], [1137396, "Kanine", 8435, "006391ccf5c50a351d1df3b549113c14"],
     [4886285, "Bou", 12348, "9008f733c0f12432462a7b776689bcae"], [11214, "Sub Focus", 149830, "3263b04252ef78d63799cc8a5d10655c"], [81, "The Chemical Brothers", 1460792, "5294e68e9ef4f0359237935a4b8388f2"], [76, "Fatboy Slim", 1252029, "f6ea7bd64ec1902feff17935fdfea263"],
     [6646, "Leftfield", 47137, "62a866ac4562d78dca75e00e2f426f05"], [580, "Aphex Twin", 592170, "22545b72e8b8eecd902824d600badcf3"], [1604, "Squarepusher", 36746, "d0fcb7dca446ae194d767f917c0919b8"], [71236522, "Venjent", 8464, "38608c6c776de6b72e04054be6a7d582"],
     [7309256, "Prospa", 6057, "b53c414019fa4abe85227ccdf33c8a13"],
   ] },
-  { categorie: "Électro", id: "dubstep", nom: "Dubstep \u0026 riddim", artistes: [
+  { categorie: "Électro", id: "dubstep", nom: "Dubstep", alias: "Dubstep \u0026 riddim", artistes: [
     [525643, "Skrillex", 3853682, "0075f053766d7d0e12e4a7be22b85e6a"], [398333, "Excision", 176104, "4ae646ba4e91f3b1271c6e925cef65be"], [5410799, "Subtronics", 19484, "23d07534f604c5ee93a78fd19e7d89ad"], [2263591, "Virtual Riot", 52782, "4324311180ab5f10ea5b70e1996f18ed"],
     [788504, "Zeds dead", 101669, "c5d32946bfa157b9829ae58ab044c41a"], [487286, "Flux Pavilion", 185007, "a3dc2c7083eea988c2a7c85271308ce9"], [305582, "Rusko", 102101, "f9eda418979f43e650615137af0069a1"], [407884, "doctor P", 70685, "8dd8bd1bd710b96d70e272f560175b48"],
     [441447, "Datsik", 111195, "358d260cc0170e6b55fe6b2b50dea813"], [12428974, "Svdden Death", 12584, "4f2b9171582e3937141065c4a915dfb7"], [5543413, "Marauda", 6255, "b1e55d7caa2a4ca6b23fd0b356688e12"], [4630087, "BARELY ALIVE", 29122, "ad1b93c7f3452bae94a43b78c9dfaadf"],
     [92883, "Nero", 216994, "ac85abefc86dcb1f8aea876d5181291a"], [541764, "Knife Party", 527250, "b9bab7f315c3e9200ef9ebd2cb41f316"], [406688, "Borgore", 327896, "818d073ade5e33ebbe92b67d30e34fbd"], [5510553, "Kayzo", 15455, "e0f164d6e143ef6f64193b2393dc665a"],
     [2552611, "Eptic", 52522, "9a9042d434b90d21e8f7cd9a3d688e7e"], [5368862, "Space Laces", 8606, "591d6e7f3f11ffd416726168d9b3e8c2"], [1189631, "Getter", 52760, "b761c67f50da2b1eded7f02a20acff35"],
   ] },
-  { categorie: "Électro", id: "house", nom: "House \u0026 tech house", artistes: [
+  { categorie: "Électro", id: "house", nom: "House", alias: "House \u0026 tech house", artistes: [
     [56125, "Fisher", 88413, "86e22d6af3b1dbef69c9134a701a1e28"], [11799, "Chris Lake", 303965, "6ba671854e3d3d37b83f4af2f07a099c"], [12170972, "John Summit", 21397, "200982268dcabae98644b1601a90a948"], [4740325, "Dom Dolla", 20780, "64e51b9c69e898c15cf61e200e277a17"],
     [5767953, "Michael Bibi", 11130, "237ee06636d89562b7b523d0a60b4a18"], [13698309, "Mochakk", 27203, "180249db2aaf6dbe0c92cd2c3ffa49dc"], [4782876, "Vintage Culture", 535004, "bbc7f0e75f9154e5982420c42e805484"], [8205210, "James Hype", 33908, "9e567fe860f1caca9be09512edee3dc8"],
     [1658572, "Purple Disco Machine", 167338, "6d144ec40e8d8ce280eacfe16b3010e3"], [76053262, "Fred again..", 128995, "3f0a4f39334266aa963038d95bbb267f"], [4452092, "KAYTRANADA", 172644, "419700a883e298d30cfbada1fabda5a1"], [409796, "Disclosure", 988477, "83aa8d9bb361fe039ee1caf0488eb0c1"],
     [8058039, "Joel Corry", 104688, "056432d17ad7e383510047c562c2d6ab"], [148517, "MK", 54286, "5bbcfee7efdd498bbe036a8ae427e1c2"], [7153996, "Cloonee", 11826, "fa046fc0b3d3aa75c08dea6242f45d48"], [177930417, "Mau P", 8489, "0f40555bc579fc175b726c518dc15766"],
     [431341, "Sonny Fodera", 32604, "4098a18b2d3364a017f6521b751706e2"], [8330028, "Solardo", 15038, "82ec8ced02657ae74d546842126e05c9"], [11543733, "Biscits", 4004, "892b3f599405fae8fe0f5343193d670e"], [4083511, "Westend", 2296, "2dca775e3058fd3a2009f2f45c0c8643"],
   ] },
-  { categorie: "Électro", id: "afro-house", nom: "Afro house \u0026 amapiano", artistes: [
+  { categorie: "Électro", id: "afro-house", nom: "Amapiano", alias: "Afro house \u0026 amapiano", artistes: [
     [314870, "Black Coffee", 251063, "b4af7354abe4c383794ad0231487fa15"], [469195, "Keinemusik", 26012, "56b575ed2abe430764d6319e8414b02e"], [292296, "\u0026ME", 23667, "05fb14f9ef0462ea4251dd4903c8ccc8"], [427945, "Rampa", 20125, "05454ee4114bef513b8f0446271dae0b"],
     [262264, "Adam Port", 50994, "ae6a1a99ec641a71ca699955430b5471"], [85267, "Da Capo", 22150, "801d720ce5fcb5517a0f5f65fad999a3"], [5987772, "Themba", 2061, "45800ea1a44f14166273d79f73281858"], [8671236, "Kabza De Small", 226962, "a78dbe52734f38e9300e8fc4e927d278"],
     [8355648, "DJ Maphorisa", 227767, "5ad2e519b018fab79b1780d498d7f0bd"], [163177647, "Uncle Waffles", 13240, "3076ea736176b727b149959bc9261fa8"], [15285633, "Tyler ICU", 47371, "5eb51d99f4b9896e7f243283de43b4a7"], [12350516, "Major League Djz", 53960, "58f128cb8424cf96553ea5942e840dcf"],
@@ -242,27 +242,27 @@ const CATALOGUE_THEMES = [
     [15, "Phoenix", 633618, "f89bd9be6606ebda61eaa21ebc00dbe1"], [2318, "Etienne de Crécy", 111989, "c18415bd947d7c24fbd77e7e78aa3e8f"], [11703, "Alan Braxe", 14827, "0de64f7a63728f09520f987249630d7e"], [5469, "Laurent Garnier", 108654, "a8a32a9184a88268a07aa5def94d9995"],
     [3771, "Mr. Oizo", 177526, "589305cb56ea3555b1f94341955bf875"], [8937, "SebastiAn", 77982, "3a9b94e4a4ae42053cf79231f3119d62"], [5400149, "Polo \u0026 Pan", 195637, "9f97b6f50e4b2dd2dfaf006960f155af"], [4043887, "L\u0027Impératrice", 166925, "72fe426a3cca83f1c26d4fc5a11086dd"],
   ] },
-  { categorie: "Électro", id: "edm", nom: "EDM festival", artistes: [
+  { categorie: "Électro", id: "edm", nom: "EDM", alias: "EDM festival", artistes: [
     [542, "David Guetta", 20202371, "2d527fa03e106ed82a28f161694278d3"], [3968561, "Martin Garrix", 7604309, "4cab1c0cbe0edc1b3d2234873abc485e"], [293585, "Avicii", 8385793, "82e214b0cb39316f4a12a082fded54f6"], [12178, "Calvin Harris", 12361574, "a53031d02dc2f8a8eb15d117c015d5eb"],
     [407188, "Swedish House Mafia", 2174347, "bae3a6abb59c25a18a2a84d1700527bf"], [434, "Tiësto", 4107558, "b6ff15612b6ef51e5a552e4bd6abefd6"], [1188009, "Alesso", 2719942, "00153f7b9e83fd1ef39cf1a94776aae3"], [4768753, "Kygo", 2402323, "c3e15399350755674d0462ddf51e0008"],
     [306898, "Hardwell", 2086118, "243a0ede39075f2251c3d18c4765bfed"], [169361, "Afrojack", 2174010, "73ac0571eb4a75e4158b146b44b02f7b"], [262271, "Dimitri Vegas \u0026 Like Mike", 2204692, "00d5711cc1fa5db0a6f3ff4c2876a1cb"], [4999707, "Alan Walker", 4062580, "79d384488d390e65a6c27a95c431627e"],
     [7890702, "Marshmello", 3125229, "31daf06aa7034f829e2e1e7f855f2e60"], [1198612, "ZEDD", 1985216, "36b68a066fd883870e35606f8246ebab"], [4104927, "The Chainsmokers", 5854108, "461231bf0a032d7b8b315e05d1b4bbd7"], [282118, "Major Lazer", 7657858, "2a610a5ebed40d1187b5599066052cb3"],
     [2005781, "Robin Schulz", 1767934, "1486b240b4987ab8de5bca19b14b3260"], [310557, "Steve Aoki", 2112865, "0383b9ee7f3d44c3bf84d9401189458e"], [404049, "W\u0026W", 869763, "f51ce29ccb87b94e45e2e5804244e2c2"], [368033, "Nicky Romero", 1505364, "39f23a2d2a7da500c0ec7b331cf1330f"],
   ] },
-  { categorie: "Électro", id: "trance", nom: "Trance \u0026 psytrance", artistes: [
+  { categorie: "Électro", id: "trance", nom: "Trance", alias: "Trance \u0026 psytrance", artistes: [
     [10620, "Armin van Buuren", 1944189, "d0e284af11bc5053a1bdfa20d08f764e"], [434, "Tiësto", 4107558, "b6ff15612b6ef51e5a552e4bd6abefd6"], [15002, "Above \u0026 Beyond", 306909, "a159a05bd05255371563fb0ecdbe2016"], [4730, "Paul van Dyk", 455208, "93c977679557e4a266ede621ffe45f68"],
     [4352, "Ferry Corsten", 134547, "89503cc6ddc44650ca182f83fe2abba6"], [97123, "Gareth Emery", 168003, "7261b4f4aa33a7fe402b2202bdf38b69"], [5355950, "Vini Vici", 212133, "6f2c6e7665fe19b2528c9e872d62b90c"], [1956, "Infected Mushroom", 247621, "b54a55bee5d01296495bf48103e83504"],
     [461402, "Astrix", 178698, "a4dd6d112fca7b77172c8438de1e8f8f"], [280057, "Ace Ventura", 34166, "d7d86761e9c08d41215edddf9461a4af"], [246589, "Ritmo", 22641, "7d4724b2927a857c2c59e6bb0a673f8b"], [95527, "Neelix", 121336, "49985540a6510e9958dc0afbbe2c6bf1"],
     [289270, "Captain Hook", 64586, "c8e8c852a5468f465e3819f966de5dd4"], [1208923, "Blastoyz", 36071, "2efad5b08e2fd6db1f9ef703b8d96d6a"], [464550, "Electric Universe", 15563, "ca30149f24798bd4fcf5f2164c0b0176"], [147, "ATB", 320563, "21f2c06501dd2dd24e9244b06c363bb2"],
     [25, "Darude", 57750, "9741f0cac88922203cd0a3266b86894d"], [607, "Paul Oakenfold", 106793, "6fe613c7e36af9313a1ce03d12756f96"], [3712, "Cosmic Gate", 62833, "0f9d838be04f8907672626e1ae7ef2a2"],
   ] },
-  { categorie: "Électro", id: "synthwave", nom: "Synthwave \u0026 retrowave", artistes: [
+  { categorie: "Électro", id: "synthwave", nom: "Synthwave", alias: "Synthwave \u0026 retrowave", artistes: [
     [6807853, "The Midnight", 53816, "775d1d9d0052508e77a83092792509a8"], [13358, "Kavinsky", 500530, "109f6a90627dbcf043def392d50b0c72"], [4740810, "Perturbator", 62102, "fe0fbcbf813c3f4986602565e918a863"], [4346304, "Carpenter Brut", 84278, "4facc156a8a7bc6c46c502ab2953a3e2"],
     [7814812, "FM-84", 30457, "adeb9efbf8f35c50d0a2985675cc5159"], [7856702, "Gunship", 33921, "fc16f7affe65c4c5026c9092fb7a3123"], [5602350, "Timecop1983", 10185, "30af480ade1bb7186c35168ea332a502"], [1448283, "Mitch Murder", 11052, "6a6b6ed68da56244bc930e3ddb15fe98"],
     [1432517, "Lazerhawk", 16092, "5b8bf1f93ac21a75ff2252b1cb433a02"], [1348013, "Com Truise", 22594, "f65acbd16135f27677ac99c175fc742d"], [2232101, "Power Glove", 10116, "ae10b2776bacd0cc8cf1cfcc4ff2e339"], [5319227, "Dance With the Dead", 43363, "477257e9596c9969fc1ba553ea027e53"],
     [5213074, "Waveshaper", 9082, "bd3774322c5ca1e52cc22202c114e232"], [4334785, "Kalax", 19172, "05df3bd816b79064f420c8b2e3de98d6"], [3125331, "Gost", 8334, "448a891b7d598350c74018034c804716"], [68581, "College", 18259, "37be02aeae8949f4b1c396251708e9b4"],
   ] },
-  { categorie: "Électro", id: "lofi", nom: "Lo-fi \u0026 chill", artistes: [
+  { categorie: "Électro", id: "lofi", nom: "Lo-fi", alias: "Lo-fi \u0026 chill", artistes: [
     [1978, "Nujabes", 111890, "66061639b73edb7a01e8de7a1990eaa2"], [4064, "J Dilla", 81648, "a831d82f59a1ea05fe9b72109a62a228"], [11900657, "Idealism", 7308, "798988787e43a79542883b26d6cac39c"], [11424216, "Jinsang", 9908, "b26e1ae3fc26033e9c0adfd35e8f4128"],
     [10161146, "Tomppabeats", 5750, "c4df79b02e90246a7e317fb91323e0a5"], [9815068, "potsu", 13952, "40f94aec7d3909a95941951e95b5fa87"], [5941718, "Kupla", 6606, "a8b84cf8f3c927b4d2317eab4a643e6c"], [7115213, "Philanthrope", 3698, "ebe621127169a2b562aabc4c95ebfed2"],
     [5078097, "Joji", 567587, "da30a1469009465fb3f130cc4dc6bb1c"], [2108, "Bonobo", 367108, "29a99852d6599a199ecfe4defcbdc428"], [63750, "Tycho", 96569, "1c2b0b224f7fcef7eec344776911e501"], [375308, "Emancipator", 47500, "f141ae1f070f14ea9a74dcc411adebdf"],
@@ -276,7 +276,7 @@ const CATALOGUE_THEMES = [
     [29, "Calogero", 1182535, "74621221bb26745a6fe8ceefbbface05"], [5811815, "Pierre Garnier", 454818, "7a44f4bac6d841d53cac4b12d2b93635"], [162540, "Ben Mazué", 368843, "43cc8b9e9fe0918d76573b51a1855fa0"], [51276942, "Videoclub", 207525, "712427d3bd73e5aea40e5199c25e2552"],
     [5883018, "Yseult", 219390, "84e78597787512e5d96c791fa1cb6b10"], [1679838, "Hoshi", 776586, "969e43d5ac511df188ad1a5ba4ef2b0f"], [4429712, "GIMS", 7049900, "ba02785ee0a58180ca0e8dd37190d107"], [152369, "Keen\u0027 V", 1349169, "e433052896170597adffba32e294bc8a"],
   ] },
-  { categorie: "Pop, R\u0026B \u0026 monde", id: "pop-us", nom: "Pop US \u0026 UK", artistes: [
+  { categorie: "Pop, R\u0026B \u0026 monde", id: "pop-us", nom: "Pop US", alias: "Pop US \u0026 UK", artistes: [
     [12246, "Taylor Swift", 12803997, "cc2495870fe1a792ad0cdb05501ad5ec"], [9635624, "Billie Eilish", 9328416, "8eab1a9a644889aabaca1e193e05f984"], [4050205, "The Weeknd", 14840247, "581693b4724a7fcfa754455101e13a44"], [8706544, "Dua Lipa", 8830463, "877872aaf75694f11d53c318700ab2b5"],
     [1562681, "Ariana Grande", 13487768, "721d8fab84b315502de422b8d0901509"], [384236, "Ed Sheeran", 20989568, "d6bb84390641d8ae9118228d9544e53d"], [5313805, "Harry Styles", 2228066, "1151dba9b3edc0633adf35b64c21713f"], [11152580, "Olivia Rodrigo", 1870363, "2c9e480317183c037eaebcd7ba96daf4"],
     [1176900, "Sabrina Carpenter", 1851000, "4a9cdc7737e2a0e59b4917b47884b859"], [429675, "Bruno Mars", 12894655, "90f0b5b11df4f87ee878f38569b5995b"], [564, "Rihanna", 18207790, "b78cdc205fae2641b89208e78b30e1b3"], [145, "Beyoncé", 12899329, "0aa9d669be4e7310b8647afae37ffaab"],
@@ -314,7 +314,7 @@ const CATALOGUE_THEMES = [
     [11888005, "Joeboy", 323070, "7f560c1fe16d3eaed8b029bd1a618e9f"], [7548984, "Oxlade", 114174, "644910b76404740256610997a9768e56"], [131904482, "Shallipopi", 18631, "13347483c40aeaabe7b3a2082189fc13"], [66693262, "Seyi Vibez", 23520, "1b23e9f62cc0dc970656fff909de7ec7"],
     [4674484, "Mr Eazi", 352225, "3a6b88b04cc99aff2c01f1700b6f7811"], [2281211, "Tiwa Savage", 306221, "000b73b13a9770fc7820ae0bf91607b4"], [77759992, "Black Sherif", 24648, "805b102838089749182e91944461c954"], [8657430, "J Hus", 623143, "56b2b7cb226e9d6f96d55b772505ab43"],
   ] },
-  { categorie: "Pop, R\u0026B \u0026 monde", id: "latino", nom: "Reggaeton \u0026 latino", artistes: [
+  { categorie: "Pop, R\u0026B \u0026 monde", id: "latino", nom: "Reggaeton", alias: "Reggaeton \u0026 latino", artistes: [
     [10583405, "Bad Bunny", 8102995, "044a3f315b041864887a8dd8709e6926"], [4860761, "J Balvin", 10355612, "325eaa46bc25052d0e3d549d60cc8225"], [3839, "Daddy Yankee", 7176707, "a4f77d40d68cf544e74883b2bd904fce"], [5297021, "KAROL G", 3432580, "5b0aab23f8d2856951a92f3a9faf70e3"],
     [4937383, "Ozuna", 4744653, "df2030b9e796f55f58d2c4b68aecb18f"], [11289472, "Rauw Alejandro", 2148463, "0e7b2b93b91789a054bc3f08bb3df3a8"], [1166311, "Feid", 913512, "e629c93e03b3c225d8d52a42bae71537"], [7961888, "Anuel AA", 2491591, "d128822eb60817b362b9d6e8c696e933"],
     [1424602, "Maluma", 8086223, "69defce1be19bb2abf80cb7b1d936cdc"], [160, "Shakira", 11831624, "69c569506a8ff6ab0edfecbd1adf94b0"], [12029862, "Myke Towers", 1716893, "d3a7418b4e44bf8ee3ae268067a86f09"], [15691, "Nicky Jam", 6438108, "b1fb6dc2c446495917b88a1c63b4a0e3"],
@@ -322,41 +322,41 @@ const CATALOGUE_THEMES = [
     [75156, "Wisin \u0026 Yandel", 3351522, "c66afc8b2577dc7356e43422e5138ad0"], [5536564, "Arcangel", 1711595, "100cfefb7a2040b4db01f90fbf969392"], [5412407, "Sech", 1581808, "df603ce80d18e234c1cfc66a14c1713e"], [105047672, "JHAYCO", 250888, "1a0fe1045c59bee3cc8eb2f04d01840a"],
     [111130212, "Morad", 346947, "4c4e5e8049c0d7ff36e9fb8924dff724"],
   ] },
-  { categorie: "Pop, R\u0026B \u0026 monde", id: "corridos", nom: "Corridos \u0026 regional mexicain", artistes: [
+  { categorie: "Pop, R\u0026B \u0026 monde", id: "corridos", nom: "Corridos", alias: "Corridos \u0026 regional mexicain", artistes: [
     [80365122, "Peso Pluma", 514317, "dde2bf89c1e8da0aeb94436681bc3aac"], [15304117, "Natanael Cano", 1153015, "3afa81d065245355854d803b55b66681"], [13916083, "Fuerza Regida", 750297, "171bf1e106d8a72d999146f6ace4ecc3"], [54047652, "Junior H", 771990, "254f1f8b12256b9f4153bee44fefe41d"],
     [7201102, "Grupo Frontera", 322092, "229ce047a0a51ed9e73867ae5fb3468d"], [85874042, "Eslabon Armado", 322639, "0bf23cbe60afa9d4fc6ffd152903fbe1"], [153152092, "Xavi", 145981, "98e33ca8668236b38a9bff84a35ce3ee"], [7583722, "Gabito Ballesteros", 133145, "8e4eac3351c94b8ae1de0fba0c119ff0"],
     [216346095, "Tito Double P", 167374, "2805995954743be78279fe502f5cbf07"], [14004075, "Luis R Conriquez", 274272, "4e6213607330f8b6bb1486132570a33a"], [197607707, "Chino Pacas", 108974, "b808db61650d8b95bac0be14eac6133a"], [106990182, "Ivan Cornejo", 55175, "45ca6dd22e552da08621a25bffb32c34"],
     [14539467, "Carin Leon", 1067951, "bc375ebd3f94dec3c986441da83baabf"], [9896010, "Grupo Firme", 1457337, "bd8a34556a8cc37d8065b6045ca1fb56"],
   ] },
-  { categorie: "Pop, R\u0026B \u0026 monde", id: "dancehall", nom: "Dancehall \u0026 reggae", artistes: [
+  { categorie: "Pop, R\u0026B \u0026 monde", id: "dancehall", nom: "Dancehall", alias: "Dancehall \u0026 reggae", artistes: [
     [719, "Bob Marley \u0026 The Wailers", 12312477, "c8241e15efdefa9465c7b470643efb3b"], [88, "Sean Paul", 3775382, "043332be51a1a67cb0a363ea88475a41"], [461, "Shaggy", 877774, "2e74048a1d7271efc79b0d3a91fdf085"], [100675, "Vybz Kartel", 1049209, "f7b3120a56baee2381d61054658d6077"],
     [377827, "Popcaan", 337376, "17a66041a82cd6ead846178a104ecdf4"], [254, "Damian Marley", 2441595, "d27261447e867f19e1c148421d3784f6"], [10668885, "Shenseea", 135471, "ef9321363fd225fb80aa03dcf683fd2f"], [17008, "Spice", 75586, "83e3c5365a7710d6ce8c113e2e1979ec"],
     [164002, "Konshens", 417761, "963b548af5975c1ad7b572b870c40cd2"], [116337, "Busy Signal", 487430, "e301b4f45ac1fb313cb8c6783473d43e"], [512, "Beenie Man", 401484, "c631fe0f39db902e3ab5a13db7fdc3f8"], [1562638, "Chronixx", 157805, "fab0b3b3ed0a50efbe96e71596c88102"],
     [1546753, "Protoje", 315750, "ee29a8c9d9cfa4f168af285d36f54473"], [714, "Alpha Blondy", 744630, "794f26a0b0d585bdcc459f85f1c9215c"], [430, "Tiken Jah Fakoly", 527023, "022432c6247637242f6341a38c9c6162"], [308253, "Dub Inc", 617033, "89a431564171d519ae0ce7953f230c36"],
     [58707, "Danakil", 504227, "0758ae19b85f6889ec046f5bd8fe2939"], [2577241, "Naâman", 397697, "4909afa6e0a91e9fd1244038be686f6b"], [8847716, "Skip Marley", 22533, "30cf604a82734ff1f3bbbb10fdb83e31"],
   ] },
-  { categorie: "Pop, R\u0026B \u0026 monde", id: "shatta", nom: "Shatta, zouk \u0026 kompa", artistes: [
+  { categorie: "Pop, R\u0026B \u0026 monde", id: "shatta", nom: "Shatta & zouk", alias: "Shatta, zouk \u0026 kompa", artistes: [
     [73018, "Kalash", 788379, "b3f5e700735ab156511ec65e9c164fe0"], [80527, "Admiral T", 154851, "2486af34ece8b385c8de172aec5597ad"], [6351846, "Meryl", 176238, "f2562acceb942e07278a748f13d602c2"], [68078472, "Kim", 84464, "142bc8f9a74a0cadd85691b3862cb77f"],
     [741, "Kaysha", 86852, "c862339f5456cbadd5f6eb1d77306981"], [16242, "Kassav\u0027", 225437, "9bfd59b38b9d174b00e2bc166d80f933"], [3184, "Zouk Machine", 26486, "e598657e9129b83165db445ac70b6849"], [71624302, "Kompa Gouyad", 302, "04ba0b3101e223e23857cb8c799a45cc"],
     [5144502, "Jahyanai", 79670, "5cdcec54780bf01d77a3ba0dc4f5ec8c"], [5771489, "Bamby", 69228, "ea24046ae454df1ba69300605e40d1df"], [11584555, "Tiitof", 84758, "552e0c7359a9249a0e03dfcfe6d9ccac"], [81702, "Matinda", 99, ""],
     [9370, "Hiro", 258734, "a7faf12f6afda7692b58b7ed7f46cc8c"], [7995536, "Lyna Mahyem", 541665, "bc0def4dffb61e55f696ed7cdb70a859"], [9281246, "Joé Dwèt Filé", 511470, "3b19d72f5575c99e6cbbf45a236ddfeb"], [58877, "Jacob Desvarieux", 31940, "4fddf0f735b3b16bbacfad619074e7d1"],
     [13341, "Medhy Custos", 40177, "53f99c24ccf65b30060807db24c7d20d"], [1178794, "Kenyon", 3360, "cd2388646faa54e910fac88ed9447a14"],
   ] },
-  { categorie: "Pop, R\u0026B \u0026 monde", id: "rai", nom: "Raï \u0026 musique maghrébine", artistes: [
+  { categorie: "Pop, R\u0026B \u0026 monde", id: "rai", nom: "Raï", alias: "Raï \u0026 musique maghrébine", artistes: [
     [75354, "Khaled", 713492, "483c469efb0d772f1aca7359739c80ce"], [995, "Cheb Mami", 236500, "ffa624216fdcfa5421906f5aec21a136"], [4989, "Faudel", 80849, "f462a3f18c721ebad4af2fee13a0a4d8"], [1012, "Rachid Taha", 88437, "81cc488d4ecaeb3130f24b87095b1d3d"],
     [101645, "Cheb Hasni", 391364, "e4437db728136976d6c9b74abf7cf620"], [92782, "Cheb Bilal", 243117, "7930976a2ae485b7f88983c00caa92d8"], [92785, "Reda Taliani", 78513, "5f4745013b567358c15a4b22a5e2d2e7"], [9499, "Mohamed Lamine", 38252, "6d157784df80637da13c997747c66b01"],
     [256080, "Rim\u0027K", 888062, "0fb64b8768de3994414b00d444c12740"], [10189104, "Soolking", 1900391, "590841214b6ab3cb5fecc5245ff5db6b"], [13501, "L\u0027Algérino", 1229334, "5898cee032513664ddb789535c403902"], [4087782, "Lacrim", 3821470, "69f34d0c06dd1393ed2fc981bd75391f"],
     [1232145, "Cheba Warda", 60012, "b9193aae74112ce5748d6ce510dc103a"], [14626539, "Didine Canon 16", 199574, "a0f40c8b2b26b1e41e13fc4568967b71"], [161909, "Zaho", 1088343, "19aa91d851424e75aa7b32c7ed43cd9c"], [2796, "Souad Massi", 47949, "199cdd7715b3b0ca739fd14b61f32a43"],
     [92777, "Cheb Akil", 113072, "c70c18d392e2e788252deb37ee7ab406"], [470054, "Balti", 137821, "207d75492832da6a908cea8314f7d569"],
   ] },
-  { categorie: "Pop, R\u0026B \u0026 monde", id: "anime", nom: "Génériques d\u0027anime (japonais)", artistes: [
+  { categorie: "Pop, R\u0026B \u0026 monde", id: "anime", nom: "Anime", alias: "Génériques d\u0027anime (japonais)", artistes: [
     [5289039, "Kenshi Yonezu", 70255, "36668c9f416b041169df04110a0812f0"], [108153772, "YOASOBI", 131666, "2cbfaf626a591e162bfcc2b4b0214217"], [8623006, "Aimer", 65017, "60df0d62b87e18b02ee6fabc50d129f5"], [7174384, "Linked Horizon", 41003, "5f5768d24165ac4015f86e35bc7f87d7"],
     [4407, "FLOW", 61249, "b9f38a54ddd1c1ad762d629f99dee24e"], [7579730, "OFFICIAL HIGE DANDISM", 23096, "36eea2ae92ad5939cc0cedbf448ad6c9"], [12944623, "King Gnu", 22240, "eab5445c9e15a77ed8a92fac13546d86"], [121146382, "Ado", 141914, "858e14d0f8ee062253851aaf3b31daef"],
     [78505502, "Vaundy", 18943, "f069158052bed124becca95528df3e0d"], [8152202, "Mrs. Green Apple", 33284, "1f2072439a1061130981305e6849cf9e"], [2503, "UVERworld", 51194, "d4aa185c8fa8363feb61b9317cdae6dd"], [4485144, "ClariS", 10331, "9c6d8477356f0aa35f127740d3a04630"],
     [4726033, "KANA-BOON", 62188, "3839b9c6ccf7029945ac29c157be4fcc"], [13046819, "Creepy Nuts", 50425, "ed8d779af8b14e05289caa7b95fd6939"], [1315147, "Hiroyuki Sawano", 51613, "e00822bee264f4888fb7e069eaa45967"], [67898492, "Yorushika", 17510, "4e521d0787c7a96e796a261303f4010d"],
     [78489662, "Fujii Kaze", 46823, "16cbd84f0e0300725b734980f42112b6"], [11446160, "LiSA", 144959, "abd3a0c8de254aba755884d74425d8d2"], [69128312, "Eve", 70768, "5825a1c6545774d1d3484ec3703b7e37"],
   ] },
-  { categorie: "Pop, R\u0026B \u0026 monde", id: "indie", nom: "Indie \u0026 alternatif", artistes: [
+  { categorie: "Pop, R\u0026B \u0026 monde", id: "indie", nom: "Indie", alias: "Indie \u0026 alternatif", artistes: [
     [1182, "Arctic Monkeys", 4992319, "6c03e4c7c36800897fd468633286db24"], [134790, "Tame Impala", 1184535, "879015e713cc6ad6ffaeec154c027505"], [569, "The Strokes", 1764296, "88e8ecd06aae5cd69d414af57a67f339"], [1619572, "Mac Demarco", 571995, "b468329467ac01256a85e0925026715d"],
     [2489131, "Glass Animals", 325920, "b2e9164dfa2a293330ce341905710034"], [69627, "MGMT", 1205555, "0260c3e6e76812d73f50719292985f01"], [417037, "Foster the People", 1116539, "fe79e60f3beec07d6ab8bd6b3bf033e0"], [173612, "Two Door Cinema Club", 610874, "fdda4a6426606458b5ad22d5cf4a7f24"],
     [296861, "The Neighbourhood", 1692537, "8fdcc9f74aa9f930c28f5b9ea0da0fd4"], [214810, "Cage The Elephant", 583207, "a4b243e9b438d129f5cb62f96340595c"], [75781, "Vampire Weekend", 475906, "e3492e6ca995cb06a09831a00e944ecf"], [15, "Phoenix", 633618, "f89bd9be6606ebda61eaa21ebc00dbe1"],
@@ -370,7 +370,7 @@ const CATALOGUE_THEMES = [
     [637, "Bon Jovi", 5305818, "3ebdb0ff80286da236109a0fc79d0cb5"], [863, "Scorpions", 3696773, "e0be3d1b437f88084204c6b9b3be6600"], [176, "Dire Straits", 2321305, "400d3ece017a3482e9aae5d0c0a951f6"], [210, "Eagles", 1410942, "178be204025c8d38a72113564b647baf"],
     [169, "Fleetwood Mac", 1701393, "ef23278cf3a67a3ca8404ddaa38699d4"], [2468, "Creedence Clearwater Revival", 1608682, "3854c0eca16431e26987bf515f83d364"], [817, "The Who", 2181212, "70cab291e726920ad9fcf7573cb9736d"], [67, "KISS", 2911037, "d841e3ff7379c9272005e53f1c46f5b9"],
   ] },
-  { categorie: "Rock \u0026 métal", id: "grunge", nom: "Grunge \u0026 rock 90s", artistes: [
+  { categorie: "Rock \u0026 métal", id: "grunge", nom: "Grunge", alias: "Grunge \u0026 rock 90s", artistes: [
     [415, "Nirvana", 10123784, "3ec5542ff520ee74e2befdaba32ef2ef"], [1319, "Pearl Jam", 3559531, "3e279f4e0269fdb2733474ddfa074a91"], [1865, "Soundgarden", 1337835, "b930cedb94fd49695baa3f39281bd804"], [691, "Alice in Chains", 1307108, "3aa296910e3e6739fe4044d2959d31bc"],
     [566, "Foo Fighters", 4610042, "c2a443972cacf77896f91a66b30bfd9e"], [182, "Red Hot Chili Peppers", 7752954, "238f5524a401dfdd5cac685f0f7989bd"], [193331, "The Smashing Pumpkins", 1777588, "1f2926478cb4283b53ae32e8c73ca494"], [399, "Radiohead", 4132831, "0d58cfbc90f2e776608bcdc0c45a4711"],
     [927, "Oasis", 4728914, "4bf3bc8291361eb562d188c2b92b7b86"], [743, "Blur", 1511969, "e1fe5cc77138cba2bff3a26efeb8f5c6"], [52, "Green Day", 5263532, "690381cc69a21802b5d95b0460afb6a3"], [882, "The Offspring", 2046592, "cb39bd249507f7f66782834195be99de"],
@@ -391,18 +391,60 @@ const CATALOGUE_THEMES = [
     [1245, "Trivium", 382770, "02a9979e29b87c3f230bac28439021a7"], [2216, "Lamb of God", 491721, "061f81e80e8e59f7144873f5391ea5da"], [2996, "Motörhead", 1123946, "a090dbddedf12db9d8caa9bd7b0bda4b"], [533, "Judas Priest", 1256214, "3780a546a18503f1ca1e67358750847e"],
     [9267, "Mastodon", 210584, "080bcc35e30d506b5cf6b5e83e7665ac"], [482260, "Lorna Shore", 71253, "5d670c3280ab0a80c80d39e50ce5cb85"], [11025166, "Sleep Token", 146682, "530a9539e6b159f1c70826292ae788f0"], [159126, "Architects", 226080, "f2bc249c0c60684f12532c72959c9392"],
   ] },
-  { categorie: "Rock \u0026 métal", id: "pop-punk", nom: "Pop punk \u0026 emo", artistes: [
+  { categorie: "Rock \u0026 métal", id: "pop-punk", nom: "Pop punk", alias: "Pop punk \u0026 emo", artistes: [
     [409, "blink-182", 2345099, "3c60337b3a7cf8d3740bcea4c277f4e1"], [459, "Sum 41", 1370316, "4e050809d936853e333deb5331dbc476"], [87, "Simple Plan", 1708878, "1e412c04fde69f9a22bd3874adf5f60d"], [703, "Good Charlotte", 737714, "c60e932458c86ee82973e8e0b7b3aa74"],
     [404, "Fall Out Boy", 2623881, "981d802fcf018a2ca52bddcb1d4a739a"], [10977, "Paramore", 3159858, "60dc1956a36a5e552384b4a32b0cbf9b"], [599, "My Chemical Romance", 1848027, "8c78e78c01bbdc0c80fb4556c762d3bb"], [402, "Panic! At the Disco", 1712650, "c601aa8551d9e0bc345d2d75934db733"],
     [13191, "All Time Low", 393028, "3f73c5dded7afe2037a60bd82be48b4f"], [35, "Avril Lavigne", 5724441, "4b6910349178701af19d401213e8c279"], [1184, "Yellowcard", 225879, "83a689aee3e14a2b929e0b7d9eda4fd2"], [346, "Jimmy Eat World", 224935, "25f9c306de8391736e0937f7239a314d"],
     [1285, "The Used", 151449, "8246674fa6bde7502ee14eb5522ea1db"], [428675, "mgk", 603422, "120b8cdace018519109d162495103da8"], [3837171, "Neck Deep", 48655, "990ddfdf3d47197dd4a49f981688b013"], [17003, "A Day to Remember", 492095, "aaa15d668fb06f9e02816f606b6122b8"],
     [1290, "Taking Back Sunday", 75781, "103ebe202f506bbf4e710f57e7260b6d"], [13170, "Mayday Parade", 115618, "8dc38d92ea68f1004aa0209bc07d3a4a"],
   ] },
-  { categorie: "Rock \u0026 métal", id: "rock-fr", nom: "Rock français", artistes: [
+  { categorie: "Rock \u0026 métal", id: "rock-fr", nom: "Rock FR", alias: "Rock français", artistes: [
     [47, "Indochine", 1311661, "979737d7f35c3321476ca368d344a7e7"], [1029, "Téléphone", 785302, "515ab34a37147cc6ba275294b58bb3c8"], [656, "Noir Désir", 1053724, "097cc24347a4a421ff4d3b0d4e18d36b"], [633, "Louise Attaque", 988545, "e2231a43ce3e3fe4ee054d7a422d1b4c"],
     [650, "TRUST", 80724, "e011baee9b3b4a0a86f4829605e8a2a5"], [1060, "Johnny Hallyday", 1393652, "a8cbf6cc9d2808237b23b1159b56afba"], [463, "Saez", 555280, "4397748747093db764099a8e02e5c275"], [634, "Mickey 3D", 117631, "33d025be1c9fbdeaef09e0c003ae7561"],
     [14044, "BB Brunes", 378746, "5779701dcb16f318299afefe34c9d595"], [83325, "Shaka Ponk", 988209, "0d621528e9b1926fec7fd442659f94d6"], [372175, "Skip the Use", 267461, "7b50ea88badf2afa79f74136e89e3bd2"], [660, "Matmatah", 389511, "4a9dee341476c7e37d0025cfe123700f"],
     [2104, "Les Rita Mitsouko", 375713, "c4e49a8392b759859bf9e5f0f4f47f57"], [44, "Kyo", 490333, "6fe7f2ee52f2a65ba92e80b60d4322ae"], [1024, "Superbus", 296752, "f71dc3be06697f728b6de6905fb72eca"], [842, "Luke", 68726, "149f874fad1d9e5679a4dff46b8cb94e"],
     [3601, "Eiffel", 48171, "62cdcf54243ff68e1bd347475a3c8020"], [1017, "Alain Bashung", 447064, "52dc22345d192486a544ac537ab8560f"], [3252, "Les Wampas", 93250, "184b89a3e7e1c7938d3800f8d70ac8ed"], [5623138, "Feu! Chatterton", 272313, "875eff90368399fd0a8bd7cbd7ef7094"],
+  ] },
+  { categorie: "Rap FR", id: "quebec", nom: "Québec", artistes: [
+    [13650401, "Loud", 22370, "771e055603c433b44bc112f50282a920"], [12119698, "FouKi", 11660, "afbe783fce0c9868a04fe0d9266a2d55"], [1004000, "Souldia", 21568, "5d66dedfb1dc0176cdb43603b7822b65"], [1006095, "Koriass", 20294, "c6ca4bab70261f0d55dbe2c19a88fd1a"],
+    [10988666, "Enima", 19713, "613ae6c654fbdd2142010d6925279758"], [5387004, "Dead Obies", 6351, "7384d97900592ea66872bf7981de4520"], [3238731, "Alaclair Ensemble", 4742, "48b9852fd9ad9b8b79fbd2cfea68d019"], [1206023, "Sarahmée", 1833, "654346b9fab3158c8ddadc7eda8ed777"],
+    [12119890, "White-B", 9962, "f95fc0a44bbace11b4f8eea3655c0d58"], [11137854, "Izzy-S", 2959, "f00558303d8419997a5ab6fdce2f5844"], [11237005, "TIZZO", 4243, "2eaefda75932d6dd9e2c56dc8649cb11"], [14114309, "Shreez", 3639, "8f53cba961cd7926210736356d22027b"],
+    [4521574, "Rymz", 11872, "0d8fe6fe1f342f2878360d3200371a5e"], [796498, "Manu Militari", 12969, "ac8f86a73309823544656c9ebee4090b"], [468441, "Sans Pression", 4135, "374fdb27e62c9208401c3542fe56c0fc"], [5232338, "Loud Lary Ajust", 4288, "24782f2d9714baf203816211e61bd44b"],
+    [11426534, "Mike Shabb", 3046, "469d271b6c2970f9fa8d297e066cd1f8"],
+  ] },
+  { categorie: "Rap US & UK", id: "rap-feminin", nom: "Rap féminin", artistes: [
+    [382937, "Nicki Minaj", 7427997, "cf30ba4b709168aee196dcf16f259f22"], [9064930, "Cardi B", 2611888, "af776cd99efbc010c3782030df0e7e1e"], [12816021, "Megan Thee Stallion", 943097, "55a20b812fec74d0a72d870545fc2123"], [5578942, "Doja Cat", 2533619, "9e3a3b8792a04c4578da7b905ffeaf2b"],
+    [102426952, "Ice Spice", 228513, "175bb716a4289c50e39c048ad35b491e"], [59691632, "GloRilla", 114382, "6bccd80c250c642b7d5262480e8af617"], [9551216, "Latto", 139795, "01a5b9598e1de78a0cfad893c0e4e161"], [15103965, "Flo Milli", 86432, "04ace0807930e404ada396fa5079c100"],
+    [51965252, "Doechii", 159429, "b2ee54b63e3a3485b6aed609fd320521"], [68294032, "City Girls", 214423, "5f8b0223719adce196b78fb5d39057b6"], [13641829, "Saweetie", 399425, "59f7c150bb49c9f4bf6d96ae8f316ab5"], [11085664, "Rico Nasty", 33469, "6df2af0d15e80c222d879df5ce2e31ae"],
+    [91, "Missy Elliott", 848589, "e2028aa97337e6ebb6dc9219b5edd600"], [794, "Lil' Kim", 210352, "61d7cc7061d8872b2c057e8c8f0707f5"], [2650, "Foxy Brown", 38823, "ecec19514aa42f49a5a7b621654ec0d7"], [837, "Eve", 157245, "9f2e6d75d4de466c50da8ba3b312dbb8"],
+    [9115, "Trina", 125656, "333c37038ac20ed93394470a2f35e8d6"], [7958, "Queen Latifah", 69801, "e9f9ccf19562951e753be4a69899fc11"], [15299377, "Sexyy Red", 80971, "5b4a7d84536a2f0edde7eca15469057d"], [4578590, "Little Simz", 104322, "f36e7a6e40e7d6f79116ba30365ad9f9"],
+    [808106, "Azealia Banks", 184410, "92caf02a3ff28e47dd3e59ab2819e96d"], [67613892, "BIA", 38092, "a9a144def5bc5d77e96a79256a513932"], [49825112, "Coi Leray", 61946, "beb71f14bd603034a9830c300ab98f00"], [8039009, "Young M.A", 64363, "947297a4c2b4abc9e0d77679ec87a97c"],
+    [5463220, "Leikeli47", 7315, "c0f5f66fe0e8f629fe7c52596ac57690"], [12041350, "Tierra Whack", 17433, "551801d31eb5b3ee670707e82ecbc05c"], [326759, "JT", 19611, "fc19ba96dc39e500dc3a4df53a9d9f4e"], [410246, "Shygirl", 26628, "e835729997a9fd7786e61eb47c72df94"],
+    [73924312, "Ivorian Doll", 2153, "d494aa2834c31e320e398ce5e47e1c36"],
+  ] },
+  { categorie: "Rap US & UK", id: "detroit", nom: "Detroit", artistes: [
+    [7973524, "Babyface Ray", 9120, "10bc54e1fe6d3396ce5bd330c8c9fced"], [50894422, "Veeze", 6403, "fcb8092101cc6ad37bdf753b4942b34e"], [10955994, "Sada Baby", 7926, "d558b0d1bf2a524460b26b9cf0b708c1"], [11393622, "Tee Grizzley", 68134, "a11d10cdbac3c8c19028ba1b4bd48c19"],
+    [4948856, "Icewear Vezzo", 6470, "da9d24f0d70d18cdf7a158a22d8c209f"], [13130577, "42 Dugg", 96975, "f4e0008f42cba68d286843ccd345eb05"], [68856692, "BabyTron", 16420, "de41f0e2a39edc2ab1ee82af35259005"], [65635632, "Rio Da Yung Og", 9782, "27ad307010d8ecee962cafbb57c56dad"],
+    [63749852, "Rmc Mike", 4047, "e381996d2526e244b8eebe1c6392596a"], [69042412, "YN Jay", 3498, "d664b547b8fce2db363174ea4fa305f6"], [2454211, "Peezy", 5246, "0c0843cdecdb3fbb1b219c6889bdc009"], [12014174, "Baby Smoove", 5111, "53b93cb393bca25a9874bec701f82d8c"],
+    [5477590, "Payroll Giovanni", 2703, "3fb9159fca21d5476e39ae4ef7dcbd92"], [15427, "Big Sean", 1645044, "8710634599612079efa18e1bfe192c76"], [13, "Eminem", 19211935, "0f30bbd33a680030054af004d698d6ac"], [3802, "Royce da 5'9\"", 54388, "4220850176e17ddfdb8b3d35cfdb0fe2"],
+    [1017307, "Danny Brown", 56147, "b9891630fd028c358069d5b6a4013c53"], [4437489, "Boldy James", 15186, "9b735d89b32ba4af8e708ee3acc21044"], [4171, "Slum Village", 33040, "1e4c67d17a61151c74e5b5a050efef7c"], [4064, "J Dilla", 81694, "a831d82f59a1ea05fe9b72109a62a228"],
+    [397, "Obie Trice", 228000, "d5712df961c567668bc4b58fef2de973"], [417645, "D12", 475918, "65327f3c61452fb7957963e910fe63e0"], [13999903, "Skilla Baby", 4147, "bc3f226d3971e4fdcc20fa5a1cde0d46"], [6469379, "Kash Doll", 19193, "62702c603a9bf882b75075e4fd4dc35b"],
+  ] },
+  { categorie: "Électro", id: "uk-garage", nom: "UK garage", artistes: [
+    [5552, "MJ Cole", 7238, "b886d467a1bd3ba01669f6b3fdd2cfaa"], [513, "Artful Dodger", 4055, "eed4d4b069971bbb1b43073eff4d5e36"], [455614, "Sweet Female Attitude", 1713, "31a2db73d4ac09283771f49384ddb0c8"], [289, "Daniel Bedingfield", 13344, "9a21d536b294ec8cf4fefd9e9a1eeba3"],
+    [5786, "So Solid Crew", 3427, "71e840560ba32664a4ec0627741a4135"], [2279141, "DJ Luck & MC Neat", 2285, "36769dbded3a7d8148a76557e6840778"], [11533, "Todd Edwards", 6485, "d3efda9c826ca9319fda6bc1365534a1"], [78810, "T2", 1767, "fdc5f86334751f7cc683d7e0a4651815"],
+    [1155, "Ms. Dynamite", 18187, "5c8c23509277665cc0e16e2009391589"], [10739102, "Interplanetary Criminal", 4198, "745f13c33f3319384bf4978ea2236646"], [11663583, "Sammy Virji", 9379, "9b7e32ff549da9cb7351f493b116829c"], [409796, "Disclosure", 988599, "83aa8d9bb361fe039ee1caf0488eb0c1"],
+    [76053262, "Fred again..", 129151, "3f0a4f39334266aa963038d95bbb267f"], [110, "Craig David", 323860, "801bf6efaf022cd47ba0b4018188e479"], [784, "The Streets", 66145, "2334d946921750d4ec122042dd5da27a"], [615036, "Heartless Crew", 3178, "b06fdd7a00ac1f6ff35f6d7c9205b196"],
+    [367754, "DJ Q", 3552, "67bed2ab31c21564847b1dee28919112"], [10903214, "KURUPT FM", 2166, "103c5581e4dbb9bbc352acaf4b237f83"],
+  ] },
+  { categorie: "Électro", id: "hyperpop", nom: "Hyperpop", artistes: [
+    [57379042, "100 gecs", 29031, "15b18bcb7d7b975350ad3013680157ec"], [6478881, "SOPHIE", 39096, "a9da19c2764aa312c3fb0a70ea74479b"], [7850510, "A. G. Cook", 12112, "fd54289778b891290d131d77d43df7dd"], [1462230, "Charli xcx", 1905706, "5a4f593c65c71292b4389e871f76c023"],
+    [11926479, "Underscores", 10947, "30a62c4adfc14aa4d8ddbc21c4690d27"], [7850514, "Danny L Harle", 4425, "da71717998657638f4d8e743c78a403b"], [7135525, "Hannah Diamond", 5331, "c11bfa12f8b90b22e8368425d629d0b6"], [7850512, "GFOTY", 2795, "ab3dc7a3607c6c0468ffc307155221f7"],
+    [170234767, "Jane Remover", 7626, "ebd6b5e5a0b0f178163005de1869767b"], [67859242, "ericdoa", 4653, "02494fcfb299884fa99491954f597391"], [7411938, "glaive", 8607, "e17d4ebff26d85f946c18b32a3ba8cec"], [14148833, "brakence", 5882, "ad5d3625d3a4def5c57fa6957d7dd786"],
+    [70047472, "midwxst", 4324, "ac2c96288990a37973a0fa0a5b34e078"], [62817042, "aldn", 3385, "2e3e3c3d47734fba2115b871710a5010"], [9829696, "Dorian Electra", 12719, "3c0eae169529363f6c6da37a689fe4d1"], [50452132, "Slayyyter", 33044, "8f57c870d83e676aaecbbad6aec08acc"],
+    [54453, "Arca", 45342, "cff8c0cc633a7b7826dce15cc6c886eb"], [5804578, "Bladee", 23713, "d502fdda3c318e4955383c0ebfd86bad"], [89837932, "Frost Children", 4003, "2d209eb503b961c6fb4a68bb7fc21c76"], [14728423, "Alice Longyu Gao", 2870, "8834e6ff18bdbb3c6c2e5591311a187f"],
+    [106464312, "food house", 1640, "ef901d2ca7d59986ab472ba1c7e7f6e5"], [1204568, "Rebecca Black", 31026, "ce18b4289a78388aef06a927f18ee55d"], [4673985, "Kero Kero Bonito", 20673, "9177bdb241f2bc6f7cfa2251948183be"], [15296051, "Laura Les", 7262, "c3991ef3b81fef2df9320b43aa084e43"],
+    [11200440, "Dylan Brady", 5950, "8b8b715d2472181646f02c412ee7f36e"], [195760897, "THÉA", 31969, "c8ed806e1e02b6d1c3c7c58cb73ff32b"], [11060562, "Oklou", 35605, "62264e9e14517893902490de935bc5dd"], [12053242, "Ninajirachi", 7829, "c4dc2676b8b1aa0c679d614deb66bcdf"],
+    [110333102, "2hollis", 14529, "c1f95fb1a1767fda0d7fd7ed8b4cea70"], [10922274, "Namasenda", 2436, "6a76f8b4014961664e26f649b4d29508"],
   ] },
 ];

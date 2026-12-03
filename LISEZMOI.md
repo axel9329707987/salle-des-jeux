@@ -49,8 +49,12 @@ jeux/
     js/catalogue.js         ← les genres précis (rage FR, techno uptempo…) = listes d'artistes avec leur numéro Deezer
     js/deezer.js            ← va chercher les musiques sur l'API publique de Deezer (sans compte)
     js/reponses.js          ← vérifie les réponses tapées (fautes, accents, « feat. » tolérés)
+    js/raretes.js           ← rareté de chaque artiste (Bronze, Argent, Or, Platine, Diamant, Icône), listes à la main
+    accueil.css             ← l'accueil (liste des thèmes), dans le style des parties
     js/bruits.js            ← tous les bruitages, fabriqués par le code (minuteur, boîtes, Icônes)
-    js/themes.js            ← choix du thème : favoris, récents, mélange, tri ; réglages tout en haut
+    js/themes.js            ← choix du thème : favoris, récents, mélange ; réglages tout en haut
+    js/planant.js           ← les voiles de lumière derrière l'accueil
+    js/musique-boites.js    ← la musique des ouvertures de boîtes
     js/ambiance.js          ← les couleurs du jeu suivent la waveform équipée, et le fond
     js/soiree.js            ← le mode soirée (2 à 6 joueurs, buzzers) ; réglages tout en haut
     js/game.js              ← le jeu ; THEMES et réglages (durées, points, crédits) tout en haut

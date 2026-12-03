@@ -6,19 +6,22 @@
 
 // ----- Raretés (selon le nombre de fans Deezer) -----
 const RARETES_CARTES = {
-  bronze: { nom: "Bronze", couleur: "#d0874a", sombre: "#3a1f0c", fansMin: 0,       doublon: 8,   ordre: 0 },
-  argent: { nom: "Argent", couleur: "#dfe8ee", sombre: "#2a3238", fansMin: 150000,  doublon: 25,  ordre: 1 },
-  or:     { nom: "Or",     couleur: "#ffd23f", sombre: "#3d2e00", fansMin: 1000000, doublon: 70,  ordre: 2 },
-  icone:  { nom: "Icône",  couleur: "#c9b8ff", sombre: "#1e1538", fansMin: 4000000, doublon: 220, ordre: 3 },
+  bronze:  { nom: "Bronze",  couleur: "#d0874a", sombre: "#3a1f0c", doublon: 8,   ordre: 0, notes: [60, 71] },
+  argent:  { nom: "Argent",  couleur: "#dfe8ee", sombre: "#2a3238", doublon: 25,  ordre: 1, notes: [72, 79] },
+  or:      { nom: "Or",      couleur: "#ffd23f", sombre: "#3d2e00", doublon: 60,  ordre: 2, notes: [80, 85] },
+  platine: { nom: "Platine", couleur: "#4fe0c4", sombre: "#06332b", doublon: 110, ordre: 3, notes: [86, 89] },
+  diamant: { nom: "Diamant", couleur: "#4aa8ff", sombre: "#06234a", doublon: 200, ordre: 4, notes: [90, 94] },
+  icone:   { nom: "Icône",   couleur: "#c9b8ff", sombre: "#1e1538", doublon: 400, ordre: 5, notes: [95, 99] },
 };
 
 // ----- Les boîtes en vente -----
 // chances : probabilité de chaque rareté pour CHAQUE carte ; garantie : au moins une carte de ce niveau
 const BOITES = [
-  { id: "bronze", nom: "Bronze", prix: 60,  cartes: 3, chances: { bronze: 0.72, argent: 0.24, or: 0.035, icone: 0.005 } },
-  { id: "argent", nom: "Argent", prix: 150, cartes: 3, chances: { bronze: 0.3, argent: 0.55, or: 0.13, icone: 0.02 }, garantie: "argent" },
-  { id: "or",     nom: "Or",     prix: 350, cartes: 3, chances: { argent: 0.45, or: 0.47, icone: 0.08 }, garantie: "or" },
-  { id: "icone",  nom: "Icône",  prix: 900, cartes: 3, chances: { or: 0.6, icone: 0.4 }, garantie: "icone" },
+  { id: "bronze",  nom: "Bronze",  prix: 60,  cartes: 3, chances: { bronze: 0.7, argent: 0.235, or: 0.05, platine: 0.012, diamant: 0.0025, icone: 0.0005 } },
+  { id: "argent",  nom: "Argent",  prix: 150, cartes: 3, chances: { bronze: 0.28, argent: 0.5, or: 0.16, platine: 0.045, diamant: 0.012, icone: 0.003 }, garantie: "argent" },
+  { id: "or",      nom: "Or",      prix: 350, cartes: 3, chances: { argent: 0.36, or: 0.44, platine: 0.145, diamant: 0.045, icone: 0.01 }, garantie: "or" },
+  { id: "platine", nom: "Platine", prix: 600, cartes: 3, chances: { or: 0.5, platine: 0.38, diamant: 0.09, icone: 0.03 }, garantie: "platine" },
+  { id: "diamant", nom: "Diamant", prix: 900, cartes: 3, chances: { platine: 0.6, diamant: 0.32, icone: 0.08 }, garantie: "diamant" },
 ];
 const CLE_COLLECTION = "blind-test-collection-v1";
 
@@ -32,13 +35,16 @@ const CARTES = (() => {
       if (!parId.get(id).categories.includes(t.categorie)) parId.get(id).categories.push(t.categorie);
     }
   }
-  const rareteDe = (f) => (f >= RARETES_CARTES.icone.fansMin ? "icone" : f >= RARETES_CARTES.or.fansMin ? "or" : f >= RARETES_CARTES.argent.fansMin ? "argent" : "bronze");
-  return [...parId.values()].map((c) => {
-    const r = rareteDe(c.fans);
-    // Note sur 99 (comme FIFA) : grandit avec le nombre de fans
-    const note = Math.max(50, Math.min(99, Math.round(40 + 7.8 * Math.log10(Math.max(10, c.fans)))));
-    return { ...c, idRarete: r, rarete: RARETES_CARTES[r], note, perso: !!Avatars.look(c.nom) };
-  }).sort((a, b) => b.fans - a.fans);
+  const cartes = [...parId.values()].map((c) => {
+    const idRarete = rareteArtiste(c.nom, c.fans); // voir raretes.js
+    return { ...c, idRarete, rarete: RARETES_CARTES[idRarete], perso: !!Avatars.look(c.nom) };
+  }).sort((a, b) => b.rarete.ordre - a.rarete.ordre || b.fans - a.fans);
+  // Note sur 99 : dépend de la rareté, puis de la place parmi les cartes de cette rareté
+  for (const R of Object.values(RARETES_CARTES)) {
+    const groupe = cartes.filter((c) => c.rarete === R), [min, max] = R.notes;
+    groupe.forEach((c, i) => { c.note = Math.round(max - (max - min) * i / Math.max(1, groupe.length - 1)); });
+  }
+  return cartes;
 })();
 
 const Collection = (() => {
@@ -70,7 +76,7 @@ function tirerRareteCarte(chances) {
 }
 function tirerCarte(idRarete, categorie, dejaPris) {
   // Si aucun artiste de cette rareté dans la catégorie, on descend d'un cran
-  const ordre = ["icone", "or", "argent", "bronze"];
+  const ordre = Object.keys(RARETES_CARTES).reverse();
   for (let i = ordre.indexOf(idRarete); i < ordre.length; i++) {
     const pool = CARTES.filter((c) => c.idRarete === ordre[i] && (categorie === "Tout" || c.categories.includes(categorie)) && !dejaPris.has(c.id));
     if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
@@ -97,7 +103,7 @@ function ouvrirContenu(boite, categorie) {
 let promesse3D = null;
 function charger3D() {
   if (promesse3D) return promesse3D;
-  const scripts = ["../../plateforme/lib/three.min.js?v=149", "../../plateforme/lib/three-addons.js?v=1", "js/scene-boites.js?v=6"];
+  const scripts = ["../../plateforme/lib/three.min.js?v=149", "../../plateforme/lib/three-addons.js?v=1", "js/scene-boites.js?v=9"];
   promesse3D = scripts.reduce((p, src) => p.then(() => new Promise((ok, ko) => {
     const s = document.createElement("script");
     s.src = src; s.onload = ok; s.onerror = () => ko(new Error("Impossible de charger " + src));
@@ -157,7 +163,7 @@ function afficherBoites() {
   $("rayon-boites").innerHTML = BOITES.map((b) => {
     const R = RARETES_CARTES[b.id];
     const gratuites = Collection.gratuites(b.id);
-    const chances = Object.entries(b.chances).map(([r, p]) => `<span style="color:${RARETES_CARTES[r].couleur}">${RARETES_CARTES[r].nom} ${p * 100 < 1 ? (p * 100).toFixed(1) : Math.round(p * 100)} %</span>`).join(" · ");
+    const chances = Object.entries(b.chances).map(([r, p]) => `<span style="color:${RARETES_CARTES[r].couleur}">${RARETES_CARTES[r].nom} ${(p * 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} %</span>`).join(" · ");
     return `<div class="boite-vente" style="--r:${R.couleur};--rs:${R.sombre}">
       <div class="bv-visuel"><div class="bv-boite"><i></i><b>Blind Test</b><span>${b.nom}</span></div></div>
       <h3>Boîte ${b.nom}</h3>
@@ -186,7 +192,7 @@ function afficherCollection() {
     (categorieBoites === "Tout" || c.categories.includes(categorieBoites)) &&
     (filtreCollection === "tout" || (filtreCollection === "possedees" ? Collection.possede(c.id) : c.idRarete === filtreCollection)));
   // Les cartes possédées d'abord, puis les meilleures
-  liste.sort((a, b) => Collection.possede(b.id) - Collection.possede(a.id) || b.fans - a.fans);
+  liste.sort((a, b) => Collection.possede(b.id) - Collection.possede(a.id) || b.rarete.ordre - a.rarete.ordre || b.fans - a.fans);
   $("grille-collection").innerHTML = liste.slice(0, 240).map((c) => carteHTML(c, { cachee: !Collection.possede(c.id) })).join("") +
     (liste.length > 240 ? `<p class="petit">… et ${liste.length - 240} autres.</p>` : "");
   $("grille-collection").querySelectorAll(".carte-artiste[data-id]").forEach((el) => el.addEventListener("click", () => {
@@ -246,11 +252,12 @@ async function lancerOuverture() {
   etatOverlay("vide");
   // La lumière change de couleur en montant les raretés, jusqu'à celle de la meilleure carte
   const raretes = Object.values(RARETES_CARTES).filter((R) => R.ordre <= meilleure.rarete.ordre);
-  const couper = Son.bruits.montee(SceneBoites.dureeOuverture(raretes.length));
+  const couper = Son.musiqueBoites.boite(SceneBoites.dureeOuverture(raretes.length), raretes.length, SceneBoites.PALIER);
   o.couper = couper;
   await SceneBoites.ouvrirBoite(raretes, (n) => { if (!stop()) Son.bruits.palier(n); }, stop);
   couper();
   if (stop()) return;
+  o.couper = Son.musiqueBoites.drop(0);
   Son.bruits.eclate();
   await attendre(700);
   if (stop()) return;
@@ -273,8 +280,8 @@ function distribuerCartes(o) {
     if (occupe || i >= ordre.length || stop()) return;
     occupe = true;
     const carte = ordre[i].carte, derniere = i === ordre.length - 1, b = boutons[i];
-    if (derniere && carte.rarete.ordre === 3 && !CALME) { await entreeIcone(o, carte, stop); return; }
-    if (derniere) { // un peu de suspense avant la meilleure
+    if (derniere && !CALME) { await entreeCarte(o, carte, stop); return; }
+    if (derniere) { // animations réduites : juste un peu de suspense avant la meilleure
       b.classList.add("suspense");
       for (const [nom, valeur] of [["Genre", carte.genres[0]], ["Fans Deezer", carte.fans.toLocaleString("fr-FR")]]) {
         $("ob-cartes-aide").innerHTML = `${nom} : <b>${echapper(valeur)}</b>`;
@@ -304,35 +311,39 @@ function distribuerCartes(o) {
   };
   boutons.forEach((b) => b.addEventListener("click", suivante));
 }
-// Une Icône en dernière carte : sa propre entrée (voir sequenceIcone dans scene-boites.js)
+// L'entrée de la meilleure carte : ses stats une par une, puis la révélation (sequenceCarte dans scene-boites.js)
 const CALME = matchMedia("(prefers-reduced-motion: reduce)").matches;
-async function entreeIcone(o, carte, stop) {
+function statsEntree(c) {
+  const stats = [["Genre", c.genres[0]], ["Fans Deezer", c.fans.toLocaleString("fr-FR")]];
+  if (c.rarete.ordre >= 1) stats.push(["Note", String(c.note)]);
+  if (c.rarete.ordre >= 2) stats.unshift(["Famille", c.categorie]);
+  return stats;
+}
+async function entreeCarte(o, carte, stop) {
   const prep = await o.prep;
   if (stop()) return;
-  const texte = (nom, valeur) => {
-    $("ob-icone").innerHTML = `<small>${nom}</small><b>${echapper(valeur)}</b>`;
-    $("ob-icone").classList.remove("apparait"); void $("ob-icone").offsetWidth; $("ob-icone").classList.add("apparait");
-  };
-  const plusTard = [];
-  const apres = (ms, f) => plusTard.push(setTimeout(() => { if (!stop()) f(); }, ms));
-  $("ob-icone").innerHTML = "";
-  etatOverlay("icone");
-  await SceneBoites.sequenceIcone(carte, prep.photo, (etape) => {
-    if (etape === "noir") Son.bruits.iconeNoir();
-    if (etape === "aspire") o.couper = Son.bruits.montee(6.1, [98, 147, 196, 294], 0.09);
-    if (etape === "ombre") {
-      for (const ms of [0, 1150, 2200, 3050, 3700]) apres(ms, Son.bruits.coeur);
-      apres(300, () => texte("Genre", carte.genres[0]));
-      apres(2300, () => texte("Fans Deezer", carte.fans.toLocaleString("fr-FR")));
-      apres(4100, () => { $("ob-icone").innerHTML = ""; });
+  const R = carte.rarete, stats = statsEntree(carte), T = SceneBoites.tempsEntree(R.ordre, stats.length);
+  const zone = $("ob-stats"), flash = $("ob-flash");
+  zone.style.setProperty("--r", R.couleur);
+  zone.style.setProperty("--pas", `${T.pas}s`);
+  flash.style.setProperty("--r", R.couleur);
+  zone.innerHTML = "";
+  etatOverlay("stats");
+  await SceneBoites.sequenceCarte(carte, prep.photo, stats.length, (etape, i) => {
+    if (etape === "debut") {
+      o.couper = Son.musiqueBoites.carte(T, stats.length, R.ordre);
     }
+    if (etape === "stat") {
+      const [nom, valeur] = stats[i];
+      zone.innerHTML = `<div class="ob-stat${nom === "Note" ? " note" : ""}"><small>${nom}</small><b>${echapper(valeur)}</b></div>`;
+    }
+    if (etape === "ombre") zone.innerHTML = "";
     if (etape === "eclat") {
       o.couper();
-      Son.bruits.iconeEclat();
-      $("ob-flash").classList.remove("actif"); void $("ob-flash").offsetWidth; $("ob-flash").classList.add("actif");
+      o.couper = Son.musiqueBoites.drop(R.ordre);
+      if (R.ordre >= 2) { flash.classList.remove("actif"); void flash.offsetWidth; flash.classList.add("actif"); }
     }
   }, stop);
-  plusTard.forEach(clearTimeout);
   if (stop()) return;
   // Avec un perso 3D, il prend la place de la carte ; sinon la carte reste
   await revelerArtiste(carte, prep, () => !stop(), !carte.perso);
@@ -389,13 +400,13 @@ function etatOverlay(etat) {
     boite: ["ob-ouvrir"],
     vide: ["ob-passer"],
     cartes: ["ob-cartes", "ob-passer"],
-    icone: ["ob-icone", "ob-passer"],
+    stats: ["ob-stats", "ob-passer"],
     revele: ["ob-artiste", "ob-suite"],
     resume: ["ob-resume"],
     "scene-ouverture": ["ob-artiste", "ob-retour-resume"],
     "scene-collection": ["ob-artiste", "ob-fermer"],
   }[etat] || [];
-  for (const id of ["ob-chargement", "ob-ouvrir", "ob-passer", "ob-artiste", "ob-suite", "ob-resume", "ob-retour-resume", "ob-fermer", "ob-cartes", "ob-icone"]) {
+  for (const id of ["ob-chargement", "ob-ouvrir", "ob-passer", "ob-artiste", "ob-suite", "ob-resume", "ob-retour-resume", "ob-fermer", "ob-cartes", "ob-stats"]) {
     $(id).classList.toggle("cache", !vis.includes(id));
   }
 }

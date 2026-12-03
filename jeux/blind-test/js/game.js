@@ -32,22 +32,32 @@ const COMBOS = [{ serie: 5, mult: 2 }, { serie: 3, mult: 1.5 }];
 const CATEGORIES = ["Grands thèmes", "Du moment", "Rap FR", "Rap US & UK", "Électro", "Pop, R&B & monde", "Rock & métal", "Époques & ambiances"];
 
 const THEMES_DEEZER = [
-  { categorie: "Du moment", id: "hits",       nom: "Hits du moment", genre: 0 },
-  { categorie: "Du moment", id: "top-rap",    nom: "Top rap du moment", genre: 116 },
-  { categorie: "Du moment", id: "top-electro", nom: "Top électro du moment", genre: 106 },
-  { categorie: "Du moment", id: "top-pop",    nom: "Top pop du moment", genre: 132 },
+  { categorie: "Du moment", id: "hits",       nom: "Hits", genre: 0 },
+  { categorie: "Du moment", id: "top-rap",    nom: "Top rap", genre: 116 },
+  { categorie: "Du moment", id: "top-electro", nom: "Top électro", genre: 106 },
+  { categorie: "Du moment", id: "top-pop",    nom: "Top pop", genre: 132 },
   { categorie: "Époques & ambiances", id: "80",      nom: "Années 80", recherches: ["annees 80", "tubes annees 80", "hits 80s"] },
   { categorie: "Époques & ambiances", id: "90",      nom: "Années 90", recherches: ["annees 90", "tubes annees 90", "hits 90s"] },
   { categorie: "Époques & ambiances", id: "2000",    nom: "Années 2000", recherches: ["annees 2000", "tubes annees 2000", "hits 2000s"] },
   { categorie: "Époques & ambiances", id: "2010",    nom: "Années 2010", recherches: ["annees 2010", "tubes annees 2010", "hits 2010s"] },
   { categorie: "Époques & ambiances", id: "variete", nom: "Variété française", recherches: ["variete francaise", "chanson francaise", "tubes francais"] },
-  { categorie: "Époques & ambiances", id: "ete",     nom: "Tubes de l'été", recherches: ["tubes ete", "hits ete", "tubes de l ete"] },
+  { categorie: "Époques & ambiances", id: "ete",     nom: "Été", recherches: ["tubes ete", "hits ete", "tubes de l ete"] },
   { categorie: "Époques & ambiances", id: "disney",  nom: "Disney", recherches: ["disney", "chansons disney", "disney francais"] },
-  { categorie: "Époques & ambiances", id: "films",   nom: "Musiques de films", recherches: ["musiques de films", "bandes originales films", "film soundtrack"] },
-  { categorie: "Époques & ambiances", id: "dessins", nom: "Génériques dessins animés", recherches: ["generiques dessins animes", "generiques tv enfance", "generique dessin anime"] },
-  { categorie: "Époques & ambiances", id: "jeux-video", nom: "Musiques de jeux vidéo", recherches: ["musique jeux video", "video game music", "ost jeux video"] },
-  { categorie: "Époques & ambiances", id: "tiktok",  nom: "Sons TikTok", recherches: ["tiktok hits", "sons tiktok", "tiktok viral"] },
-  { categorie: "Époques & ambiances", id: "karaoke", nom: "Soirée karaoké", recherches: ["karaoke", "chansons a chanter en soiree", "soiree tubes"] },
+  { categorie: "Époques & ambiances", id: "films",   nom: "Films", recherches: ["musiques de films", "bandes originales films", "film soundtrack"] },
+  { categorie: "Époques & ambiances", id: "dessins", nom: "Dessins animés", recherches: ["generiques dessins animes", "generiques tv enfance", "generique dessin anime"] },
+  { categorie: "Époques & ambiances", id: "jeux-video", nom: "Jeux vidéo", recherches: ["musique jeux video", "video game music", "ost jeux video"] },
+  { categorie: "Époques & ambiances", id: "tiktok",  nom: "TikTok", recherches: ["tiktok hits", "sons tiktok", "tiktok viral"] },
+  { categorie: "Époques & ambiances", id: "karaoke", nom: "Karaoké", recherches: ["karaoke", "chansons a chanter en soiree", "soiree tubes"] },
+  { categorie: "Électro", id: "eurodance", nom: "Eurodance", recherches: ["eurodance", "eurodance 90", "dance 90"] },
+  { categorie: "Pop, R&B & monde", id: "disco", nom: "Disco", recherches: ["disco", "disco 70s", "disco classics"] },
+  { categorie: "Pop, R&B & monde", id: "soul-funk", nom: "Soul & funk", recherches: ["soul funk", "funk classics", "soul classics"] },
+  { categorie: "Pop, R&B & monde", id: "motown", nom: "Motown", recherches: ["motown", "motown classics", "motown hits"] },
+  { categorie: "Pop, R&B & monde", id: "jazz", nom: "Jazz", recherches: ["jazz classics", "jazz standards", "vocal jazz"] },
+  { categorie: "Pop, R&B & monde", id: "baile-funk", nom: "Baile funk", recherches: ["baile funk", "funk brasil", "funk carioca"] },
+  { categorie: "Pop, R&B & monde", id: "bossa", nom: "Bossa nova", recherches: ["bossa nova", "bossa nova classics", "bossa nova brasil"] },
+  { categorie: "Pop, R&B & monde", id: "city-pop", nom: "City pop", recherches: ["city pop", "japanese city pop", "city pop 80s"] },
+  { categorie: "Époques & ambiances", id: "chanson", nom: "Chanson française", recherches: ["chanson francaise classique", "grands classiques chanson francaise", "chanson francaise 60 70"] },
+  { categorie: "Époques & ambiances", id: "samples", nom: "Samples", recherches: ["samples rap originaux", "sampled songs hip hop", "original samples hip hop"] },
 ];
 
 const THEMES = [
@@ -251,8 +261,9 @@ const Son = (() => {
   }
 
   const bruits = creerBruits(() => ctx, () => gainBruits); // voir bruits.js
+  const musiqueBoites = creerMusiqueBoites(() => ctx, () => gainBruits); // voir musique-boites.js
 
-  return { demarrerContexte, regler, precharger, jouer, arreter, pause, reprendre, fondu, spectre, enLecture, bruits, get volume() { return volume; } };
+  return { demarrerContexte, regler, precharger, jouer, arreter, pause, reprendre, fondu, spectre, enLecture, bruits, musiqueBoites, get volume() { return volume; } };
 })();
 
 // =====================================================================
@@ -367,20 +378,9 @@ for (const b of $("onglets").querySelectorAll("button")) {
   });
 }
 
-// ----- Onglet « Thèmes » : catégories + filtre + tuiles -----
-let categorieActive = "Tout";
+// ----- Onglet « Thèmes » : recherche (le reste est dans themes.js) -----
 const sansAccents = (t) => Reponses.nettoyer(t);
-const motsDuTheme = (t) => sansAccents([t.nom, t.categorie, t.id, ...(t.large ? [] : t.artistes || []).map((a) => a[1])].join(" "));
-
-function afficherCategories() {
-  $("categories").innerHTML = ["Tout", ...CATEGORIES].map((c) =>
-    `<button data-c="${echapper(c)}" class="${c === categorieActive ? "actif" : ""}">${echapper(c)}</button>`).join("");
-  $("categories").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-    categorieActive = b.dataset.c;
-    afficherCategories();
-    afficherThemes();
-  }));
-}
+const motsDuTheme = (t) => sansAccents([t.nom, t.alias || "", t.categorie, t.id, ...(t.large ? [] : t.artistes || []).map((a) => a[1])].join(" "));
 
 const afficherThemes = () => Themes.afficher();
 // Les records dépendent du mode et du nombre de manches : on réaffiche quand ils changent
@@ -1006,6 +1006,5 @@ $("volume").addEventListener("input", (e) => Son.regler(parseFloat(e.target.valu
 // ----- Démarrage -----
 majCredits();
 Themes.brancher();
-afficherCategories();
 afficherThemes();
 Visu.demarrer();

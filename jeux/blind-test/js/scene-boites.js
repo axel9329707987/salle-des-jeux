@@ -1,7 +1,7 @@
 // =====================================================================
 //  SCÈNE 3D DES BOÎTES (Three.js) — un studio sobre : fond dégradé, sol qui reflète une
 //  lumière douce, poussière lumineuse. La boîte s'ouvre, puis l'artiste apparaît.
-//  Une Icône a droit à sa propre entrée (sequenceIcone).
+//  Chaque rareté a sa propre entrée (sequenceCarte).
 // =====================================================================
 
 const SceneBoites = (() => {
@@ -145,7 +145,7 @@ const SceneBoites = (() => {
     teinteVoulue.set(hex);
     iriseVoulu = nacree ? 1 : 0;
   }
-  const estNacree = (rarete) => rarete.ordre === 3;
+  const estNacree = (rarete) => rarete.ordre === 5;
 
   function lancerEclats(depuis, hex, nombre = 160, nacree = false, vitesse = 5) {
     const base = new THREE.Color(hex);
@@ -225,7 +225,8 @@ const SceneBoites = (() => {
     };
   }
 
-  const dureeOuverture = (paliers) => 1.1 + paliers * 0.6;
+  const PALIER = 0.5; // secondes par rareté
+  const dureeOuverture = (paliers) => 1.1 + paliers * PALIER;
 
   // Ouvre la boîte : fissures, la lumière passe de rareté en rareté, puis elle éclate.
   // raretes : de la plus commune à celle de la meilleure carte ; stop() : on arrête tout.
@@ -239,7 +240,7 @@ const SceneBoites = (() => {
       const etape = () => {
         if (stop() || boite !== maBoite) { secousse = 0; ok(); return; }
         const t = (performance.now() - debut) / 1000, k = Math.min(1, t / duree);
-        const voulu = Math.min(raretes.length - 1, Math.floor(Math.max(0, t - 0.5) / 0.6));
+        const voulu = Math.min(raretes.length - 1, Math.floor(Math.max(0, t - 0.5) / PALIER));
         if (voulu !== n) {
           n = voulu;
           couleurs(raretes[n].couleur, estNacree(raretes[n]));
@@ -374,58 +375,79 @@ const SceneBoites = (() => {
     lancerEclats(new THREE.Vector3(0, 1.4, 0), carte.rarete.couleur, 130, estNacree(carte.rarete), 3.5);
   }
 
-  // ---------- L'entrée d'une Icône ----------
-  // Tout s'éteint, la lumière est aspirée, la carte apparaît en ombre, puis elle se retourne dans un grand éclat.
-  // etapes(nom) est appelé aux moments forts : "noir", "aspire", "ombre", "eclat".
-  async function sequenceIcone(carte, photoUrl, etapes, stop) {
+  // ---------- L'entrée de la meilleure carte ----------
+  // Les stats d'abord, une par une ; puis la carte en ombre, qui tourne et se révèle.
+  // Plus la carte est rare, plus c'est long, sombre et spectaculaire (une ligne par rareté) :
+  const ENTREES = [
+    { noir: 0.15, debut: 0.4, pas: 0.95, pause: 0.3, tour: 0.55, tours: 1, rayons: 0.25, ondes: 1, eclats: 70,  vitesse: 3,   eclat: 0.6, pluie: 0 },   // Bronze : simple et rapide
+    { noir: 0.4,  debut: 0.5, pas: 1.05, pause: 0.4, tour: 0.65, tours: 2, rayons: 0.35, ondes: 1, eclats: 110, vitesse: 4,   eclat: 0.8, pluie: 0 },   // Argent : une onde, deux tours
+    { noir: 0.65, debut: 0.7, pas: 1.15, pause: 0.7, tour: 0.8,  tours: 2, rayons: 0.6,  ondes: 2, eclats: 160, vitesse: 5,   eclat: 1.1, pluie: 2 },   // Or : pluie d'or
+    { noir: 0.8,  debut: 0.8, pas: 1.2,  pause: 0.9, tour: 0.85, tours: 3, rayons: 0.75, ondes: 2, eclats: 200, vitesse: 6,   eclat: 1.3, pluie: 2.5 }, // Platine : la lumière est aspirée
+    { noir: 0.95, debut: 1,   pas: 1.3,  pause: 1.2, tour: 0.9,  tours: 4, rayons: 0.9,  ondes: 3, eclats: 230, vitesse: 6.5, eclat: 1.5, pluie: 3.2 }, // Diamant : plongée dans le noir
+    { noir: 1,    debut: 1.1, pas: 1.4,  pause: 1.5, tour: 0.95, tours: 5, rayons: 1,    ondes: 3, eclats: 260, vitesse: 7,   eclat: 1.8, pluie: 4 },   // Icône : le grand jeu, en nacré
+  ];
+  let pluie = null;
+  // Les moments (en secondes) d'une entrée avec tant de stats
+  function tempsEntree(ordre, nbStats) {
+    const E = ENTREES[ordre], ombre = E.debut + nbStats * E.pas, tour = ombre + E.pause, fin = tour + E.tour;
+    return { debut: E.debut, pas: E.pas, ombre, tour, eclat: fin, fin: fin + 1.2 };
+  }
+  // etapes(nom, i) est appelé aux moments forts : "debut", "stat" (i = laquelle), "ombre", "eclat"
+  async function sequenceCarte(carte, photoUrl, nbStats, etapes, stop) {
     nettoyer();
     const photo = await chargerImage(photoUrl);
     if (stop()) return;
-    noirVoulu = 1; iriseVoulu = 1; teinteVoulue.set(carte.rarete.couleur);
+    const R = carte.rarete, nacree = estNacree(R), E = ENTREES[R.ordre], T = tempsEntree(R.ordre, nbStats);
+    couleurs(R.couleur, nacree);
+    noirVoulu = E.noir;
     rayons.userData.force = 0;
     camPos.set(0, 1.6, 6.6); camCible.set(0, 1.6, 0);
-    etapes("noir");
-    carte3D = creerCarte3D(carte, photo);
+    const obj = carte3D = creerCarte3D(carte, photo), mats = obj.children.map((m) => m.material);
     carteLibre = false;
-    const obj = carte3D, mats = obj.children.map((m) => m.material);
     obj.position.set(0, 1.75, 0);
     obj.visible = false;
-    const debut = performance.now();
     scene.add(obj);
-    const T = { aspire: 0.8, ombre: 2.3, tour: 6.0, eclat: 6.9, fin: 8.1 };
-    const faits = new Set();
+    const debut = performance.now(), faits = new Set();
     const une = (nom, f) => { if (!faits.has(nom)) { faits.add(nom); f(); } };
     const lisse = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+    une("debut", () => etapes("debut"));
     await new Promise((ok) => {
       const image = () => {
         if (stop() || carte3D !== obj) { poussiere.userData.aspire = 0; noirVoulu = 0; secousse = 0; ok(); return; }
         const t = (performance.now() - debut) / 1000;
-        if (t > T.aspire) une("aspire", () => etapes("aspire"));
-        poussiere.userData.aspire = t > T.aspire && t < T.eclat ? lisse(T.aspire, T.ombre, t) : 0;
-        if (t > T.ombre) une("ombre", () => { obj.visible = true; lancerOndes(1); etapes("ombre"); });
+        // Les stats : à chacune, une onde et les rayons grandissent
+        const n = Math.min(nbStats - 1, Math.floor((t - T.debut) / T.pas));
+        if (n >= 0) une("stat" + n, () => {
+          rayons.userData.force = E.rayons * 0.45 * (n + 1) / nbStats;
+          if (R.ordre) { lancerOndes(1); eclat = Math.max(eclat, 0.07 * R.ordre); }
+          etapes("stat", n);
+        });
+        poussiere.userData.aspire = R.ordre >= 3 && t > T.debut && t < T.eclat ? lisse(T.debut, T.ombre, t) * (R.ordre - 2) * 0.5 : 0;
+        if (t > T.ombre) une("ombre", () => { obj.visible = true; etapes("ombre"); });
         if (t > T.ombre && t < T.eclat) {
-          // En ombre, face cachée, à contre-jour : la lumière grandit derrière elle
+          // En ombre, de dos, à contre-jour, puis elle tourne de plus en plus vite
           const k = lisse(T.ombre, T.tour, t), tour = Math.pow(lisse(T.tour, T.eclat, t), 2);
-          for (const m of mats) m.color.setScalar(0.25 + k * 0.6);
-          obj.rotation.y = Math.PI + Math.sin((t - T.ombre) * 0.9) * 0.28 * (1 - tour) + tour * Math.PI * 3;
-          obj.scale.setScalar(0.82 + 0.18 * k);
-          rayons.userData.force = 0.1 + k * 0.5 + tour * 0.5;
-          camPos.z = 6.6 - k * 1.9 - tour * 0.4;
-          secousse = tour * 0.5;
+          for (const m of mats) m.color.setScalar(0.12 + k * 0.6);
+          obj.rotation.y = Math.PI + tour * Math.PI * (2 * E.tours - 1);
+          obj.scale.setScalar(0.7 + 0.3 * k);
+          rayons.userData.force = E.rayons * (0.45 + k * 0.2 + tour * 0.35);
+          camPos.z = 6.6 - k * 1.5 - tour * 0.4;
+          secousse = tour * 0.12 * R.ordre;
         }
         if (t >= T.eclat) {
           une("eclat", () => {
-            secousse = 0; noirVoulu = 0; eclat = 1.8;
+            secousse = 0; noirVoulu = 0; eclat = E.eclat;
             for (const m of mats) m.color.setScalar(0.85);
-            lancerOndes(3);
-            lancerEclats(new THREE.Vector3(0, 1.75, 0.2), carte.rarete.couleur, 300, true, 7);
-            rayons.userData.force = 0.45;
+            lancerOndes(E.ondes);
+            lancerEclats(new THREE.Vector3(0, 1.75, 0.2), R.couleur, E.eclats, nacree, E.vitesse);
+            if (E.pluie) pluie = { reste: E.pluie, hex: R.couleur, nacree };
+            rayons.userData.force = 0.12 + R.ordre * 0.05;
             camPos.set(0, 1.75, 4.9); camCible.set(0, 1.5, 0);
             etapes("eclat");
           });
-          const k = Math.min(1, (t - T.eclat) / 1.0);
-          obj.rotation.y = Math.pow(1 - k, 3) * Math.PI * 2;
-          obj.scale.setScalar(1 + 0.16 * Math.sin(Math.min(1, k * 1.2) * Math.PI) * (1 - k));
+          const k = Math.min(1, t - T.eclat);
+          obj.rotation.y = Math.pow(1 - k, 3) * Math.PI * (R.ordre ? 2 : 0);
+          obj.scale.setScalar(1 + (0.06 + 0.025 * R.ordre) * Math.sin(Math.min(1, k * 1.2) * Math.PI) * (1 - k));
         }
         if (t < T.fin) { requestAnimationFrame(image); return; }
         carteLibre = true;
@@ -434,11 +456,27 @@ const SceneBoites = (() => {
       image();
     });
   }
+  // Pluie de lumière après une carte Or ou une Icône
+  function pleuvoir(dt) {
+    if (!pluie) return;
+    pluie.reste -= dt;
+    if (pluie.reste <= 0) { pluie = null; return; }
+    let n = 2;
+    for (const p of eclats.userData.p) {
+      if (!n) break;
+      if (p.vie > 0) continue;
+      n--;
+      p.pos.set((Math.random() - 0.5) * 8, 4.6, (Math.random() - 0.5) * 3 - 0.5);
+      p.v.set((Math.random() - 0.5) * 0.6, -1.2 - Math.random(), 0);
+      p.vie = p.duree = 2 + Math.random();
+      if (pluie.nacree) p.c.setHSL(0.55 + Math.random() * 0.38, 0.7, 0.72); else p.c.set(pluie.hex).lerp(new THREE.Color(0xffffff), Math.random() * 0.5);
+    }
+  }
 
   function nettoyer() {
     for (const o of [boite, artiste && artiste.objet, carte3D]) if (o) scene.remove(o);
     for (const x of morceaux) scene.remove(x.m);
-    boite = null; artiste = null; carte3D = null; morceaux = []; secousse = 0; carteLibre = true; noirVoulu = 0;
+    boite = null; artiste = null; carte3D = null; morceaux = []; secousse = 0; carteLibre = true; noirVoulu = 0; pluie = null;
     if (rayons) { rayons.userData.force = 0.1; poussiere.userData.aspire = 0; }
   }
 
@@ -518,11 +556,12 @@ const SceneBoites = (() => {
     poussiere.material.color.copy(teinte).lerp(new THREE.Color(0xffffff), 0.55);
 
     // Éclats
+    pleuvoir(dt);
     const ep = eclats.geometry.attributes.position, ec = eclats.geometry.attributes.color;
     eclats.userData.p.forEach((p, i) => {
       if (p.vie > 0) {
         p.vie -= dt;
-        p.v.multiplyScalar(Math.exp(-dt * 1.9)); p.v.y -= 0.5 * dt;
+        p.v.multiplyScalar(Math.exp(-dt * (p.v.y < -0.9 ? 0.3 : 1.9))); p.v.y -= 0.5 * dt;
         p.pos.addScaledVector(p.v, dt);
         if (p.vie <= 0) p.pos.set(0, -50, 0);
       }
@@ -537,7 +576,7 @@ const SceneBoites = (() => {
   }
 
   return {
-    init, taille, montrerBoite, ouvrirBoite, dureeOuverture, montrerArtiste, sequenceIcone, nettoyer,
+    init, taille, montrerBoite, ouvrirBoite, dureeOuverture, PALIER, montrerArtiste, sequenceCarte, tempsEntree, nettoyer,
     feter(rarete) { couleurs(rarete.couleur, estNacree(rarete)); eclat = 0.7; lancerOndes(1); lancerEclats(new THREE.Vector3(0, 1.6, 0), rarete.couleur, 110, estNacree(rarete), 5); },
     demarrer() { actif = true; horloge && horloge.getDelta(); taille(); },
     arreter() { actif = false; },

@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blind Test</title>
-  <link rel="stylesheet" href="style.css?v=b582e7de">
+  <link rel="stylesheet" href="style.css?v=f58af0c4">
+  <link rel="stylesheet" href="accueil.css">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#030603">
@@ -16,7 +17,7 @@
   <script src="../../plateforme/pwa.js?v=920670b7"></script>
 </head>
 <body>
-  <div id="fond" aria-hidden="true"><i></i><i></i><canvas id="fond-onde"></canvas></div>
+  <div id="fond" aria-hidden="true"><i></i><i></i><canvas id="ciel"></canvas><canvas id="fond-onde"></canvas></div>
   <div id="fond-pochette" aria-hidden="true"></div>
 
   <main id="jeu">
@@ -31,13 +32,12 @@
 
     <!-- ===== 1. Choix du thème ===== -->
     <section id="ecran-menu" class="ecran-jeu">
-      <div class="intro">
-        <div class="disque-logo" aria-hidden="true"><i></i></div>
-        <div>
-          <h2>Écoute. Devine. Encaisse.</h2>
-          <p>Des extraits de vraies musiques (30 s, via Deezer). Trouve le titre et l'artiste le plus vite possible.</p>
-        </div>
-      </div>
+      <nav class="onglets" id="onglets">
+        <button data-onglet="themes" class="actif">Thèmes</button>
+        <button data-onglet="artistes">Un artiste</button>
+        <button data-onglet="playlist">Ta playlist</button>
+        <button data-onglet="boites" class="onglet-boites">Boîtes</button>
+      </nav>
 
       <div class="options">
         <div class="option">
@@ -74,33 +74,22 @@
           Au clavier, chacun a sa touche. Sur téléphone ou tablette, chacun touche son bouton. Choisis ensuite un thème pour lancer la partie.</p>
       </div>
 
-      <nav class="onglets" id="onglets">
-        <button data-onglet="themes" class="actif">Thèmes</button>
-        <button data-onglet="artistes">Un artiste</button>
-        <button data-onglet="playlist">Ta playlist</button>
-        <button data-onglet="boites" class="onglet-boites">Boîtes</button>
-      </nav>
-
       <!-- Onglet : thèmes (genres précis) -->
       <div id="onglet-themes" class="onglet">
-        <div class="barre-recherche">
-          <span>⌕</span>
-          <input id="filtre-themes" type="text" placeholder="Cherche un genre : phonk, drill, hardstyle, k-pop, rage…" spellcheck="false" autocomplete="off">
-        </div>
-        <div class="outils-themes">
+        <div class="ligne-themes">
+          <div class="barre-recherche">
+            <span>⌕</span>
+            <input id="filtre-themes" type="text" placeholder="Chercher un genre ou un artiste" spellcheck="false" autocomplete="off">
+          </div>
           <button id="btn-surprise" class="btn secondaire">Surprise</button>
-          <button id="btn-melange" class="btn secondaire">Mon mélange</button>
-          <label>Trier <select id="tri-themes">
-            <option value="famille">Par famille</option><option value="nom">De A à Z</option>
-            <option value="artistes">Le plus d'artistes</option><option value="record">Mes records</option>
-          </select></label>
+          <button id="btn-melange" class="btn secondaire">Mélanger</button>
         </div>
-        <div id="categories" class="puces"></div>
+        <div id="familles" class="puces"></div>
         <div id="grille-themes"></div>
         <div id="barre-melange" class="cache">
           <span id="melange-texte" aria-live="polite"></span>
           <button id="melange-annuler" class="btn discret">Annuler</button>
-          <button id="melange-jouer" class="btn">Jouer ▶</button>
+          <button id="melange-jouer" class="btn">Jouer</button>
         </div>
       </div>
 
@@ -246,7 +235,7 @@
       <p id="ob-cartes-aide" aria-live="polite"></p>
       <div id="ob-cartes-liste"></div>
     </div>
-    <div id="ob-icone" class="cache" aria-live="polite"></div>
+    <div id="ob-stats" class="cache" aria-live="polite"></div>
     <div id="ob-flash" aria-hidden="true"></div>
     <div id="ob-artiste" class="cache"></div>
     <button id="ob-suite" class="btn gros ob-bas">Voir mes cartes ▶</button>
@@ -265,16 +254,19 @@
   <script src="../../plateforme/plateforme.js?v=3df6e780"></script>
   <script src="../../plateforme/club.js?v=5cf31c88"></script>
   <script src="../../plateforme/skins.js?v=1507a60e"></script>
-  <script src="js/catalogue.js?v=19d69aac"></script>
-  <script src="js/grands-themes.js?v=c88dd33d"></script>
+  <script src="js/catalogue.js?v=10498a8e"></script>
+  <script src="js/grands-themes.js?v=c7f19f66"></script>
   <script src="js/deezer.js?v=e2214013"></script>
   <script src="js/reponses.js?v=224d5c8a"></script>
   <script src="js/avatars.js?v=b8d0e7f9"></script>
   <script src="js/soiree.js?v=bb359ee0"></script>
-  <script src="js/themes.js?v=940f6808"></script>
-  <script src="js/bruits.js?v=2fa909c5"></script>
-  <script src="js/game.js?v=a1387298"></script>
+  <script src="js/themes.js?v=29ab66e9"></script>
+  <script src="js/bruits.js?v=c902e28f"></script>
+  <script src="js/musique-boites.js"></script>
+  <script src="js/game.js?v=1a0335b4"></script>
   <script src="js/ambiance.js?v=bf2b7ec0"></script>
-  <script src="js/boites.js?v=c4d4d927"></script>
+  <script src="js/planant.js"></script>
+  <script src="js/raretes.js?v=5886a504"></script>
+  <script src="js/boites.js?v=8d5c95f1"></script>
 </body>
 </html>

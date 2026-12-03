@@ -149,10 +149,19 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const hasard = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min; // entier entre min et max inclus
 const autre = (qui) => (qui === "joueur" ? "capitaine" : "joueur");
 
+// Hasard de la partie : dépend de la graine, de la marée, du sujet et du nombre de fois.
+// Même graine et mêmes choix = même partie (c'est ce qui permet les défis, voir defi.js).
+function suiteHasard(sujet) {
+  const cle = `${S.maree}:${sujet}`;
+  S.tirages[cle] = (S.tirages[cle] || 0) + 1;
+  return hasardAGraine(`${S.graine}:${cle}:${S.tirages[cle]}`);
+}
+const entre = (alea, min, max) => Math.floor(alea() * (max - min + 1)) + min;
+
 // Mélange un tableau (algorithme de Fisher-Yates)
-function melanger(t) {
+function melanger(t, alea) {
   for (let i = t.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(alea() * (i + 1));
     [t[i], t[j]] = [t[j], t[i]];
   }
   return t;
@@ -207,14 +216,19 @@ function nouvelEtat() {
     iaActive: false,
     creditsPartie: 0,         // jetons gagnés pendant cette partie
     journal: [],
+    score: 0,
+    tirs: 0,                  // tes tirs pendant cette marée
+    graine: "", tirages: {},  // le hasard de la partie
+    rival: null, essai: 1, compte: true, // défi par lien (compte = false : ne rapporte rien)
   };
 }
 
 
 // ===================== 5. RÈGLES =====================
 
-async function nouvellePartie() {
-  S = nouvelEtat();
+async function nouvellePartie(defi = false) {
+  S = Object.assign(nouvelEtat(), Defi.preparer(defi));
+  $("rival").textContent = S.rival ? `${S.rival.nom} : ${Defi.fmt(S.rival.score)} points` : "";
   journal("Le Capitaine Noyé pose le tromblon sur la table. « Jouons, voyageur. »");
   await demarrerMaree();
 }
@@ -226,23 +240,25 @@ async function demarrerMaree() {
   S.objets = { joueur: [], capitaine: [] };
   S.filet = { joueur: false, capitaine: false };
   S.poudre = false;
+  S.tirs = 0;
   S.fini = false;
   S.occupe = true;
   majUI();
-  await bandeau(`Marée ${S.maree + 1}`, `${m.pv} lanternes de vie chacun · 💰 ${GAINS_MAREE[S.maree]} jetons en jeu`);
+  await bandeau(`Marée ${S.maree + 1}`, `${m.pv} lanternes de vie chacun${S.compte ? ` · 💰 ${GAINS_MAREE[S.maree]} jetons en jeu` : ""}`);
   await recharger();
 }
 
 // Remplit le tromblon avec un mélange caché de braises et de fumée
 async function recharger() {
   S.occupe = true;
-  const total = hasard(CHARGES_MIN, CHARGES_MAX);
-  const braises = hasard(1, total - 1); // au moins 1 braise et 1 fumée
+  const alea = suiteHasard("charge");
+  const total = entre(alea, CHARGES_MIN, CHARGES_MAX);
+  const braises = entre(alea, 1, total - 1); // au moins 1 braise et 1 fumée
   const fumees = total - braises;
 
   const charges = [];
   for (let i = 0; i < total; i++) charges.push(i < braises);
-  S.chargeur = melanger(charges);
+  S.chargeur = melanger(charges, alea);
   S.connuJoueur = S.chargeur.map(() => null);
   S.connuCapitaine = S.chargeur.map(() => null);
   S.filet = { joueur: false, capitaine: false };
@@ -266,9 +282,10 @@ async function recharger() {
 
 function donnerObjets(qui) {
   const nb = MAREES[S.maree].objets;
+  const alea = suiteHasard("objets-" + qui);
   for (let i = 0; i < nb; i++) {
     if (S.objets[qui].length >= MAX_OBJETS) break;
-    const id = LISTE_OBJETS[hasard(0, LISTE_OBJETS.length - 1)];
+    const id = LISTE_OBJETS[entre(alea, 0, LISTE_OBJETS.length - 1)];
     S.objets[qui].push(id);
   }
 }
@@ -276,6 +293,7 @@ function donnerObjets(qui) {
 // Un tir ! tireur et cible valent "joueur" ou "capitaine"
 async function tirer(tireur, cible) {
   S.occupe = true;
+  if (tireur === "joueur") S.tirs++;
   majUI();
 
   // 1) On vise (le tromblon tourne)
@@ -439,7 +457,7 @@ function effetObjet(qui, id) {
 
     case "perle": {
       const n = S.chargeur.length;
-      const i = n > 1 ? hasard(1, n - 1) : 0; // une charge "plus loin" si possible
+      const i = n > 1 ? entre(suiteHasard("perle-" + qui), 1, n - 1) : 0; // une charge "plus loin" si possible
       const c = S.chargeur[i];
       if (moi) {
         S.connuJoueur[i] = c;
@@ -451,7 +469,7 @@ function effetObjet(qui, id) {
       break;
     }
     case "coquillage":
-      if (Math.random() < 0.5) {
+      if (suiteHasard("coquillage-" + qui)() < 0.5) {
         S.pv[qui] = Math.min(S.pvMax, S.pv[qui] + 2);
         Son.soin();
         journal(moi ? "🐚 Le coquillage chante : +2 lanternes !" : "🐚 Le coquillage chante pour le Capitaine : +2 lanternes.");
@@ -469,6 +487,7 @@ function effetObjet(qui, id) {
 async function finMaree(joueurGagne) {
   S.fini = true;
   S.occupe = true;
+  S.score += Defi.scoreMaree(S, joueurGagne);
   majUI();
   await attendre(1000);
 
@@ -481,8 +500,8 @@ async function finMaree(joueurGagne) {
   // Marée gagnée → jetons pour la plateforme !
   const gain = GAINS_MAREE[S.maree];
   gagnerCredits(gain);
-  journal(`💰 Marée remportée : +${gain} jetons !`);
-  Plateforme.signaler("maree"); // défis de la Salle des jeux
+  journal(S.compte ? `💰 Marée remportée : +${gain} jetons !` : "Marée remportée !");
+  if (S.compte) Plateforme.signaler("maree"); // défis de la Salle des jeux
 
   S.maree++;
   if (S.maree >= MAREES.length) {
@@ -497,6 +516,7 @@ async function finMaree(joueurGagne) {
 }
 
 function gagnerCredits(n) {
+  if (!S.compte) return; // défi déjà joué
   Plateforme.ajouterCredits(n);
   S.creditsPartie += n;
   majCredits(true);
@@ -508,9 +528,11 @@ function majCredits(anim = false) {
 }
 
 function afficherFin(victoire) {
-  Plateforme.enregistrerPartie(victoire);
+  Plateforme.enregistrerPartie(victoire && S.compte);
+  Defi.finir();
   $("fin-credits").textContent = S.creditsPartie > 0
     ? `💰 +${S.creditsPartie} jetons gagnés${victoire ? ` (dont ${BONUS_VICTOIRE} de bonus de victoire)` : ""} !`
+    : !S.compte ? "Défi déjà joué : pas de jetons cette fois."
     : "Aucun jeton gagné cette fois… gagne au moins une marée !";
   $("fin-titre").textContent = victoire ? "Tu remontes à la surface !" : "Englouti…";
   $("fin-texte").textContent = victoire
@@ -570,7 +592,7 @@ function choisirAction() {
   let cible;
   if (p > 0.5) cible = "joueur";
   else if (p < 0.5) cible = "capitaine";
-  else cible = Math.random() < 0.5 ? "joueur" : "capitaine";
+  else cible = suiteHasard("doute")() < 0.5 ? "joueur" : "capitaine";
   return { type: "tir", cible };
 }
 

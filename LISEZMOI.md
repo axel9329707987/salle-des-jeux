@@ -25,7 +25,7 @@ plateforme/
   accueil.js / accueil.css  ← le fonctionnement et le style de l'accueil
 jeux/
   derniere-maree/           ← le 1er jeu (duel au tromblon)
-    index.html, style.css, game.js
+    index.html, style.css, game.js, defi.js (défis par lien)
   plein-ciel/               ← le 2e jeu (devine le mot, l'avion monte)
     index.html, style.css, game.js
     questions.js            ← les questions du mode Ascension (une par ligne, faciles à ajouter)

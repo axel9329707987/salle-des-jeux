@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blind Test</title>
-  <link rel="stylesheet" href="style.css?v=c5381340">
+  <link rel="stylesheet" href="style.css?v=b582e7de">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#030603">
@@ -24,8 +24,8 @@
       <a id="retour" href="../../index.html">← Salle des jeux</a>
       <h1>Blind Test</h1>
       <div class="entete-droite">
-        <span id="credits">💰 0</span>
-        <label class="volume" title="Volume">🔊<input id="volume" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+        <span id="credits">0 jetons</span>
+        <label class="volume" title="Volume">Son<input id="volume" type="range" min="0" max="1" step="0.05" value="0.8"></label>
       </div>
     </header>
 
@@ -43,9 +43,9 @@
         <div class="option">
           <span class="option-nom">Mode</span>
           <div class="choix" id="choix-mode">
-            <button data-v="qcm" class="actif">🎯 4 propositions</button>
-            <button data-v="clavier">⌨️ Au clavier <small>× 2 jetons</small></button>
-            <button data-v="soiree">🎉 Soirée <small>2 à 6 joueurs</small></button>
+            <button data-v="qcm" class="actif">4 propositions</button>
+            <button data-v="clavier">Au clavier <small>× 2 jetons</small></button>
+            <button data-v="soiree">Soirée <small>2 à 6 joueurs</small></button>
           </div>
         </div>
         <div class="option">
@@ -60,9 +60,9 @@
         <div class="option">
           <span class="option-nom">Niveau</span>
           <div class="choix" id="choix-niveau">
-            <button data-v="hits">🔥 Hits</button>
-            <button data-v="tout" class="actif">🎲 Mélangé</button>
-            <button data-v="pointu">💎 Pointu <small>+ de points</small></button>
+            <button data-v="hits">Hits</button>
+            <button data-v="tout" class="actif">Mélangé</button>
+            <button data-v="pointu">Pointu <small>+ de points</small></button>
           </div>
         </div>
       </div>
@@ -75,10 +75,10 @@
       </div>
 
       <nav class="onglets" id="onglets">
-        <button data-onglet="themes" class="actif">🎚️ Thèmes</button>
-        <button data-onglet="artistes">🎤 Un artiste</button>
-        <button data-onglet="playlist">📋 Ta playlist</button>
-        <button data-onglet="boites" class="onglet-boites">📦 Boîtes <em>NEW</em></button>
+        <button data-onglet="themes" class="actif">Thèmes</button>
+        <button data-onglet="artistes">Un artiste</button>
+        <button data-onglet="playlist">Ta playlist</button>
+        <button data-onglet="boites" class="onglet-boites">Boîtes</button>
       </nav>
 
       <!-- Onglet : thèmes (genres précis) -->
@@ -88,8 +88,8 @@
           <input id="filtre-themes" type="text" placeholder="Cherche un genre : phonk, drill, hardstyle, k-pop, rage…" spellcheck="false" autocomplete="off">
         </div>
         <div class="outils-themes">
-          <button id="btn-surprise" class="btn secondaire">🎲 Surprise</button>
-          <button id="btn-melange" class="btn secondaire">🎛️ Mon mélange</button>
+          <button id="btn-surprise" class="btn secondaire">Surprise</button>
+          <button id="btn-melange" class="btn secondaire">Mon mélange</button>
           <label>Trier <select id="tri-themes">
             <option value="famille">Par famille</option><option value="nom">De A à Z</option>
             <option value="artistes">Le plus d'artistes</option><option value="record">Mes records</option>
@@ -118,7 +118,7 @@
       <!-- Onglet : ta playlist -->
       <div id="onglet-playlist" class="onglet cache">
         <form id="form-playlist" class="bloc-perso" autocomplete="off">
-          <h3>📋 Ta playlist Deezer</h3>
+          <h3>Ta playlist Deezer</h3>
           <p>Colle le lien d'une playlist publique (Deezer → Partager → Copier le lien).</p>
           <div class="ligne">
             <input id="saisie-playlist" type="text" placeholder="https://www.deezer.com/fr/playlist/…" spellcheck="false">
@@ -191,8 +191,8 @@
       <!-- Réponses : au clavier -->
       <div id="zone-clavier" class="cache">
         <div class="trouves">
-          <span id="case-artiste" class="case">🎤 Artiste <b>?</b></span>
-          <span id="case-titre" class="case">🎵 Titre <b>?</b></span>
+          <span id="case-artiste" class="case">Artiste <b>?</b></span>
+          <span id="case-titre" class="case">Titre <b>?</b></span>
         </div>
         <form id="form-reponse" autocomplete="off">
           <input id="saisie-reponse" type="text" placeholder="Tape l'artiste, le titre… ou les deux !" maxlength="80" spellcheck="false" autocapitalize="off">
@@ -206,7 +206,7 @@
 
       <div class="actions">
         <button id="btn-joker" class="btn secondaire sans-soiree"></button>
-        <button id="btn-passer" class="btn discret">Je passe ⏭</button>
+        <button id="btn-passer" class="btn discret">Je passe</button>
       </div>
     </section>
 
@@ -239,13 +239,15 @@
   <div id="ecran-boites" class="cache">
     <canvas id="canvas-boites"></canvas>
     <button id="ob-quitter" class="btn discret" title="Fermer">✕</button>
-    <div id="ob-chargement" class="ob-centre"><div class="disque-logo"><i></i></div><p>On installe la scène…</p></div>
-    <button id="ob-ouvrir" class="btn gros ob-bas">📦 Ouvrir la boîte</button>
-    <button id="ob-passer" class="btn discret ob-bas">Passer ⏩</button>
+    <div id="ob-chargement" class="ob-centre"><div class="disque-logo"><i></i></div><p>Un instant…</p></div>
+    <button id="ob-ouvrir" class="btn gros ob-bas">Ouvrir la boîte</button>
+    <button id="ob-passer" class="btn discret ob-bas">Passer</button>
     <div id="ob-cartes" class="cache">
       <p id="ob-cartes-aide" aria-live="polite"></p>
       <div id="ob-cartes-liste"></div>
     </div>
+    <div id="ob-icone" class="cache" aria-live="polite"></div>
+    <div id="ob-flash" aria-hidden="true"></div>
     <div id="ob-artiste" class="cache"></div>
     <button id="ob-suite" class="btn gros ob-bas">Voir mes cartes ▶</button>
     <button id="ob-retour-resume" class="btn gros ob-bas">◀ Mes cartes</button>
@@ -254,7 +256,7 @@
       <h2>Ta boîte</h2>
       <div id="ob-resume-cartes"></div>
       <p id="ob-resume-texte"></p>
-      <button id="ob-encore" class="btn gros">📦 Retour aux boîtes</button>
+      <button id="ob-encore" class="btn gros">Retour aux boîtes</button>
     </div>
   </div>
 
@@ -263,15 +265,16 @@
   <script src="../../plateforme/plateforme.js?v=3df6e780"></script>
   <script src="../../plateforme/club.js?v=5cf31c88"></script>
   <script src="../../plateforme/skins.js?v=1507a60e"></script>
-  <script src="js/catalogue.js?v=84494151"></script>
-  <script src="js/grands-themes.js?v=ef64d240"></script>
+  <script src="js/catalogue.js?v=19d69aac"></script>
+  <script src="js/grands-themes.js?v=c88dd33d"></script>
   <script src="js/deezer.js?v=e2214013"></script>
   <script src="js/reponses.js?v=224d5c8a"></script>
   <script src="js/avatars.js?v=b8d0e7f9"></script>
-  <script src="js/soiree.js?v=6b213cb8"></script>
-  <script src="js/themes.js?v=6923ef9c"></script>
-  <script src="js/game.js?v=6801af0a"></script>
+  <script src="js/soiree.js?v=bb359ee0"></script>
+  <script src="js/themes.js?v=940f6808"></script>
+  <script src="js/bruits.js?v=2fa909c5"></script>
+  <script src="js/game.js?v=a1387298"></script>
   <script src="js/ambiance.js?v=bf2b7ec0"></script>
-  <script src="js/boites.js?v=f0c0bd45"></script>
+  <script src="js/boites.js?v=c4d4d927"></script>
 </body>
 </html>

@@ -16,18 +16,18 @@ const RAP_FR = ["nouvelle-vague", "cloud-fr", "rapfr-lyrical", "drill-fr", "trap
 const RAP_US = ["opium", "underground-us", "emo-rap", "atlanta", "rapus-hits", "memphis", "drill-us", "rapus-oldschool", "west-coast", "rapus-2000"];
 
 const GRANDS_THEMES = [
-  { id: "g-rapfr", nom: "Rap FR", emoji: "🇫🇷", sources: RAP_FR },
-  { id: "g-rapfr-actuel", nom: "Rap FR actuel", emoji: "🔥", sources: ["nouvelle-vague", "cloud-fr", "drill-fr", "trap-fr"] },
-  { id: "g-rapus", nom: "Rap US", emoji: "🇺🇸", sources: RAP_US },
-  { id: "g-rap", nom: "Tout le rap", emoji: "🎤", sources: [...RAP_FR, ...RAP_US, "uk-rap"] },
-  { id: "g-drill", nom: "Drill (FR, US, UK)", emoji: "🔩", sources: ["drill-fr", "drill-us", "uk-rap"] },
-  { id: "g-afro", nom: "Afro", emoji: "🌍", sources: ["afro-trap", "afrobeats", "afro-house"] },
-  { id: "g-pop", nom: "Pop", emoji: "💖", sources: ["pop-fr", "pop-us", "kpop"] },
-  { id: "g-rnb", nom: "R&B", emoji: "🌹", sources: ["rnb-us", "rnb-fr"] },
-  { id: "g-latino-iles", nom: "Latino & îles", emoji: "🌴", sources: ["latino", "corridos", "dancehall", "shatta"] },
-  { id: "g-techno", nom: "Techno & hard", emoji: "⚡", sources: ["techno-uptempo", "techno-classique", "hardstyle", "hardcore", "tekno"] },
-  { id: "g-electro", nom: "Électro", emoji: "🎛️", sources: ["house", "french-touch", "edm", "trance", "dnb", "dubstep", "phonk", "synthwave", "afro-house"] },
-  { id: "g-rock", nom: "Rock & métal", emoji: "🎸", sources: ["rock-classique", "grunge", "nu-metal", "metal", "pop-punk", "rock-fr"] },
+  { id: "g-rapfr", nom: "Rap FR", sources: RAP_FR },
+  { id: "g-rapfr-actuel", nom: "Rap FR actuel", sources: ["nouvelle-vague", "cloud-fr", "drill-fr", "trap-fr"] },
+  { id: "g-rapus", nom: "Rap US", sources: RAP_US },
+  { id: "g-rap", nom: "Tout le rap", sources: [...RAP_FR, ...RAP_US, "uk-rap"] },
+  { id: "g-drill", nom: "Drill (FR, US, UK)", sources: ["drill-fr", "drill-us", "uk-rap"] },
+  { id: "g-afro", nom: "Afro", sources: ["afro-trap", "afrobeats", "afro-house"] },
+  { id: "g-pop", nom: "Pop", sources: ["pop-fr", "pop-us", "kpop"] },
+  { id: "g-rnb", nom: "R&B", sources: ["rnb-us", "rnb-fr"] },
+  { id: "g-latino-iles", nom: "Latino & îles", sources: ["latino", "corridos", "dancehall", "shatta"] },
+  { id: "g-techno", nom: "Techno & hard", sources: ["techno-uptempo", "techno-classique", "hardstyle", "hardcore", "tekno"] },
+  { id: "g-electro", nom: "Électro", sources: ["house", "french-touch", "edm", "trance", "dnb", "dubstep", "phonk", "synthwave", "afro-house"] },
+  { id: "g-rock", nom: "Rock & métal", sources: ["rock-classique", "grunge", "nu-metal", "metal", "pop-punk", "rock-fr"] },
 ].map((g) => ({
   ...g, categorie: "Grands thèmes", large: true,
   // Chaque artiste une seule fois, les plus suivis d'abord

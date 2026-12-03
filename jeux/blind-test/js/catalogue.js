@@ -1,8 +1,7 @@
 // =====================================================================
 //  CATALOGUE — les genres précis du Blind Test, faits de listes d'artistes
 //  Chaque artiste = [numéro Deezer, nom, fans Deezer, code de la photo]. Le numéro se trouve dans l'adresse de sa page
-//  Deezer (deezer.com/artist/12345). Pour un nouveau genre : ajoute un bloc ici et un emoji dans
-//  EMOJIS (game.js). categorie = une des CATEGORIES de game.js.
+//  Deezer (deezer.com/artist/12345). Pour un nouveau genre : ajoute un bloc ici. categorie = une des CATEGORIES de game.js.
 // =====================================================================
 
 const CATALOGUE_THEMES = [

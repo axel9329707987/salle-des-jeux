@@ -189,10 +189,10 @@ const Soiree = {
     // Ex æquo : même place
     const place = (j) => rangs.findIndex((x) => x.score === j.score && x.trouves === j.trouves);
     const premiers = rangs.filter((j) => place(j) === 0);
-    $("fin-titre").textContent = premiers.length === 1 ? `🏆 ${premiers[0].nom} gagne !` : "🤝 Égalité !";
+    $("fin-titre").textContent = premiers.length === 1 ? `${premiers[0].nom} gagne !` : "Égalité !";
     $("soiree-podium").innerHTML = rangs.map((j) => `
       <div class="rang-${place(j) + 1}" style="--joueur:${SOIREE.couleurs[j.i]}">
-        <em>${["🥇", "🥈", "🥉"][place(j)] || place(j) + 1}</em>
+        <em>${place(j) + 1}</em>
         <b>${echapper(j.nom)}</b>
         <small>${j.trouves} trouvée${j.trouves > 1 ? "s" : ""}</small>
         <span>${j.score} pts</span>

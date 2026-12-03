@@ -9,11 +9,12 @@ const REGLAGES_THEMES = {
   recents: 4,
   melangeMin: 2, melangeMax: 5,
   artistesMelange: 40,  // artistes chargés en tout pour un mélange
-  // Une couleur par famille
-  couleurs: {
-    "Grands thèmes": "#f2c14e", "Du moment": "#ff6b5e", "Rap FR": "#5b8cff", "Rap US & UK": "#b07cff", "Électro": "#2fd6c3",
-    "Pop, R&B & monde": "#ff7ab8", "Rock & métal": "#e0564a", "Époques & ambiances": "#8fc95b", "Mon mélange": "#d9dee6",
-  },
+  // Photo des thèmes sans liste d'artistes : empruntée à un genre proche
+  photoDe: { hits: "pop-us", "top-rap": "rapus-hits", "top-electro": "edm", "top-pop": "kpop", variete: "pop-fr", tiktok: "shatta", karaoke: "pop-us", ete: "latino", 2000: "rnb-us", 2010: "house" },
+  // Les autres ont un vinyle, avec ce texte au centre
+  vinyle: { 80: "80", 90: "90" },
+  // Visages imposés (sinon : l'artiste le plus écouté encore libre)
+  visage: { "g-rap": "Eminem", "g-rapfr": "Ninho", "g-rapus": "Kendrick Lamar", "g-rapfr-actuel": "PNL", "g-pop": "Dua Lipa" },
 };
 
 const Themes = {
@@ -38,7 +39,7 @@ const Themes = {
     const vus = new Map();
     // Pour les photos de la tuile : un artiste de chaque genre d'abord
     for (let i = 0; i < Math.max(...sources.map((t) => t.artistes.length)); i++) for (const t of sources) { const a = t.artistes[i]; if (a) vus.set(a[0], a); }
-    return { id, nom: sources.map((t) => t.nom).join(" + "), emoji: "🎛️", categorie: "Mon mélange", artistes: [...vus.values()], sources, mix: true };
+    return { id, nom: sources.map((t) => t.nom).join(" + "), categorie: "Mon mélange", artistes: [...vus.values()], sources, mix: true };
   },
 
   async charger(t) {
@@ -66,20 +67,35 @@ const Themes = {
   },
 
   // ----- Affichage -----
+  // Une affiche par thème : l'artiste le plus écouté qui n'est pas déjà sur une autre affiche
+  visages: null,
+  visage(t) {
+    if (!this.visages) {
+      this.visages = new Map();
+      const pris = new Set();
+      const fans = (l) => [...l].sort((a, b) => b[2] - a[2]);
+      // Les petits genres choisissent d'abord : les grands ont plus de choix
+      const avec = THEMES.map((x) => [x, x.artistes || (THEMES.find((y) => y.id === REGLAGES_THEMES.photoDe[x.id]) || {}).artistes]).filter((x) => x[1]);
+      for (const [x, artistes] of avec.sort((a, b) => (b[0].id in REGLAGES_THEMES.visage) - (a[0].id in REGLAGES_THEMES.visage) || a[1].length - b[1].length)) {
+        const a = artistes.find((y) => y[1] === REGLAGES_THEMES.visage[x.id]) || fans(artistes).find((y) => !pris.has(y[0])) || fans(artistes)[0];
+        pris.add(a[0]);
+        this.visages.set(x.id, a);
+      }
+    }
+    return this.visages.get(t.id) || null;
+  },
+  photo: (a) => `<img loading="lazy" src="${Deezer.photoArtiste(a[0], "big", a[3])}" alt="">`,
   tuile(t, rec) {
     const r = rec[cleRecord(t.id)], favori = this.d.favoris.includes(t.id);
     const coche = !!this.melange && this.melange.includes(t.id);
     const impossible = !!this.melange && (!t.artistes || t.mix);
-    const visuel = t.artistes
-      ? `<span class="theme-photos">${t.artistes.slice(0, 3).map((a) => `<img loading="lazy" src="${Deezer.photoArtiste(a[0], "medium", a[3])}" alt="">`).join("")}</span>`
-      : `<span class="theme-photos emoji">${t.emoji}</span>`;
-    const sous = t.artistes ? t.artistes.slice(0, 4).map((a) => a[1]).join(", ") + "…" : t.genre !== undefined ? "Classement Deezer en direct" : "Les plus gros tubes";
-    return `<div class="theme-case${coche ? " coche" : ""}" style="--cat:${REGLAGES_THEMES.couleurs[t.categorie] || "#888"}">
+    const photos = (t.mix ? t.sources.slice(0, 3) : [t]).map((x) => this.visage(x)).filter(Boolean);
+    const visuel = photos.length ? photos.map((a) => this.photo(a)).join("") : `<i class="theme-vinyle"><b>${REGLAGES_THEMES.vinyle[t.id] || ""}</b></i>`;
+    return `<div class="theme-case${coche ? " coche" : ""}">
       <button class="theme" data-id="${echapper(t.id)}" ${impossible ? "disabled" : ""} ${this.melange ? `aria-pressed="${coche}"` : ""}>
-        ${visuel}
-        <span class="theme-nom">${t.artistes ? `<i>${t.emoji}</i> ` : ""}${echapper(t.nom)}</span>
-        <span class="theme-sous">${echapper(sous)}</span>
-        <span class="theme-pied">${t.artistes ? `${t.artistes.length} artistes` : ""}${r ? `<b>🏆 ${r}</b>` : ""}</span>
+        <span class="theme-image">${visuel}</span>
+        <span class="theme-nom">${echapper(t.nom)}</span>
+        ${r ? `<span class="theme-record">Record ${r}</span>` : ""}
       </button>
       ${this.melange ? "" : `<button class="etoile${favori ? " active" : ""}" data-fav="${echapper(t.id)}" aria-pressed="${favori}" aria-label="Favori : ${echapper(t.nom)}">${favori ? "★" : "☆"}</button>`}
     </div>`;
@@ -88,9 +104,9 @@ const Themes = {
   afficher() {
     const rec = records(), filtre = sansAccents($("filtre-themes").value);
     const visibles = THEMES.filter((t) => (filtre ? motsDuTheme(t).includes(filtre) : categorieActive === "Tout" || t.categorie === categorieActive));
-    const section = (nom, liste, { limite = 0, cat = "" } = {}) => {
+    const section = (nom, liste, { limite = 0 } = {}) => {
       const montres = limite && !this.ouvertes.has(nom) ? liste.slice(0, limite) : liste;
-      return `<h3 class="sous-titre" ${cat ? `style="--cat:${cat}"` : ""}>${echapper(nom)} <small>${liste.length}</small></h3>
+      return `<h3 class="sous-titre">${echapper(nom)} <small>${liste.length}</small></h3>
         <div class="grille">${montres.map((t) => this.tuile(t, rec)).join("")}</div>
         ${limite && liste.length > limite ? `<button class="voir-tout" data-famille="${echapper(nom)}">${this.ouvertes.has(nom) ? "Réduire" : `Voir tout (${liste.length})`}</button>` : ""}`;
     };
@@ -105,7 +121,7 @@ const Themes = {
       const limite = !filtre && categorieActive === "Tout" ? REGLAGES_THEMES.parFamille : 0;
       for (const c of CATEGORIES) {
         const l = visibles.filter((t) => t.categorie === c);
-        if (l.length) html += section(c, l, { limite, cat: REGLAGES_THEMES.couleurs[c] });
+        if (l.length) html += section(c, l, { limite });
       }
     } else if (visibles.length) {
       const record = (t) => rec[cleRecord(t.id)] || 0, nb = (t) => (t.artistes ? t.artistes.length : 0);

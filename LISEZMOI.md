@@ -49,6 +49,7 @@ jeux/
     js/catalogue.js         ← les genres précis (rage FR, techno uptempo…) = listes d'artistes avec leur numéro Deezer
     js/deezer.js            ← va chercher les musiques sur l'API publique de Deezer (sans compte)
     js/reponses.js          ← vérifie les réponses tapées (fautes, accents, « feat. » tolérés)
+    js/bruits.js            ← tous les bruitages, fabriqués par le code (minuteur, boîtes, Icônes)
     js/themes.js            ← choix du thème : favoris, récents, mélange, tri ; réglages tout en haut
     js/ambiance.js          ← les couleurs du jeu suivent la waveform équipée, et le fond
     js/soiree.js            ← le mode soirée (2 à 6 joueurs, buzzers) ; réglages tout en haut

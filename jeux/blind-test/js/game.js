@@ -32,42 +32,28 @@ const COMBOS = [{ serie: 5, mult: 2 }, { serie: 3, mult: 1.5 }];
 const CATEGORIES = ["Grands thèmes", "Du moment", "Rap FR", "Rap US & UK", "Électro", "Pop, R&B & monde", "Rock & métal", "Époques & ambiances"];
 
 const THEMES_DEEZER = [
-  { categorie: "Du moment", id: "hits",       nom: "Hits du moment",        emoji: "🔥", genre: 0 },
-  { categorie: "Du moment", id: "top-rap",    nom: "Top rap du moment",     emoji: "🎤", genre: 116 },
-  { categorie: "Du moment", id: "top-electro", nom: "Top électro du moment", emoji: "🎛️", genre: 106 },
-  { categorie: "Du moment", id: "top-pop",    nom: "Top pop du moment",     emoji: "✨", genre: 132 },
-  { categorie: "Époques & ambiances", id: "80",      nom: "Années 80",         emoji: "📼", recherches: ["annees 80", "tubes annees 80", "hits 80s"] },
-  { categorie: "Époques & ambiances", id: "90",      nom: "Années 90",         emoji: "💿", recherches: ["annees 90", "tubes annees 90", "hits 90s"] },
-  { categorie: "Époques & ambiances", id: "2000",    nom: "Années 2000",       emoji: "📱", recherches: ["annees 2000", "tubes annees 2000", "hits 2000s"] },
-  { categorie: "Époques & ambiances", id: "2010",    nom: "Années 2010",       emoji: "🎧", recherches: ["annees 2010", "tubes annees 2010", "hits 2010s"] },
-  { categorie: "Époques & ambiances", id: "variete", nom: "Variété française",  emoji: "🥖", recherches: ["variete francaise", "chanson francaise", "tubes francais"] },
-  { categorie: "Époques & ambiances", id: "ete",     nom: "Tubes de l'été",     emoji: "☀️", recherches: ["tubes ete", "hits ete", "tubes de l ete"] },
-  { categorie: "Époques & ambiances", id: "disney",  nom: "Disney",             emoji: "🏰", recherches: ["disney", "chansons disney", "disney francais"] },
-  { categorie: "Époques & ambiances", id: "films",   nom: "Musiques de films",  emoji: "🎬", recherches: ["musiques de films", "bandes originales films", "film soundtrack"] },
-  { categorie: "Époques & ambiances", id: "dessins", nom: "Génériques dessins animés", emoji: "📺", recherches: ["generiques dessins animes", "generiques tv enfance", "generique dessin anime"] },
-  { categorie: "Époques & ambiances", id: "jeux-video", nom: "Musiques de jeux vidéo", emoji: "🎮", recherches: ["musique jeux video", "video game music", "ost jeux video"] },
-  { categorie: "Époques & ambiances", id: "tiktok",  nom: "Sons TikTok",        emoji: "📲", recherches: ["tiktok hits", "sons tiktok", "tiktok viral"] },
-  { categorie: "Époques & ambiances", id: "karaoke", nom: "Soirée karaoké",     emoji: "🎉", recherches: ["karaoke", "chansons a chanter en soiree", "soiree tubes"] },
+  { categorie: "Du moment", id: "hits",       nom: "Hits du moment", genre: 0 },
+  { categorie: "Du moment", id: "top-rap",    nom: "Top rap du moment", genre: 116 },
+  { categorie: "Du moment", id: "top-electro", nom: "Top électro du moment", genre: 106 },
+  { categorie: "Du moment", id: "top-pop",    nom: "Top pop du moment", genre: 132 },
+  { categorie: "Époques & ambiances", id: "80",      nom: "Années 80", recherches: ["annees 80", "tubes annees 80", "hits 80s"] },
+  { categorie: "Époques & ambiances", id: "90",      nom: "Années 90", recherches: ["annees 90", "tubes annees 90", "hits 90s"] },
+  { categorie: "Époques & ambiances", id: "2000",    nom: "Années 2000", recherches: ["annees 2000", "tubes annees 2000", "hits 2000s"] },
+  { categorie: "Époques & ambiances", id: "2010",    nom: "Années 2010", recherches: ["annees 2010", "tubes annees 2010", "hits 2010s"] },
+  { categorie: "Époques & ambiances", id: "variete", nom: "Variété française", recherches: ["variete francaise", "chanson francaise", "tubes francais"] },
+  { categorie: "Époques & ambiances", id: "ete",     nom: "Tubes de l'été", recherches: ["tubes ete", "hits ete", "tubes de l ete"] },
+  { categorie: "Époques & ambiances", id: "disney",  nom: "Disney", recherches: ["disney", "chansons disney", "disney francais"] },
+  { categorie: "Époques & ambiances", id: "films",   nom: "Musiques de films", recherches: ["musiques de films", "bandes originales films", "film soundtrack"] },
+  { categorie: "Époques & ambiances", id: "dessins", nom: "Génériques dessins animés", recherches: ["generiques dessins animes", "generiques tv enfance", "generique dessin anime"] },
+  { categorie: "Époques & ambiances", id: "jeux-video", nom: "Musiques de jeux vidéo", recherches: ["musique jeux video", "video game music", "ost jeux video"] },
+  { categorie: "Époques & ambiances", id: "tiktok",  nom: "Sons TikTok", recherches: ["tiktok hits", "sons tiktok", "tiktok viral"] },
+  { categorie: "Époques & ambiances", id: "karaoke", nom: "Soirée karaoké", recherches: ["karaoke", "chansons a chanter en soiree", "soiree tubes"] },
 ];
-
-// Emoji de chaque genre précis (catalogue.js)
-const EMOJIS = {
-  "nouvelle-vague": "🩸", "cloud-fr": "☁️", "rapfr-lyrical": "✒️", "drill-fr": "🔩", "trap-fr": "💸", "rap-marseille": "⚓",
-  "rap-belge": "🍟", "afro-trap": "🌍", "rapfr-2010": "📀", "rapfr-classique": "📻",
-  "opium": "🦇", "underground-us": "🕳️", "emo-rap": "🖤", "drain": "💧", "atlanta": "🍑", "rapus-hits": "🏆", "memphis": "💀",
-  "drill-us": "🗽", "uk-rap": "🇬🇧", "rapus-oldschool": "📼", "west-coast": "🌴", "rapus-2000": "💿",
-  "techno-uptempo": "⚡", "techno-classique": "🏭", "hardstyle": "🔨", "hardcore": "☢️", "tekno": "🔊", "phonk": "🚗",
-  "dnb": "🥁", "jungle": "🌿", "dubstep": "🦾", "house": "🏠", "afro-house": "🪘", "french-touch": "🤖", "edm": "🎆",
-  "trance": "🌀", "synthwave": "🌆", "lofi": "📚",
-  "pop-fr": "🥐", "pop-us": "💖", "rnb-us": "🌙", "rnb-fr": "🌹", "kpop": "🫰", "afrobeats": "🌞", "latino": "💃",
-  "corridos": "🤠", "dancehall": "🇯🇲", "shatta": "🌴", "rai": "🪕", "anime": "🍥", "indie": "🌻",
-  "rock-classique": "🎸", "grunge": "🩹", "nu-metal": "⛓️", "metal": "🤘", "pop-punk": "🛹", "rock-fr": "🗼",
-};
 
 const THEMES = [
   ...GRANDS_THEMES,
   ...THEMES_DEEZER.filter((t) => t.categorie === "Du moment"),
-  ...CATALOGUE_THEMES.map((t) => ({ ...t, emoji: EMOJIS[t.id] || "🎵" })),
+  ...CATALOGUE_THEMES,
   ...THEMES_DEEZER.filter((t) => t.categorie !== "Du moment"),
 ];
 
@@ -264,26 +250,7 @@ const Son = (() => {
     return donnees;
   }
 
-  // Petits bruitages synthétisés (pas de fichiers à charger)
-  function bip(freq, duree = 0.12, type = "sine", delai = 0, fort = 0.25) {
-    if (!ctx) return;
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    const t = ctx.currentTime + delai;
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(fort, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
-    o.connect(g).connect(gainBruits);
-    o.start(t); o.stop(t + duree + 0.05);
-  }
-  const bruits = {
-    tic: () => bip(660, 0.09, "square", 0, 0.12),
-    go: () => bip(1320, 0.2, "square", 0, 0.14),
-    bon: () => { bip(784, 0.12, "triangle"); bip(1047, 0.12, "triangle", 0.09); bip(1568, 0.25, "triangle", 0.18); },
-    demi: () => { bip(660, 0.12, "triangle"); bip(880, 0.18, "triangle", 0.09); },
-    faux: () => { bip(220, 0.25, "sawtooth", 0, 0.12); bip(165, 0.35, "sawtooth", 0.12, 0.12); },
-    fin: () => [523, 659, 784, 1047].forEach((f, i) => bip(f, 0.3, "triangle", i * 0.12)),
-  };
+  const bruits = creerBruits(() => ctx, () => gainBruits); // voir bruits.js
 
   return { demarrerContexte, regler, precharger, jouer, arreter, pause, reprendre, fondu, spectre, enLecture, bruits, get volume() { return volume; } };
 })();
@@ -368,7 +335,7 @@ function montrer(ecran) {
 
 function majCredits(bump) {
   const el = $("credits");
-  el.textContent = `💰 ${Plateforme.credits()}`;
+  el.textContent = `${Plateforme.credits()} jetons`;
   if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
 }
 
@@ -437,7 +404,7 @@ function afficherCatalogue() {
   if (catalogueAffiche) return;
   catalogueAffiche = true;
   $("catalogue-artistes").innerHTML = CATALOGUE_THEMES.map((t) => `
-    <h4>${EMOJIS[t.id] || "🎵"} ${echapper(t.nom)}</h4>
+    <h4>${echapper(t.nom)}</h4>
     <div class="rangee">${t.artistes.map((a) => portrait(a[0], a[1], "", Deezer.photoArtiste(a[0], "medium", a[3]))).join("")}</div>`).join("");
   brancherPortraits($("catalogue-artistes"));
 }
@@ -528,7 +495,7 @@ async function lancerTheme(theme) {
     if (ici !== chargementEnCours) return;
     afficherThemes();
     montrer("ecran-menu");
-    toast("😕 " + err.message);
+    toast("" + err.message);
   }
 }
 
@@ -599,11 +566,11 @@ function nouvellePartie() {
   for (const el of document.querySelectorAll(".pour-soiree")) el.classList.toggle("cache", !soiree);
   for (const el of document.querySelectorAll(".sans-soiree")) el.classList.toggle("cache", soiree);
   if (soiree) Soiree.commencer();
-  $("btn-passer").textContent = soiree ? "Personne ne sait ⏭" : "Je passe ⏭";
+  $("btn-passer").textContent = soiree ? "Personne ne sait" : "Je passe";
   afficherCombo();
   $("zone-qcm").classList.toggle("cache", partie.mode !== "qcm");
   $("zone-clavier").classList.toggle("cache", partie.mode !== "clavier");
-  $("btn-joker").textContent = partie.mode === "qcm" ? "🃏 50 / 50" : "💡 Indice";
+  $("btn-joker").textContent = partie.mode === "qcm" ? "50 / 50" : "Indice";
   montrer("ecran-partie");
   mancheSuivante();
 }
@@ -674,10 +641,10 @@ async function demarrerEcoute() {
       Son.arreter();
       manche = null;
       montrer("ecran-menu");
-      toast("😕 Impossible de charger les extraits audio.");
+      toast("Impossible de charger les extraits audio.");
       return;
     }
-    toast("😕 Extrait illisible, on passe.");
+    toast("Extrait illisible, on passe.");
     partie.morceaux.splice(partie.i, 1);
     partie.i--;
     mancheSuivante(true);
@@ -902,10 +869,10 @@ function finManche() {
   $("rev-titre").textContent = Reponses.simplifierTitre(m.titre);
   $("rev-artiste").textContent = m.artiste + (m.album && m.album !== m.titre ? ` · ${m.album}` : "");
   const rare = (rarete.get(m) ?? 0) >= 0.66;
-  $("rev-points").textContent = (manche.points ? `+${manche.points} points` : "") + (rare ? `${manche.points ? " · " : ""}💎 titre pointu` : "");
+  $("rev-points").textContent = (manche.points ? `+${manche.points} points` : "") + (rare ? `${manche.points ? " · " : ""}titre pointu` : "");
   $("rev-lien").href = m.lien;
   if (partie.mode === "soiree") Soiree.finDeManche();
-  $("btn-suivant").textContent = partie.i + 1 >= partie.morceaux.length ? "Voir le résultat 🏁" : "Suivant ▶";
+  $("btn-suivant").textContent = partie.i + 1 >= partie.morceaux.length ? "Voir le résultat" : "Suivant ▶";
   $("revelation").classList.remove("cache");
   // En soirée, un buzz tardif (Espace, Entrée) ne doit pas faire sauter la révélation
   if (partie.mode !== "soiree") $("btn-suivant").focus();
@@ -929,7 +896,7 @@ function afficherCombo() {
   const el = $("combo");
   const mult = multiplicateur();
   if (partie.serie >= 2) {
-    el.textContent = `🔥 ${partie.serie} d'affilée${mult > 1 ? ` · points ×${mult}` : ""}`;
+    el.textContent = `${partie.serie} d'affilée${mult > 1 ? ` · points ×${mult}` : ""}`;
     el.classList.remove("cache", "pop"); void el.offsetWidth; el.classList.add("pop");
   } else el.classList.add("cache");
 }
@@ -988,12 +955,12 @@ function finSolo(n) {
   if (partie.score > ancien) { rec[cle] = partie.score; localStorage.setItem(CLE_RECORDS, JSON.stringify(rec)); }
 
   const ratio = partie.trouves / n;
-  $("fin-titre").textContent = sansFaute ? "🏆 Sans-faute !" : ratio >= 0.8 ? "🎧 Oreille d'or !" : ratio >= VICTOIRE_SI ? "🎶 Bien joué !" : ratio >= 0.3 ? "📻 Pas mal…" : "🙉 Aïe, les oreilles…";
+  $("fin-titre").textContent = sansFaute ? "Sans-faute !" : ratio >= 0.8 ? "Oreille d'or !" : ratio >= VICTOIRE_SI ? "Bien joué !" : ratio >= 0.3 ? "Pas mal…" : "Aïe, les oreilles…";
   $("fin-score").textContent = partie.score;
   $("fin-trouves").textContent = `${partie.trouves}/${n}`;
   $("fin-serie").textContent = partie.meilleureSerie;
   $("fin-record").textContent = partie.score > ancien
-    ? (ancien ? `🎉 Nouveau record pour « ${themeActuel.nom} » ! (avant : ${ancien} pts)` : `Premier record pour « ${themeActuel.nom} » !`)
+    ? (ancien ? `Nouveau record pour « ${themeActuel.nom} » ! (avant : ${ancien} pts)` : `Premier record pour « ${themeActuel.nom} » !`)
     : `Record pour « ${themeActuel.nom} » : ${ancien} pts`;
   $("fin-credits").textContent = credits > 0 ? `+${jetons(credits)}${sansFaute ? ` (dont ${bonusParfait} de bonus sans-faute)` : ""}` : "Aucun jeton cette fois.";
   if (cadeauBoite) $("fin-credits").textContent += " · " + cadeauBoite;

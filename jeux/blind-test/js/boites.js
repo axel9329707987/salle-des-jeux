@@ -9,7 +9,7 @@ const RARETES_CARTES = {
   bronze: { nom: "Bronze", couleur: "#d0874a", sombre: "#3a1f0c", fansMin: 0,       doublon: 8,   ordre: 0 },
   argent: { nom: "Argent", couleur: "#dfe8ee", sombre: "#2a3238", fansMin: 150000,  doublon: 25,  ordre: 1 },
   or:     { nom: "Or",     couleur: "#ffd23f", sombre: "#3d2e00", fansMin: 1000000, doublon: 70,  ordre: 2 },
-  icone:  { nom: "Icône",  couleur: "#9dff2e", sombre: "#0f2a06", fansMin: 4000000, doublon: 220, ordre: 3 },
+  icone:  { nom: "Icône",  couleur: "#c9b8ff", sombre: "#1e1538", fansMin: 4000000, doublon: 220, ordre: 3 },
 };
 
 // ----- Les boîtes en vente -----
@@ -97,7 +97,7 @@ function ouvrirContenu(boite, categorie) {
 let promesse3D = null;
 function charger3D() {
   if (promesse3D) return promesse3D;
-  const scripts = ["../../plateforme/lib/three.min.js?v=149", "../../plateforme/lib/three-addons.js?v=1", "js/scene-boites.js?v=5"];
+  const scripts = ["../../plateforme/lib/three.min.js?v=149", "../../plateforme/lib/three-addons.js?v=1", "js/scene-boites.js?v=6"];
   promesse3D = scripts.reduce((p, src) => p.then(() => new Promise((ok, ko) => {
     const s = document.createElement("script");
     s.src = src; s.onload = ok; s.onerror = () => ko(new Error("Impossible de charger " + src));
@@ -159,12 +159,12 @@ function afficherBoites() {
     const gratuites = Collection.gratuites(b.id);
     const chances = Object.entries(b.chances).map(([r, p]) => `<span style="color:${RARETES_CARTES[r].couleur}">${RARETES_CARTES[r].nom} ${p * 100 < 1 ? (p * 100).toFixed(1) : Math.round(p * 100)} %</span>`).join(" · ");
     return `<div class="boite-vente" style="--r:${R.couleur};--rs:${R.sombre}">
-      <div class="bv-visuel"><div class="bv-boite"><i></i><b>BLIND<br>TEST</b><span>${b.nom}</span></div></div>
+      <div class="bv-visuel"><div class="bv-boite"><i></i><b>Blind Test</b><span>${b.nom}</span></div></div>
       <h3>Boîte ${b.nom}</h3>
       <p class="bv-info">${b.cartes} cartes${b.garantie ? ` · au moins 1 ${RARETES_CARTES[b.garantie].nom}` : ""}</p>
       <p class="bv-chances">${chances}</p>
-      ${gratuites ? `<button class="btn" data-boite="${b.id}" data-gratuit="1">🎁 Ouvrir (offerte × ${gratuites})</button>` : ""}
-      <button class="btn ${gratuites ? "secondaire" : ""}" data-boite="${b.id}" ${Plateforme.credits() < b.prix ? "disabled" : ""}>💰 ${b.prix} jetons</button>
+      ${gratuites ? `<button class="btn" data-boite="${b.id}" data-gratuit="1">Ouvrir (offerte × ${gratuites})</button>` : ""}
+      <button class="btn ${gratuites ? "secondaire" : ""}" data-boite="${b.id}" ${Plateforme.credits() < b.prix ? "disabled" : ""}>${b.prix} jetons</button>
     </div>`;
   }).join("");
   $("rayon-boites").querySelectorAll("button[data-boite]").forEach((b) => b.addEventListener("click", () => acheterBoite(b.dataset.boite, !!b.dataset.gratuit)));
@@ -202,7 +202,7 @@ let ouverture = null;
 
 async function acheterBoite(idBoite, gratuit) {
   const boite = BOITES.find((b) => b.id === idBoite);
-  if (gratuit ? !Collection.utiliserGratuite(idBoite) : !Plateforme.depenser(boite.prix)) { toast("😕 Pas assez de jetons."); return; }
+  if (gratuit ? !Collection.utiliserGratuite(idBoite) : !Plateforme.depenser(boite.prix)) { toast("Pas assez de jetons."); return; }
   majCredits(true);
   Son.demarrerContexte();
   const cartes = ouvrirContenu(boite, categorieBoites);
@@ -216,7 +216,7 @@ async function acheterBoite(idBoite, gratuit) {
   const ici = ouverture;
   montrerEcranBoites();
   etatOverlay("chargement");
-  try { await charger3D(); } catch (e) { toast("😕 " + e.message); fermerBoites(); return; }
+  try { await charger3D(); } catch (e) { toast("" + e.message); fermerBoites(); return; }
   if (ouverture !== ici) return;
   SceneBoites.demarrer();
   SceneBoites.montrerBoite(RARETES_CARTES[boite.id]);
@@ -245,12 +245,13 @@ async function lancerOuverture() {
   const meilleure = o.resultats[0].carte;
   etatOverlay("vide");
   // La lumière change de couleur en montant les raretés, jusqu'à celle de la meilleure carte
-  const couleurs = Object.values(RARETES_CARTES).filter((R) => R.ordre <= meilleure.rarete.ordre).map((R) => R.couleur);
-  const roulement = setInterval(() => { if (stop()) clearInterval(roulement); else Son.bruits.tic(); }, 130);
-  await SceneBoites.ouvrirBoite(couleurs, () => { if (!stop()) Son.bruits.demi(); }, stop);
-  clearInterval(roulement);
+  const raretes = Object.values(RARETES_CARTES).filter((R) => R.ordre <= meilleure.rarete.ordre);
+  const couper = Son.bruits.montee(SceneBoites.dureeOuverture(raretes.length));
+  o.couper = couper;
+  await SceneBoites.ouvrirBoite(raretes, (n) => { if (!stop()) Son.bruits.palier(n); }, stop);
+  couper();
   if (stop()) return;
-  Son.bruits.go();
+  Son.bruits.eclate();
   await attendre(700);
   if (stop()) return;
   distribuerCartes(o);
@@ -263,19 +264,21 @@ function distribuerCartes(o) {
   let i = 0, occupe = false;
   $("ob-cartes-aide").textContent = "Touche une carte pour la retourner";
   $("ob-cartes-liste").innerHTML = ordre.map((r, k) => `<button type="button" class="carte-double" aria-label="Carte ${k + 1}" style="--r:${r.carte.rarete.couleur};--d:${k * 0.12}s">
-      <span class="cd-tourne"><span class="cd-dos"><i></i><b>BLIND TEST</b></span><span class="cd-face">${carteHTML(r.carte, { badge: badgeCarte(r) })}</span></span></button>`).join("");
+      <span class="cd-tourne"><span class="cd-dos"><i></i><b>Blind Test</b></span><span class="cd-face">${carteHTML(r.carte, { badge: badgeCarte(r) })}</span></span></button>`).join("");
   const boutons = [...$("ob-cartes-liste").children];
   boutons[0].classList.add("prochaine");
   etatOverlay("cartes");
+  Son.bruits.distribue(ordre.length);
   const suivante = async () => {
     if (occupe || i >= ordre.length || stop()) return;
     occupe = true;
     const carte = ordre[i].carte, derniere = i === ordre.length - 1, b = boutons[i];
+    if (derniere && carte.rarete.ordre === 3 && !CALME) { await entreeIcone(o, carte, stop); return; }
     if (derniere) { // un peu de suspense avant la meilleure
       b.classList.add("suspense");
-      for (const [nom, valeur] of [["Genre", `${EMOJIS_DE_GENRE(carte.genres[0])} ${carte.genres[0]}`], ["Fans Deezer", carte.fans.toLocaleString("fr-FR")]]) {
+      for (const [nom, valeur] of [["Genre", carte.genres[0]], ["Fans Deezer", carte.fans.toLocaleString("fr-FR")]]) {
         $("ob-cartes-aide").innerHTML = `${nom} : <b>${echapper(valeur)}</b>`;
-        Son.bruits.tic();
+        Son.bruits.coeur();
         await attendre(1000);
         if (stop()) return;
       }
@@ -283,7 +286,8 @@ function distribuerCartes(o) {
     b.classList.remove("prochaine", "suspense");
     b.classList.add("retournee", "r-" + carte.idRarete);
     b.setAttribute("aria-label", `${carte.nom}, ${carte.rarete.nom}`);
-    if (carte.rarete.ordre >= 2) { Son.bruits.bon(); SceneBoites.feter(carte.rarete.couleur); } else Son.bruits.demi();
+    Son.bruits.carte(carte.rarete.ordre);
+    if (carte.rarete.ordre >= 2) SceneBoites.feter(carte.rarete);
     i++;
     if (!derniere) {
       boutons[i].classList.add("prochaine");
@@ -300,21 +304,50 @@ function distribuerCartes(o) {
   };
   boutons.forEach((b) => b.addEventListener("click", suivante));
 }
-const badgeCarte = (r) => (r.nouveau ? `<em class="badge-nouveau">NOUVEAU</em>` : `<em class="badge-doublon">DOUBLON +${r.carte.rarete.doublon} 💰</em>`);
-const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
-function EMOJIS_DE_GENRE(nomGenre) {
-  const t = CATALOGUE_THEMES.find((x) => x.nom === nomGenre);
-  return (t && EMOJIS[t.id]) || "🎵";
+// Une Icône en dernière carte : sa propre entrée (voir sequenceIcone dans scene-boites.js)
+const CALME = matchMedia("(prefers-reduced-motion: reduce)").matches;
+async function entreeIcone(o, carte, stop) {
+  const prep = await o.prep;
+  if (stop()) return;
+  const texte = (nom, valeur) => {
+    $("ob-icone").innerHTML = `<small>${nom}</small><b>${echapper(valeur)}</b>`;
+    $("ob-icone").classList.remove("apparait"); void $("ob-icone").offsetWidth; $("ob-icone").classList.add("apparait");
+  };
+  const plusTard = [];
+  const apres = (ms, f) => plusTard.push(setTimeout(() => { if (!stop()) f(); }, ms));
+  $("ob-icone").innerHTML = "";
+  etatOverlay("icone");
+  await SceneBoites.sequenceIcone(carte, prep.photo, (etape) => {
+    if (etape === "noir") Son.bruits.iconeNoir();
+    if (etape === "aspire") o.couper = Son.bruits.montee(6.1, [98, 147, 196, 294], 0.09);
+    if (etape === "ombre") {
+      for (const ms of [0, 1150, 2200, 3050, 3700]) apres(ms, Son.bruits.coeur);
+      apres(300, () => texte("Genre", carte.genres[0]));
+      apres(2300, () => texte("Fans Deezer", carte.fans.toLocaleString("fr-FR")));
+      apres(4100, () => { $("ob-icone").innerHTML = ""; });
+    }
+    if (etape === "eclat") {
+      o.couper();
+      Son.bruits.iconeEclat();
+      $("ob-flash").classList.remove("actif"); void $("ob-flash").offsetWidth; $("ob-flash").classList.add("actif");
+    }
+  }, stop);
+  plusTard.forEach(clearTimeout);
+  if (stop()) return;
+  // Avec un perso 3D, il prend la place de la carte ; sinon la carte reste
+  await revelerArtiste(carte, prep, () => !stop(), !carte.perso);
+  if (!stop()) etatOverlay("revele");
 }
-
-async function revelerArtiste(carte, prep, encore) {
-  await SceneBoites.montrerArtiste(carte, prep.photo, true, encore);
+const badgeCarte = (r) => (r.nouveau ? `<em class="badge-nouveau">Nouveau</em>` : `<em class="badge-doublon">Doublon +${r.carte.rarete.doublon}</em>`);
+const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function revelerArtiste(carte, prep, encore, dejaLa = false) {
+  if (!dejaLa) await SceneBoites.montrerArtiste(carte, prep.photo, true, encore);
   if (!encore()) return;
-  Son.bruits.bon();
+  if (!dejaLa) Son.bruits.entree();
   if (prep.titre) Son.jouer(prep.titre.extrait).catch(() => {});
   // Sans perso 3D, la carte sur scène montre déjà le nom : on n'affiche que le titre
   $("ob-artiste").innerHTML = `${carte.perso ? `
-    <div class="ob-rarete" style="color:${carte.rarete.couleur}">${carte.rarete.nom.toUpperCase()} · ${carte.note}</div>
+    <div class="ob-rarete" style="color:${carte.rarete.couleur}">${carte.rarete.nom} · ${carte.note}</div>
     <div class="ob-nom">${echapper(carte.nom)}</div>` : ""}
     <div class="ob-titre">${prep.titre ? `♪ ${echapper(Reponses.simplifierTitre(prep.titre.titre))}` : "Aucun extrait disponible"}</div>`;
   $("ob-artiste").classList.remove("cache");
@@ -326,7 +359,7 @@ async function voirSurScene(carte, depuisOuverture = true) {
   Son.demarrerContexte();
   montrerEcranBoites();
   etatOverlay("chargement");
-  try { await charger3D(); } catch (e) { toast("😕 " + e.message); fermerBoites(); return; }
+  try { await charger3D(); } catch (e) { toast("" + e.message); fermerBoites(); return; }
   if (ici !== vueScene) return;
   SceneBoites.demarrer();
   const prep = await preparerArtiste(carte);
@@ -356,12 +389,13 @@ function etatOverlay(etat) {
     boite: ["ob-ouvrir"],
     vide: ["ob-passer"],
     cartes: ["ob-cartes", "ob-passer"],
+    icone: ["ob-icone", "ob-passer"],
     revele: ["ob-artiste", "ob-suite"],
     resume: ["ob-resume"],
     "scene-ouverture": ["ob-artiste", "ob-retour-resume"],
     "scene-collection": ["ob-artiste", "ob-fermer"],
   }[etat] || [];
-  for (const id of ["ob-chargement", "ob-ouvrir", "ob-passer", "ob-artiste", "ob-suite", "ob-resume", "ob-retour-resume", "ob-fermer", "ob-cartes"]) {
+  for (const id of ["ob-chargement", "ob-ouvrir", "ob-passer", "ob-artiste", "ob-suite", "ob-resume", "ob-retour-resume", "ob-fermer", "ob-cartes", "ob-icone"]) {
     $(id).classList.toggle("cache", !vis.includes(id));
   }
 }
@@ -377,6 +411,7 @@ function fermerBoites() {
   $("ecran-boites").classList.add("cache");
   document.body.classList.remove("sans-defilement");
   window.SceneBoites && SceneBoites.arreter();
+  if (ouverture && ouverture.couper) ouverture.couper();
   ouverture = null;
   afficherBoites();
 }
@@ -384,6 +419,7 @@ function fermerBoites() {
 $("ob-ouvrir").addEventListener("click", lancerOuverture);
 $("ob-passer").addEventListener("click", () => {
   if (!ouverture) return;
+  if (ouverture.couper) ouverture.couper();
   ouverture.passer = true; // tout s'arrête et on va droit aux cartes
   Son.arreter();
   SceneBoites.nettoyer();
@@ -397,7 +433,7 @@ $("ob-encore").addEventListener("click", () => { fermerBoites(); });
 
 // Récompense du Blind Test : une boîte offerte quand on gagne une partie (appelé par game.js)
 function recompenseBoite(victoire, sansFaute) {
-  if (sansFaute) { Collection.offrir("argent"); return "📦 Boîte Argent offerte (sans-faute) !"; }
-  if (victoire) { Collection.offrir("bronze"); return "📦 Boîte Bronze offerte !"; }
+  if (sansFaute) { Collection.offrir("argent"); return "Boîte Argent offerte (sans-faute) !"; }
+  if (victoire) { Collection.offrir("bronze"); return "Boîte Bronze offerte !"; }
   return "";
 }

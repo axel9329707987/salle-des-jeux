@@ -310,3 +310,40 @@ header h1 {
   #soiree-classement > div { flex-wrap: wrap; gap: 4px 12px; }
   #soiree-classement small { order: 1; width: 100%; }
 }
+
+/* ----- Accueil : le ciel en plein écran, le menu posé dessus ----- */
+#formulaire, #saisie { min-width: 0; }
+.vitrine { overflow: hidden; }
+.vitrine #ciel { position: fixed; inset: 0; z-index: 10; height: auto !important; border: none; border-radius: 0; box-shadow: none; }
+.vitrine #radio, .vitrine #hud, .vitrine #zone-banniere { display: none; }
+.vitrine #ecran-titre { background: linear-gradient(90deg, rgba(8, 4, 22, 0.62), rgba(8, 4, 22, 0.25) 45%, transparent 65%); backdrop-filter: none; display: block; overflow-y: auto; }
+.vitrine #ecran-soiree, .vitrine #ecran-defi { background: rgba(8, 4, 22, 0.35); backdrop-filter: none; }
+.titre-haut { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; }
+.titre-haut a { color: #fff; text-decoration: none; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); padding: 8px 0; }
+#btn-son-titre { width: 44px; height: 44px; border: none; border-radius: 50%; background: rgba(10, 6, 26, 0.35); color: #fff; font-size: 1.1rem; cursor: pointer; }
+.titre-contenu { width: min(440px, 100%); margin: max(0px, calc(50vh - 400px)) 0 0 clamp(0px, 7vw, 110px); padding: 0 20px 28px; animation: apparition 0.8s ease-out; }
+.titre-contenu h1 { margin: 0 0 18px; font-size: clamp(3rem, 7vw, 4.6rem); line-height: 1; color: #fff; text-shadow: 0 4px 34px rgba(0, 0, 0, 0.4); }
+.mode { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 10px; padding: 14px 18px; border-radius: 18px; background: rgba(14, 8, 34, 0.5); backdrop-filter: blur(10px); }
+.mode.principal { display: block; padding: 18px; }
+.mode h2 { margin: 0 0 2px; font-size: 1.5rem; }
+.mode h3 { margin: 0; font-size: 1.12rem; }
+.mode p { margin: 2px 0 0; color: rgba(255, 255, 255, 0.8); font-size: 0.95rem; line-height: 1.35; }
+.mode .btn { flex: none; }
+.mode .btn.secondaire { background: rgba(255, 255, 255, 0.16); border-color: transparent; color: #fff; }
+.mode.vol-jour { margin-top: 0; border-top: none; }
+.mode.vol-jour p { margin: 2px 0 0; color: rgba(255, 255, 255, 0.8); }
+.mode-boutons { display: flex; gap: 10px; margin-top: 14px; }
+.mode-boutons .btn { flex: 1; padding-left: 10px; padding-right: 10px; }
+#btn-soiree { margin-top: 0; }
+.mode #asc-titre-record { color: #ffd9b4; }
+.aide-mot { margin-bottom: 10px; padding: 12px 18px; border-radius: 18px; background: rgba(14, 8, 34, 0.5); backdrop-filter: blur(10px); }
+.aide-mot summary { cursor: pointer; }
+.aide-mot .regles { margin: 8px 0 0; padding-left: 20px; }
+.titre-contenu .equipement { margin: 0; padding: 4px 2px; border: none; background: none; color: rgba(255, 255, 255, 0.8); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+@media (max-width: 819px) {
+  .vitrine #ecran-titre { background: linear-gradient(180deg, transparent 22vh, rgba(8, 4, 22, 0.6) 60vh); }
+  .titre-haut { padding: 8px 16px; }
+  .titre-contenu { margin: 22vh auto 0; padding: 0 16px 24px; }
+  .titre-contenu h1 { font-size: 3rem; text-align: center; }
+}
+@media (max-width: 640px) { .carte { padding: 22px 18px; } .boutons-fin .btn { flex: 1 1 100%; text-align: center; } .boutons-fin { align-self: stretch; } }

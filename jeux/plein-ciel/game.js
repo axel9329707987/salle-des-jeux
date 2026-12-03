@@ -153,7 +153,7 @@ function nouvellePartie() {
   Monde.reinitialiser();
   radio("Tour de contrôle : avion prêt sur la piste. Propose ton premier mot !");
   majInterface();
-  $("saisie").focus();
+  if ($("ecran-titre").classList.contains("cache")) $("saisie").focus();
 }
 
 function choisirSecret() {
@@ -294,31 +294,11 @@ const ctx = cv.getContext("2d");
 let W = 0, H = 0;
 
 const ECHELLE = 0.2;       // pixels par mètre : 20 000 m = 4 000 px de haut
-const AVION_X = 0.38;      // position horizontale de l'avion à l'écran (0 = gauche, 1 = droite)
-const AVION_Y = 0.56;      // position verticale de l'avion à l'écran quand la caméra le suit
+let AVION_X = 0.38;      // position horizontale de l'avion à l'écran (0 = gauche, 1 = droite)
+let AVION_Y = 0.56;      // position verticale de l'avion à l'écran quand la caméra le suit
 const SOL_BAS = 64;        // hauteur du sol visible quand l'avion est sur la piste
 
-// Couleurs du ciel selon l'altitude : [altitude, [r, g, b]]
-const COULEURS_CIEL = [
-  [0,     [255, 128, 96]],
-  [1200,  [196, 58, 112]],
-  [3500,  [96, 30, 112]],
-  [8000,  [44, 16, 84]],
-  [14000, [18, 8, 46]],
-  [20000, [6, 2, 14]],
-];
-
-function couleurCiel(alt) {
-  const c = COULEURS_CIEL;
-  if (alt <= c[0][0]) return c[0][1];
-  for (let i = 1; i < c.length; i++) {
-    if (alt <= c[i][0]) {
-      const t = (alt - c[i - 1][0]) / (c[i][0] - c[i - 1][0]);
-      return c[i - 1][1].map((v, j) => Math.round(v + (c[i][1][j] - v) * t));
-    }
-  }
-  return c[c.length - 1][1];
-}
+// Les couleurs du ciel, les nuages et l'espace sont dans ciels.js
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
 // ----- "Sprites" : petites images de lueur pré-dessinées (beaucoup plus rapide que de les redessiner) -----
@@ -351,9 +331,6 @@ const LUEUR = {
   corail:  creerLueur("rgba(255,150,100,1)"),
   magenta: creerLueur("rgba(217,75,255,1)"),
   blanc:   creerLueur("rgba(255,240,250,1)"),
-  nuageSombre: creerLueur("rgba(84,40,120,0.9)", 128),
-  nuageClair:  creerLueur("rgba(255,170,210,0.8)", 128),
-  nuageLilas:  creerLueur("rgba(200,160,255,0.75)", 128),
 };
 const BANDES = [creerBande("rgba(217,75,255,0.9)"), creerBande("rgba(255,95,168,0.9)"), creerBande("rgba(255,150,100,0.8)")];
 
@@ -362,31 +339,14 @@ const hasard = (a, b) => a + Math.random() * (b - a);
 const TUILE = 2600; // le décor se répète tous les 2 600 px
 
 const ETOILES = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), r: hasard(0.4, 1.6), p: hasard(0, 6) }));
-const NEBULEUSES = Array.from({ length: 5 }, (_, i) => ({ x: hasard(0, TUILE), alt: hasard(14500, 19500), r: hasard(180, 320), s: [LUEUR.magenta, LUEUR.rose, LUEUR.corail][i % 3] }));
-// Nébuleuses de l'espace, au-dessus de la Porte (mode Ascension)
-for (let i = 0; i < 12; i++) NEBULEUSES.push({ x: hasard(0, TUILE), alt: 21500 + i * 2800, r: hasard(200, 340), s: [LUEUR.rose, LUEUR.magenta, LUEUR.corail][i % 3] });
 const NUAGES = [];
 for (const para of [0.55, 0.8, 1.0, 1.3]) {
-  const nb = para > 1 ? 10 : 24;
+  const nb = para > 1 ? 7 : 20;
   for (let i = 0; i < nb; i++) {
     const enMer = Math.random() < 0.75; // la plupart des nuages forment la "mer de nuages"
-    const r = hasard(40, 90) * (0.6 + para * 0.5);
-    const nbBosses = 4 + Math.floor(Math.random() * 3);
     NUAGES.push({
-      para,
-      x: hasard(0, TUILE),
-      alt: enMer ? hasard(3200, 7200) : hasard(700, 2800),
-      r,
-      bas: !enMer,
-      // un nuage = plusieurs "bosses" qui se chevauchent
-      bosses: Array.from({ length: nbBosses }, (_, j) => {
-        const p = j / (nbBosses - 1); // de 0 (gauche) à 1 (droite)
-        return {
-          dx: (p - 0.5) * r * 2.4 + hasard(-0.2, 0.2) * r,
-          dy: -Math.sin(p * Math.PI) * r * hasard(0.35, 0.6),
-          s: hasard(0.55, 0.95) * (1 - Math.abs(p - 0.5) * 0.6),
-        };
-      }),
+      para, x: hasard(0, TUILE), alt: enMer ? hasard(3200, 7200) : hasard(900, 2800),
+      l: hasard(230, 430) * (0.5 + para * 0.55), sprite: Math.floor(hasard(0, 7)), miroir: Math.random() < 0.5,
     });
   }
 }
@@ -409,6 +369,8 @@ let flash = 0;             // éclair blanc (victoire)
 let zoneMax = 0;           // zone la plus haute déjà atteinte (pour la bannière)
 let porte = { franchie: false, eclat: 0 };
 let reserveParticules = 0;
+let VITRINE = false;       // l'accueil : l'avion vole tout seul derrière le menu
+const ALT_VITRINE = 1650;
 
 // Avion et traînée équipés dans la Salle des jeux (boutique / inventaire)
 const MON_AVION = Plateforme.equipe("avion");
@@ -418,7 +380,9 @@ const STYLE_TRAINEE = AvionsCiel.styleTrainee(MA_TRAINEE);
 const Monde = {
   quandPorteFranchie: null,
 
-  reinitialiser() {
+  // garderCiel : on remet l'avion sur la piste sans changer de ciel
+  reinitialiser(garderCiel = false) {
+    if (!garderCiel) Ciels.changer(null, cv);
     A.cible = 0; A.alt = 0; A.vitesse = 0; A.roulage = 0; A.vy = 0; A.angle = 0;
     trainee = []; particules = []; reperes = [];
     zoneMax = 0; porte = { franchie: false, eclat: 0 };
@@ -444,6 +408,9 @@ const modulo = (v, m) => ((v % m) + m) % m;
 
 function redimensionner() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const etroit = innerWidth < 820;
+  AVION_X = !VITRINE ? 0.38 : etroit ? 0.5 : 0.7;
+  AVION_Y = !VITRINE ? 0.56 : etroit ? 0.15 : 0.42;
   W = cv.clientWidth; H = cv.clientHeight;
   cv.width = W * dpr; cv.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -467,6 +434,7 @@ function maj(dt) {
   const angleCible = -Math.sign(A.vy) * Math.min(0.42, Math.sqrt(Math.abs(A.vy)) * 0.006);
   A.angle += (angleCible - A.angle) * Math.min(1, dt * 5);
   A.x += A.vitesse * dt;
+  if (VITRINE) { A.cible = A.alt = ALT_VITRINE + Math.sin(T * 0.35) * 70; A.vy = 0; A.angle = -0.06 + Math.sin(T * 0.35 + 1.2) * 0.05; }
 
   // Caméra : suit l'avion, mais ne descend pas sous le sol
   const camMin = (H - SOL_BAS - H * AVION_Y) / ECHELLE;
@@ -516,7 +484,7 @@ function maj(dt) {
   const zones = zonesActives();
   zones.forEach((zone, i) => { if (A.alt >= zone.depuis) z = i; });
   $("zone-nom").textContent = A.alt < 1 ? "Piste" : zones[z].nom;
-  if (z > zoneMax) {
+  if (z > zoneMax && !VITRINE) {
     zoneMax = z;
     const b = $("zone-banniere");
     b.textContent = zones[z].nom;
@@ -542,24 +510,25 @@ function maj(dt) {
   porte.eclat += dt;
 
   $("altitude-nombre").textContent = fmt(A.alt);
-  Son.moteur(A.vitesse, A.vy);
+  Musique.altitude = A.alt;
+  Son.moteur(VITRINE ? 0 : A.vitesse, A.vy);
 }
 
 // ---------- Dessin ----------
-function dessiner() {
+function dessiner(dt) {
   ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = 1;
 
   // 1. Dégradé du ciel selon l'altitude de ce qu'on voit
   const g = ctx.createLinearGradient(0, H, 0, 0);
-  for (let i = 0; i <= 4; i++) g.addColorStop(i / 4, rgb(couleurCiel(altA(H - (H * i) / 4))));
+  for (let i = 0; i <= 4; i++) g.addColorStop(i / 4, rgb(Ciels.couleur(altA(H - (H * i) / 4))));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
   ctx.globalCompositeOperation = "lighter"; // les lumières s'additionnent
 
   // 2. Étoiles (de plus en plus visibles en montant)
-  const visEtoiles = limiter((CAM.alt - 6000) / 8000, 0, 1);
+  const visEtoiles = Math.max(Ciels.actuel.etoiles * 0.8, limiter((CAM.alt - 6000) / 8000, 0, 1));
   if (visEtoiles > 0) {
     for (const e of ETOILES) {
       const x = modulo(e.x * W * 1.7 - CAM.x * 0.03, W);
@@ -570,23 +539,15 @@ function dessiner() {
     }
   }
 
-  // 3. Nébuleuses (tout en haut)
-  for (const n of NEBULEUSES) {
-    const y = yEcran(n.alt, 0.4);
-    if (y < -n.r || y > H + n.r) continue;
-    const x = modulo(n.x - CAM.x * 0.15, TUILE) - n.r;
-    ctx.globalAlpha = 0.22;
-    for (const dx of [0, TUILE]) if (x + dx - n.r < W) ctx.drawImage(n.s, x + dx - n.r, y - n.r, n.r * 2, n.r * 2);
-  }
+  // 3. L'espace (planètes, voie lactée, la Terre en dessous)
+  Ciels.espace(ctx, W, H, T, CAM.alt, yEcran);
 
-  // 4. Lueur du soleil couchant à l'horizon
+  // 4. Soleil ou lune, et brume à l'horizon
   const yHorizon = yEcran(0);
-  if (yHorizon < H + 300) {
-    ctx.globalAlpha = 0.7;
-    ctx.drawImage(LUEUR.corail, W * 0.72 - 260, yHorizon - 230, 520, 400);
-    ctx.globalAlpha = 0.35;
-    ctx.drawImage(LUEUR.rose, W * 0.72 - 420, yHorizon - 300, 840, 520);
-  }
+  Ciels.astre(ctx, W, yEcran(0, 0.35), W < 560);
+  ctx.globalCompositeOperation = "source-over";
+  if (yHorizon < H + 150) Ciels.brume(ctx, W, yHorizon);
+  ctx.globalCompositeOperation = "lighter";
 
   // 5. Aurores (rubans qui ondulent)
   for (const a of AURORES) {
@@ -606,11 +567,13 @@ function dessiner() {
   // 6. Montagnes et sol
   if (yHorizon < H + 10) dessinerSol(yHorizon);
 
+  Ciels.eclairs(ctx, W, H, T, CAM.alt);
+
   // 7. Nuages de fond (derrière l'avion)
   dessinerNuages((n) => n.para <= 1);
 
   // 8. Ligne du record, repères des mots, traînée
-  dessinerRecord();
+  if (!VITRINE) dessinerRecord();
   dessinerTrainee();
   dessinerReperes();
 
@@ -637,11 +600,11 @@ function dessiner() {
     ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x, s.y - Math.sign(s.v) * s.l); ctx.stroke();
   }
   for (const p of poussieres) {
-    p.y -= p.v * 0.016; p.x -= A.vitesse * 0.004;
+    p.y -= p.v * dt; p.x -= A.vitesse * 0.24 * dt;
     if (p.y < -5) p.y = H + 5;
     if (p.x < -5) p.x = W + 5;
     ctx.globalAlpha = 0.25 + 0.25 * Math.sin(T * 1.5 + p.p);
-    ctx.fillStyle = CAM.alt > 9000 ? "#e6d4ff" : "#ffc2dc";
+    ctx.fillStyle = CAM.alt > 9000 ? "#e6d4ff" : Ciels.actuel.poussiere;
     ctx.fillRect(p.x, p.y, p.r, p.r);
   }
 
@@ -655,7 +618,8 @@ function dessiner() {
   ctx.globalAlpha = 1;
 
   // 14. Altimètre
-  dessinerAltimetre();
+  if (!VITRINE) dessinerAltimetre();
+  Ciels.fondu(ctx, W, H, dt);
 }
 
 function hauteurMontagne(x, graine) {
@@ -665,8 +629,9 @@ function hauteurMontagne(x, graine) {
 function dessinerSol(yH) {
   // Montagnes lointaines puis proches
   const couches = [
-    { para: 0.3, couleur: "#3a1446", graine: 1, echelle: 1.3 },
-    { para: 0.55, couleur: "#240b30", graine: 4, echelle: 0.9 },
+    { para: 0.16, couleur: Ciels.actuel.montagnes[0], graine: 7, echelle: 1.75 },
+    { para: 0.3, couleur: Ciels.actuel.montagnes[1], graine: 1, echelle: 1.3 },
+    { para: 0.55, couleur: Ciels.actuel.montagnes[2], graine: 4, echelle: 0.9 },
   ];
   for (const c of couches) {
     ctx.fillStyle = c.couleur;
@@ -678,7 +643,7 @@ function dessinerSol(yH) {
   }
   // Petites lumières de villages sur les montagnes proches
   ctx.globalCompositeOperation = "lighter";
-  for (let i = -1; i < W / 70 + 1; i++) {
+  for (let i = -1; Ciels.actuel.lumieres && i < W / 70 + 1; i++) {
     const wx = Math.floor(CAM.x * 0.55 / 70) * 70 + i * 70;
     const graine = Math.sin(wx * 12.9898) * 43758.5;
     if (graine - Math.floor(graine) > 0.45) continue;
@@ -691,9 +656,10 @@ function dessinerSol(yH) {
   ctx.globalAlpha = 1;
 
   // Sol + piste
-  ctx.fillStyle = "#12061c";
+  ctx.fillStyle = Ciels.actuel.sol;
   ctx.fillRect(0, yH, W, H - yH + 400);
-  ctx.fillStyle = "#1f0f2e";
+  if (VITRINE) return; // pas de piste derrière l'accueil
+  ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
   ctx.fillRect(0, yH + 2, W, 26);
   ctx.fillStyle = "rgba(255, 230, 245, 0.55)";
   for (let x = -modulo(CAM.x, 90); x < W; x += 90) ctx.fillRect(x, yH + 14, 45, 3);
@@ -713,29 +679,19 @@ function dessinerSol(yH) {
 function dessinerNuages(filtre) {
   for (const n of NUAGES) {
     if (!filtre(n)) continue;
-    const y = yEcran(n.alt, n.para);
-    if (y < -n.r || y > H + n.r) continue;
-    const x0 = modulo(n.x - CAM.x * n.para, TUILE) - n.r * 2;
+    const l = n.l * (W < 560 ? 0.75 : 1), h = l / 2, y = yEcran(n.alt, n.para) + Math.sin(T * 0.25 + n.x) * 4;
+    if (y < -h || y > H + h) continue;
+    const x0 = modulo(n.x - CAM.x * n.para - T * 6, TUILE) - l / 2;
+    // Plus un nuage est loin, plus il se fond dans le ciel. Ceux de devant laissent voir l'avion.
+    ctx.globalAlpha = n.para > 1 ? 0.4 : 0.45 + n.para * 0.45;
     for (const dx of [0, -TUILE]) {
       const x = x0 + dx;
-      if (x > W + n.r || x < -n.r * 3) continue;
-      const devant = n.para > 1;
-      const clair = n.bas ? LUEUR.nuageClair : LUEUR.nuageLilas;
-      // Corps sombre de chaque bosse
-      ctx.globalAlpha = devant ? 0.45 : 0.9;
-      for (const b of n.bosses) {
-        const t = n.r * 2 * b.s;
-        ctx.drawImage(LUEUR.nuageSombre, x + b.dx - t / 2, y + b.dy - t / 2, t, t);
-      }
-      // Lumière rose par en dessous (le soleil couchant éclaire les nuages d'en bas)
-      ctx.globalAlpha = (devant ? 0.3 : 0.65) * (n.bas ? 1 : 0.8);
-      for (const b of n.bosses) {
-        const t = n.r * 1.5 * b.s;
-        ctx.drawImage(clair, x + b.dx - t / 2, y + b.dy - t / 2 + n.r * 0.25 * b.s, t, t * 0.75);
-      }
-      // Base plate et lumineuse du nuage
-      ctx.globalAlpha = devant ? 0.25 : 0.5;
-      ctx.drawImage(LUEUR.nuageClair, x - n.r * 1.4, y + n.r * 0.05, n.r * 2.8, n.r * 0.6);
+      if (x > W + l / 2 || x < -l / 2) continue;
+      ctx.save();
+      ctx.translate(x, y);
+      if (n.miroir) ctx.scale(-1, 1);
+      ctx.drawImage(Ciels.sprite(n.sprite), -l / 2, -h * 0.6, l, h);
+      ctx.restore();
     }
   }
   ctx.globalAlpha = 1;
@@ -872,7 +828,7 @@ function boucle(maintenant) {
   const dt = Math.min(0.05, (maintenant - dernierTemps) / 1000);
   dernierTemps = maintenant;
   maj(dt);
-  dessiner();
+  dessiner(dt);
   requestAnimationFrame(boucle);
 }
 
@@ -961,6 +917,7 @@ const Son = {
     if (this.ctx) return;
     this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     // Le bruit de moteur dépend de l'avion équipé (voir plateforme/avions.js)
+    Musique.init(this.ctx, this.muet);
     this.sonMoteur = AvionsCiel.creerSonMoteur(this.ctx, this.ctx.destination, MON_AVION);
   },
   moteur(vitesse, vy) {
@@ -994,7 +951,37 @@ $("formulaire").onsubmit = (ev) => { ev.preventDefault(); Son.init(); proposer($
 $("btn-indice").onclick = () => { Son.init(); donnerIndice(); };
 $("btn-abandon").onclick = abandonner;
 $("btn-rejouer").onclick = () => nouvellePartie();
-$("btn-son").onclick = () => { Son.muet = !Son.muet; $("btn-son").textContent = Son.muet ? "🔇" : "🔊"; };
+// Le choix du son est gardé d'une visite à l'autre
+const CLE_MUET = "plein-ciel-muet";
+try { Son.muet = localStorage.getItem(CLE_MUET) === "1"; } catch (e) { /* stockage bloqué */ }
+const majBoutonSon = () => { for (const id of ["btn-son", "btn-son-titre"]) $(id).textContent = Son.muet ? "🔇" : "🔊"; };
+for (const id of ["btn-son", "btn-son-titre"]) $(id).onclick = () => {
+  Son.init();
+  Son.muet = !Son.muet;
+  Musique.muet(Son.muet);
+  majBoutonSon();
+  try { localStorage.setItem(CLE_MUET, Son.muet ? "1" : "0"); } catch (e) { /* stockage bloqué */ }
+};
+majBoutonSon();
+// Le navigateur n'autorise la musique qu'après un premier clic
+addEventListener("pointerdown", () => Son.init(), { once: true });
+
+// ----- L'accueil : le ciel en plein écran, l'avion qui vole doucement -----
+function majVitrine() {
+  const oui = ["ecran-titre", "ecran-soiree", "ecran-defi"].some((id) => !$(id).classList.contains("cache"));
+  if (oui !== VITRINE) {
+    VITRINE = oui;
+    document.body.classList.toggle("vitrine", oui);
+    trainee = []; particules = []; reperes = [];
+    if (oui) { A.alt = A.cible = ALT_VITRINE; A.vitesse = 190; A.roulage = 0; }
+    else Monde.reinitialiser(true);
+    redimensionner();
+    Ciels.couperFondu(); // l'ancienne image n'a plus la bonne taille
+    $("zone-banniere").classList.remove("visible");
+    CAM.alt = oui ? ALT_VITRINE : (H - SOL_BAS - H * AVION_Y) / ECHELLE;
+  }
+}
+for (const id of ["ecran-titre", "ecran-soiree", "ecran-defi"]) new MutationObserver(majVitrine).observe($(id), { attributes: true, attributeFilter: ["class"] });
 $("btn-jouer").onclick = () => { Son.init(); $("ecran-titre").classList.add("cache"); $("saisie").focus(); };
 window.addEventListener("resize", redimensionner);
 
@@ -1004,4 +991,5 @@ $("equipement").innerHTML = `Ton avion : <strong>${MON_AVION.nom}</strong> · Tr
 majCredits();
 redimensionner();
 nouvellePartie();
+majVitrine();
 requestAnimationFrame(boucle);

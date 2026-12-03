@@ -28,6 +28,8 @@ jeux/
     index.html, style.css, game.js, defi.js (défis par lien)
   plein-ciel/               ← le 2e jeu (devine le mot, l'avion monte)
     index.html, style.css, game.js
+    ciels.js                ← les 5 ciels (aube, jour, orage…), les nuages et l'espace
+    musique.js              ← la musique calme, qui change avec l'altitude
     questions.js            ← les questions du mode Ascension (une par ligne, faciles à ajouter)
     defi.js                 ← le défi par lien (un ami rejoue les mêmes questions)
     vol-du-jour.js          ← le vol du jour (mêmes questions pour tous, série de jours, partage)

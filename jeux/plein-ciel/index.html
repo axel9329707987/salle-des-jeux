@@ -6,7 +6,7 @@
   <title>Plein Ciel</title>
   <meta property="og:title" content="Plein Ciel">
   <meta property="og:description" content="Réponds aux questions, monte le plus haut possible et défie tes amis.">
-  <link rel="stylesheet" href="style.css?v=947df6c7">
+  <link rel="stylesheet" href="style.css?v=b1284b58">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#1a0833">
@@ -86,43 +86,54 @@
 
   <!-- ===== Écran titre ===== -->
   <div id="ecran-titre" class="ecran">
-    <div class="carte">
-      <div class="logo">✈</div>
+    <div class="titre-haut">
+      <a href="../../index.html">← Salle des jeux</a>
+      <button id="btn-son-titre" title="Couper / remettre le son">🔊</button>
+    </div>
+    <div class="titre-contenu">
       <h1>Plein Ciel</h1>
-      <div class="choix-ascension">
+
+      <section class="mode principal">
         <h2>Ascension</h2>
-        <p>Une question de culture générale, quatre réponses. Juste, tu montes. Faux, le vol s'arrête.
-          Plus tu réponds vite, plus tu montes.</p>
+        <p>Réponds juste pour monter. Une erreur et le vol s'arrête.</p>
         <p id="asc-titre-record"></p>
-        <button id="btn-ascension" class="btn gros">Jouer à Ascension</button>
-        <button id="btn-soiree" class="btn secondaire gros">Jouer à plusieurs</button>
-        <p id="defi-erreur" class="cache">Ce lien de défi est incomplet. Demande à ton ami de le renvoyer.</p>
-        <div class="vol-jour">
-          <h3 id="vj-titre"></h3>
-          <p id="vj-etat"></p>
-          <button id="btn-vol-jour" class="btn secondaire">Jouer le vol du jour</button>
-          <button id="btn-vj-copier" class="btn secondaire cache">Copier mon score</button>
+        <div class="mode-boutons">
+          <button id="btn-ascension" class="btn gros">Décoller</button>
+          <button id="btn-soiree" class="btn secondaire gros">À plusieurs</button>
         </div>
-      </div>
-      <h2>Mot secret</h2>
-      <p>Un mot secret t'attend tout là-haut, derrière la <strong>Porte de lumière</strong>, à 20 000 m.
-        Plus ton mot est <strong>proche par le sens</strong>, plus ton avion monte.</p>
-      <div class="exemple">
-        <div class="exemple-titre">Exemple : si le mot secret est <strong>chien</strong>…</div>
-        <div class="t-brulant">🔥 <strong>chiot</strong>, <strong>chat</strong> → Brûlant (top 10)</div>
-        <div class="t-tres-chaud">🌶️ <strong>loup</strong>, <strong>vétérinaire</strong> → Très chaud</div>
-        <div class="t-chaud">☀️ <strong>patte</strong>, <strong>maître</strong> → Chaud</div>
-        <div class="t-tiede">🌤️ <strong>jardin</strong>, <strong>queue</strong> → Tiède</div>
-        <div class="t-glacial">🧊 <strong>politique</strong>, <strong>musique</strong> → Glacial (l'avion reste au sol)</div>
-      </div>
-      <ul class="regles">
-        <li>Ce n'est <strong>pas l'orthographe</strong> qui compte, c'est le <strong>sens</strong> : cherche le thème, puis affine.</li>
-        <li>Chaque mot reçoit une <strong>température</strong> et un <strong>rang</strong> (« top 34 » = 34<sup>e</sup> mot le plus proche).</li>
-        <li>Ton <strong>meilleur mot</strong> est toujours affiché : pars de lui pour trouver mieux.</li>
-        <li>Moins d'essais = plus de jetons.</li>
-      </ul>
+        <p id="defi-erreur" class="cache">Ce lien de défi est incomplet. Demande à ton ami de le renvoyer.</p>
+      </section>
+
+      <section class="mode vol-jour">
+        <div><h3 id="vj-titre"></h3><p id="vj-etat"></p></div>
+        <button id="btn-vol-jour" class="btn secondaire">Jouer</button>
+        <button id="btn-vj-copier" class="btn secondaire cache">Copier mon score</button>
+      </section>
+
+      <section class="mode">
+        <div><h3>Mot secret</h3><p>Plus ton mot est proche par le sens, plus l'avion monte.</p></div>
+        <button id="btn-jouer" class="btn secondaire">Jouer</button>
+      </section>
+
+      <details class="aide-mot">
+        <summary>Comment jouer au mot secret</summary>
+        <p>Un mot secret t'attend à 20 000 m, derrière la <strong>Porte de lumière</strong>.</p>
+        <div class="exemple">
+          <div class="exemple-titre">Exemple : si le mot secret est <strong>chien</strong>…</div>
+          <div class="t-brulant"><strong>chiot</strong>, <strong>chat</strong> : brûlant (top 10)</div>
+          <div class="t-tres-chaud"><strong>loup</strong>, <strong>vétérinaire</strong> : très chaud</div>
+          <div class="t-chaud"><strong>patte</strong>, <strong>maître</strong> : chaud</div>
+          <div class="t-tiede"><strong>jardin</strong>, <strong>queue</strong> : tiède</div>
+          <div class="t-glacial"><strong>politique</strong>, <strong>musique</strong> : glacial (l'avion reste au sol)</div>
+        </div>
+        <ul class="regles">
+          <li>C'est le <strong>sens</strong> qui compte, pas l'orthographe.</li>
+          <li>« top 34 » veut dire : le 34<sup>e</sup> mot le plus proche.</li>
+          <li>Ton <strong>meilleur mot</strong> reste affiché : pars de lui.</li>
+          <li>Moins d'essais = plus de jetons.</li>
+        </ul>
+      </details>
       <p id="equipement" class="equipement"></p>
-      <button id="btn-jouer" class="btn gros">Jouer au mot secret</button>
     </div>
   </div>
 
@@ -219,7 +230,9 @@
   <script src="../../plateforme/liens.js?v=7d5eb7c7"></script>
   <script src="../../plateforme/avions.js?v=7a7b33d6"></script>
   <script src="donnees.js?v=1a3d60e1"></script>
-  <script src="game.js?v=b58c1004"></script>
+  <script src="ciels.js?v=ad6dd775"></script>
+  <script src="musique.js?v=64eec1f8"></script>
+  <script src="game.js?v=279e42ba"></script>
   <script src="questions.js?v=adaeff4d"></script>
   <script src="ascension.js?v=88b5daec"></script>
   <script src="vol-du-jour.js?v=260cef5a"></script>

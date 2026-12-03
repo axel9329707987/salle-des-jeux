@@ -742,22 +742,29 @@ function dessinerNuages(filtre) {
 }
 
 function dessinerRecord() {
-  const enAscension = MODE === "ascension";
-  const record = enAscension ? Ascension.record : S ? S.record : 0;
-  if (record <= 0 || (enAscension ? Ascension.recordPasse : S.fini)) return;
-  const y = yEcran(record) - 16;
+  if (MODE === "ascension") {
+    const r = Ascension.rival;
+    if (r && !r.passe) ligneCiel(r.alt, `✈ ${r.nom} ${fmt(r.alt)} m`, "201, 168, 255");
+    if (Ascension.compte && !Ascension.recordPasse) ligneCiel(Ascension.record, `🏆 record ${fmt(Ascension.record)} m`, "255, 170, 130");
+  } else if (S && !S.fini) ligneCiel(S.record, `🏆 record ${fmt(S.record)} m`, "255, 170, 130");
+}
+
+// Une ligne pointillée à une altitude (record, ami à dépasser)
+function ligneCiel(alt, texte, couleur) {
+  if (alt <= 0) return;
+  const y = yEcran(alt) - 16;
   if (y < -10 || y > H + 10) return;
   ctx.save();
   ctx.setLineDash([8, 8]);
   ctx.lineDashOffset = -T * 20;
-  ctx.strokeStyle = "rgba(255, 170, 130, 0.7)";
+  ctx.strokeStyle = `rgba(${couleur}, 0.7)`;
   ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(W, y); ctx.stroke();
   ctx.restore();
   ctx.font = "bold 12px Segoe UI, sans-serif";
-  ctx.fillStyle = "#ffc2a3";
+  ctx.fillStyle = `rgb(${couleur})`;
   ctx.textAlign = "right";
-  ctx.fillText(`🏆 record ${fmt(record)} m`, W - 14, y - 6);
+  ctx.fillText(texte, W - 14, y - 6);
 }
 
 function dessinerTrainee() {

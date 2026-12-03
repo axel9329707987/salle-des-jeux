@@ -231,6 +231,7 @@ async function finDeMainBJ() {
     payerBJ3D(main, BJ.mains.indexOf(main), resultat, gain);
   }
 
+  Etat.compterManche(bilan);
   const coup = { bilan, niveau: BJ.niveau, bien: bienMise ? BIENS[bienMise].nom : "", bienPerdu };
   BJ.t3d?.zoomer(0);
   if (bilan === 0) Tension.arreter(); else Tension.final("#ecran-blackjack", BJ.niveau, bilan > 0);

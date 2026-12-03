@@ -43,10 +43,13 @@ const CARTES = (() => {
 
 const Collection = (() => {
   function lire() {
-    try { return JSON.parse(localStorage.getItem(CLE_COLLECTION)) || { cartes: {}, gratuites: {}, ouvertes: 0 }; }
-    catch (e) { return { cartes: {}, gratuites: {}, ouvertes: 0 }; }
+    const vide = { cartes: {}, gratuites: {}, ouvertes: 0 };
+    try { return { ...vide, ...JSON.parse(localStorage.getItem(CLE_COLLECTION)) }; }
+    catch (e) { return vide; }
   }
   let d = lire();
+  // Changée dans un autre onglet (ou par un code importé) : on relit
+  addEventListener("storage", (e) => { if (e.key === CLE_COLLECTION || e.key === null) d = lire(); });
   const sauver = () => localStorage.setItem(CLE_COLLECTION, JSON.stringify(d));
   return {
     possede: (id) => !!d.cartes[id],

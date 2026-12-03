@@ -744,8 +744,8 @@ $("btn-reset").onclick = () => {
 };
 
 // ----- Fenêtre Sauvegarde -----
-$("btn-sauvegarde").onclick = () => {
-  $("mon-code").value = Plateforme.exporterCode();
+$("btn-sauvegarde").onclick = async () => {
+  $("mon-code").value = await Sauvegarde.exporter();
   $("code-a-importer").value = "";
   $("fenetre-sauvegarde").classList.remove("cache");
 };
@@ -761,11 +761,11 @@ $("btn-copier").onclick = async () => {
   toast("Code copié ! Garde-le précieusement.");
 };
 
-$("btn-importer").onclick = () => {
+$("btn-importer").onclick = async () => {
   const code = $("code-a-importer").value;
   if (!code.trim()) { toast("Colle d'abord ton code."); return; }
   if (!confirm("Remplacer ta progression actuelle par celle de ce code ?")) return;
-  const r = Plateforme.importerCode(code);
+  const r = await Sauvegarde.importer(code);
   toast(r.message);
   if (r.ok) {
     $("fenetre-sauvegarde").classList.add("cache");
@@ -775,7 +775,9 @@ $("btn-importer").onclick = () => {
 };
 
 // Si on revient sur l'accueil (bouton "précédent"), on recharge les jetons à jour
-window.addEventListener("pageshow", () => { Plateforme.donnees = null; afficherTout(); });
+window.addEventListener("pageshow", () => afficherTout());
+// Un jeu ouvert dans un autre onglet vient d'enregistrer : on met l'accueil à jour
+window.addEventListener("storage", (e) => { if (e.key === CLE_SAUVEGARDE || e.key === null) afficherTout(); });
 
 afficherTout();
 lancerNeige();

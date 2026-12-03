@@ -29,26 +29,46 @@ const SUCCES = [
   { id: "deux-reins",   nom: "Dialyse Royale",         desc: "Vendre tes DEUX reins. Champion.", credits: 30 },
 ];
 
+const MANCHES_PAR_PARTIE = 10;
+
+// La progression a changé ailleurs (autre onglet, code importé) : on la relira
+addEventListener("storage", (e) => { if (e.key === CLE_LAS_PETAS || e.key === null) { Etat.d = null; Etat.charger(); } });
+
 const Etat = {
   d: null,
 
   charger() {
     if (this.d) return this.d;
-    try { this.d = JSON.parse(localStorage.getItem(CLE_LAS_PETAS)); } catch (e) { this.d = null; }
-    if (!this.d) {
-      this.d = {
-        argent: ARGENT_DE_DEPART,
-        biens: [],          // ids des maisons et voitures possédées
-        succes: {},         // id → date
-        bonus: {},          // effets du bar en cours (porte-bonheur, remise, œil de lynx…)
-        stats: { mains: 0, argentMax: ARGENT_DE_DEPART, verres: 0 },
-        dernierePitie: 0,
-      };
-    }
+    let lu = null;
+    try { lu = JSON.parse(localStorage.getItem(CLE_LAS_PETAS)); } catch (e) { lu = null; }
+    if (!lu || !Number.isFinite(lu.argent)) lu = {};
+    const depart = {
+      argent: ARGENT_DE_DEPART,
+      biens: [],          // ids des maisons et voitures possédées
+      succes: {},         // id → date
+      bonus: {},          // effets du bar en cours (porte-bonheur, remise, œil de lynx…)
+      stats: { mains: 0, argentMax: ARGENT_DE_DEPART, verres: 0 },
+      dernierePitie: 0,
+      seance: { manches: 0, bilan: 0 }, // voir compterManche
+    };
+    this.d = { ...depart, ...lu, stats: { ...depart.stats, ...lu.stats } };
     return this.d;
   },
 
-  sauver() { localStorage.setItem(CLE_LAS_PETAS, JSON.stringify(this.d)); },
+  sauver() {
+    try { localStorage.setItem(CLE_LAS_PETAS, JSON.stringify(this.d)); } catch (e) { /* stockage bloqué */ }
+  },
+
+  // Une « partie » pour la Salle des jeux = 10 mains ou tours. Gagnée si tu finis au-dessus de zéro.
+  compterManche(bilan) {
+    const s = this.charger().seance;
+    s.manches++;
+    s.bilan += bilan;
+    const finie = s.manches >= MANCHES_PAR_PARTIE;
+    if (finie) this.d.seance = { manches: 0, bilan: 0 };
+    this.sauver();
+    if (finie) Plateforme.enregistrerPartie(s.bilan > 0);
+  },
 
   argent() { return this.charger().argent; },
 

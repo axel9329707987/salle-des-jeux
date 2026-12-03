@@ -137,9 +137,11 @@ function encaisserEtPartir() {
 // ----- La boucle : une main après l'autre -----
 async function boucleDuPoker() {
   while (PK.table) {
+    const avant = PK.joueurs[0].tapis;
     await jouerUneMain();
     if (!PK.table) return;
     Plateforme.signaler("vegas-manche"); // défis de la Salle des jeux
+    Etat.compterManche(PK.joueurs[0].tapis - avant);
     sauverJetonsPoker();
     if (PK.joueurs[0].tapis <= 0) {
       Gerard.memoire().plume = true;

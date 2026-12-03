@@ -14,6 +14,8 @@ Une fois le site mis en ligne, ça marche partout.
 ```
 index.html                  ← page d'accueil (jeux, boutique, coffres, inventaire)
 plateforme/
+  liens.js                  ← fabrique et lit les liens de défi, partage, pseudo
+  sauvegarde.js             ← le code de sauvegarde complet (Salle + jeux) : ajoute-y la clé d'un nouveau jeu
   plateforme.js             ← crédits, catalogue d'objets, coffres, sauvegarde  ⭐
   cosmetiques.css           ← l'apparence des objets (couleurs, effets légendaires)
   avions.js                 ← les formes des avions et les effets des traînées de Plein Ciel
@@ -24,6 +26,7 @@ jeux/
   plein-ciel/               ← le 2e jeu (devine le mot, l'avion monte)
     index.html, style.css, game.js
     questions.js            ← les questions du mode Ascension (une par ligne, faciles à ajouter)
+    defi.js                 ← le défi par lien (un ami rejoue les mêmes questions)
     vol-du-jour.js          ← le vol du jour (mêmes questions pour tous, série de jours, partage)
     ascension.js            ← le mode Ascension (questions, altitude, record)
     donnees.js              ← GÉNÉRÉ par outils/preparer_mots.py (ne pas modifier à la main)
@@ -46,6 +49,7 @@ jeux/
     js/avatars.js           ← les persos 3D cartoon des têtes d'affiche (LOOKS : une ligne par artiste)
     js/scene-boites.js      ← la scène 3D (Three.js) : ouverture des boîtes et mini-concert
 outils/
+  versionner.py             ← met à jour les ?v=… avant d'envoyer en ligne
   preparer_mots.py          ← recalcule les mots de Plein Ciel (liste des mots secrets dedans)
   blender/                  ← scripts Blender qui fabriquent les modèles de Boum Island
   convertir-addons-three.py ← prépare plateforme/lib/three-addons.js
@@ -140,8 +144,14 @@ git push
 
 Le site se met à jour tout seul en 1 à 2 minutes.
 
-⚠️ Si tu as modifié un fichier `.js` ou `.css`, augmente d'abord le numéro `?v=3` → `?v=4`
-dans `index.html` ET dans `jeux/derniere-maree/index.html`. Sinon, les joueurs déjà venus
+⚠️ Si tu as modifié un fichier `.js` ou `.css`, lance d'abord cette commande.
+Elle met à jour tous les numéros `?v=…` de toutes les pages :
+
+```
+py outils/versionner.py
+```
+
+Sinon, les joueurs déjà venus
 gardent l'ancienne version en mémoire pendant quelques minutes et le site peut bugger.
 
 ## Bon à savoir

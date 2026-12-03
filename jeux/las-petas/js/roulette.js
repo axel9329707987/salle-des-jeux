@@ -208,6 +208,7 @@ function resultatRoulette(n) {
 
   const mise = totalMisesRL();
   const msg = $("#rl-message");
+  Etat.compterManche(gain - mise);
   const coup = { bilan: gain - mise, niveau: RL.niveau };
   if (gain === mise) Tension.arreter(); else Tension.final("#ecran-roulette", RL.niveau, gain > mise);
   if (gain > 0) Etat.modifier(gain);

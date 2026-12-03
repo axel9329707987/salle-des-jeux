@@ -18,6 +18,8 @@
 const NOM_PLATEFORME = "La Salle des Jeux";
 const CREDITS_DE_DEPART = 100;
 const CLE_SAUVEGARDE = "salle-des-jeux-v1";
+const CLE_SECOURS = "salle-des-jeux-secours"; // dernière copie saine
+const CLE_ABIMEE = "salle-des-jeux-abimee";   // sauvegarde illisible, gardée au cas où
 
 // ----- Raretés -----
 // prix = prix par défaut en boutique (null = impossible à acheter ; un objet peut aussi définir o.prix)
@@ -312,12 +314,25 @@ const BONUS_TOUS_DEFIS_JOUR = 40; // en plus, quand les 3 défis du jour sont fa
 
 const Plateforme = {
   donnees: null,
+  brut: null, // le texte enregistré d'où viennent this.donnees
 
   // --- Sauvegarde ---
+  // Toujours passer par charger() : si un AUTRE ONGLET a enregistré entre-temps, on relit.
   charger() {
-    if (this.donnees) return this.donnees;
-    let d = null;
-    try { d = JSON.parse(localStorage.getItem(CLE_SAUVEGARDE)); } catch (e) { d = null; }
+    let brut = null;
+    try { brut = localStorage.getItem(CLE_SAUVEGARDE); } catch (e) { /* stockage bloqué : on joue sans */ }
+    if (this.donnees && brut === this.brut) return this.donnees;
+    let d = lireSauvegarde(brut);
+    if (!d && brut !== null) {
+      // Sauvegarde abîmée : on la met de côté et on reprend la dernière copie saine
+      try {
+        localStorage.setItem(CLE_ABIMEE, brut);
+        d = lireSauvegarde(localStorage.getItem(CLE_SECOURS));
+      } catch (e) { /* tant pis */ }
+    } else if (d && !this.secoursFait) {
+      this.secoursFait = true; // une copie de secours par page ouverte
+      try { localStorage.setItem(CLE_SECOURS, brut); } catch (e) { /* plus de place */ }
+    }
     if (!d) {
       d = {
         credits: CREDITS_DE_DEPART,
@@ -326,6 +341,7 @@ const Plateforme = {
         stats: { parties: 0, victoires: 0, creditsGagnes: 0, coffresOuverts: 0 },
       };
     }
+    if (!d.id) d.id = Math.random().toString(36).slice(2, 10); // sert au tirage des coffres
     // Mise à niveau des anciennes sauvegardes : on ajoute les objets de départ des nouveaux
     // emplacements (ex. l'avion et la traînée de Plein Ciel) s'ils manquent.
     for (const o of CATALOGUE) {
@@ -334,38 +350,48 @@ const Plateforme = {
       if (!d.equipe[o.emplacement]) d.equipe[o.emplacement] = o.id;
     }
     this.donnees = d;
-    this.sauver();
+    this.brut = brut;
+    if (JSON.stringify(d) !== brut) this.sauver();
     return d;
   },
 
+  // Renvoie false si le navigateur refuse d'enregistrer (la partie continue quand même)
   sauver() {
-    localStorage.setItem(CLE_SAUVEGARDE, JSON.stringify(this.donnees));
+    const brut = JSON.stringify(this.donnees);
+    try { localStorage.setItem(CLE_SAUVEGARDE, brut); } catch (e) { return false; }
+    this.brut = brut;
+    return true;
+  },
+
+  // Remplace la progression (code importé). Le cadeau et les défis déjà faits ici le restent.
+  remplacer(d) {
+    const actuel = this.charger();
+    const avant = this.donnees;
+    const dernier = (c) => (c && c.dernier) || "";
+    if (dernier(actuel.cadeau) >= dernier(d.cadeau)) d.cadeau = actuel.cadeau;
+    d.defis = fusionnerDefis(actuel.defis, d.defis);
+    this.donnees = d;
+    if (!this.sauver()) { this.donnees = avant; throw new Error("stockage plein"); }
+    this.donnees = null; // on relira : charger() ajoute les objets de départ qui manqueraient
   },
 
   reinitialiser() {
-    localStorage.removeItem(CLE_SAUVEGARDE);
+    // Le cadeau et les défis du jour restent faits (sinon on pourrait les reprendre à l'infini)
+    const { cadeau, defis } = this.charger();
+    try { localStorage.removeItem(CLE_SAUVEGARDE); localStorage.removeItem(CLE_SECOURS); } catch (e) { /* bloqué */ }
     this.donnees = null;
-    this.charger();
+    this.brut = null;
+    const d = this.charger();
+    if (cadeau) d.cadeau = cadeau;
+    if (defis) d.defis = defis;
+    this.sauver();
   },
 
-  // --- Code de sauvegarde (pour changer de PC) ---
-  // Le code contient : crédits, objets possédés, objets équipés et stats.
+  // --- Anciens codes de sauvegarde (les nouveaux, complets, sont dans sauvegarde.js) ---
+  // Ils contiennent : crédits, objets possédés, objets équipés et stats.
   // Les objets sont rangés par leur POSITION dans CATALOGUE :
   // ⚠️ ajoute toujours les nouveaux objets À LA FIN du catalogue,
   //    et n'en supprime jamais, sinon les anciens codes seront faux.
-  exporterCode() {
-    const d = this.charger();
-    let possedes = 0n; // un "BigInt" : un nombre géant où chaque bit = un objet possédé
-    CATALOGUE.forEach((o, i) => { if (d.inventaire.includes(o.id)) possedes |= 1n << BigInt(i); });
-    const equipes = Object.keys(EMPLACEMENTS).map((e) => CATALOGUE.findIndex((o) => o.id === d.equipe[e]));
-    const s = d.stats;
-    // Version 2 du code : on note aussi le nombre d'emplacements (pour pouvoir en ajouter plus tard)
-    const contenu = [2, d.credits, possedes, equipes.length, ...equipes, s.parties, s.victoires, s.creditsGagnes, s.coffresOuverts]
-      .map((n) => n.toString(36))
-      .join(".");
-    return `SDJ-${btoa(contenu).replace(/=+$/, "")}-${empreinte(contenu)}`;
-  },
-
   importerCode(code) {
     const morceaux = code.trim().split("-");
     if (morceaux.length !== 3 || morceaux[0] !== "SDJ") return { ok: false, message: "Ce n'est pas un code de sauvegarde valide." };
@@ -398,13 +424,11 @@ const Plateforme = {
       const parDefaut = CATALOGUE.find((x) => x.defaut && x.emplacement === e);
       d.equipe[e] = o && o.emplacement === e && d.inventaire.includes(o.id) ? o.id : parDefaut.id;
     });
-    // Le cadeau du jour et les défis ne sont pas dans le code : on garde ceux de ce navigateur
-    // (sinon on pourrait réclamer le cadeau plusieurs fois par jour en important un code).
-    const actuel = this.charger();
-    if (actuel.cadeau) d.cadeau = actuel.cadeau;
-    if (actuel.defis) d.defis = actuel.defis;
-    this.donnees = d;
-    this.sauver();
+    // Un code qui donne des nombres impossibles ne doit rien casser
+    if (!normaliserSauvegarde(d)) return { ok: false, message: "Code abîmé : il ne peut pas être utilisé." };
+    d.id = "v2" + morceaux[2];
+    // Le cadeau du jour et les défis ne sont pas dans ces codes : on garde ceux de ce navigateur
+    try { this.remplacer(d); } catch (e) { return { ok: false, message: "Impossible d'enregistrer : le navigateur manque de place." }; }
     return { ok: true, message: "Sauvegarde récupérée !" };
   },
 
@@ -458,8 +482,8 @@ const Plateforme = {
   },
 
   // Tire une rareté au hasard selon les pourcentages du coffre
-  tirerRarete(chances) {
-    let r = Math.random() * 100;
+  tirerRarete(chances, alea) {
+    let r = alea() * 100;
     for (const [rarete, pourcent] of Object.entries(chances)) {
       if (r < pourcent) return rarete;
       r -= pourcent;
@@ -480,16 +504,18 @@ const Plateforme = {
 
     // Objets possibles : ceux de l'événement pour un coffre d'événement, sinon les objets normaux
     const dansCoffre = (o) => !o.defaut && (coffre.evenement ? o.evenement === coffre.evenement : !o.evenement);
-    let rarete = this.tirerRarete(coffre.chances);
+    // Le tirage dépend de la sauvegarde : réimporter un code redonne le même objet
+    const d = this.charger();
+    const alea = hasardAGraine(`${d.id}:${d.stats.coffresOuverts}:${idCoffre}`);
+    let rarete = this.tirerRarete(coffre.chances, alea);
     let possibles = CATALOGUE.filter((o) => o.rarete === rarete && dansCoffre(o));
     if (!possibles.length) { // aucune rareté de ce type dans ce coffre : on prend n'importe lequel
       possibles = CATALOGUE.filter(dansCoffre);
       rarete = possibles[0].rarete;
     }
-    const gagne = possibles[Math.floor(Math.random() * possibles.length)];
+    const gagne = possibles[Math.floor(alea() * possibles.length)];
     rarete = gagne.rarete;
 
-    const d = this.charger();
     d.stats.coffresOuverts++;
     let doublon = false, rembourse = 0;
     if (this.possede(gagne.id)) {
@@ -513,7 +539,8 @@ const Plateforme = {
   },
 
   equipe(emplacement) {
-    return this.objet(this.charger().equipe[emplacement]);
+    // Objet inconnu de cette version de la page : on montre celui de départ
+    return this.objet(this.charger().equipe[emplacement]) || CATALOGUE.find((o) => o.defaut && o.emplacement === emplacement);
   },
 
   titre() { return this.equipe("titre").nom; },
@@ -629,7 +656,7 @@ const Plateforme = {
   etatDefis() {
     const f = this.majDefis();
     this.sauver();
-    const complet = (liste, defs) => liste.map((e) => ({ ...defs.find((x) => x.id === e.id), p: e.p, fini: e.fini }));
+    const complet = (liste, defs) => liste.filter((e) => defs.some((x) => x.id === e.id)).map((e) => ({ ...defs.find((x) => x.id === e.id), p: e.p, fini: e.fini }));
     const auj = this.maintenant();
     const minuit = new Date(auj); minuit.setHours(24, 0, 0, 0);
     const lundi = lundiDe(auj); lundi.setDate(lundi.getDate() + 7);
@@ -659,6 +686,54 @@ const Plateforme = {
     setTimeout(() => m.remove(), 4700);
   },
 };
+
+// ----- Vérification d'une sauvegarde -----
+function lireSauvegarde(brut) {
+  if (!brut) return null;
+  try { return normaliserSauvegarde(JSON.parse(brut)); } catch (e) { return null; }
+}
+// Répare ce qui peut l'être ; renvoie null si ce n'est pas une sauvegarde.
+// (On garde les objets inconnus : ils peuvent venir d'une version plus récente du site.)
+function normaliserSauvegarde(d) {
+  const objet = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+  if (!objet(d) || !Number.isFinite(d.credits) || d.credits < 0 || !Array.isArray(d.inventaire)) return null;
+  d.credits = Math.floor(d.credits);
+  d.inventaire = [...new Set(d.inventaire.filter((x) => typeof x === "string"))];
+  if (!objet(d.equipe)) d.equipe = {};
+  if (!objet(d.stats)) d.stats = {};
+  for (const s of ["parties", "victoires", "creditsGagnes", "coffresOuverts"]) {
+    if (!Number.isFinite(d.stats[s]) || d.stats[s] < 0) d.stats[s] = 0;
+  }
+  if (!objet(d.cadeau) || typeof d.cadeau.dernier !== "string" || !Number.isFinite(d.cadeau.serie)) delete d.cadeau;
+  const listeOk = (l) => Array.isArray(l) && l.every((x) => objet(x) && Number.isFinite(x.p));
+  if (!objet(d.defis) || !listeOk(d.defis.liste) || !listeOk(d.defis.listeSemaine) || !Array.isArray(d.defis.jeux)) delete d.defis;
+  return d;
+}
+// Deux listes de défis : on garde les plus récents, et ce qui est fait d'un côté reste fait
+function fusionnerDefis(ici, code) {
+  if (!ici || !code) return ici || code;
+  const f = { ...ici };
+  const unir = (a, b) => a.map((x) => {
+    const y = b.find((z) => z.id === x.id) || x;
+    return { ...x, p: Math.max(x.p, y.p), fini: x.fini || y.fini };
+  });
+  if (code.jour > ici.jour) Object.assign(f, { jour: code.jour, liste: code.liste, bonus: code.bonus });
+  else if (code.jour === ici.jour) Object.assign(f, { liste: unir(ici.liste, code.liste), bonus: ici.bonus || code.bonus });
+  if (code.semaine > ici.semaine) Object.assign(f, { semaine: code.semaine, listeSemaine: code.listeSemaine, jeux: code.jeux });
+  else if (code.semaine === ici.semaine) Object.assign(f, { listeSemaine: unir(ici.listeSemaine, code.listeSemaine), jeux: [...new Set([...ici.jeux, ...code.jeux])] });
+  return f;
+}
+// Hasard à graine (mulberry32) : le même texte donne toujours la même suite de nombres
+function hasardAGraine(texte) {
+  let a = 2166136261;
+  for (const c of texte) a = Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 // ----- Petits outils de date et de tirage -----
 // "2026-12-01" (date de l'ordinateur, pas l'heure anglaise)

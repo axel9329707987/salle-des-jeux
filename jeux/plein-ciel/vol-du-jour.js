@@ -115,7 +115,7 @@ const VolDuJour = {
   },
 };
 
-$("btn-vol-jour").onclick = () => { Son.init(); Ascension.commencer(true); };
+$("btn-vol-jour").onclick = () => { Son.init(); Ascension.commencer("jour"); };
 for (const id of ["btn-vj-copier", "btn-asc-copier"]) $(id).onclick = () => VolDuJour.copier($(id));
 // Si la page reste ouverte après minuit, le nouveau vol apparaît au retour sur la page
 document.addEventListener("visibilitychange", () => { if (!document.hidden) VolDuJour.majTitre(); });

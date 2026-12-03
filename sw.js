@@ -5,7 +5,7 @@
 //  ⚠️ Si tu changes beaucoup de choses, augmente le numéro de CACHE pour repartir propre.
 // =====================================================================
 
-const CACHE = "salle-des-jeux-v6";
+const CACHE = "salle-des-jeux-v7";
 const ESSENTIELS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./plateforme/icones/icone-192.png", "./plateforme/icones/icone-512.png", "./plateforme/icones/favicon-64.png",
@@ -24,6 +24,16 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// Garde une copie et jette les anciennes versions du même fichier (autre ?v=…),
+// pour que le cache ne grossisse pas à chaque mise à jour.
+async function ranger(req, copie) {
+  const c = await caches.open(CACHE);
+  await c.put(req, copie);
+  for (const ancienne of await c.keys(req, { ignoreSearch: true })) {
+    if (ancienne.url !== req.url) await c.delete(ancienne);
+  }
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
@@ -38,7 +48,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     demande
       .then((rep) => {
-        if (rep.ok) { const copie = rep.clone(); caches.open(CACHE).then((c) => c.put(req, copie)); }
+        if (rep.status === 200) e.waitUntil(ranger(req, rep.clone()).catch(() => {})); // 200 seulement : une réponse partielle (206) ne se garde pas
         return rep;
       })
       .catch(async () => {

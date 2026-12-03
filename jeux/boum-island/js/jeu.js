@@ -100,6 +100,7 @@ const Jeu = {
     }
     this.preparerAvion();
     this.preparerZone();
+    Evenements.preparer(scene);
     Controles.init();
     Hud.init();
     this.etat = "jeu";
@@ -372,6 +373,7 @@ const Jeu = {
       this.gagne = true; // dernier debout : plus rien ne peut te tuer
       this.finPrevue = { a: this.temps + 1.2, victoire: true };
     }
+    Evenements.elimination(victime, tueur);
   },
 
   fin(victoire) {
@@ -379,8 +381,9 @@ const Jeu = {
     this.etat = "fin";
     const moi = this.moi;
     const place = victoire ? 1 : moi.place;
+    const primes = Evenements.primesGagnees * REGLAGES_EVENEMENTS.primeJetons;
     // Rester sans rien faire ne rapporte rien (voir aJoue : arme, coffre ou coup porté)
-    const credits = !moi.aJoue ? 0 : Math.round(((place === 1 ? 100 : place <= 3 ? 55 : place <= 10 ? 25 : 8) + Math.min(50, moi.kills * 5)) * this.difficulte.credits);
+    const credits = !moi.aJoue ? 0 : Math.round(((place === 1 ? 100 : place <= 3 ? 55 : place <= 10 ? 25 : 8) + Math.min(50, moi.kills * 5)) * this.difficulte.credits) + primes;
     $("#bandeau").classList.remove("visible"); // pas de gros message par-dessus l'écran de fin
     if (moi.aJoue) {
       Plateforme.ajouterCredits(credits);
@@ -397,7 +400,7 @@ const Jeu = {
       <div><b>${place}</b><span>Classement</span></div>
       <div><b>${moi.kills}</b><span>Éliminations</span></div>
       <div><b>${Math.floor(survie / 60)}:${String(Math.floor(survie % 60)).padStart(2, "0")}</b><span>Survie</span></div>`;
-    $("#fin-credits").textContent = moi.aJoue ? `+${jetons(credits)} pour la Salle des jeux` : "Pas de jetons : ramasse une arme, ouvre un coffre ou touche un ennemi.";
+    $("#fin-credits").textContent = moi.aJoue ? `+${jetons(credits)} pour la Salle des jeux${primes ? ` (dont ${primes} de prime)` : ""}` : "Pas de jetons : ramasse une arme, ouvre un coffre ou touche un ennemi.";
     $("#ecran-fin").classList.remove("cache");
   },
 
@@ -458,6 +461,7 @@ const Jeu = {
       this.majJoueur(dt);
       for (const c of this.combattants) if (!c.joueur) Bots.maj(c, dt);
       Combat.maj(dt);
+      Evenements.maj(dt);
       this.majZone(dt);
       this.majZoneVisuelle();
       for (const c of this.combattants) c.majMesh(dt, this.temps);
@@ -467,6 +471,7 @@ const Jeu = {
       Style3D.uniforms.uJoueur.value.set(this.moi.x, this.moi.y, this.moi.z);
       this.majViseur();
       this.majCamera(dt);
+      Evenements.majBrouillard(this.camera);
       Hud.maj(this.camera);
       if (this.finPrevue && this.temps >= this.finPrevue.a) { const f = this.finPrevue; this.finPrevue = null; this.fin(f.victoire); }
     }

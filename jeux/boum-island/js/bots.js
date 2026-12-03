@@ -100,12 +100,13 @@ const Bots = {
     const ia = c.ia;
     const zone = Jeu.zone;
     // 1) Un ennemi en vue ?
-    let ennemi = null, dmin = Infinity;
-    const vision = c.armes.some((a) => a && a.type === "sniper") ? 60 : 34;
+    let ennemi = null, dmin = Infinity, priorite = Infinity;
+    const vision = (c.armes.some((a) => a && a.type === "sniper") ? 60 : 34) * Evenements.visibilite();
     for (const o of Jeu.combattants) {
       if (o === c || !o.vivant || o.etat !== "sol") continue;
       const d = distance(c.x, c.z, o.x, o.z);
-      if (d < vision && d < dmin && Monde.ligneDeVue(c.x, c.z, o.x, o.z)) { dmin = d; ennemi = o; }
+      const p = Evenements.estPrime(o) ? d * 0.4 : d; // la prime attire les tirs
+      if (d < vision && p < priorite && Monde.ligneDeVue(c.x, c.z, o.x, o.z)) { priorite = p; dmin = d; ennemi = o; }
     }
     const aUneArme = c.armes.some((a, i) => i > 0 && a && a.chargeur + a.reserve > 0);
     const vie = c.pv + c.bouclier;
@@ -160,8 +161,8 @@ const Bots = {
       for (const k of Combat.coffres) {
         if (k.ouvert) continue;
         const d = distance(c.x, c.z, k.x, k.z);
-        if (d > 30 || distance(k.x, k.z, zone.cx, zone.cz) > zone.r) continue;
-        const s = (aUneArme ? 18 : 35) / (1 + d / 8);
+        if (d > (k.largage ? 60 : 30) || distance(k.x, k.z, zone.cx, zone.cz) > zone.r) continue;
+        const s = (aUneArme ? 18 : 35) * (k.largage ? 4 : 1) / (1 + d / 8);
         if (s > score) { score = s; meilleur = k; }
       }
       if (meilleur && score > 0.4) { ia.mode = "butin"; ia.but = { x: meilleur.x, z: meilleur.z }; return; }

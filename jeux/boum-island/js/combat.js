@@ -372,6 +372,7 @@ const Combat = {
       { objet: "munitions", quantite: 1 },
       choisir([{ objet: "smoothie", quantite: 1 }, { objet: "bandage", quantite: 3 }, { objet: "grenade", quantite: 2 }, { objet: "trousse", quantite: 1 }]),
     ];
+    if (k.largage) contenus.splice(0, contenus.length, ...Evenements.contenuLargage());
     const face = angleVers(k.x, k.z, qui.x, qui.z);
     contenus.forEach((ct, i) => {
       const a = face + (i - 1) * 0.7;

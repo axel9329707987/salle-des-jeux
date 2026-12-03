@@ -64,8 +64,9 @@ const Hud = {
     const z = Jeu.zone, el = $("#zone-info");
     const s = Math.max(0, Math.ceil(z.reste));
     const temps = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-    if (z.finie) el.textContent = "Zone finale !";
-    else el.innerHTML = z.phase === "attente" ? `🌀 La zone rétrécit dans <b>${temps}</b>` : `🌀 <b>La zone se referme !</b> ${temps}`;
+    const plus = Evenements.lignes();
+    if (z.finie) el.innerHTML = "Zone finale !" + plus;
+    else el.innerHTML = (z.phase === "attente" ? `🌀 La zone rétrécit dans <b>${temps}</b>` : `🌀 <b>La zone se referme !</b> ${temps}`) + plus;
     el.classList.toggle("urgent", z.phase === "retrecit");
   },
 
@@ -86,7 +87,8 @@ const Hud = {
     else if (moi.etat === "chute") texte = "Dirige ton parachute !";
     else {
       const b = Combat.butinProche(moi, 2.2);
-      if (Combat.coffreProche(moi)) texte = `${Controles.tactile ? "✋" : "E"} — <span style="color:#ffd23f">Ouvrir le coffre</span>`;
+      const coffre = Combat.coffreProche(moi);
+      if (coffre) texte = `${Controles.tactile ? "✋" : "E"} — <span style="color:#ffd23f">Ouvrir ${coffre.largage ? "le largage" : "le coffre"}</span>`;
       else if (b && b.arme) texte = `${Controles.tactile ? "✋" : "E"} — Ramasser <span style="color:${RARETES_ARMES[b.arme.rarete].couleur}">${ARMES[b.arme.type].nom} ${RARETES_ARMES[b.arme.rarete].nom}</span>`;
     }
     el.innerHTML = texte;
@@ -97,7 +99,7 @@ const Hud = {
   majEtiquettes(camera) {
     const v = new THREE.Vector3(), moi = Jeu.moi;
     for (const [c, el] of this.etiquettes) {
-      const visible = c.vivant && c.etat === "sol" && moi.etat === "sol" && distance(c.x, c.z, moi.x, moi.z) < 26;
+      const visible = c.vivant && c.etat === "sol" && moi.etat === "sol" && distance(c.x, c.z, moi.x, moi.z) < 26 * Evenements.visibilite();
       if (!visible) { el.style.display = "none"; continue; }
       v.set(c.x, c.y + 3.0, c.z).project(camera);
       if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) { el.style.display = "none"; continue; }
@@ -151,6 +153,7 @@ const Hud = {
       g.strokeStyle = "rgba(255,255,255,0.6)"; g.setLineDash([3, 5]);
       g.beginPath(); g.moveTo(X(a.ax), Z(a.az)); g.lineTo(X(a.bx), Z(a.bz)); g.stroke(); g.setLineDash([]);
     }
+    Evenements.dessinerCarte(g, X, Z);
     // Toi : une flèche jaune
     const moi = Jeu.moi;
     g.save(); g.translate(X(moi.x), Z(moi.z)); g.rotate(moi.angle);

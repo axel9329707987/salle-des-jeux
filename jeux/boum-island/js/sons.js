@@ -181,6 +181,31 @@ const Son = {
   defaite() { [392, 370, 349, 262].forEach((f, i) => this.note(f, f * 0.97, 0.45, "sawtooth", 0.07, i * 0.24)); },
   vent() { this.bruit(3, "bandpass", 400, 0.2, 0, 1600, null, 0.8); },
 
+  // Événements ---------------------------------------------------------------
+  largage() { // un avion passe, puis un signal
+    this.note(70, 110, 2.2, "sawtooth", 0.07); this.bruit(2.2, "lowpass", 300, 0.12, 0, 700);
+    [784, 988, 1175].forEach((f, i) => this.note(f, f, 0.25, "triangle", 0.1, 0.3 + i * 0.14));
+  },
+  prime() { [523, 659, 784, 1047].forEach((f, i) => this.note(f, f, 0.22, "square", 0.05, i * 0.1)); },
+  // Le vent de la tempête : monte au début, retombe à la fin
+  tempete(oui) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (oui && !this.ventTempete) {
+      const src = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+      src.buffer = this.bruitBuffer; src.loop = true;
+      f.type = "bandpass"; f.frequency.value = 650; f.Q.value = 0.6;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22, t + 3);
+      src.connect(f).connect(g).connect(this.maitre); src.start();
+      this.ventTempete = { src, g };
+      this.bruit(2.5, "lowpass", 140, 0.6, 0.8, 50); // tonnerre
+    } else if (!oui && this.ventTempete) {
+      const v = this.ventTempete; this.ventTempete = null;
+      v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0.0001, t + 3);
+      v.src.stop(t + 3.1);
+    }
+  },
+
   // Coffres -----------------------------------------------------------------
   coffre(x, z) {
     const s = this.sortie(x, z);

@@ -42,6 +42,7 @@ jeux/
     js/blackjack.js, roulette.js, poker.js, bar.js, boutiques.js, ville.js
   boum-island/              ← le 4e jeu : battle royale 3D (Three.js), toi contre 19 bots
     index.html, style.css, js/…
+    js/evenements.js        ← largages, tempête et prime ; réglages tout en haut
     modeles/                ← modèles 3D .glb (+ CREDITS.md)
   blind-test/               ← le 5e jeu : blind test avec de vrais extraits Deezer (30 s)
     index.html, style.css

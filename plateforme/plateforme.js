@@ -369,6 +369,12 @@ const Plateforme = {
     const avant = this.donnees;
     const dernier = (c) => (c && c.dernier) || "";
     if (dernier(actuel.cadeau) >= dernier(d.cadeau)) d.cadeau = actuel.cadeau;
+    if (!d.club && actuel.club) d.club = actuel.club; // les anciens codes ne contiennent pas la réputation
+    // Les parties déjà payées aujourd'hui le restent
+    if (d.club && actuel.club && actuel.club.jour === d.club.jour) {
+      for (const [j, n] of Object.entries(actuel.club.parJeu)) d.club.parJeu[j] = Math.max(n, d.club.parJeu[j] || 0);
+      d.club.variete = [...new Set([...d.club.variete, ...actuel.club.variete])];
+    }
     d.defis = fusionnerDefis(actuel.defis, d.defis);
     this.donnees = d;
     if (!this.sauver()) { this.donnees = avant; throw new Error("stockage plein"); }
@@ -638,6 +644,7 @@ const Plateforme = {
         if (etat.p >= def.but) {
           etat.fini = true;
           d.credits += def.gain;
+          if (typeof Club !== "undefined") Club.defiReussi(type === "du jour" ? REPUTATION.defiJour : REPUTATION.defiSemaine);
           this.annoncer(`Défi ${type} réussi : ${def.texte} · +${jetons(def.gain)}`);
         }
       }
@@ -647,8 +654,10 @@ const Plateforme = {
     if (!f.bonus && f.liste.every((x) => x.fini)) {
       f.bonus = true;
       d.credits += BONUS_TOUS_DEFIS_JOUR;
+      if (typeof Club !== "undefined") Club.gagner(REPUTATION.tousLesDefis);
       this.annoncer(`Tous les défis du jour ! Bonus +${jetons(BONUS_TOUS_DEFIS_JOUR)}`);
     }
+    if (typeof Club !== "undefined") Club.evenement(ev, n, jeu); // réputation et succès (club.js)
     this.sauver();
   },
 
@@ -707,6 +716,7 @@ function normaliserSauvegarde(d) {
   if (!objet(d.cadeau) || typeof d.cadeau.dernier !== "string" || !Number.isFinite(d.cadeau.serie)) delete d.cadeau;
   const listeOk = (l) => Array.isArray(l) && l.every((x) => objet(x) && Number.isFinite(x.p));
   if (!objet(d.defis) || !listeOk(d.defis.liste) || !listeOk(d.defis.listeSemaine) || !Array.isArray(d.defis.jeux)) delete d.defis;
+  if (d.club !== undefined && typeof normaliserClub === "function") normaliserClub(d);
   return d;
 }
 // Deux listes de défis : on garde les plus récents, et ce qui est fait d'un côté reste fait

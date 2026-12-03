@@ -11,7 +11,7 @@ const POINTS_QCM = { base: 50, vitesse: 150 };       // bonne réponse : 50 + ju
 const POINTS_CLAVIER = { base: 50, vitesse: 100 };   // pour l'artiste ET pour le titre
 const CREDITS_QCM = 10;            // jetons par musique trouvée (4 propositions)
 const CREDITS_CLAVIER = 10;        // jetons pour l'artiste + autant pour le titre (au clavier)
-const BONUS_SANS_FAUTE = 50;       // jetons en plus si tout est trouvé
+const BONUS_SANS_FAUTE = 50;       // jetons en plus si tout est trouvé (moitié moins sous 10 manches)
 const VICTOIRE_SI = 0.6;           // partie « gagnée » si 60 % des musiques sont trouvées
 const CLE_RECORDS = "blind-test-records-v1";
 const CLE_VOLUME = "blind-test-volume";
@@ -963,14 +963,15 @@ function finPartie() {
   if (!n) { montrer("ecran-menu"); return; }
   const sansFaute = partie.resultats.every((r) => r.complet);
   const victoire = partie.trouves / n >= VICTOIRE_SI;
-  const credits = partie.creditsQcm + partie.creditsArtiste + partie.creditsTitre + (sansFaute ? BONUS_SANS_FAUTE : 0);
+  const bonusParfait = !sansFaute ? 0 : n >= 10 ? BONUS_SANS_FAUTE : BONUS_SANS_FAUTE / 2;
+  const credits = partie.creditsQcm + partie.creditsArtiste + partie.creditsTitre + bonusParfait;
 
   // Jetons, défis, statistiques de la Salle des jeux
   if (credits > 0) Plateforme.ajouterCredits(credits);
   if (partie.trouves) Plateforme.signaler("bt-trouve", partie.trouves);
   if (sansFaute && n >= 10) Plateforme.signaler("bt-sans-faute");
   Plateforme.enregistrerPartie(victoire);
-  const cadeauBoite = recompenseBoite(victoire, sansFaute && n >= 5);
+  const cadeauBoite = recompenseBoite(victoire, sansFaute && n >= 10);
   majCredits(credits > 0);
 
   // Record du thème (même mode, même nombre de manches)
@@ -986,7 +987,7 @@ function finPartie() {
   $("fin-record").textContent = partie.score > ancien
     ? (ancien ? `🎉 Nouveau record pour « ${themeActuel.nom} » ! (avant : ${ancien} pts)` : `Premier record pour « ${themeActuel.nom} » !`)
     : `Record pour « ${themeActuel.nom} » : ${ancien} pts`;
-  $("fin-credits").textContent = credits > 0 ? `+${jetons(credits)}${sansFaute ? ` (dont ${BONUS_SANS_FAUTE} de bonus sans-faute)` : ""}` : "Aucun jeton cette fois.";
+  $("fin-credits").textContent = credits > 0 ? `+${jetons(credits)}${sansFaute ? ` (dont ${bonusParfait} de bonus sans-faute)` : ""}` : "Aucun jeton cette fois.";
   if (cadeauBoite) $("fin-credits").textContent += " · " + cadeauBoite;
   $("fin-liste").innerHTML = partie.resultats.map((r) => `
     <a class="ligne-res ${r.complet ? "bon" : r.partiel ? "demi" : "faux"}" href="${echapper(r.morceau.lien)}" target="_blank" rel="noopener">

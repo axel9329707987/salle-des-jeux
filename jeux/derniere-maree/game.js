@@ -24,8 +24,8 @@ const MAREES = [
 ];
 
 // Jetons de la plateforme gagnés pour chaque marée remportée (1re, 2e, 3e)
-const GAINS_MAREE = [10, 20, 30];
-const BONUS_VICTOIRE = 50; // en plus, si tu gagnes les 3 marées
+const GAINS_MAREE = [20, 30, 50];
+const BONUS_VICTOIRE = 60; // en plus, si tu gagnes les 3 marées
 
 const MAX_OBJETS = 8;      // nombre max d'objets qu'on peut garder
 const CHARGES_MIN = 2;      // nombre de charges min dans le tromblon

@@ -18,8 +18,8 @@ const ALTITUDE_MAX = 20000;     // la Porte de lumière : on y arrive en trouvan
 const ALTITUDE_RANG_1 = 18500;  // altitude du mot le plus proche
 const ALTITUDE_MIN_VOL = 600;   // altitude du mot le moins proche qui fait encore décoller
 
-const GAIN_DEPART = 60;
-const GAIN_MIN = 10;
+const GAIN_DEPART = 100;
+const GAIN_MIN = 20;
 const COUT_INDICE = 10;
 const RANGS_INDICES = [400, 100, 20];
 

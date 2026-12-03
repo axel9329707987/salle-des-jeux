@@ -213,10 +213,7 @@ function toast(message) {
 function majEntete(anim = false) {
   $("nb-credits").textContent = Plateforme.credits().toLocaleString("fr-FR");
   $("titre-joueur").textContent = Plateforme.titre();
-  // Le rang = la rareté du titre équipé
-  const rarete = RARETES[Plateforme.equipe("titre").rarete];
-  $("rang-joueur").textContent = "Rang " + rarete.nom;
-  $("rang-joueur").style.setProperty("--rang", rarete.couleur);
+  majRang(); // rang du club (accueil-club.js)
   if (anim) {
     $("credits").classList.remove("bump"); void $("credits").offsetWidth; $("credits").classList.add("bump");
     SonsUI.tintement(2);
@@ -724,6 +721,8 @@ function lancerNeige() {
 
 // ----- Tout redessiner -----
 function afficherTout() {
+  if (Club.verifier()) Plateforme.sauver(); // ex. un succès de collection
+  afficherClub();
   majEntete();
   afficherEvenement();
   afficherCadeau();

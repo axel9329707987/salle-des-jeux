@@ -14,7 +14,7 @@ const ASC = {
   tempsMin: 8,             // secondes par question tout en haut
   metresParSeconde: 2500,  // une seconde de moins tous les 2 500 m
   seuils: [3000, 8000, 14000], // altitudes où les questions deviennent plus dures
-  metresParJeton: 400,
+  metresParJeton: 250,
   bonusRecord: 15,
   memoire: 260,            // nombre de questions récentes qu'on évite de reposer
 };
@@ -219,6 +219,10 @@ const Ascension = {
     const ancien = this.record;
     const battu = this.compte && altitude > ancien;
     if (this.defi) Defi.noter(this.graine, altitude, this.essai);
+    if (this.compte) {
+      Club.maximum("ciel-altitude", altitude);
+      if (this.rival && altitude > this.rival.alt) Plateforme.signaler("defi-gagne");
+    }
     if (battu) { this.record = altitude; ecrireStockage(CLE_RECORD_ASC, altitude); }
     const jetons = !this.compte ? 0 : Math.floor(altitude / ASC.metresParJeton) + (battu && ancien ? ASC.bonusRecord : 0) + (this.duJour && this.nb ? VJ.bonus : 0);
     if (jetons) Plateforme.ajouterCredits(jetons);

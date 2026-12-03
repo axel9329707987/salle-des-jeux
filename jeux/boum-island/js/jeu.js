@@ -362,7 +362,7 @@ const Jeu = {
     this.etat = "fin";
     const moi = this.moi;
     const place = victoire ? 1 : moi.place;
-    const credits = Math.round(((place === 1 ? 60 : place <= 3 ? 30 : place <= 10 ? 12 : 4) + Math.min(30, moi.kills * 3)) * this.difficulte.credits);
+    const credits = Math.round(((place === 1 ? 100 : place <= 3 ? 55 : place <= 10 ? 25 : 8) + Math.min(50, moi.kills * 5)) * this.difficulte.credits);
     $("#bandeau").classList.remove("visible"); // pas de gros message par-dessus l'écran de fin
     Plateforme.ajouterCredits(credits);
     Plateforme.enregistrerPartie(victoire);

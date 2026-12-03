@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap">
   <link rel="stylesheet" href="plateforme/cosmetiques.css?v=c620931d">
-  <link rel="stylesheet" href="plateforme/accueil.css?v=01cc1cbc">
+  <link rel="stylesheet" href="plateforme/accueil.css?v=f6cf602c">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#070709">
@@ -96,6 +96,10 @@
         <div class="profil-titre" id="titre-joueur"></div>
         <span class="rang" id="rang-joueur"></span>
       </div>
+      <div class="collection reputation">
+        <div class="collection-barre"><div id="reputation-rempli"></div></div>
+        <span id="reputation-txt"></span>
+      </div>
       <div class="collection">
         <div class="collection-barre"><div id="collection-rempli"></div></div>
         <span id="collection-txt"></span>
@@ -115,6 +119,7 @@
   <nav class="onglets">
     <span class="indicateur" aria-hidden="true"></span>
     <button class="onglet actif" data-page="jeux"><svg class="ic"><use href="#i-jeux"/></svg><span>Jeux</span></button>
+    <button class="onglet" data-page="club"><svg class="ic"><use href="#i-etoile"/></svg><span>Club</span></button>
     <button class="onglet" data-page="boutique"><svg class="ic"><use href="#i-boutique"/></svg><span>Boutique</span></button>
     <button class="onglet" data-page="coffres"><svg class="ic"><use href="#i-coffre"/></svg><span>Coffres</span></button>
     <button class="onglet" data-page="inventaire"><svg class="ic"><use href="#i-inventaire"/></svg><span>Inventaire</span></button>
@@ -157,7 +162,7 @@
             <div class="tags"><span>Battle royale</span><span>3D</span><span>20 joueurs</span></div>
             <h3>Boum Island</h3>
             <p>Saute de l'avion, ramasse des armes, reste dans la zone. 19 bots déjantés, un seul survivant.</p>
-            <p class="gains"><svg class="jeton-mini"><use href="#i-jeton"/></svg>jusqu'à <b>60</b> au TOP 1 · <b>+3</b> par élimination</p>
+            <p class="gains"><svg class="jeton-mini"><use href="#i-jeton"/></svg>jusqu'à <b>100</b> au TOP 1 · <b>+5</b> par élimination</p>
             <p class="skins-dispo">Skins en boutique : teintures, parachutes, poêles</p>
           </div>
           <span class="jouer">Jouer<svg class="ic"><use href="#i-fleche"/></svg></span>
@@ -173,7 +178,7 @@
             <div class="tags"><span>Casino</span><span>3D</span><span>Humour noir</span></div>
             <h3>Lost Vegas</h3>
             <p>Blackjack, roulette et poker au Royale with Cheese. Achète la Batmobile… et mise-la.</p>
-            <p class="gains"><svg class="jeton-mini"><use href="#i-jeton"/></svg><b>18</b> succès à débloquer</p>
+            <p class="gains"><svg class="jeton-mini"><use href="#i-jeton"/></svg><b>10</b> par série de 10 coups · <b>25</b> si tu gagnes</p>
           </div>
           <span class="jouer">Jouer<svg class="ic"><use href="#i-fleche"/></svg></span>
         </a>
@@ -189,7 +194,7 @@
             <div class="tags"><span>Mots</span><span>Réflexion</span></div>
             <h3>Plein Ciel</h3>
             <p>Devine le mot secret : plus ton mot est proche par le sens, plus ton avion monte haut.</p>
-            <p class="gains"><svg class="jeton-mini"><use href="#i-jeton"/></svg>jusqu'à <b>60</b> par mot trouvé</p>
+            <p class="gains"><svg class="jeton-mini"><use href="#i-jeton"/></svg>jusqu'à <b>100</b> par mot trouvé</p>
           </div>
           <span class="jouer">Jouer<svg class="ic"><use href="#i-fleche"/></svg></span>
         </a>
@@ -204,7 +209,7 @@
             <div class="tags"><span>Duel</span><span>Bluff</span></div>
             <h3>La Dernière Marée</h3>
             <p>Un duel au tromblon contre le Capitaine Noyé. Braise ou fumée ? À toi de deviner.</p>
-            <p class="gains"><svg class="jeton-mini"><use href="#i-jeton"/></svg><b>10 / 20 / 30</b> par marée · <b>+50</b> de bonus</p>
+            <p class="gains"><svg class="jeton-mini"><use href="#i-jeton"/></svg><b>20 / 30 / 50</b> par marée · <b>+60</b> de bonus</p>
           </div>
           <span class="jouer">Jouer<svg class="ic"><use href="#i-fleche"/></svg></span>
         </a>
@@ -227,6 +232,14 @@
         <div id="bloc-cadeau" class="bloc"></div>
         <div id="bloc-defis" class="bloc"></div>
       </div>
+    </section>
+
+    <!-- ===== CLUB : rang, réputation du jour, succès (rempli par accueil-club.js) ===== -->
+    <section id="page-club" class="page cache">
+      <p class="intro">Ta réputation monte avec tes parties, dans tous les jeux. Elle ne se dépense pas et ne descend jamais. Chaque nouveau rang t'offre des jetons.</p>
+      <div id="club-rang" class="bloc"></div>
+      <div id="club-jour" class="bloc"></div>
+      <div id="club-succes"></div>
     </section>
 
     <!-- ===== BOUTIQUE ===== -->
@@ -294,10 +307,12 @@
     </div>
   </div>
 
-  <script src="plateforme/plateforme.js?v=556e47e8"></script>
+  <script src="plateforme/plateforme.js?v=2e0d562e"></script>
+  <script src="plateforme/club.js?v=5cf31c88"></script>
   <script src="plateforme/sauvegarde.js?v=f90d3648"></script>
   <script src="plateforme/skins.js?v=1507a60e"></script>
   <script src="plateforme/avions.js?v=7a7b33d6"></script>
-  <script src="plateforme/accueil.js?v=c51df16b"></script>
+  <script src="plateforme/accueil-club.js?v=4699cb4c"></script>
+  <script src="plateforme/accueil.js?v=156fe102"></script>
 </body>
 </html>

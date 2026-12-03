@@ -1150,3 +1150,27 @@ footer { text-align: center; padding: 10px 20px 34px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* =====================================================================
+   CLUB : rangs, réputation du jour, succès
+   ===================================================================== */
+.collection.reputation { margin-bottom: -4px; }
+#reputation-rempli { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #4c1d95, #d46bff); transition: width 0.6s; }
+#reputation-txt { font-family: var(--f-mono); font-size: 0.75rem; color: var(--texte-doux); }
+#page-club .bloc { margin-bottom: 18px; }
+.echelle { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.echelle li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; border-radius: 10px; background: #0b0b0e; border: 1px solid var(--trait); opacity: 0.6; }
+.echelle li.passe { opacity: 0.85; }
+.echelle li.passe, .echelle li.actuel { border-color: color-mix(in srgb, var(--rang) 55%, transparent); }
+.echelle li.actuel { opacity: 1; box-shadow: 0 0 0 1px var(--rang), 0 0 22px color-mix(in srgb, var(--rang) 35%, transparent); }
+.echelle b { color: var(--rang); font-size: 0.88rem; }
+.echelle small, .echelle span { font-family: var(--f-mono); font-size: 0.7rem; color: var(--texte-doux); }
+.titre-succes { margin-top: 26px; }
+.groupe-succes { margin: 18px 0 10px; font-size: 0.95rem; color: var(--texte-doux); }
+.grille-succes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.grille-succes p { margin: 6px 0 0; font-size: 0.82rem; color: var(--texte-doux); }
+.grille-succes em { font-style: normal; white-space: nowrap; color: #d9a8ff; }
+.grille-succes .defi-bas small { min-width: 84px; }
+@media (max-width: 680px) {
+  .echelle { grid-template-columns: repeat(4, 1fr); }
+}

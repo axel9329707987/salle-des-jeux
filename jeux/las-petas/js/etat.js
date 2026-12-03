@@ -1,7 +1,7 @@
 // =====================================================================
 //  ÉTAT — l'argent du joueur, ses biens, ses succès, et la sauvegarde
 //  ⚠️ Ce sont des dollars DU JEU : ils n'ont aucun lien avec de l'argent réel,
-//     ni avec les jetons de la Salle des jeux (qui se gagnent avec les succès).
+//     ni avec les jetons de la Salle des jeux (qui se gagnent avec les succès et en jouant, voir compterManche).
 // =====================================================================
 
 const CLE_LAS_PETAS = "las-petas-v1"; // (le jeu s'appelait Las Pétas avant : on garde la même sauvegarde)
@@ -30,6 +30,7 @@ const SUCCES = [
 ];
 
 const MANCHES_PAR_PARTIE = 10;
+const JETONS_PARTIE = { gagnee: 25, perdue: 10 };
 
 // La progression a changé ailleurs (autre onglet, code importé) : on la relira
 addEventListener("storage", (e) => { if (e.key === CLE_LAS_PETAS || e.key === null) { Etat.d = null; Etat.charger(); } });
@@ -67,7 +68,12 @@ const Etat = {
     const finie = s.manches >= MANCHES_PAR_PARTIE;
     if (finie) this.d.seance = { manches: 0, bilan: 0 };
     this.sauver();
-    if (finie) Plateforme.enregistrerPartie(s.bilan > 0);
+    if (finie) {
+      const gain = s.bilan > 0 ? JETONS_PARTIE.gagnee : JETONS_PARTIE.perdue;
+      Plateforme.ajouterCredits(gain);
+      Plateforme.enregistrerPartie(s.bilan > 0);
+      toast(`Série de ${MANCHES_PAR_PARTIE} coups ${s.bilan > 0 ? "gagnante" : "terminée"} : +${gain} jetons Salle des jeux`);
+    }
   },
 
   argent() { return this.charger().argent; },

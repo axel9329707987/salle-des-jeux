@@ -281,3 +281,32 @@ header h1 {
 .envoi-defi input { flex: 1; min-width: 120px; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--bord); background: rgba(8, 2, 16, 0.8); color: var(--texte); }
 #defi-details, #defi-mien { color: var(--texte-doux); }
 #defi-erreur { color: #ff9db0; }
+
+/* ----- Soirée Ascension ----- */
+#btn-soiree { margin-top: 10px; }
+#soiree-joueurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 14px 0 10px; }
+.soiree-nom { display: flex; align-items: center; border-radius: 12px; border: 1px solid var(--joueur); background: rgba(8, 2, 16, 0.7); }
+.soiree-nom input { flex: 1; min-width: 0; padding: 11px 12px; border: none; border-radius: 12px; background: none; color: var(--texte); font: inherit; font-size: 1rem; }
+.soiree-nom button { width: 40px; height: 40px; border: none; background: none; color: var(--texte-doux); cursor: pointer; }
+#btn-soiree-ajouter { margin-bottom: 18px; }
+#soiree-tableau { display: none; gap: 8px; margin-bottom: 10px; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+.mode-soiree #soiree-tableau { display: grid; }
+#soiree-tableau > div { min-width: 0; padding: 6px 8px; text-align: center; line-height: 1.25; border-radius: 12px; border: 1px solid transparent; border-bottom: 3px solid var(--joueur); background: rgba(8, 2, 16, 0.55); }
+#soiree-tableau b, #soiree-tableau span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#soiree-tableau span { font: bold 0.9rem Consolas, monospace; }
+#soiree-tableau small { color: var(--joueur); }
+#soiree-tableau .joue { border-color: var(--joueur); background: color-mix(in srgb, var(--joueur) 24%, #0a0314); }
+#soiree-tableau .elimine { opacity: 0.4; }
+.mode-soiree #ciel { height: clamp(150px, calc(100vh - 460px), 420px); }
+#btn-soiree-pret { grid-column: 1 / -1; min-height: 64px; }
+#soiree-classement { display: grid; gap: 8px; margin: 16px 0; }
+#soiree-classement > div { display: flex; align-items: center; gap: 12px; padding: 10px 14px; text-align: left; border-radius: 12px; border-left: 4px solid var(--joueur); background: rgba(8, 2, 16, 0.6); }
+#soiree-classement em { font-style: normal; font-weight: bold; color: var(--joueur); }
+#soiree-classement b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#soiree-classement small { color: var(--texte-doux); }
+#soiree-classement span { font: bold 1rem Consolas, monospace; white-space: nowrap; }
+@media (max-width: 640px) {
+  .mode-soiree #ciel { height: clamp(150px, calc(100vh - 560px), 420px); }
+  #soiree-classement > div { flex-wrap: wrap; gap: 4px 12px; }
+  #soiree-classement small { order: 1; width: 100%; }
+}

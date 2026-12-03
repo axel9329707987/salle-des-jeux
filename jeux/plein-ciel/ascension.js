@@ -43,11 +43,13 @@ const Ascension = {
   defi: false,          // vol lancé par un lien de défi (voir defi.js)
   rival: null,          // { nom, alt } de l'ami à dépasser
   graine: "", ids: [], essai: 1, compte: true,
+  soiree: false,        // partie à plusieurs (voir soiree.js)
 
   // mode : "libre", "jour" ou "defi"
   commencer(mode = "libre") {
     const duJour = mode === "jour";
     this.arreter();
+    Soiree.quitter();
     if (duJour && !VolDuJour.demarrer()) { VolDuJour.majTitre(); return; } // déjà joué aujourd'hui
     this.duJour = duJour;
     this.defi = mode === "defi";
@@ -86,6 +88,9 @@ const Ascension = {
 
   quitter() {
     this.arreter();
+    Soiree.quitter();
+    for (const id of ["ecran-soiree", "ecran-fin-soiree"]) $(id).classList.add("cache");
+    document.body.classList.remove("turbo");
     document.body.classList.remove("mode-ascension");
     MODE = "mot";
     $("ecran-fin-ascension").classList.add("cache");
@@ -149,7 +154,7 @@ const Ascension = {
     document.body.classList.toggle("turbo", turbo);
     $("asc-numero").textContent = `Question ${this.nb + 1}`;
     $("asc-serie").textContent = turbo ? `Turbo · série de ${this.serie}` : `Turbo : ${this.serie} / ${ASC.serieTurbo}`;
-    $("asc-record").textContent = this.rival ? (this.rival.passe ? `${this.rival.nom} est derrière toi` : `${this.rival.nom} : ${fmt(this.rival.alt)} m`) : !this.record ? "" : this.recordPasse ? "Nouveau record" : `Record : ${fmt(this.record)} m`;
+    $("asc-record").textContent = this.rival ? (this.rival.passe ? `${this.rival.nom} est derrière toi` : `${this.rival.nom} : ${fmt(this.rival.alt)} m`) : this.soiree || !this.record ? "" : this.recordPasse ? "Nouveau record" : `Record : ${fmt(this.record)} m`;
   },
 
   // ----- Réponse (null = temps écoulé) -----
@@ -165,16 +170,22 @@ const Ascension = {
       if (b.dataset.texte === bonne) b.classList.add("bonne");
       else if (b.dataset.texte === texte) b.classList.add("mauvaise");
     }
-    if (texte === bonne) this.monter(reste);
+    if (this.soiree) Soiree.juger(texte === bonne, reste, texte);
+    else if (texte === bonne) this.monter(reste);
     else this.perdre(texte);
+  },
+
+  // Mètres gagnés. Le turbo s'allume à la 5e bonne réponse, il agit dès la suivante.
+  gain(reste, serie) {
+    return Math.round((ASC.gainMin + ASC.gainVitesse * reste) * (serie > ASC.serieTurbo ? ASC.turbo : 1));
   },
 
   monter(reste) {
     this.nb++;
     this.serie++;
     this.meilleureSerie = Math.max(this.meilleureSerie, this.serie);
-    const turbo = this.serie > ASC.serieTurbo; // le turbo s'allume à la 5e, il agit dès la suivante
-    const gain = Math.round((ASC.gainMin + ASC.gainVitesse * reste) * (turbo ? ASC.turbo : 1));
+    const turbo = this.serie > ASC.serieTurbo;
+    const gain = this.gain(reste, this.serie);
     this.alt += gain;
     this.carres += "1";
     if (this.duJour) VolDuJour.noter(this.alt, this.nb, this.carres, false);

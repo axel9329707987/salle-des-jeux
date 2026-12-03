@@ -31,6 +31,7 @@ jeux/
     defi.js                 ← le défi par lien (un ami rejoue les mêmes questions)
     vol-du-jour.js          ← le vol du jour (mêmes questions pour tous, série de jours, partage)
     ascension.js            ← le mode Ascension (questions, altitude, record)
+    soiree.js               ← Ascension à plusieurs : chacun son tour, 2 vies (réglages en haut)
     donnees.js              ← GÉNÉRÉ par outils/preparer_mots.py (ne pas modifier à la main)
   las-petas/                ← le 3e jeu : Lost Vegas (casino + ville, humour noir et refs de films)
     index.html, style.css

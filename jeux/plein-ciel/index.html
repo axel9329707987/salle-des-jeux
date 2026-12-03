@@ -6,7 +6,7 @@
   <title>Plein Ciel</title>
   <meta property="og:title" content="Plein Ciel">
   <meta property="og:description" content="Réponds aux questions, monte le plus haut possible et défie tes amis.">
-  <link rel="stylesheet" href="style.css?v=006fb37f">
+  <link rel="stylesheet" href="style.css?v=947df6c7">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#1a0833">
@@ -42,6 +42,7 @@
 
     <!-- ===== Mode Ascension : la question et ses 4 réponses ===== -->
     <section id="ascension">
+      <div id="soiree-tableau"></div>
       <div class="asc-infos"><span id="asc-numero"></span><span id="asc-serie"></span><span id="asc-record"></span></div>
       <div id="asc-temps"><div id="asc-barre"></div></div>
       <p id="asc-question"></p>
@@ -94,6 +95,7 @@
           Plus tu réponds vite, plus tu montes.</p>
         <p id="asc-titre-record"></p>
         <button id="btn-ascension" class="btn gros">Jouer à Ascension</button>
+        <button id="btn-soiree" class="btn secondaire gros">Jouer à plusieurs</button>
         <p id="defi-erreur" class="cache">Ce lien de défi est incomplet. Demande à ton ami de le renvoyer.</p>
         <div class="vol-jour">
           <h3 id="vj-titre"></h3>
@@ -136,6 +138,35 @@
         <button id="btn-rejouer" class="btn gros">Nouveau mot</button>
         <button id="btn-mot-modes" class="btn secondaire gros">Modes</button>
         <a href="../../index.html" class="btn secondaire gros">Salle des jeux</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Soirée : les joueurs ===== -->
+  <div id="ecran-soiree" class="ecran cache">
+    <div class="carte">
+      <h1>Soirée Ascension</h1>
+      <p>Chacun répond à son tour, sur le même écran. Une bonne réponse fait monter. Deux erreurs éliminent. Le plus haut gagne.</p>
+      <div id="soiree-joueurs"></div>
+      <button id="btn-soiree-ajouter" class="btn discret">Ajouter un joueur</button>
+      <div class="boutons-fin">
+        <button id="btn-soiree-jouer" class="btn gros">Décoller</button>
+        <button id="btn-soiree-retour" class="btn secondaire gros">Modes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Soirée : le classement ===== -->
+  <div id="ecran-fin-soiree" class="ecran cache">
+    <div class="carte">
+      <h1 id="soiree-titre"></h1>
+      <p id="soiree-altitude" class="grande-altitude"></p>
+      <div id="soiree-classement"></div>
+      <p id="soiree-jetons" class="gain-credits"></p>
+      <div class="boutons-fin">
+        <button id="btn-soiree-rejouer" class="btn gros">Rejouer</button>
+        <button id="btn-soiree-noms" class="btn secondaire gros">Joueurs</button>
+        <button id="btn-soiree-modes" class="btn secondaire gros">Modes</button>
       </div>
     </div>
   </div>
@@ -190,8 +221,9 @@
   <script src="donnees.js?v=1a3d60e1"></script>
   <script src="game.js?v=b58c1004"></script>
   <script src="questions.js?v=adaeff4d"></script>
-  <script src="ascension.js?v=f42ed5f4"></script>
+  <script src="ascension.js?v=88b5daec"></script>
   <script src="vol-du-jour.js?v=b05c956a"></script>
   <script src="defi.js?v=0e458735"></script>
+  <script src="soiree.js?v=f06928f4"></script>
 </body>
 </html>

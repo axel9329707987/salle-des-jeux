@@ -265,6 +265,15 @@ const PETITES = [
   { id: "reseau", re: /(\binsta\b|snap|numero|ton 06|ton 07|ton tel|whatsapp|tiktok)/, r: (p) => parTon(p, ["Doucement 😊 On apprend d'abord à se connaître ici.", "Gagne-le d'abord 😏", "Mon numéro ? Faut d'abord passer l'entretien 😂", "Chaque chose en son temps."]) },
   { id: "passion", re: /(passion|hobby|loisir|tu aimes quoi|tu kiffes quoi|t aimes quoi|tu fais quoi de ton temps)/, r: (p) => p.infos[p.aime.find((t) => p.infos[t])] || p.infos.defaut },
   { id: "toi", re: /(parle moi de toi|presente toi|decris toi|raconte moi|qui es tu|t es qui)/, r: (p) => p.infos.defaut },
+  // « On va chez moi ? » : ça dépend de ce qui est prévu ce soir
+  { id: "chez", re: /(chez moi|chez toi|a la maison|chez nous)/, r: (p, r, n = "") => {
+    const soir = S && S.ceSoir && S.ceSoir.id === p.id ? S.ceSoir.sortie : null;
+    if ((soir === "cuisine" || soir === "netflix" || soir === "maison") && /chez toi/.test(n) && !/chez moi/.test(n)) return parTon(p, ["Ok, chez moi 😊 Je t'envoie l'adresse.", "Chez moi, ça marche. Ramène à boire.", "Ok, chez moi ! Mais je préviens, c'est le bazar 😂", "Volontiers. Je t'attends à la maison."]);
+    if (soir === "cuisine" || soir === "netflix" || soir === "maison") return parTon(p, ["Ok pour chez toi 😊 Tu t'occupes des courses ?", "Chez toi, ça marche. Envoie l'adresse.", "Ok ! Je ramène le dessert, toi tu ranges ton appart 😂", "Volontiers. J'apporte une bouteille."]);
+    if (soir) return parTon(p, ["On a dit " + sortie(soir).court + " ce soir 😊 Le reste, on verra.", "Doucement. Ce soir c'est " + sortie(soir).court + ".", "Haha, on a dit " + sortie(soir).court + " 😂 Une étape à la fois.", "Ce soir, c'est " + sortie(soir).court + ". Ne brûlons pas les étapes."]);
+    if (r && r.dates >= 1) return parTon(p, ["Propose-moi d'abord une vraie sortie 😊", "Hmm. Invite-moi d'abord quelque part.", "Pas si vite 😂 Propose un date d'abord.", "Commençons par une sortie, tu veux ?"]);
+    return parTon(p, ["Doucement 😅 On se connaît à peine.", "Wow. On se calme. On vient de se parler.", "Euh… on n'en est pas là 😂", "Un peu tôt pour ça, tu ne crois pas ?"]);
+  } },
 ];
 // Quand elle ne comprend pas la question
 const ESQUIVE = {

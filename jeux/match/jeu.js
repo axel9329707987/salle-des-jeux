@@ -228,7 +228,7 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
       if (th && p.infos[th]) cles.push(th);
       if (pe.id === "celib") cles.push("q:ex");
       if (th) parle(r, th);
-      L.push(redire(p, r, cles, () => pe.r(p, r)));
+      L.push(redire(p, r, cles, () => pe.r(p, r, n)));
     } else if (ET_TOI.test(n) && q) { if (themes.includes("refus")) L.push(sienne(p, q, r, themes, texte)); }
     else if (qq) {
       const deja = r.qs.includes(qq.id) && !r.dits.includes("q:" + qq.id) ? "Tu me reposes ma question ? 😄 " : "";
@@ -306,6 +306,8 @@ function lireIA(txt) {
   rep = rep.replace(/^[A-ZÉ][a-zéèëï]+\s*:\s*/, "").replace(/^["«\s]+|["»\s]+$/g, "")
     .replace(/(en tant qu'(IA|intelligence artificielle)|je suis une IA)/gi, "").trim();
   if (!rep || rep.length > 400) return null;
+  // L'IA sort de son personnage (refus d'assistant, vouvoiement…) : on ne garde pas
+  if (/(je ne peux pas (vous|t')?\s*aider|je ne peux pas (répondre|continuer)|en tant qu|assistant|intelligence artificielle|mod[eè]le de langage|\bvous\b|\bIA\b)/i.test(rep)) return null;
   return { lignes: rep.split(/\n+/).map((x) => x.trim()).filter(Boolean).slice(0, 2) };
 }
 // Envoyer un message quand l'IA est prête (les red flags repérés par mots-clés ne passent pas par ici)

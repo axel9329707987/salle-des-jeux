@@ -81,7 +81,13 @@ function appliquer(r, res, themes) {
   for (const t of themes) r.vus[t] = (r.vus[t] || 0) + 1;
 }
 // Les mots qu'elle répond
-function repondre(p, r, res, themes) {
+// Sa propre réponse à la question qu'elle vient de poser (quand on lui dit « et toi ? »)
+function sienne(p, q) {
+  const o = q.r.find(([, th]) => th.some((x) => p.aime.includes(x))) || q.r.find(([, th]) => !th.some((x) => p.deteste.includes(x) || x === "controle" || x === "insulte")) || q.r[0];
+  const s = o[0].replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (p.g === "f" ? b : a));
+  return "Moi ? " + s.charAt(0).toLowerCase() + s.slice(1);
+}
+function repondre(p, r, res, themes, texte = "", avant = null) {
   const ton = TONS[p.ton], L = [];
   if (res.cle === "insulte") L.push(hasard(DETESTE.insulte));
   else if (res.cle === "flag") L.push(hasard(DETESTE[res.th] || DETESTE.lourd));
@@ -90,8 +96,13 @@ function repondre(p, r, res, themes) {
   else if (res.cle === "ennui") L.push(hasard(ton.ennui));
   else if (!themes.includes("question")) L.push(hasard(res.delta >= 6 ? ton.top : ton.ok));
   if (themes.includes("question") && !res.flags) {
-    const t = themes.find((x) => p.infos[x] && !r.dits.includes(x)) || (r.dits.includes("defaut") ? null : "defaut");
-    if (t) { L.push(p.infos[t]); r.dits.push(t); } else L.push(hasard(ton.ok));
+    const n = ` ${normaliser(texte)} `, pe = PETITES.find((x) => x.re.test(n)), q = avant && QUESTIONS.find((x) => x.id === avant);
+    if (pe) { L.push((r.dits.includes("p:" + pe.id) ? "Je te l'ai déjà dit 😄 " : "") + pe.r(p)); r.dits.push("p:" + pe.id); }
+    else if (ET_TOI.test(n) && q) L.push(sienne(p, q));
+    else {
+      const t = themes.find((x) => p.infos[x] && !r.dits.includes(x)) || (ET_TOI.test(n) && !r.dits.includes("defaut") ? "defaut" : null);
+      if (t) { L.push(p.infos[t]); r.dits.push(t); } else L.push(hasard(ESQUIVE[p.ton]));
+    }
   }
   return L.map((x) => T(x, p));
 }
@@ -173,16 +184,18 @@ async function envoyer(id, texte, themes) {
   themes = themes || lire(texte);
   const res = juger(p, r, themes);
   appliquer(r, res, themes);
+  const avant = r.attente;
   r.n++; r.jourMsg++; r.attente = null;
   dire(id, "moi", texte, res.flags);
   rendre();
   await pause(600);
   ecrit(true); await pause(700 + Math.random() * 700); ecrit(false);
-  for (const l of repondre(p, r, res, themes)) { dire(id, "lui", l); rendre(); await pause(500); }
+  const lignes = repondre(p, r, res, themes, texte, avant);
+  for (const l of lignes) { dire(id, "lui", l); rendre(); await pause(500); }
   if (r.flags >= tolerance(p)) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
   else if (r.inter <= 3) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
   else if (r.jourMsg >= REGLES.messagesParJour) dire(id, "lui", T(hasard(TONS[p.ton].fin), p));
-  else if (!res.flags && Math.random() < 0.65) { await pause(400); poser(id); }
+  else if (!res.flags && !/\?\s*\S{0,3}$/.test(lignes[lignes.length - 1] || "") && Math.random() < 0.65) { await pause(400); poser(id); }
   occupe = false;
   sauver(); rendre();
 }
@@ -245,7 +258,7 @@ async function repondreDate(texte, themes) {
   d.visage = res.cle === "insulte" ? "fache" : res.flags ? "choc" : res.cle === "aime" ? "rire" : res.cle === "compliment" ? (r.inter >= 60 ? "amour" : "gene") : res.cle === "ennui" ? "triste" : humeur(r);
   rendre();
   await pause(900);
-  for (const l of repondre(p, r, res, themes)) { d.log.push({ de: "lui", t: l }); rendre(); await pause(600); }
+  for (const l of repondre(p, r, res, themes, texte)) { d.log.push({ de: "lui", t: l }); rendre(); await pause(600); }
   d.tour++;
   if (r.flags >= tolerance(p)) {
     d.visage = "fache";

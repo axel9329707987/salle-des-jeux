@@ -233,3 +233,38 @@ const TITRES = [
   { si: (s) => s.dates >= 3, t: "Romantique patient{te}", d: "Beaucoup de dates, pas de lendemain. Pour l'instant." },
   { si: () => true, t: "Moine bouddhiste", d: "Le célibat te va si bien." },
 ];
+
+// ----- Les petites questions de tous les jours -----
+// re : lu sur le texte sans accents ni majuscules. r(p, ton) : sa réponse.
+// Pour les goûts sans info sur le profil, on tire au sort une fois pour toutes (même réponse à chaque partie).
+const fixe = (p, liste, sel = "") => { let h = 7; for (const c of p.id + sel) h = (h * 31 + c.charCodeAt(0)) % 9973; return liste[h % liste.length]; };
+const parTon = (p, l) => l[["doux", "cash", "drole", "chic"].indexOf(p.ton)] || l[0];
+const PETITES = [
+  { id: "cava", re: /(ca va|comment tu vas|comment vas|la forme|bien ou quoi|tu vas bien|quoi de neuf)/, r: (p) => parTon(p, ["Ça va bien, merci 😊 Et toi ?", "Ça va. Ça ira mieux si t'es intéressant{te}.", "Ça va, j'ai mangé, donc tout va bien 😄 Et toi ?", "Très bien, merci. Et toi ?"]) },
+  { id: "prenom", re: /(ton (vrai )?prenom|tu t appelles|comment tu t appel)/, r: (p) => parTon(p, ["{nom}. C'est écrit juste au-dessus 😊", "{nom}. Faut suivre 😏", "{nom}. Enchanté{e}, moi c'est aussi {nom}. Attends.", "{nom}. Et je préfère qu'on ne l'écorche pas."]) },
+  { id: "age", re: /(quel age|t as quel age|ton age|tu as quel age|t as combien|tu as combien)/, r: (p) => `${p.age} ans. ` + parTon(p, ["Et toi ?", "Pourquoi, ça compte ?", "Mais dans ma tête j'en ai 12.", "Un bel âge, non ?"]) },
+  { id: "metier", re: /(dans la vie|ton (taf|travail|metier|boulot|job)|tu (bosses|travailles|taffes)|t es etudiant|tu fais des etudes)/, r: (p) => p.infos.travail || `${p.metier}.` },
+  { id: "ou", re: /(tu (viens|habites|vis|es) d ou|t es d ou|quel quartier|ou (est ce que )?tu (habites|vis)|tu habites ou|tu vis ou|t habites ou)/, r: (p) => `Mon coin, c'est ${p.quartier}. ` + parTon(p, ["Tu connais ?", "Le meilleur, évidemment.", "Y a des pigeons très sympas.", "C'est charmant, tu verrais."]) },
+  { id: "couleur", re: /couleur/, r: (p) => fixe(p, ["Le vert. Comme les plantes, comme la forêt 🌿", "Le noir. Ça va avec tout, comme moi.", "Le jaune ! Impossible d'être triste en jaune.", "Le bleu nuit.", "Le rouge, évidemment 🔴", "Le rose pâle. Assumé.", "L'orange. Personne dit orange, c'est pour ça.", "Le violet. Depuis toujours 💜"], "c") + " " + parTon(p, ["Et toi ?", "Et toi, si c'est beige je pars.", "Et toi ? Attention, je juge.", "Et la tienne ?"]) },
+  { id: "plat", re: /(plat prefere|ton plat|tu manges quoi|ta bouffe|tu aimes manger|cuisine preferee|ton repas)/, r: (p) => p.infos.bouffe || fixe(p, ["Les pâtes carbo. Les vraies, sans crème.", "Un bon burger, je suis simple.", "Les sushis. Je pourrais en manger tous les jours.", "La raclette. En toute saison.", "Le couscous de ma mère, rien ne le bat.", "Les tacos. Je sais. Je sais."], "p") },
+  { id: "film", re: /(film|\bseries?\b|netflix prefere|tu regardes quoi)/, r: (p) => p.infos.cinema || fixe(p, ["Je regarde surtout des séries. En ce moment je suis sur une série coréenne, j'en dors plus.", "Les comédies françaises du dimanche soir. Pas de honte.", "Les films d'horreur, mais je regarde à travers mes doigts.", "Le Seigneur des anneaux. Version longue. Trois fois par an.", "Les docs sur les tueurs en série. C'est normal, je crois ?"], "f") },
+  { id: "musique", re: /(musique|tu ecoutes quoi|ton (son|artiste|chanteur|chanteuse)|tu ecoutes)/, r: (p) => p.infos.musique || fixe(p, ["Un peu de tout. Beaucoup de pop, je l'avoue.", "Du rap français, surtout.", "Des vieux tubes des années 80. Mes parents m'ont eu{e}.", "Des playlists lo-fi pour bosser. Je suis passionnant{e}.", "De la variété. Je chante faux mais fort."], "m") },
+  { id: "animal", re: /(animal|chien ou chat|chat ou chien|t as un chat|t as un chien|des animaux)/, r: (p) => p.infos.animaux || fixe(p, ["Team chat. Indépendant, comme moi.", "Team chien, sans hésiter 🐶", "J'ai pas d'animal, mais je dis bonjour à tous les chiens dans la rue.", "Les loutres. C'est pas une réponse sérieuse mais c'est la vérité 🦦"], "a") },
+  { id: "signe", re: /(signe|astro|horoscope|ascendant)/, r: (p) => fixe(p, ["Lion ♌", "Scorpion ♏", "Balance ♎", "Gémeaux ♊", "Bélier ♈", "Poissons ♓", "Vierge ♍", "Capricorne ♑"], "s") + ". " + parTon(p, ["Tu y crois, toi ?", "Et non, je ne suis pas compatible avec tout le monde.", "Ascendant chaos.", "Mais je n'y crois pas vraiment."]) },
+  { id: "sport", re: /(tu fais du sport|t es sporti|tu es sporti|ton sport|tu cours|salle de sport)/, r: (p) => p.infos.sport || fixe(p, ["Un peu de course, quand j'ai le courage.", "La marche jusqu'au frigo. Tous les jours.", "Du yoga, pour rester zen.", "J'ai une carte de salle. Je l'utilise… parfois."], "sp") },
+  { id: "voyage", re: /(voyage|quel pays|tes vacances|tu pars ou|partir ou)/, r: (p) => p.infos.voyage || fixe(p, ["Je rêve du Japon. Un jour.", "Chaque été en Bretagne, et je l'assume.", "J'aimerais faire un road trip aux États-Unis.", "Le Portugal. J'y retourne dès que je peux."], "v") },
+  { id: "celib", re: /(celibataire|t es seul|pourquoi seul|en couple|ton ex\b|ta derniere relation|un copain|une copine)/, r: (p) => parTon(p, ["Je cherche quelqu'un de gentil. C'est plus rare qu'on croit.", "Parce que personne ne tient le rythme. Pour l'instant.", "Je suis trop bien pour ce monde 😂 Non, j'ai juste pas trouvé.", "Je suis exigeant{e}. Je préfère attendre la bonne personne."]) },
+  { id: "cherche", re: /(tu cherches quoi|t es la pour quoi|tu es la pour quoi|du serieux|un truc serieux|histoire d un soir|tu veux quoi ici)/, r: (p) => p.aime.includes("romantique") ? "Une vraie histoire. Le reste, ça m'intéresse pas trop." : parTon(p, ["Je vois où ça va, sans me presser 😊", "Je verrai bien. Ça dépendra de toi 😏", "Quelqu'un qui rit à mes blagues. Le reste, on verra.", "Quelqu'un d'intéressant. Pour le reste, on verra."]) },
+  { id: "cesoir", re: /(tu fais quoi (ce soir|la|maintenant|de beau)|t es ou la|tu fais quoi\W*$)/, r: (p) => fixe(p, ["Je suis sous un plaid avec un thé.", "Je viens de rentrer, je suis crevé{e}.", "Je regarde une série en mangeant des chips.", "Je réponds à quelqu'un sur Match, apparemment 😄"], "s" + new Date().getDate()) },
+  { id: "reseau", re: /(\binsta\b|snap|numero|ton 06|ton 07|ton tel|whatsapp|tiktok)/, r: (p) => parTon(p, ["Doucement 😊 On apprend d'abord à se connaître ici.", "Gagne-le d'abord 😏", "Mon numéro ? Faut d'abord passer l'entretien 😂", "Chaque chose en son temps."]) },
+  { id: "passion", re: /(passion|hobby|loisir|tu aimes quoi|tu kiffes quoi|t aimes quoi|tu fais quoi de ton temps)/, r: (p) => p.infos[p.aime.find((t) => p.infos[t])] || p.infos.defaut },
+  { id: "toi", re: /(parle moi de toi|presente toi|decris toi|raconte moi|qui es tu|t es qui)/, r: (p) => p.infos.defaut },
+];
+// Quand elle ne comprend pas la question
+const ESQUIVE = {
+  doux: ["Hmm, bonne question… je sais pas trop 😅 Et toi ?", "Oh, je n'y ai jamais vraiment réfléchi. Et toi ?"],
+  cash: ["Question bizarre. Toi d'abord.", "Joker. Pose une meilleure question 😏"],
+  drole: ["Euh… je vais demander au public 😂 Et toi ?", "Question piège ? Je réponds pas sans mon avocat 😂"],
+  chic: ["Joli détour. Je te retourne la question.", "Je garde un peu de mystère. Et toi ?"],
+};
+const ET_TOI = /(^| )(et toi|et vous|toi aussi|et de ton cote|toi alors)\W*$/;

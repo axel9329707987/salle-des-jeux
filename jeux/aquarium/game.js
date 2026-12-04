@@ -7,7 +7,7 @@ const echapper = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<"
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
 const Ecran = {
-  outil: "regarder", choisie: null, dernier: 0, tSauve: 0, tFiche: 0, file: [], tMessage: 0,
+  outil: "regarder", choisie: null, plante: null, graine: null, onglet: "creatures", dernier: 0, tSauve: 0, tFiche: 0, file: [], tMessage: 0,
 
   demarrer() {
     Son.lire();
@@ -33,23 +33,32 @@ const Ecran = {
     this.tSauve += dt;
     if (this.tSauve > 5) { this.tSauve = 0; Vie.sauver(); }
     this.tFiche += dt;
-    if (this.tFiche > 0.5) { this.tFiche = 0; this.majFiche(); this.majBoutons(); }
+    if (this.tFiche > 0.5) { this.tFiche = 0; this.majFiche(); this.majPlante(); this.majBoutons(); if (!$("panneau-labo").classList.contains("cache")) Labo.bouton(); }
     requestAnimationFrame((x) => this.boucle(x));
   },
 
   // ----- Ce qui se passe dans l'eau -----
   lireEvenements() {
     for (const e of Vie.evenements.splice(0)) {
+      if (e.type === "graine") { if (!this.graineDite) { this.graineDite = true; this.message("Une graine flotte. Touche-la pour la prendre.", 5); } continue; }
       const c = e.c, nom = Vie.nom(c);
       if (e.type === "decouverte") {
-        Rendu.eclat(c, 34); Son.decouverte();
-        this.message(`Nouvelle espèce : ${Genes.nom(e.info)}.${this.recompense(1)}`, 6);
-      } else if (e.type === "naissance") { Rendu.eclat(c, 14); Son.naissance(); this.message(`Une ${nom} est née.`, 3.5); }
-      else if (e.type === "oeuf") { Rendu.eclat(c, 10); Son.naissance(); this.message(`Un œuf ! Parents : ${c.parents.join(" et ")}.`, 4); }
+        Rendu.eclat(c, c.g.legende ? 90 : 34); Son.decouverte();
+        this.message(`${c.g.legende ? "Espèce légendaire" : "Nouvelle espèce"} : ${Genes.nom(e.info)} !${this.recompenses([e])}`, c.g.legende ? 9 : 6);
+      } else if (e.type === "naissance") { Rendu.eclat(c, 14); Son.naissance(); this.message(c.g.legende || c.nom ? `Naissance : ${nom}.` : `Une ${nom} est née.`, 3.5); }
+      else if (e.type === "oeuf") { Rendu.eclat(c, 10); Son.naissance(); this.message(`Un œuf ! Parents : ${c.parents.map(Vie.nomParent).join(" et ")}.`, 4); }
       else if (e.type === "visite") this.message("Un œuf inconnu tombe dans ton aquarium.", 4.5);
       else if (e.type === "miam") Rendu.bulle(c.x * Rendu.ech, c.y * Rendu.ech, 2.5);
       else if (e.type === "mort") { Rendu.eclat(c, 8); Son.mort(); this.message(`${nom} ${e.info === "faim" ? "est morte de faim" : e.info === "mangée" ? "a été mangée" : "est morte de vieillesse"}.`, 4); }
     }
+  },
+  // Une légendaire rapporte plus, et ne compte pas dans la limite du jour
+  recompenses(l) {
+    const leg = l.filter((e) => e.info[0] === "L").length, autres = this.recompense(l.length - leg);
+    if (!leg) return autres;
+    Plateforme.ajouterCredits(leg * LEGENDE.jetons);
+    Vie.sauver();
+    return ` +${leg * LEGENDE.jetons} jetons.${autres}`;
   },
   // Jetons pour une nouvelle espèce (limités par jour)
   recompense(n) {
@@ -73,7 +82,8 @@ const Ecran = {
     const h = Math.floor(r.secondes / 3600), min = Math.floor(r.secondes / 60) % 60;
     const l = [];
     if (r.nes) l.push(`${pluriel(r.nes, "naissance")}.`);
-    if (r.decouvertes.length) l.push(`${r.decouvertes.length > 1 ? "Nouvelles espèces" : "Nouvelle espèce"} : ${r.decouvertes.map((e) => echapper(Genes.nom(e.info))).join(", ")}.${this.recompense(r.decouvertes.length)}`);
+    if (r.decouvertes.length) l.push(`${r.decouvertes.length > 1 ? "Nouvelles espèces" : "Nouvelle espèce"} : ${r.decouvertes.map((e) => echapper(Genes.nom(e.info))).join(", ")}.${this.recompenses(r.decouvertes)}`);
+    if (r.graines) l.push(`${pluriel(r.graines, "graine")} à planter.`);
     if (r.oeufs) l.push(`${pluriel(r.oeufs, "œuf")} à éclore.`);
     const causes = (c) => r.morts.filter((e) => e.info === c).length;
     for (const [c, t] of [["faim", "de faim"], ["vieillesse", "de vieillesse"]]) if (causes(c)) l.push(`${causes(c)} ${causes(c) > 1 ? "mortes" : "morte"} ${t}.`);
@@ -89,6 +99,7 @@ const Ecran = {
   choisir(c) {
     this.choisie = c;
     this.sur = false;
+    if (c) this.choisirPlante(null);
     $("btn-relacher").textContent = "Relâcher";
     $("fiche").classList.toggle("cache", !c);
     if (!c) return;
@@ -107,8 +118,9 @@ const Ecran = {
       if (!c.oeuf) Rendu.portrait($("fiche-image"), c.g);
     }
     const min = Math.floor(c.age / 60);
-    $("fiche-espece").textContent = c.oeuf ? (c.parents ? `Parents : ${c.parents.join(" et ")}` : "Parents inconnus") : Genes.nom(Genes.espece(c.g));
-    $("fiche-infos").textContent = c.oeuf ? "Bientôt éclos." : `Génération ${c.gen} · ${Vie.adulte(c) ? "adulte" : "jeune"} · ${min < 1 ? "vient de naître" : `${min} min`} · ${Genes.caractere(c.g)}`;
+    $("fiche-espece").textContent = c.oeuf ? (c.parents && c.parents.length ? `Parents : ${c.parents.map(Vie.nomParent).join(" et ")}` : "Parents inconnus") : Genes.nom(Genes.espece(c.g));
+    $("fiche-infos").textContent = c.oeuf ? "Bientôt éclos." : `${c.g.legende ? "Légendaire : ne meurt jamais · " : c._dort ? "Elle dort · " : ""}Génération ${c.gen} · ${Vie.adulte(c) ? "adulte" : "jeune"} · ${min < 1 ? "vient de naître" : `${min} min`} · ${Genes.caractere(c.g)}`;
+    $("btn-famille").classList.toggle("cache", !(c.parents && c.parents.length));
     $("fiche-ventre").style.width = `${c.ventre * 100}%`;
     $("fiche-sante").style.width = `${Math.max(0, c.sante) * 100}%`;
     $("btn-garder").classList.toggle("actif", c.garde);
@@ -120,9 +132,9 @@ const Ecran = {
   majBoutons() {
     const d = Vie.d, n = Object.keys(d.especes).length;
     $("reserve").textContent = Math.floor(d.reserve);
-    $("nb-plantes").textContent = `${d.plantes.length}/${REGLAGES.maxPlantes}`;
+    $("nb-plantes").textContent = pluriel(Object.values(d.graines).reduce((s, v) => s + v, 0), "graine");
     $("nb-especes").textContent = n;
-    $("nb-creatures").textContent = pluriel(d.creatures.filter((c) => !c.oeuf).length, "créature");
+    $("nb-creatures").textContent = `${pluriel(d.creatures.filter((c) => !c.oeuf).length, "créature")} · ${Vie.nuit() > 0.5 ? "nuit" : "jour"}`;
     $("nom-eau").textContent = EAUX[d.eau].nom;
     for (const b of document.querySelectorAll("[data-outil]")) { b.classList.toggle("actif", b.dataset.outil === this.outil); b.setAttribute("aria-pressed", b.dataset.outil === this.outil); }
     $("btn-son").textContent = Son.muet ? "🔇" : "🔊";
@@ -130,12 +142,61 @@ const Ecran = {
   },
 
   // ----- Le carnet -----
+  // ----- Les plantes -----
+  choisirPlante(p) {
+    this.plante = p;
+    $("fiche-plante").classList.toggle("cache", !p);
+    if (!p) return;
+    $("plante-nom").textContent = PLANTES[p.type].nom;
+    $("plante-effet").textContent = PLANTES[p.type].effet;
+    Plantes.portrait($("plante-image"), p.type, p.t);
+    this.majPlante();
+  },
+  majPlante() { const p = this.plante; if (p) $("plante-etat").textContent = p.h >= 1 ? "Adulte" : `Pousse : ${Math.round(p.h * 100)} %`; },
+  graines() {
+    const l = Object.entries(Vie.d.graines).filter(([, n]) => n > 0);
+    $("graines-compte").textContent = `${pluriel(Vie.d.plantes.length, "plante")} sur ${REGLAGES.maxPlantes}. Choisis une graine, puis touche le sable.`;
+    $("graines-liste").innerHTML = l.length ? l.map(([t, n]) => `<button data-graine="${t}"><canvas></canvas><b>${PLANTES[t].nom} <small>×${n}</small></b><span>${PLANTES[t].effet}</span></button>`).join("") : "<p>Aucune graine. Les plantes adultes en lâchent de temps en temps.</p>";
+    $("panneau-graines").classList.remove("cache");
+    for (const b of $("graines-liste").querySelectorAll("button")) Plantes.portrait(b.firstChild, +b.dataset.graine, 130 + b.dataset.graine * 67);
+  },
+  famille() {
+    const c = this.choisie;
+    if (!c || !c.parents) return;
+    const carte = (nom, i, sous = "") => `<figure><canvas data-p="${i}"></canvas><figcaption>${echapper(nom)}${sous}</figcaption></figure>`;
+    $("famille-arbre").innerHTML = `<div class="rang">${c.parents.map((p, i) => carte(Vie.nomParent(p), i, p.p && p.p.length ? `<small>né de ${echapper(p.p.join(" et "))}</small>` : "<small>parents inconnus</small>")).join("")}</div><i></i><div class="rang">${carte(c.oeuf ? c.nom || "Œuf" : Vie.nom(c), "moi", `<small>génération ${c.gen}</small>`)}</div>`;
+    $("panneau-famille").classList.remove("cache");
+    for (const cv of $("famille-arbre").querySelectorAll("canvas")) { const g = cv.dataset.p === "moi" ? (c.oeuf ? null : c.g) : c.parents[cv.dataset.p].g; if (g) Rendu.portrait(cv, g); else cv.remove(); }
+  },
+
+  // ----- Le contenu du carnet -----
   carnet() {
-    const e = Object.entries(Vie.d.especes).sort((a, b) => b[1].quand - a[1].quand), total = CHOIX.corps * CHOIX.queue * CHOIX.motif * CHOIX.antenne;
-    const prochaine = REGLAGES.especesParGarde - (e.length % REGLAGES.especesParGarde);
+    for (const b of document.querySelectorAll("[data-onglet]")) { b.classList.toggle("actif", b.dataset.onglet === this.onglet); b.setAttribute("aria-pressed", b.dataset.onglet === this.onglet); }
+    $("panneau-carnet").classList.remove("cache");
+    if (this.onglet === "legendes") return this.carnetLegendes();
+    if (this.onglet === "plantes") return this.carnetPlantes();
+    this.carnetCreatures();
+  },
+  carnetLegendes() {
+    const d = Vie.d, vu = (i) => d.especes[`L${i}`], l = LEGENDES.slice(1);
+    $("carnet-compte").textContent = `${l.filter((x, i) => vu(i + 1)).length} sur ${l.length}. Elles naissent au labo, avec la bonne recette.`;
+    $("carnet-liste").innerHTML = l.map((x, j) => { const i = j + 1; return `<figure class="${vu(i) ? "legende" : "ombre"}"><canvas data-l="${i}"></canvas><figcaption>${vu(i) ? x.nom : "???"}<small>${x.indice}${!vu(i) && d.essais[i] ? " <b>Recette trouvée : recommence !</b>" : ""}</small></figcaption></figure>`; }).join("");
+    const base = { corps: 0, queue: 0, motif: 0, antenne: 0, taille: 1.2, chasse: 0, courage: 1 };
+    for (const cv of $("carnet-liste").querySelectorAll("canvas")) { const i = +cv.dataset.l; Rendu.portrait(cv, vu(i) ? vu(i).g : Legendes.gene(i, base), !vu(i)); }
+  },
+  carnetPlantes() {
+    const vues = Vie.d.plantesVues;
+    $("carnet-compte").textContent = `${Object.keys(vues).length} sur ${PLANTES.length}. Deux plantes adultes côte à côte peuvent se croiser.`;
+    // Pas encore trouvée : on montre seulement l'un des deux parents
+    const piste = (t) => { const k = Object.keys(CROISEMENTS).find((x) => CROISEMENTS[x] === t); return k ? `${PLANTES[k.split("-")[1]].nom} + ?` : ""; };
+    $("carnet-liste").innerHTML = PLANTES.map((x, t) => `<figure class="${vues[t] ? "" : "ombre"}"><canvas data-t="${t}"></canvas><figcaption>${vues[t] ? x.nom : "???"}<small>${vues[t] ? x.effet : piste(t)}</small></figcaption></figure>`).join("");
+    for (const cv of $("carnet-liste").querySelectorAll("canvas")) { const t = +cv.dataset.t; Rendu._ombre = !vues[t]; Plantes.portrait(cv, t, 130 + t * 67); Rendu._ombre = false; }
+  },
+  carnetCreatures() {
+    const e = Object.entries(Vie.d.especes).filter(([k]) => k[0] !== "L").sort((a, b) => b[1].quand - a[1].quand), tout = Object.keys(Vie.d.especes).length, total = CHOIX.corps * CHOIX.queue * CHOIX.motif * CHOIX.antenne;
+    const prochaine = REGLAGES.especesParGarde - (tout % REGLAGES.especesParGarde);
     $("carnet-compte").textContent = `${pluriel(e.length, "espèce")} sur ${total}.` + (Vie.gardesMax() < REGLAGES.gardesMax ? ` Encore ${prochaine} pour garder une créature de plus.` : "");
     $("carnet-liste").innerHTML = e.length ? e.map(([cle, x]) => `<figure><canvas data-cle="${cle}"></canvas><figcaption>${Genes.nom(cle)}<small>${x.n} née${x.n > 1 ? "s" : ""}</small></figcaption></figure>`).join("") : "<p>Rien encore. Attends que le premier œuf s'ouvre.</p>";
-    $("panneau-carnet").classList.remove("cache");
     for (const cv of $("carnet-liste").querySelectorAll("canvas")) Rendu.portrait(cv, Vie.d.especes[cv.dataset.cle].g);
   },
   eau() {
@@ -146,13 +207,24 @@ const Ecran = {
   // ----- Les gestes -----
   toucher(x, y) {
     const p = Rendu.monde(x, y);
+    // Une graine qui flotte se prend avec n'importe quel outil
+    const s = Vie.graines.find((q) => Math.hypot(q.x - p.x, q.y - p.y) < Math.max(40, 26 / Rendu.ech));
+    if (s) {
+      Vie.graines = Vie.graines.filter((q) => q !== s);
+      const neuve = Vie.ramasser(s.type);
+      Rendu.eclat({ x: s.x, y: s.y, g: { t: 84, t2: 130 } }, 18);
+      if (neuve) Son.decouverte(); else Son.marque();
+      this.message(`${neuve ? "Nouvelle plante" : "Graine"} : ${PLANTES[s.type].nom}.`, neuve ? 5 : 3);
+      this.majBoutons(); Vie.sauver();
+      return;
+    }
     if (this.outil === "nourrir") {
       if (Vie.nourrir(p.x, Math.min(p.y, REGLAGES.fond - 60))) Son.bulle(); else this.message("Plus de nourriture. Elle revient toute seule.", 2.5);
       this.majBoutons();
       return;
     }
     if (this.outil === "planter") {
-      const refus = Vie.planter(p.x);
+      const refus = Vie.planter(p.x, this.graine);
       if (refus) this.message(refus, 3); else { Son.naissance(); Vie.sauver(); }
       this.outil = "regarder";
       this.majBoutons();
@@ -164,7 +236,10 @@ const Ecran = {
       if (q < r && q < best) { best = q; c = b; }
     }
     this.choisir(c);
-    if (c) Son.bulle();
+    let pl = null;
+    if (!c) { best = 42 + 8 / Rendu.ech; for (const q of Vie.d.plantes) { const dx = Math.abs(q.x * Vie.largeur - p.x), haut = REGLAGES.fond - 150 * q.h * (q.type === 4 ? 2.5 : 1) - 20; if (dx < best && p.y > haut && p.y < REGLAGES.fond + 50) { best = dx; pl = q; } } }
+    this.choisirPlante(pl);
+    if (c || pl) Son.bulle();
   },
 
   brancher() {
@@ -175,12 +250,28 @@ const Ecran = {
     for (const n of ["pointerup", "pointercancel", "pointerleave"]) bac.addEventListener(n, partir);
     for (const b of document.querySelectorAll("[data-outil]")) b.addEventListener("click", () => {
       Son.init();
+      if (b.dataset.outil === "planter" && this.outil !== "planter") return this.graines();
       this.outil = this.outil === b.dataset.outil ? "regarder" : b.dataset.outil;
-      if (this.outil !== "regarder") this.choisir(null);
-      this.message(this.outil === "nourrir" ? "Touche l'eau pour donner à manger." : this.outil === "planter" ? "Touche l'endroit où planter." : "", 2.5);
+      if (this.outil !== "regarder") { this.choisir(null); this.choisirPlante(null); }
+      this.message(this.outil === "nourrir" ? "Touche l'eau pour donner à manger." : "", 2.5);
       this.file = this.file.filter((m) => m.texte);
       this.majBoutons();
     });
+    $("graines-liste").onclick = (e) => {
+      const b = e.target.closest("[data-graine]");
+      if (!b) return;
+      this.graine = +b.dataset.graine; this.outil = "planter";
+      $("panneau-graines").classList.add("cache");
+      this.choisir(null); this.choisirPlante(null);
+      this.message("Touche l'endroit où planter.", 2.5);
+      this.majBoutons();
+    };
+    $("btn-labo").onclick = () => { Son.init(); Labo.ouvrir(); };
+    Labo.brancher();
+    $("btn-famille").onclick = () => this.famille();
+    $("plante-fermer").onclick = () => this.choisirPlante(null);
+    $("btn-deterrer").onclick = () => { if (!this.plante) return; Vie.deterrer(this.plante); Son.marque(); this.message("La graine revient dans ta réserve.", 3); this.choisirPlante(null); this.majBoutons(); Vie.sauver(); };
+    for (const b of document.querySelectorAll("[data-onglet]")) b.onclick = () => { this.onglet = b.dataset.onglet; this.carnet(); };
     $("btn-carnet").onclick = () => { Son.init(); this.carnet(); };
     $("btn-eau").onclick = () => { Son.init(); this.eau(); };
     $("btn-son").onclick = () => { Son.basculer(); this.majBoutons(); };
@@ -223,7 +314,7 @@ const Ecran = {
     addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       const ouvert = [...document.querySelectorAll(".panneau:not(.cache)")].pop();
-      if (ouvert) ouvert.classList.add("cache"); else { this.choisir(null); this.outil = "regarder"; this.majBoutons(); }
+      if (ouvert) ouvert.classList.add("cache"); else { this.choisir(null); this.choisirPlante(null); this.outil = "regarder"; this.majBoutons(); }
     });
     addEventListener("resize", () => Rendu.taille());
     // On quitte la page : on note l'heure. On revient : la vie a continué.

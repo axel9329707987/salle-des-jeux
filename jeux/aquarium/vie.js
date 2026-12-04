@@ -11,7 +11,7 @@ const REGLAGES = {
   faim: 540,               // secondes pour se vider le ventre
   jeune: 240,              // secondes pour mourir de faim, ventre vide
   ponte: 130,              // attente entre deux œufs
-  maxCreatures: 26, maxPlantes: 8, reserveMax: 24, recharge: 2.2,
+  maxCreatures: 26, maxPlantes: 12, reserveMax: 24, recharge: 2.2,
   mutation: 0.1,
   gardesDebut: 3, gardesMax: 8, especesParGarde: 6,
   absenceMax: 24 * 3600, ralenti: 24, // une journée d'absence = une heure de vie
@@ -48,8 +48,8 @@ const Genes = {
     return g;
   },
   // Un petit : chaque gène vient d'un parent, avec parfois une mutation que l'eau favorise
-  petit(a, b, eau) {
-    const g = {}, M = REGLAGES.mutation;
+  petit(a, b, eau, M = REGLAGES.mutation) {
+    const g = {};
     for (const k of ["t", "t2"]) {
       const ecart = ((b[k] - a[k] + 540) % 360) - 180;
       g[k] = a[k] + ecart * Math.random() + alea(-14, 14);
@@ -67,8 +67,9 @@ const Genes = {
     g.t = (g.t + 720) % 360; g.t2 = (g.t2 + 720) % 360;
     return g;
   },
-  espece: (g) => `${g.corps}${g.queue}${g.motif}${g.antenne}`,
+  espece: (g) => g.legende ? `L${g.legende}` : `${g.corps}${g.queue}${g.motif}${g.antenne}`,
   nom(cle) {
+    if (cle[0] === "L") return LEGENDES[+cle.slice(1)].nom;
     const [c, q, m, a] = [...cle].map(Number);
     return [GENRES[c], QUEUES[q], MOTIFS[m], ANTENNES[a]].filter(Boolean).join(" ");
   },
@@ -87,7 +88,8 @@ const Vie = {
   nourriture: [],        // {x, y, z, vy}
   doigt: null,           // {x, y} : où le joueur regarde
   evenements: [],        // messages pour l'écran
-  t: 0, tPlancton: 0, tVisite: 70,
+  graines: [],           // graines qui flottent : {x, y, type, age, p}
+  t: 0, tPlancton: 0, tVisite: 70, tGraine: 45, heureForcee: null,
 
   neuf() {
     const d = { v: 1, creatures: [], plantes: [], especes: {}, eau: "claire", reserve: REGLAGES.reserveMax, id: 1, t: Date.now(), jour: "", gagnes: 0, nes: 0 };
@@ -95,8 +97,32 @@ const Vie = {
     for (const x of [0.4, 0.56]) this.pondre(Genes.nouveau(), x * this.largeur, REGLAGES.fond - 10, 1, REGLAGES.eclosion * alea(0.75, 0.85));
     // Les deux premières se plaisent et ne chassent pas : l'aquarium démarre toujours
     for (const c of d.creatures) { c.g.chasse = Math.min(c.g.chasse, 0.4); c.g.social = Math.max(c.g.social, 0.6); c.g.courage = Math.max(c.g.courage, 0.5); }
+    this.completer(d);
     d.plantes.push({ x: 0.2, type: 0, h: 1, t: 130 }, { x: 0.82, type: 1, h: 1, t: 330 });
   },
+
+  // Le jour et la nuit suivent l'heure de l'appareil : 0 = plein jour, 1 = pleine nuit
+  nuit() {
+    const m = new Date(), h = this.heureForcee ?? m.getHours() + m.getMinutes() / 60;
+    const u = borne(h < 12 ? (8 - h) / 2 : (h - 19) / 2, 0, 1);
+    return u * u * (3 - 2 * u);
+  },
+  // Une plante de ce type, assez grande, se trouve-t-elle près de là ?
+  pres(o, type, r = 170) { return this.d.plantes.some((p) => p.type === type && p.h > 0.6 && Math.abs(p.x * this.largeur - o.x) < r); },
+  plancton() { const n = this.nuit(); return Math.min(10, this.d.plantes.reduce((s, p) => s + PLANTES[p.type].plancton * (p.type === 6 ? 1 + n * 1.5 : 1), 0)); },
+  nomParent: (p) => (typeof p === "string" ? p : p.nom),
+  parents: (a, b) => [a, b].map((c) => ({ nom: Vie.nom(c), g: { ...c.g }, p: (c.parents || []).map(Vie.nomParent) })),
+  // Ce que les anciennes sauvegardes n'ont pas encore
+  completer(d) {
+    const compte = (o, ok, defaut) => { const r = {}; if (!o || typeof o !== "object") return defaut; for (const k of Object.keys(o)) if (ok(+k) && Number.isInteger(o[k]) && o[k] >= 0) r[k] = o[k]; return r; };
+    const plante = (k) => Number.isInteger(k) && k >= 0 && k < PLANTES.length;
+    d.graines = compte(d.graines, plante, { 0: 2, 1: 1, 2: 1 });
+    d.essais = compte(d.essais, (k) => k >= 1 && k < LEGENDES.length, {});
+    d.plantesVues = compte(d.plantesVues, plante, { 0: 1, 1: 1, 2: 1 });
+    for (const p of d.plantes) d.plantesVues[p.type] = 1;
+    for (const c of d.creatures) if (c.parents) c.parents = Array.isArray(c.parents) ? c.parents.filter((p) => typeof p === "string" || (p && typeof p.nom === "string" && this.bons(p.g) && Array.isArray(p.p))) : null;
+  },
+  bons: (g) => !!g && Number.isFinite(g.t) && Number.isFinite(g.t2) && (g.legende === undefined || (Number.isInteger(g.legende) && g.legende > 0 && g.legende < LEGENDES.length)) && Object.keys(CHOIX).every((k) => Number.isInteger(g[k]) && g[k] >= 0 && g[k] < CHOIX[k]) && Object.keys(PART).every((k) => Number.isFinite(g[k])),
 
   // ----- Sauvegarde -----
   charger() {
@@ -105,11 +131,12 @@ const Vie = {
     try {
       const d = JSON.parse(brut);
       if (d && d.v === 1 && Array.isArray(d.creatures) && Array.isArray(d.plantes) && d.especes) {
-        const bons = (g) => g && Number.isFinite(g.t) && Number.isFinite(g.t2) && Object.keys(CHOIX).every((k) => Number.isInteger(g[k]) && g[k] >= 0 && g[k] < CHOIX[k]) && Object.keys(PART).every((k) => Number.isFinite(g[k]));
+        const bons = this.bons;
         d.creatures = d.creatures.filter((c) => c && bons(c.g) && Number.isFinite(c.x) && Number.isFinite(c.y));
-        d.plantes = d.plantes.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.h) && Number.isFinite(p.t));
+        d.plantes = d.plantes.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.h) && Number.isFinite(p.t) && Number.isInteger(p.type) && p.type >= 0 && p.type < PLANTES.length);
         for (const k of Object.keys(d.especes)) if (!d.especes[k] || !bons(d.especes[k].g) || Genes.espece(d.especes[k].g) !== k) delete d.especes[k];
         if (!EAUX[d.eau]) d.eau = "claire";
+        this.completer(d);
         this.d = d;
         for (const c of d.creatures) this.preparer(c);
         return this.rattraper((Date.now() - d.t) / 1000);
@@ -162,27 +189,33 @@ const Vie = {
   taille: (c) => c.g.taille * (0.38 + 0.62 * Math.min(1, c.age / REGLAGES.adulte)),
   adulte: (c) => !c.oeuf && c.age > REGLAGES.adulte,
   chasseuse: (c) => c.g.chasse > 0.75,
-  proie(c, p) { return p !== c && !p.oeuf && !p.garde && this.taille(p) < this.taille(c) * 0.85 && Genes.espece(p.g) !== Genes.espece(c.g); },
+  proie(c, p) { return p !== c && !p.oeuf && !p.garde && !p.g.legende && !this.pres(p, 1, 90) && this.taille(p) < this.taille(c) * 0.85 && Genes.espece(p.g) !== Genes.espece(c.g); },
 
   // Ce qui vieillit, que le joueur soit là ou non
   vieillir(c, dt) {
     c.age += dt;
-    if (c.oeuf) { if (c.age > REGLAGES.eclosion) this.eclore(c); return; }
+    if (c.oeuf) { if (this.pres(c, 3)) c.age += dt; if (c.age > REGLAGES.eclosion) this.eclore(c); return; }
     c.ponte = Math.max(0, c.ponte - dt);
     c.ventre = Math.max(0, c.ventre - dt / REGLAGES.faim);
     if (c.ventre > 0) c.sante = Math.min(1, c.sante + dt / 60);
     else c.sante -= dt / REGLAGES.jeune;
-    if (c.garde) { c.sante = Math.max(0.15, c.sante); return; }
+    if (this.pres(c, 2)) c.sante = Math.min(1, c.sante + dt / 40);
+    if (this.pres(c, 7)) c.vie += dt * 0.5;
+    if (c.garde || c.g.legende) { c.sante = Math.max(0.15, c.sante); return; } // gardées et légendaires ne meurent jamais
     if (c.sante <= 0) this.mourir(c, "faim");
     else if (c.age > c.vie) this.mourir(c, "vieillesse");
   },
   peutPondre: (c) => Vie.adulte(c) && c.ventre > 0.55 && c.ponte <= 0 && c.sante > 0.6,
   seReproduire(a, b) {
     const n = this.d.creatures.length;
-    if (n >= this.maximum()) return false;
-    a.ponte = b.ponte = REGLAGES.ponte * alea(0.8, 1.4) * (1 + n / 7); // plus il y a de monde, plus c'est lent
+    if (n >= this.maximum() - 3) return false; // trois places restent libres pour le labo
+    a.ponte = b.ponte = REGLAGES.ponte * alea(0.8, 1.4) * (1 + n / 5); // plus il y a de monde, plus c'est lent
     a.ventre -= 0.18; b.ventre -= 0.18;
-    const o = this.pondre(Genes.petit(a.g, b.g, this.d.eau), borne((a.x + b.x) / 2, 40, this.largeur - 40), (a.y + b.y) / 2, Math.max(a.gen, b.gen) + 1, 0, [this.nom(a), this.nom(b)]);
+    const x = borne((a.x + b.x) / 2, 40, this.largeur - 40);
+    const g = Genes.petit(a.g, b.g, this.d.eau, REGLAGES.mutation * (this.pres({ x }, 9) ? 2 : 1));
+    const p = this.d.plantes.find((q) => q.h > 0.6 && Math.abs(q.x * this.largeur - x) < 110); // la plante d'à côté marque parfois le petit
+    if (p && Math.random() < 0.3) Plantes.influer(g, p.type, p.t);
+    const o = this.pondre(g, x, (a.y + b.y) / 2, Math.max(a.gen, b.gen) + 1, 0, this.parents(a, b));
     this.dire("oeuf", o);
     return true;
   },
@@ -200,11 +233,11 @@ const Vie = {
       for (const c of [...this.d.creatures]) this.vieillir(c, dt);
       const l = this.d.creatures.filter((c) => !c.oeuf);
       // Le plancton des plantes se partage entre toutes, les plus affamées d'abord
-      let plancton = this.d.plantes.length * 0.0042 * dt + 0.01 * dt;
+      let plancton = this.plancton() * 0.0042 * dt + 0.01 * dt;
       for (const c of [...l].sort((a, b) => a.ventre - b.ventre)) { const k = Math.min(plancton, 1 - c.ventre, 0.1); c.ventre += k; plancton -= k; }
       for (const c of l) {
         if (!this.d.creatures.includes(c)) continue;
-        if (this.chasseuse(c) && c.ventre < 0.25 && Math.random() < dt / 120) {
+        if (this.chasseuse(c) && c.ventre < 0.25 && !this.pres(c, 5) && Math.random() < dt / 120) {
           const p = l.find((x) => this.d.creatures.includes(x) && this.proie(c, x));
           if (p) { c.ventre = Math.min(1, c.ventre + 0.6); this.mourir(p, "mangée"); }
         }
@@ -212,11 +245,15 @@ const Vie = {
       }
     }
     this.d.reserve = REGLAGES.reserveMax;
+    // Les plantes ont grandi et laissé quelques graines
+    for (const p of this.d.plantes) p.h = Math.min(1, p.h + secondes / 90);
+    let graines = 0;
+    for (let i = 0; i < 3; i++) if (this.d.plantes.length && Math.random() < secondes / 14400) { const t = this.graineDe(auHasard(this.d.plantes)); this.ramasser(t); graines++; }
     if (this.d.creatures.length < 2) this.visite();
     const ev = this.evenements;
     this.evenements = avant;
     return {
-      secondes,
+      secondes, graines,
       nes: ev.filter((e) => e.type === "naissance" || e.type === "decouverte").length,
       decouvertes: ev.filter((e) => e.type === "decouverte"),
       morts: ev.filter((e) => e.type === "mort"),
@@ -233,33 +270,52 @@ const Vie = {
     for (let i = 0; i < 4; i++) this.nourriture.push({ x: x + alea(-26, 26), y: y + alea(-14, 14), z: alea(0.1, 0.7), vy: alea(22, 38), force: 0.14, p: alea(0, 6) });
     return true;
   },
-  planter(x) {
-    if (this.d.plantes.length >= REGLAGES.maxPlantes) return "Le sable est plein : 8 plantes au maximum.";
+  // La graine que donne une plante : la sienne, ou un croisement avec une voisine
+  graineDe(p) {
+    const l = this.d.plantes.filter((q) => q.type !== p.type && q.h >= 0.9 && Math.abs(q.x - p.x) * this.largeur < 200).map((q) => Plantes.croiser(p.type, q.type)).filter((t) => t !== undefined);
+    return l.length && Math.random() < 0.35 ? auHasard(l) : p.type;
+  },
+  ramasser(type) { const d = this.d, neuve = !d.plantesVues[type]; d.graines[type] = (d.graines[type] || 0) + 1; d.plantesVues[type] = 1; return neuve; },
+  deterrer(p) { this.d.plantes = this.d.plantes.filter((q) => q !== p); this.ramasser(p.type); },
+  planter(x, type) {
+    if (!this.d.graines[type]) return "Tu n'as plus cette graine.";
+    if (this.d.plantes.length >= REGLAGES.maxPlantes) return `Le sable est plein : ${REGLAGES.maxPlantes} plantes au maximum.`;
     const px = borne(x / this.largeur, 0.04, 0.96);
     if (this.d.plantes.some((p) => Math.abs(p.x - px) * this.largeur < 45)) return "Trop près d'une autre plante.";
-    this.d.plantes.push({ x: px, type: Math.floor(alea(0, 3)), h: 0.15, t: alea(0, 360) });
+    this.d.graines[type]--;
+    this.d.plantes.push({ x: px, type, h: 0.15, t: alea(0, 360) });
     return "";
   },
 
   // ----- La vie en direct -----
   maj(dt) {
     this.t += dt;
-    const d = this.d;
+    const d = this.d, nuit = this.nuit();
+    this.estNuit = nuit > 0.6;
     d.reserve = Math.min(REGLAGES.reserveMax, d.reserve + dt / REGLAGES.recharge);
     for (const p of d.plantes) p.h = Math.min(1, p.h + dt / 90);
     // Les plantes lâchent un peu de plancton
     this.tPlancton -= dt;
     if (this.tPlancton <= 0 && this.nourriture.length < 60) {
-      this.tPlancton = 9 / (1 + d.plantes.length * 0.6);
+      this.tPlancton = 9 / (1 + this.plancton() * 0.6);
       const p = d.plantes.length ? auHasard(d.plantes) : { x: Math.random(), h: 1 };
       this.nourriture.push({ x: p.x * this.largeur, y: REGLAGES.fond - 120 * p.h, z: alea(0.2, 0.7), vy: alea(-16, -7), force: 0.07, plancton: true, p: alea(0, 6) });
     }
     // Un œuf inconnu arrive quand il reste de la place
-    this.tVisite -= dt;
+    this.tVisite -= dt * (1 + 0.6 * Math.min(2, d.plantes.filter((p) => p.type === 8 && p.h > 0.6).length));
     if (this.tVisite <= 0) {
       this.tVisite = alea(200, 320);
       if (d.creatures.length < 10) this.visite();
     }
+    // Une plante adulte lâche une graine
+    this.tGraine -= dt;
+    if (this.tGraine <= 0) {
+      this.tGraine = alea(110, 200);
+      const l = d.plantes.filter((p) => p.h >= 0.9);
+      if (l.length && this.graines.length < 4) { const p = auHasard(l); this.graines.push({ x: borne(p.x * this.largeur, 40, this.largeur - 40), y: REGLAGES.fond - 130, type: this.graineDe(p), age: 0, p: alea(0, 6) }); this.dire("graine"); }
+    }
+    for (const s of this.graines) { s.age += dt; s.x = borne(s.x + Math.sin(this.t * 0.6 + s.p) * 12 * dt, 30, this.largeur - 30); s.y += (REGLAGES.fond - 330 - s.y) * Math.min(1, dt * 0.05); }
+    this.graines = this.graines.filter((s) => s.age < 150);
     for (const n of this.nourriture) {
       n.x += Math.sin(this.t * 1.3 + n.p) * 9 * dt;
       n.y += n.vy * dt;
@@ -286,14 +342,19 @@ const Vie = {
     }
     const g = c.g, s = this.taille(c), faim = c.ventre < 0.7;
     c._peur = Math.max(0, c._peur - dt);
-    let vitesse = 46 * g.vif, fx = 0, fy = 0, presse = 1;
+    // La nuit, celles qui ne brillent pas dorment près du sable. Un doigt ou un repas les réveille.
+    c._reveil = Math.max(0, (c._reveil || 0) - dt);
+    if (this.doigt && Math.hypot(this.doigt.x - c.x, this.doigt.y - c.y) < 150) c._reveil = 30;
+    if (faim && this.nourriture.some((n) => !n.plancton && Math.hypot(n.x - c.x, n.y - c.y) < 300)) c._reveil = 30;
+    c._dort = !!this.estNuit && !g.legende && g.lueur < 0.6 && c.ventre > 0.3 && !c._reveil;
+    let vitesse = (c._dort ? 13 : 46) * g.vif, fx = 0, fy = 0, presse = 1;
     // 1. Fuir une chasseuse affamée
     for (const p of this.d.creatures) {
-      if (p._proie === c.id) { const dx = c.x - p.x, dy = c.y - p.y, q = Math.hypot(dx, dy) || 1; if (q < 260) { fx += dx / q * 3; fy += dy / q * 3; presse = 2.1; } }
+      if (p._proie === c.id) { const dx = c.x - p.x, dy = c.y - p.y, q = Math.hypot(dx, dy) || 1; if (q < 260) { c._reveil = 10; fx += dx / q * 3; fy += dy / q * 3; presse = 2.1; } }
     }
     // 2. Chasser
     c._proie = 0;
-    if (presse === 1 && this.chasseuse(c) && c.ventre < 0.35 && this.adulte(c)) {
+    if (presse === 1 && this.chasseuse(c) && c.ventre < 0.35 && !this.pres(c, 5) && this.adulte(c)) {
       let cible = null, best = 420;
       for (const p of this.d.creatures) if (this.proie(c, p)) { const q = Math.hypot(p.x - c.x, p.y - c.y); if (q < best) { best = q; cible = p; } }
       if (cible) {
@@ -303,7 +364,7 @@ const Vie = {
       }
     }
     // 3. Manger
-    if (faim && presse === 1) {
+    if (faim && presse === 1 && !c._dort) {
       let n = null, best = 380;
       for (const p of this.nourriture) if (!p.mange) { const q = Math.hypot(p.x - c.x, p.y - c.y); if (q < best) { best = q; n = p; } }
       if (n) {
@@ -331,6 +392,7 @@ const Vie = {
       c._but = { x: alea(0.08, 0.92) * this.largeur, y: alea(130, REGLAGES.fond - 90), z: alea(0.05, 0.9) };
       c._tBut = alea(5, 13);
     }
+    if (c._dort && c._but.y < REGLAGES.fond - 190) c._but.y = alea(REGLAGES.fond - 170, REGLAGES.fond - 70);
     const bx = c._but.x - c.x, by = c._but.y - c.y, bq = Math.hypot(bx, by) || 1;
     fx += bx / bq * 0.8; fy += by / bq * 0.8;
     c.z += (c._but.z - c.z) * Math.min(1, dt * 0.12);

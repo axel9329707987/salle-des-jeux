@@ -45,6 +45,9 @@ jeux/
   aquarium/                 ← le 6e : un petit monde vivant (pas de score)
     index.html, style.css
     vie.js                  ← gènes, faim, petits, chasse, sauvegarde ; réglages tout en haut
+    plantes.js              ← les dix plantes : effets, croisements, dessin
+    legendes.js             ← les douze espèces légendaires : recettes, indices, dessin
+    labo.js                 ← le laboratoire (choisir deux parents)
     rendu.js                ← tout le dessin (à remplacer si on passe en 3D)
     son.js, game.js         ← les sons, puis l'écran (gestes, fiche, carnet)
   boum-island/              ← le 4e jeu : battle royale 3D (Three.js), toi contre 19 bots

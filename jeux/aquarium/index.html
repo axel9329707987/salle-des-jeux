@@ -6,7 +6,7 @@
   <title>L'Aquarium</title>
   <meta property="og:title" content="L'Aquarium">
   <meta property="og:description" content="Un petit monde vivant : nourris-le, marque tes créatures préférées et découvre de nouvelles espèces.">
-  <link rel="stylesheet" href="style.css?v=2d2f2898">
+  <link rel="stylesheet" href="style.css?v=ed1dad3a">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#0e3e68">
@@ -37,20 +37,53 @@
     <p id="fiche-infos"></p>
     <div class="jauge"><span>Ventre</span><i><b id="fiche-ventre"></b></i></div>
     <div class="jauge"><span>Santé</span><i><b id="fiche-sante"></b></i></div>
-    <div class="choix"><button id="btn-garder">♡ Garder</button><button id="btn-relacher">Relâcher</button></div>
+    <div class="choix"><button id="btn-garder">♡ Garder</button><button id="btn-relacher">Relâcher</button><button id="btn-famille">Famille</button></div>
     <small>Créatures gardées : <span id="fiche-gardes"></span></small>
+  </section>
+
+  <section id="fiche-plante" class="cache" aria-label="Fiche de la plante">
+    <button id="plante-fermer" aria-label="Fermer la fiche">×</button>
+    <canvas id="plante-image"></canvas>
+    <b id="plante-nom"></b>
+    <p id="plante-effet"></p>
+    <p id="plante-etat"></p>
+    <div class="choix"><button id="btn-deterrer">Déterrer</button></div>
   </section>
 
   <nav aria-label="Gestes">
     <button data-outil="nourrir"><b>Nourrir</b><span id="reserve"></span></button>
     <button data-outil="planter"><b>Planter</b><span id="nb-plantes"></span></button>
+    <button id="btn-labo"><b>Labo</b><span>croiser</span></button>
     <button id="btn-eau"><b>Eau</b><span id="nom-eau"></span></button>
     <button id="btn-carnet"><b>Carnet</b><span id="nb-especes"></span></button>
   </nav>
 
   <div id="panneau-carnet" class="panneau cache"><div class="boite large">
     <button class="fermer" aria-label="Fermer">×</button>
-    <h2>Carnet</h2><p id="carnet-compte"></p><div id="carnet-liste"></div>
+    <h2>Carnet</h2>
+    <div class="onglets"><button data-onglet="creatures">Créatures</button><button data-onglet="legendes">Légendes</button><button data-onglet="plantes">Plantes</button></div>
+    <p id="carnet-compte"></p><div id="carnet-liste"></div>
+  </div></div>
+
+  <div id="panneau-graines" class="panneau cache"><div class="boite">
+    <button class="fermer" aria-label="Fermer">×</button>
+    <h2>Planter</h2><p id="graines-compte"></p><div id="graines-liste"></div>
+  </div></div>
+
+  <div id="panneau-labo" class="panneau cache"><div class="boite large">
+    <button class="fermer" aria-label="Fermer">×</button>
+    <h2>Laboratoire</h2><p id="labo-milieu"></p>
+    <div class="labo-duo"><button id="labo-a" aria-label="Premier parent"></button><b>+</b><button id="labo-b" aria-label="Deuxième parent"></button></div>
+    <ul id="labo-chances"></ul>
+    <div id="labo-liste"></div>
+    <h3>Graine</h3>
+    <div id="labo-graines"></div><p id="labo-graine-effet"></p>
+    <div class="labo-bas"><p id="labo-resultat" role="status"></p><button id="labo-croiser"></button></div>
+  </div></div>
+
+  <div id="panneau-famille" class="panneau cache"><div class="boite">
+    <button class="fermer" aria-label="Fermer">×</button>
+    <h2>Famille</h2><div id="famille-arbre"></div>
   </div></div>
 
   <div id="panneau-eau" class="panneau cache"><div class="boite">
@@ -73,16 +106,22 @@
       <li><b>Relâcher</b> : la créature repart en mer et laisse de la place.</li>
       <li><b>Des petits</b> naissent quand deux adultes bien nourris se croisent. Ils mélangent leurs parents.</li>
       <li><b>L'eau</b> décide des mutations.</li>
-      <li><b>Les plantes</b> donnent du plancton, même quand tu n'es pas là.</li>
+      <li><b>Les plantes</b> ont chacune un effet : touche-les. Adultes, elles lâchent des graines à attraper. Deux voisines peuvent se croiser.</li>
+      <li><b>Le labo</b> : choisis deux parents adultes et bien nourris, et vois ce qui peut naître.</li>
+      <li><b>Douze légendaires</b> se cachent derrière des recettes. Les indices sont dans le carnet.</li>
+      <li><b>La nuit</b> suit ton heure. Beaucoup dorment, d'autres brillent.</li>
       <li><b>Ton absence</b> : la vie continue, mais bien plus lentement.</li>
     </ul>
   </div></div>
 
   <script src="../../plateforme/plateforme.js?v=6bed911b"></script>
   <script src="../../plateforme/club.js?v=5cf31c88"></script>
-  <script src="vie.js?v=9d53e08d"></script>
-  <script src="rendu.js?v=8282177d"></script>
+  <script src="vie.js?v=8cb3c780"></script>
+  <script src="plantes.js?v=2a286f2f"></script>
+  <script src="legendes.js?v=78c4f2d5"></script>
+  <script src="rendu.js?v=9e6e7d86"></script>
   <script src="son.js?v=e7312481"></script>
-  <script src="game.js?v=6cbda5fb"></script>
+  <script src="labo.js?v=f53c2c68"></script>
+  <script src="game.js?v=b56102e3"></script>
 </body>
 </html>

@@ -11,9 +11,9 @@ const PALETTES = {
 
 const Rendu = {
   cv: null, ctx: null, W: 0, H: 0, T: 0, ech: 1, pal: null, bulles: [], poussiere: [], eclats: [],
-  halos: {},
+  halos: {}, nuit: 0,
 
-  init(cv) { this.cv = cv; this.ctx = cv.getContext("2d"); this.pal = JSON.parse(JSON.stringify(PALETTES[Vie.d.eau])); this.taille(); },
+  init(cv) { this.cv = cv; this.ctx = cv.getContext("2d"); this.base = JSON.parse(JSON.stringify(PALETTES[Vie.d.eau])); this.pal = { ...this.base }; this.taille(); },
   taille() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // assez net, et fluide sur téléphone
     this.W = this.cv.clientWidth || innerWidth; this.H = this.cv.clientHeight || innerHeight;
@@ -41,7 +41,7 @@ const Rendu = {
     return (this.halos[cle] = c);
   },
   lueur(ctx, h, x, y, t, a, s, l) {
-    if (a <= 0.01) return;
+    if (a <= 0.01 || this._ombre) return;
     ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= Math.min(1, a);
     ctx.drawImage(this.halo(h, s, l), x - t / 2, y - t / 2, t, t); ctx.restore();
   },
@@ -51,8 +51,12 @@ const Rendu = {
     const { ctx, W, H } = this;
     this.T += dt;
     const cible = PALETTES[Vie.d.eau];
-    for (const k of ["haut", "milieu", "bas", "sable"]) this.pal[k] = this.pal[k].map((v, i) => v + (cible[k][i] - v) * Math.min(1, dt * 1.2));
-    this.pal.rayon = cible.rayon;
+    this.nuit = Vie.nuit();
+    for (const k of ["haut", "milieu", "bas", "sable"]) {
+      this.base[k] = this.base[k].map((v, i) => v + (cible[k][i] - v) * Math.min(1, dt * 1.2));
+      this.pal[k] = this.base[k].map((v, i) => v * (1 - this.nuit * [0.68, 0.6, 0.42][i]));
+    }
+    this.pal.rayon = this.nuit > 0.5 ? "160,190,255" : cible.rayon;
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, this.rgb(this.pal.haut)); g.addColorStop(0.5, this.rgb(this.pal.milieu)); g.addColorStop(1, this.rgb(this.pal.bas));
@@ -63,11 +67,12 @@ const Rendu = {
     const plantes = d.plantes.map((p, i) => ({ z: i % 2 ? 0.85 : 0.35, f: () => this.plante(p, i) }));
     const betes = d.creatures.map((c) => ({ z: c.z, f: () => this.placer(c, c === choisie) }));
     const miam = Vie.nourriture.map((n) => ({ z: n.z, f: () => this.grain(n) }));
-    for (const o of [...plantes, ...betes, ...miam].sort((a, b) => b.z - a.z)) o.f();
+    const graines = Vie.graines.map((s) => ({ z: 0.02, f: () => this.graine(s) }));
+    for (const o of [...plantes, ...betes, ...miam, ...graines].sort((a, b) => b.z - a.z)) o.f();
     this.particules(dt);
     // Bord doux tout autour
     const v = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.4, W / 2, H / 2, Math.hypot(W, H) * 0.6);
-    v.addColorStop(0, "rgba(2,6,24,0)"); v.addColorStop(1, "rgba(2,6,24,.5)");
+    v.addColorStop(0, `rgba(2,6,24,${this.nuit * 0.2})`); v.addColorStop(1, `rgba(2,6,24,${0.5 + this.nuit * 0.2})`);
     ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   },
   // Un rayon de lumière aux bords doux, dessiné une fois par couleur
@@ -87,7 +92,7 @@ const Rendu = {
     ctx.save(); ctx.globalCompositeOperation = "lighter";
     for (let i = 0; i < 6; i++) {
       const x = W * (0.1 + i * 0.18) + Math.sin(T * 0.17 + i * 2) * W * 0.05, l = Math.max(90, W * (0.12 + 0.06 * Math.sin(T * 0.23 + i)));
-      ctx.globalAlpha = 0.55 + 0.45 * Math.sin(T * 0.3 + i * 1.7);
+      ctx.globalAlpha = (0.55 + 0.45 * Math.sin(T * 0.3 + i * 1.7)) * (1 - this.nuit * 0.55);
       ctx.save(); ctx.translate(x, -20); ctx.transform(1, 0, -0.18, 1, 0, 0); ctx.drawImage(img, -l / 2, 0, l, H * 0.9); ctx.restore();
     }
     ctx.restore();
@@ -111,6 +116,14 @@ const Rendu = {
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H);
     for (let x = 0; x <= W + 14; x += 14) ctx.lineTo(x, sol + (10 * Math.sin(x / e * 0.008) + 5 * Math.sin(x / e * 0.023 + 2)) * e);
     ctx.lineTo(W, H); ctx.fill();
+    // Galets et coquillages, toujours à la même place
+    for (let i = 0; i < 16; i++) {
+      const x = (i * 0.618 % 1) * W, y = sol + (34 + (i * 37) % 62) * e, r = (5 + (i * 7) % 9) * e;
+      if (i % 5 === 2) { // coquillage
+        ctx.fillStyle = `hsla(${20 + i * 9},40%,${72 - this.nuit * 34}%,.8)`; ctx.beginPath(); ctx.arc(x, y, r * 1.2, Math.PI, 0); ctx.quadraticCurveTo(x, y + r, x - r * 1.2, y); ctx.fill();
+        ctx.strokeStyle = "rgba(60,30,40,.3)"; ctx.lineWidth = 1; for (let j = -2; j < 3; j++) { ctx.beginPath(); ctx.moveTo(x, y + r * 0.4); ctx.lineTo(x + j * r * 0.45, y - r * (1.05 - Math.abs(j) * 0.18)); ctx.stroke(); }
+      } else { ctx.fillStyle = this.rgb(this.pal.sable.map((v) => v * (0.5 + (i % 3) * 0.16)), 0.75); ctx.beginPath(); ctx.ellipse(x, y, r * 1.5, r * 0.85, 0, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.3, r * 0.8, r * 0.3, 0, 0, 7); ctx.fill(); }
+    }
     // Reflets de l'eau sur le sable
     ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(${this.pal.rayon},.09)`; ctx.lineWidth = 2;
     for (let i = 0; i < 4; i++) {
@@ -120,35 +133,16 @@ const Rendu = {
     }
     ctx.restore();
   },
-  plante(p, i) {
-    const { ctx, T, ech: e } = this, x = p.x * this.W, y = (REGLAGES.fond + (i % 2 ? -12 : 16)) * e, h = 150 * p.h * e, nuit = Vie.d.eau === "abysses";
-    const c = (l, a = 1) => `hsla(${p.t},${p.type === 1 ? 60 : 48}%,${l}%,${a})`;
-    ctx.lineCap = "round";
-    if (p.type === 0) for (let k = 0; k < 5; k++) { // algues
-      const l = h * (0.75 + 0.35 * Math.sin(k * 2.3 + i) + 0.2), bx = x + (k - 2) * 9 * e;
-      const b1 = Math.sin(T * 0.8 + k + i) * 14 * e, b2 = Math.sin(T * 0.8 + k + i + 1.2) * 26 * e;
-      const g = ctx.createLinearGradient(0, y, 0, y - l); g.addColorStop(0, c(16)); g.addColorStop(1, c(46));
-      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx - 4 * e, y);
-      ctx.bezierCurveTo(bx - 11 * e + b1 * 0.4, y - l * 0.35, bx - 9 * e + b1, y - l * 0.7, bx + b2, y - l);
-      ctx.bezierCurveTo(bx + 11 * e + b1, y - l * 0.7, bx + 10 * e + b1 * 0.4, y - l * 0.35, bx + 4 * e, y); ctx.fill();
-    } else if (p.type === 1) { // corail en branches
-      const branche = (bx, by, a, l, n) => {
-        const ex = bx + Math.cos(a) * l, ey = by + Math.sin(a) * l;
-        ctx.strokeStyle = c(58 - n * 8); ctx.lineWidth = (2 + n * 2.6) * e * Math.min(1, p.h + 0.2);
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
-        if (n) { const s = Math.sin(T * 0.6 + n + i) * 0.03; branche(ex, ey, a - 0.42 + s, l * 0.72, n - 1); branche(ex, ey, a + 0.4 + s, l * 0.7, n - 1); }
-        else { ctx.fillStyle = c(74); ctx.beginPath(); ctx.arc(ex, ey, 3 * e, 0, 7); ctx.fill(); if (nuit) this.lueur(ctx, p.t, ex, ey, 26 * e, 0.5); }
-      };
-      branche(x, y, -1.57, h * 0.34, 3);
-    } else { // anémone
-      for (let k = 0; k < 13; k++) {
-        const u = (k - 6) / 6, l = h * (0.62 - Math.abs(u) * 0.16), s = Math.sin(T * 1.1 + k * 0.7) * 9 * e, ex = x + u * 46 * e * p.h + s, ey = y - l;
-        ctx.strokeStyle = c(40 + (k % 3) * 6); ctx.lineWidth = 5.5 * e;
-        ctx.beginPath(); ctx.moveTo(x + u * 18 * e, y); ctx.quadraticCurveTo(x + u * 30 * e, y - l * 0.6, ex, ey); ctx.stroke();
-        ctx.fillStyle = c(78); ctx.beginPath(); ctx.arc(ex, ey, 4 * e, 0, 7); ctx.fill();
-        if (nuit) this.lueur(ctx, p.t, ex, ey, 24 * e, 0.4);
-      }
-    }
+  plante(p, i) { Plantes.dessiner(this.ctx, p, p.x * this.W, (REGLAGES.fond + (i % 2 ? -12 : 16)) * this.ech, this.ech, this.T, Math.max(this.nuit, Vie.d.eau === "abysses" ? 0.7 : 0), i); },
+  // Une graine qui flotte et brille : on la touche pour la prendre
+  graine(s) {
+    const { ctx, ech: e, T } = this, x = s.x * e, y = (s.y + Math.sin(T * 1.2 + s.p) * 8) * e, r = Math.max(6, 11 * e);
+    ctx.globalAlpha = Math.min(1, s.age, (150 - s.age) / 8);
+    this.lueur(ctx, 84, x, y, r * (7 + Math.sin(T * 3 + s.p)), 0.8, 90, 72);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(T + s.p) * 0.4);
+    ctx.fillStyle = "#f3ffd6"; ctx.beginPath(); ctx.moveTo(0, -r); ctx.bezierCurveTo(r, -r * 0.3, r * 0.7, r, 0, r); ctx.bezierCurveTo(-r * 0.7, r, -r, -r * 0.3, 0, -r); ctx.fill();
+    ctx.strokeStyle = "#8fc46a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -r * 0.5); ctx.quadraticCurveTo(r * 0.25, 0, 0, r * 0.7); ctx.stroke();
+    ctx.restore(); ctx.globalAlpha = 1;
   },
   grain(n) {
     const { ctx, ech: e } = this, x = n.x * e, y = n.y * e, a = Math.min(1, (60 - (n.age || 0)) / 5);
@@ -198,7 +192,7 @@ const Rendu = {
       ctx.globalAlpha = 1 - c.z * 0.28;
       const s = Vie.taille(c) * k;
       ctx.scale(s, s);
-      this.creature(ctx, c.g, c._nage, T + c._ph, { faible: c.sante < 0.6, v, bebe: c.age < REGLAGES.adulte ? 1 - c.age / REGLAGES.adulte : 0 });
+      this.creature(ctx, c.g, c._nage, T + c._ph, { dort: c._dort, faible: c.sante < 0.6, v, bebe: c.age < REGLAGES.adulte ? 1 - c.age / REGLAGES.adulte : 0 });
       ctx.restore();
     }
     ctx.globalAlpha = 1;
@@ -213,6 +207,7 @@ const Rendu = {
   oeuf(c, k) {
     const { ctx, T } = this, pret = borne(c.age / REGLAGES.eclosion, 0, 1), r = 15 * k * (0.75 + 0.25 * pret);
     ctx.rotate(Math.sin(T * (3 + pret * 9) + c._ph) * 0.06 * (0.3 + pret));
+    if (c.g.legende) this.lueur(ctx, 46, 0, 0, r * 14, 0.6 + 0.3 * Math.sin(T * 2.6));
     this.lueur(ctx, c.g.t, 0, 0, r * 7, 0.35 + 0.25 * Math.sin(T * 2 + c._ph) + pret * 0.2);
     const g = ctx.createRadialGradient(-r * 0.3, -r * 0.4, 0, 0, 0, r * 1.2);
     g.addColorStop(0, `hsla(${c.g.t},90%,92%,.95)`); g.addColorStop(0.6, `hsla(${c.g.t},75%,66%,.75)`); g.addColorStop(1, `hsla(${c.g.t2},70%,46%,.85)`);
@@ -223,10 +218,12 @@ const Rendu = {
 
   // ----- Le corps d'une créature, tournée vers la droite, ~100 de long. Tout vient des gènes. -----
   creature(ctx, g, nage, T, o = {}) {
+    this._dort = o.dort;
+    if (g.legende) return Legendes.dessiner(ctx, g, nage, T, o);
     const teint = (l, a = 1, h = g.t, s = 72) => `hsla(${h},${o.faible ? s * 0.4 : s}%,${l}%,${a})`;
     const L = 92 * g.lon * (g.corps === 2 ? 1.35 : g.corps === 1 ? 0.78 : 1), dos = (g.corps === 1 ? 37 : g.corps === 2 ? 11 : g.corps === 4 ? 44 : 23) * g.haut;
     const plein = 0.92 - g.trans * 0.42;
-    this.lueur(ctx, g.t, 0, 0, L * 2.3, (0.08 + g.lueur * 0.4) * (o.faible ? 0.4 : 1), 85, 60);
+    this.lueur(ctx, g.t, 0, 0, L * 2.3, (0.08 + g.lueur * 0.4) * (o.faible ? 0.4 : 1) * (1 + this.nuit * 0.7), 85, 60);
     if (g.corps === 3) return this.meduse(ctx, g, nage, T, o, teint, plein);
 
     // La colonne ondule de la tête (u = 0) à la queue (u = 1)
@@ -322,7 +319,7 @@ const Rendu = {
   },
   oeil(ctx, g, x, y, r, T) {
     ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-    if (Math.sin(T * 0.7) > 0.992) { ctx.fillStyle = `hsl(${g.t},50%,50%)`; ctx.beginPath(); ctx.arc(x, y, r + 0.5, 0, 7); ctx.fill(); return; } // clignement
+    if (this._dort || Math.sin(T * 0.7) > 0.992) { ctx.fillStyle = `hsl(${g.t},50%,50%)`; ctx.beginPath(); ctx.arc(x, y, r + 0.5, 0, 7); ctx.fill(); return; } // clignement
     ctx.fillStyle = `hsl(${g.t2},70%,32%)`; ctx.beginPath(); ctx.arc(x + r * 0.14, y, r * 0.74, 0, 7); ctx.fill();
     ctx.fillStyle = "#0a0a22"; ctx.beginPath(); ctx.arc(x + r * 0.18, y, r * 0.48, 0, 7); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x + r * 0.4, y - r * 0.32, r * 0.24, 0, 7); ctx.fill();
@@ -355,10 +352,12 @@ const Rendu = {
   portrait(cv, g, ombre = false) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth || 140, H = cv.clientHeight || 96;
     cv.width = W * dpr; cv.height = H * dpr;
-    const ctx = cv.getContext("2d"), k = Math.min(W / 215, H / 150);
+    const ctx = cv.getContext("2d"), k = g.legende ? Math.min(W / 250, H / 165) : Math.min(W / 215, H / 150);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.translate(W / 2 + 14 * k, H / 2 - (g.corps === 3 ? 12 * k : 0)); ctx.scale(k, k);
+    const [dx, dy] = g.legende ? { 1: [-12, 0], 2: [22, 0], 3: [4, 16], 4: [4, 4], 6: [0, -14], 7: [24, 0], 8: [12, 0], 9: [12, 4], 11: [24, 0], 12: [14, -8] }[g.legende] || [0, 0] : [14, g.corps === 3 ? -12 : 0];
+    ctx.translate(W / 2 + dx * k, H / 2 + dy * k); ctx.scale(k, k);
+    this._ombre = ombre;
     this.creature(ctx, g, 1.2, 1.4, { v: 30 });
-    return ombre;
+    this._ombre = false;
   },
 };

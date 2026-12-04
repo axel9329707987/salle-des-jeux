@@ -275,25 +275,25 @@ const REAGIT = {
     rire: ["Hihi, t'es bête 😄", "Ahah, tu m'as eu[|e] avec celle-là.", "Tu me fais rire, c'est malin 😊"],
     taquin: ["Oh… 🙈 T'es {taquin|taquine}, toi.", "Hmm, je vois le genre 😳", "Je fais semblant de pas avoir compris 🙈"],
     refus: ["Ah, t'es difficile toi 😅 Tu aimes quoi, alors ?", "Aucun ? D'accord… tu me surprends.", "Hmm, je note : pas facile à convaincre."],
-    curieux: ["Ah oui ? Raconte un peu.", "C'est mignon, ça.", "Je m'en doutais un peu, tu sais.", "Oh, je ne t'imaginais pas comme ça !"],
+    curieux: ["Ah oui ? Raconte un peu.", "Hihi, d'accord 😊", "Hmm, je note 😊", "Ah oui ? Dis-m'en plus."],
   },
   cash: {
     rire: ["Ok, celle-là elle est drôle. Je l'admets.", "Mdr. T'as un point.", "Pas mal. Tu remontes dans mon estime 😏"],
     taquin: ["Oh, on joue à ça ? 😏 J'aime bien.", "Fais attention, je réponds toujours aux défis.", "Tu crois que tu me fais peur ? 😏"],
     refus: ["Aucun ? T'es pénible, toi. J'aime bien.", "Réponse de quelqu'un qui veut faire son intéressant{te}.", "Non mais choisis, on n'est pas en démocratie."],
-    curieux: ["Ah ouais ? Je t'imaginais pas comme ça.", "Intéressant. Pas sûr que ce soit une qualité.", "Ok. Je note. Je juge en silence.", "Hm. Ça passe."],
+    curieux: ["Ah ouais ?", "Ok. Je note. Je juge en silence.", "Hm. Ça passe.", "Développe, je t'écoute."],
   },
   drole: {
     rire: ["MDR j'ai ri fort, mon voisin a tapé au mur 😂", "Ok t'es drôle, c'est officiel 🏆", "Ahahah je l'avais pas vue venir"],
     taquin: ["Ohlala 😳 je rougis derrière mon écran", "Attention, tu flirtes là. Je le note dans le dossier 📁", "Mais c'est qu'{il|elle} me drague 😂"],
     refus: ["« Aucun » c'est pas une réponse, c'est une philosophie 😂", "Toi t'aimes rien, t'es un chat en fait 🐱", "Ok {monsieur|madame} Pas-Content 😂"],
-    curieux: ["Attends, vraiment ?? 😂", "Je m'y attendais pas du tout, j'adore.", "Ok ça c'est une info capitale.", "Je savais que t'étais bizarre. C'est un compliment."],
+    curieux: ["Ok noté dans mon carnet 📝", "Je vois, je vois 👀", "Ok ça c'est une info capitale.", "Hmm. Intéressant. Je réfléchis 🤔"],
   },
   chic: {
     rire: ["C'est drôle. Vraiment.", "Tu as de l'esprit, c'est rare.", "J'ai souri. Ne le répète pas."],
     taquin: ["Tu joues avec le feu, tu sais ?", "Hm. Intéressant. Continue.", "Tu as de l'audace. Ça me plaît."],
     refus: ["Ni l'un ni l'autre ? Quelle exigence. J'aime ça.", "Tu sais ce que tu ne veux pas. C'est un début.", "Aucun ? Tu me fais languir."],
-    curieux: ["Ah. Je ne m'y attendais pas.", "Voilà qui est inattendu.", "Tu m'intrigues un peu plus.", "Je vois. C'est assez toi, je crois."],
+    curieux: ["Je vois.", "Hm. Dis-m'en plus.", "Tu m'intrigues un peu plus.", "Intéressant."],
   },
 };
 // Ce dont parle chaque question, pour qu'elle réponde avec ses propres mots
@@ -364,4 +364,12 @@ const DOUCEUR = {
   cash: { ok: ["Ah ouais ? Prouve-le 😏", "Ok, celle-là elle marche. Un peu.", "Tu sais que je vais te prendre au mot ?"], tot: ["Wow, tu t'emballes vite toi 😂", "Calme-toi, on s'est même pas vu{te}s."] },
   drole: { ok: ["Oh là là, je rougis derrière mon écran 😳", "Note pour plus tard : {il|elle} est trop mignon{|ne} 📝", "Ok là t'as gagné un point bonus 💘"], tot: ["Hop hop hop, on ralentit 😂", "C'est mignon mais on en est au premier rencard virtuel 😂"] },
   chic: { ok: ["Voilà qui est délicat. J'apprécie.", "Tu sais trouver les mots. C'est rare.", "Hm. Tu me plais un peu plus, là."], tot: ["C'est flatteur. Un peu rapide, peut-être.", "Tu vas vite en besogne."] },
+};
+
+// ----- Quand tu esquives sa question (« à toi de me dire », « devine ») -----
+const ESQUIVE_JOUEUR = {
+  doux: ["Oh, tu me renvoies la balle 😊 D'accord, je commence.", "Tu esquives, hein ? Bon, je me lance."],
+  cash: ["Tu esquives. Classique 😏 Bon, moi d'abord.", "Ah, on joue à ça ? Ok, je commence."],
+  drole: ["Esquive de niveau olympique 🥇 Bon, je me lance.", "Tu me retournes la question, c'est de la triche 😂 Bon…"],
+  chic: ["Habile. Tu me laisses parler [le premier|la première].", "Tu préfères écouter. Soit."],
 };

@@ -45,10 +45,11 @@ function lire(texte) {
   if (neg) for (const k in RE) if (SUJETS.includes(k) && RE[k].test(" " + neg[3] + " ")) { t.delete(k); t.add("neg_" + k); }
   if (n.trim().length > 5 && /^ ?(aucun|aucune|rien|ni l un|ni l une|ni |pas vraiment|pas trop|jamais|personne)( |$)/.test(n)) t.add("refus");
   if (/(pour toi|avec toi|j ai hate de te (voir|revoir|parler)|tu me manques|je pense (beaucoup |souvent )?a toi|t es (vraiment |trop )?(different|speciale?)|je ferais (n importe quoi|tout)|grace a toi|j (adore|aime bien|aime trop) (te parler|parler avec toi|nos (conv|discussions))|ca me fait (trop |vraiment )?plaisir de te parler|pour tes beaux yeux|tu illumines|tu me fais sourire|tu me rends (fou|folle|dingue)|t es (la|le) (seule?|plus belle|plus beau))/.test(n)) t.add("douceur");
-  if (/(😏|😉|😘|😜|tu me donnes des raisons|tu verras|qui sait|a toi de (voir|deviner)|devine|tu aimerais bien|ca depend de toi|si tu es sage)/.test(n)) t.add("taquin");
+  if (/(😏|😉|😘|😜|tu me donnes des raisons|tu verras|qui sait|tu aimerais bien|ca depend de toi|si tu es sage)/.test(n)) t.add("taquin");
   if (t.has("controle") && /\?/.test(texte) && /(t es|tu es|es tu|tu serais) (un peu )?jalou/.test(n) && !/(tu parles a qui|t etais ou|je veux savoir)/.test(n)) t.delete("controle");
+  if (/(a toi de (me )?(dire|voir|deviner)|dis moi toi|toi dis moi|je te laisse deviner|devine|c est toi qui vois|je te retourne la question|toi d abord|c est un secret|mystere|tu le sauras|a ton avis)/.test(n)) t.add("esquive");
   // « tu me manques », « t'es belle » : une phrase qui commence par « tu » n'est pas forcément une question
-  const affirme = ["douceur", "compliment", "insulte", "lourd", "taquin", "humour"].some((x) => t.has(x));
+  const affirme = ["esquive", "douceur", "compliment", "insulte", "lourd", "taquin", "humour"].some((x) => t.has(x));
   if (/\?/.test(texte) || /^ ?(et toi|est ce|comment|pourquoi|quel|c est quoi)/.test(n) || (!affirme && /^ ?(tu |t |qu|ou )/.test(n))) t.add("question");
   if (!t.size && /^ ?(ok|oui|non|ouais|ouai|bof|cool|ah|dac|d accord|k|mh|hm|ouep|grave|trop|ah bon)\W* ?$/.test(n)) t.add("ennui");
   if (n.trim().length <= 3 && !t.has("humour")) t.add("ennui");
@@ -74,6 +75,7 @@ function juger(p, r, themes) {
     else if (t === "humour") delta += p.ton === "drole" ? 7 : 3;
     else if (t === "ex" || t === "vantard") delta -= 5;
     else if (t === "refus") delta += 1;
+    else if (t === "esquive") delta += p.ton === "cash" || p.ton === "drole" ? 4 : 2;
     else if (t === "douceur") {
       const pret = r.inter >= 50 || r.dates >= 1;
       delta += pret ? 10 : r.inter >= 30 ? 3 : -2;
@@ -183,7 +185,7 @@ function reaction(res, themes) {
   if (res.cle === "negAime") return "😕";
   if (res.cle === "ennui") return "🙄";
   if (themes.includes("humour")) return "😂";
-  if (themes.includes("taquin")) return "😏";
+  if (themes.includes("taquin") || themes.includes("esquive")) return "😏";
   if (res.delta >= 8) return "❤️";
   if (res.delta < 0) return "🙄";
   return "";
@@ -198,7 +200,7 @@ function pioche(r, liste) {
 function repondre(p, r, res, themes, texte = "", avant = null) {
   const ton = TONS[p.ton], R = REAGIT[p.ton], L = [], n = ` ${normaliser(texte)} `;
   // Si tu changes de sujet avec ta propre question, elle laisse tomber la sienne
-  const q = avant && !(themes.includes("question") && !ET_TOI.test(n)) && QUESTIONS.find((x) => x.id === avant);
+  const q = avant && !(themes.includes("question") && !ET_TOI.test(n) && !themes.includes("esquive")) && QUESTIONS.find((x) => x.id === avant);
   if (res.cle === "insulte") L.push(pioche(r, DETESTE.insulte));
   else if (res.cle === "flag") L.push(pioche(r, DETESTE[res.th] || DETESTE.lourd));
   else if (res.cle === "aime") L.push(pioche(r, AIME[res.th] || ton.top));
@@ -208,14 +210,15 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
   else if (res.cle === "douceurTot") L.push(pioche(r, DOUCEUR[p.ton].tot));
   else if (res.cle === "negAime") L.push(pioche(r, NEG_AIME).replace("{S}", NOMS_THEMES[res.th]));
   else if (res.cle === "negDeteste") L.push(pioche(r, NEG_DETESTE).replace("{S}", majuscule(NOMS_THEMES[res.th])));
-  else if (themes.includes("taquin")) L.push(pioche(r, R.taquin));
+  else if (themes.includes("esquive") && q) L.push(pioche(r, ESQUIVE_JOUEUR[p.ton]));
+  else if (themes.includes("taquin") || themes.includes("esquive")) L.push(pioche(r, R.taquin));
   else if (themes.includes("humour")) L.push(pioche(r, R.rire));
   else if (themes.includes("refus")) L.push(pioche(r, R.refus));
   else if (q) L.push(pioche(r, R.curieux));
   else if (!themes.includes("question")) L.push(pioche(r, res.delta >= 6 ? ton.top : [...ton.ok, ...R.curieux]));
   // Elle donne aussi sa réponse à sa propre question : c'est une conversation, pas un interrogatoire
   if (q && !res.flags && !themes.includes("refus")) { L.push(sienne(p, q, r, themes, texte)); r.dits.push("q:" + q.id); if (q.id === "ex") r.dits.push("p:celib"); }
-  if (themes.includes("question") && !res.flags) {
+  if (themes.includes("question") && !res.flags && !(themes.includes("esquive") && q)) {
     const pe = PETITES.find((x) => x.re.test(n)), qq = !pe && QUESTIONS.find((x) => Q_RE[x.id] && Q_RE[x.id].test(n));
     const sujet = themes.find((x) => SUJETS.includes(x) || p.infos[x]), flou = dejaDemande(r, n);
     if (pe) {

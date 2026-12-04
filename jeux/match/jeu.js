@@ -109,7 +109,7 @@ function appliquer(r, res, themes) {
 function sienne(p, q, r, themes = [], texte = "") {
   const th = THEME_Q[q.id];
   if (q.id === "ex") return PETITES.find((x) => x.id === "celib").r(p);
-  if (th && p.infos[th] && !r.dits.includes(th)) { r.dits.push(th); return pioche(r, MOI) + p.infos[th]; }
+  if (th && p.infos[th] && !r.dits.includes(th)) { r.dits.push(th); parle(r, th); return pioche(r, MOI) + p.infos[th]; }
   const o = q.r.find(([, x]) => x.some((y) => p.aime.includes(y))) || q.r.find(([, x]) => !x.some((y) => p.deteste.includes(y) || y === "controle" || y === "insulte" || y === "vantard" || y === "ennui")) || q.r[0];
   const s = o[0].replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (p.g === "f" ? b : a)).replace(/\{te\}/g, p.g === "f" ? "e" : "");
   const mots = normaliser(s).split(/[^a-z0-9]+/).filter((m) => m.length > 2), dit = ` ${normaliser(texte)} `;
@@ -190,6 +190,8 @@ function reaction(res, themes) {
   if (res.delta < 0) return "🙄";
   return "";
 }
+// De quoi elle vient de parler (pour comprendre quand tu rebondis dessus)
+function parle(r, th) { r.sujetRecent = { th, n: r.n }; }
 // Tirer une phrase sans répéter les dernières
 function pioche(r, liste) {
   r.recents = r.recents || [];
@@ -225,15 +227,20 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
       const th = PETITE_TH[pe.id], cles = ["p:" + pe.id];
       if (th && p.infos[th]) cles.push(th);
       if (pe.id === "celib") cles.push("q:ex");
+      if (th) parle(r, th);
       L.push(redire(p, r, cles, () => pe.r(p)));
     } else if (ET_TOI.test(n) && q) { if (themes.includes("refus")) L.push(sienne(p, q, r, themes, texte)); }
     else if (qq) {
       const deja = r.qs.includes(qq.id) && !r.dits.includes("q:" + qq.id) ? "Tu me reposes ma question ? 😄 " : "";
       if (!r.qs.includes(qq.id)) r.qs.push(qq.id);
       L.push(deja + redire(p, r, ["q:" + qq.id], () => sienne(p, qq, r, [], "")));
-    } else if (sujet) L.push(redire(p, r, [sujet], () => p.infos[sujet] || avis(p, r, sujet)));
+    } else if (sujet) { L.push(redire(p, r, [sujet], () => p.infos[sujet] || avis(p, r, sujet))); parle(r, sujet); }
     else if (ET_TOI.test(n)) L.push(redire(p, r, ["defaut"], () => p.infos.defaut));
-    else L.push(flou ? DEJA_FLOU[p.ton] : pioche(r, ESQUIVE[p.ton]));
+    else {
+      // Tu rebondis sur ce qu'elle vient de raconter
+      const sr = r.sujetRecent, suite = sr && r.n - sr.n <= 1 && (SUITE[sr.th] || SUITE.general);
+      L.push(flou ? DEJA_FLOU[p.ton] : suite ? pioche(r, suite) : pioche(r, ESQUIVE[p.ton]));
+    }
   }
   return L.map((x) => T(x, p));
 }
@@ -339,7 +346,7 @@ async function envoyer(id, texte, themes) {
     if (th && Math.random() < 0.6) { r.relances.push(th); await pause(400); dire(id, "lui", T(pioche(r, RELANCES[th]), p)); }
     else if (souvenir) { await pause(400); dire(id, "lui", T(souvenir, p)); }
     else if (!avant && info && Math.random() < 0.35) {
-      await pause(600); r.dits.push(info);
+      await pause(600); r.dits.push(info); parle(r, info);
       dire(id, "lui", pioche(r, ANECDOTE)); rendre(); await pause(700); dire(id, "lui", T(p.infos[info], p));
     } else if (Math.random() < (h === "fatiguee" ? 0.35 : 0.7)) { await pause(400); poser(id); }
   }

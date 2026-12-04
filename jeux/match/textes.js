@@ -262,10 +262,10 @@ const PETITES = [
 ];
 // Quand elle ne comprend pas la question
 const ESQUIVE = {
-  doux: ["Hmm, bonne question… je sais pas trop 😅 Et toi ?", "Oh, je n'y ai jamais vraiment réfléchi. Et toi ?"],
-  cash: ["Question bizarre. Toi d'abord.", "Joker. Pose une meilleure question 😏"],
-  drole: ["Euh… je vais demander au public 😂 Et toi ?", "Question piège ? Je réponds pas sans mon avocat 😂"],
-  chic: ["Joli détour. Je te retourne la question.", "Je garde un peu de mystère. Et toi ?"],
+  doux: ["Hmm, bonne question… je sais pas trop 😅", "Oh, je n'y ai jamais vraiment réfléchi.", "Haha, aucune idée 😅"],
+  cash: ["Question bizarre.", "Joker. Pose une meilleure question 😏", "Euh. Passe."],
+  drole: ["Euh… je vais demander au public 😂", "Question piège ? Je réponds pas sans mon avocat 😂", "Je sais pas, mais j'adore la question 😂"],
+  chic: ["Je garde un peu de mystère.", "Hm. Joker.", "Question étonnante. Je n'ai pas de réponse."],
 };
 const ET_TOI = /(^| )(et toi|et vous|toi aussi|et de ton cote|toi alors)\W*$/;
 
@@ -372,4 +372,20 @@ const ESQUIVE_JOUEUR = {
   cash: ["Tu esquives. Classique 😏 Bon, moi d'abord.", "Ah, on joue à ça ? Ok, je commence."],
   drole: ["Esquive de niveau olympique 🥇 Bon, je me lance.", "Tu me retournes la question, c'est de la triche 😂 Bon…"],
   chic: ["Habile. Tu me laisses parler [le premier|la première].", "Tu préfères écouter. Soit."],
+};
+
+// ----- Quand tu rebondis sur ce qu'elle vient de raconter -----
+const SUITE = {
+  general: ["Haha, plus ou moins 😂", "Disons qu'on s'arrange 😄", "Haha, bonne question… on fait avec 😅", "Je te raconterai en vrai 😏"],
+  animaux: ["Haha, plus ou moins 😂 C'est lui le chef à la maison.", "On s'arrange 😄 C'est mon bébé, je lui pardonne tout.", "Haha, il me laisse un petit coin quand il est de bonne humeur 😂"],
+  travail: ["Haha, c'est intense, mais j'aime ça.", "Plus ou moins 😅 Mais je me plains pas.", "Tous les jours une nouvelle histoire, je te raconterai."],
+  voyage: ["Haha, j'y repense tout le temps.", "Je te montrerai les photos 😄", "Franchement, je repartirais demain."],
+  musique: ["Haha, faudra que je te fasse écouter.", "Je te ferai une playlist 😏"],
+  bouffe: ["Haha, je te ferai goûter un jour 😏", "Je suis sérieu[x|se], c'est sacré la bouffe 😂"],
+  sport: ["Haha, j'ai des courbatures rien que d'y penser 😂", "On se motive comme on peut 💪"],
+  fete: ["Haha, je me souviens pas de tout 😂", "Disons que les lendemains piquent un peu 😅"],
+  famille: ["Haha, c'est le bazar mais je les aime.", "On est bruyants, mais soudés."],
+  art: ["Haha, je te montrerai un jour. Peut-être 😏", "C'est mon petit monde à moi."],
+  cinema: ["Haha, je pourrais en parler des heures.", "Je te ferai une liste, prépare-toi 😄"],
+  gaming: ["Haha, je dors peu, c'est vrai 😂", "Faudra qu'on fasse une partie 😏"],
 };

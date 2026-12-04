@@ -241,6 +241,7 @@ const Ascension = {
     majCredits(jetons > 0);
     document.body.classList.remove("turbo");
     Son.descente();
+    Monde.choc();
     Monde.allerA(0);
     radio(texte === null ? "Temps écoulé. On redescend." : "Mauvaise réponse. On redescend.");
 

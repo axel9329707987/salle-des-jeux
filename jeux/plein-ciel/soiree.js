@@ -122,6 +122,7 @@ const Soiree = {
       j.vies--;
       document.body.classList.remove("turbo");
       Son.descente();
+      Monde.choc();
       radio(`${texte === null ? "Temps écoulé" : "Mauvaise réponse"}. ${j.vies ? `${j.nom} perd une vie.` : `${j.nom} est éliminé à ${fmt(j.alt)} m.`}`);
     }
     this.afficher();

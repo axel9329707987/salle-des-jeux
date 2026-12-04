@@ -3,7 +3,7 @@
 //  Partagé par le jeu (jeux/plein-ciel) et par la boutique (aperçus animés).
 // =====================================================================
 //  - MODELES  : la FORME de chaque avion (les couleurs viennent du CATALOGUE, plateforme.js)
-//  - TRAINEES : l'EFFET de chaque traînée (ligne + particules)
+//  - TRAINEES : l'EFFET de chaque traînée (rubans + particules)
 //  Tous les avions sont dessinés tournés vers la droite, centrés sur (0, 0), ~115 px de long.
 // =====================================================================
 
@@ -35,321 +35,389 @@ const AvionsCiel = (() => {
     ctx.globalCompositeOperation = avant;
   }
 
-  function degradeCorps(ctx, c, haut, bas) {
+  // ---------- Peinture : chaque pièce prend la lumière du ciel ----------
+  // e = état : { T, vitesse, sortieRoues (0 à 1), pousse (0 à 1 : turbo), effort (-1 à 1 : l'aile plie),
+  //              lumiere: { teinte: "r,g,b", nuit: 0 à 1 } }
+  const chemins = {};
+  const P = (s) => chemins[s] || (chemins[s] = new Path2D(s)); // tracé SVG, gardé en mémoire
+
+  function degrade(ctx, haut, bas, ...couleurs) {
     const g = ctx.createLinearGradient(0, haut, 0, bas);
-    g.addColorStop(0, c.haut);
-    g.addColorStop(0.55, c.milieu);
-    g.addColorStop(1, c.bas);
+    couleurs.forEach((c, i) => g.addColorStop(i / (couleurs.length - 1), c));
     return g;
   }
+  // Une pièce : sa couleur, puis un voile bleu si la nuit tombe
+  function piece(ctx, trace, couleur, e) {
+    const p = P(trace);
+    ctx.fillStyle = couleur; ctx.fill(p);
+    if (e.lumiere.nuit > 0.02) { ctx.fillStyle = `rgba(16, 20, 66, ${e.lumiere.nuit * 0.5})`; ctx.fill(p); }
+  }
+  // Une aile : dégradée, avec le bord éclairé par le ciel
+  function aile(ctx, trace, c, e, haut, bas, loin = false) {
+    piece(ctx, trace, loin ? c.bas : degrade(ctx, haut, bas, c.aileClair, c.aile, c.bas), e);
+    if (loin) return;
+    ctx.strokeStyle = `rgba(${e.lumiere.teinte}, 0.55)`; ctx.lineWidth = 1; ctx.lineJoin = "round";
+    ctx.stroke(P(trace));
+  }
+  // Le fuselage : volume, décor collé dessus, ombre sous le ventre, lumière sur le dos
+  function fuselage(ctx, trace, c, e, haut, bas, decor) {
+    const p = P(trace);
+    piece(ctx, trace, degrade(ctx, haut, bas, c.haut, c.milieu, c.milieu, c.bas), e);
+    ctx.save();
+    ctx.clip(p);
+    if (decor) { decor(); if (e.lumiere.nuit > 0.02) { ctx.fillStyle = `rgba(16, 20, 66, ${e.lumiere.nuit * 0.18})`; ctx.fillRect(-90, -50, 180, 100); } }
+    ctx.fillStyle = degrade(ctx, haut + (bas - haut) * 0.5, bas, "rgba(20, 8, 50, 0)", "rgba(20, 8, 50, 0.38)");
+    ctx.fillRect(-90, haut, 180, bas - haut);
+    // Le contour est coupé par le fuselage : il ne reste qu'un liseré de lumière à l'intérieur
+    ctx.strokeStyle = degrade(ctx, haut, haut + (bas - haut) * 0.6, `rgba(${e.lumiere.teinte}, 0.95)`, `rgba(${e.lumiere.teinte}, 0)`);
+    ctx.lineWidth = 3.4; ctx.stroke(p);
+    ctx.restore();
+  }
+  function verriere(ctx, trace, c, e, haut, bas, reflet) {
+    const allumee = e.lumiere.nuit > 0.3;
+    ctx.fillStyle = allumee ? degrade(ctx, haut, bas, "#ffe9b8", "#ffb765") : degrade(ctx, haut, bas, "#f4fbff", c.vitre, "#34587f");
+    ctx.fill(P(trace));
+    ctx.strokeStyle = "rgba(30, 12, 60, 0.35)"; ctx.lineWidth = 1; ctx.stroke(P(trace));
+    if (reflet) { ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.stroke(P(reflet)); }
+    if (allumee) glow(ctx, "255,200,120", 20, (haut + bas) / 2, 46, 0.4 * e.lumiere.nuit);
+  }
+  function bande(ctx, trace, couleur, epaisseur) { ctx.strokeStyle = couleur; ctx.lineWidth = epaisseur; ctx.lineCap = "butt"; ctx.stroke(P(trace)); }
 
-  function cockpit(ctx, c, x, y, rx, ry, pilote = true) {
-    const g = ctx.createLinearGradient(0, y - ry, 0, y);
-    g.addColorStop(0, "#ffffff");
-    g.addColorStop(1, c.vitre);
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, Math.PI, 0); ctx.fill();
-    if (pilote) {
-      ctx.fillStyle = "rgba(30, 10, 45, 0.85)";
-      ctx.beginPath(); ctx.arc(x - 2, y - ry * 0.45, ry * 0.45, 0, Math.PI * 2); ctx.fill();
+  function helice(ctx, x, y, r, e, couleur) {
+    ctx.fillStyle = couleur;
+    ctx.beginPath(); ctx.moveTo(x - 4, y - 5); ctx.quadraticCurveTo(x + 6, y - 2, x + 6, y); ctx.quadraticCurveTo(x + 6, y + 2, x - 4, y + 5); ctx.fill();
+    if (e.vitesse > 40) { // elle tourne vite : un disque flou
+      ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.beginPath(); ctx.ellipse(x, y, 4, r, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.5)"; ctx.lineWidth = 1.2;
+      const a = e.T * 23;
+      ctx.beginPath(); ctx.ellipse(x, y, 4, r, 0, a, a + 1.1); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x, y, 4, r, 0, a + 3.14, a + 4.24); ctx.stroke();
+    } else {
+      const h = Math.abs(Math.sin(e.T * (1.5 + e.vitesse * 0.2))) * r;
+      ctx.fillStyle = "rgba(60, 40, 80, 0.8)";
+      ctx.beginPath(); ctx.ellipse(x, y, 1.8, h + 3, 0, 0, 7); ctx.fill();
     }
   }
-
-  function helice(ctx, x, e, couleur = "#ffd6ec") {
-    const vitesse = e.vitesse > 5 ? 40 : 6;
-    ctx.fillStyle = "#f3e8ff";
-    ctx.beginPath(); ctx.arc(x - 2, 0, 4, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.45;
-    ctx.fillStyle = couleur;
-    ctx.beginPath(); ctx.ellipse(x + 1, 0, 2.5, 22 * Math.abs(Math.sin(e.T * vitesse)) + 3, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
-  function roues(ctx, sortie, avant = [10, 8], arriere = [-34, 10]) {
+  function roues(ctx, sortie, avant = 16, arriere = -40, yAr = 4) {
     if (sortie <= 0) return;
-    ctx.fillStyle = "#1a0c26";
-    ctx.fillRect(avant[0] - 1.5, avant[1], 3, 8 * sortie);
-    ctx.beginPath(); ctx.arc(avant[0], avant[1] + 9 * sortie, 4.5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(arriere[0], arriere[1] + 4 * sortie, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#4a3a60"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(avant - 3, 7); ctx.lineTo(avant, 8 + 9 * sortie); ctx.moveTo(arriere, yAr - 4); ctx.lineTo(arriere - 2, yAr + 12 * sortie); ctx.stroke();
+    ctx.fillStyle = "#1c1230";
+    ctx.beginPath(); ctx.arc(avant, 8 + 9 * sortie, 4.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(arriere - 2, yAr + 13 * sortie, 3, 0, 7); ctx.fill();
+    ctx.fillStyle = "#a99cc0";
+    ctx.beginPath(); ctx.arc(avant, 8 + 9 * sortie, 1.6, 0, 7); ctx.fill();
+  }
+  function flamme(ctx, x, y, h, e, rgb) {
+    const l = 16 + (e.vitesse / 190) * 14 + e.pousse * 26 + Math.sin(e.T * 40) * 3;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const [k, a] of [[1, 0.55], [0.55, 0.9]]) {
+      const g = ctx.createLinearGradient(x, 0, x - l * k, 0);
+      g.addColorStop(0, `rgba(${k < 1 ? "255,255,255" : rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(x, y - h * k); ctx.quadraticCurveTo(x - l * k * 0.5, y - h * k, x - l * k, y); ctx.quadraticCurveTo(x - l * k * 0.5, y + h * k, x, y + h * k); ctx.fill();
+    }
+    ctx.restore();
   }
 
-  // ---------- Les modèles d'avions ----------
-  // e = état : { T (temps), vitesse, sortieRoues (0 à 1) }
+  // ---------- Les avions ----------
+  // La forme d'un avion : « forme » dans le CATALOGUE, sinon « modele » (qui donne aussi son moteur et son vol)
   const MODELES = {
-    // Petit avion à hélice
+    // Libellule : fine et élancée, verrière bulle
     helice: {
-      queue: [-54, 0],
+      queue: [-60, -3],
+      feux: [[-64, -31], [-32, 16]],
       dessiner(ctx, c, e) {
         roues(ctx, e.sortieRoues);
-        ctx.fillStyle = c.queue;
-        ctx.beginPath(); ctx.moveTo(-46, -4); ctx.lineTo(-60, -27); ctx.lineTo(-48, -27); ctx.lineTo(-30, -7); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = c.bande; ctx.fillRect(-57, -27, 9, 4);
-        ctx.fillStyle = degradeCorps(ctx, c, -12, 10);
-        ctx.beginPath();
-        ctx.moveTo(-56, -2); ctx.quadraticCurveTo(-48, -11, -18, -11); ctx.lineTo(34, -10);
-        ctx.quadraticCurveTo(56, -7, 58, 0); ctx.quadraticCurveTo(56, 8, 34, 9); ctx.lineTo(-18, 9);
-        ctx.quadraticCurveTo(-48, 7, -56, -2); ctx.fill();
-        ctx.fillStyle = c.bande; ctx.fillRect(-40, 0, 86, 3);
-        cockpit(ctx, c, 14, -10, 15, 8);
-        ctx.fillStyle = c.aile;
-        ctx.beginPath(); ctx.ellipse(-2, 4, 30, 5, -0.05, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = c.aileClair;
-        ctx.beginPath(); ctx.ellipse(-2, 2.5, 28, 2, -0.05, 0, Math.PI * 2); ctx.fill();
-        helice(ctx, 61, e);
+        aile(ctx, "M14 -8 L-3 -25 C-7 -29 -15 -29 -17 -26 L-10 -7Z", c, e, -28, -6, true);
+        piece(ctx, "M-57 -3 C-63 -13 -68 -23 -66 -31 C-57 -33 -50 -27 -46 -18 L-33 -7Z", degrade(ctx, -32, -4, c.bande, c.queue, c.queue), e);
+        fuselage(ctx, "M-62 -4 C-38 -11 -8 -15 18 -14 C40 -13 56 -8 58 0 C57 8 42 11 22 11 C-8 11 -38 4 -62 -4Z", c, e, -15, 11, () => {
+          bande(ctx, "M-62 1 C-20 5 20 6 60 -1", c.bande, 3.2);
+          ctx.fillStyle = c.bande; ctx.fillRect(50, -15, 12, 30);
+        });
+        verriere(ctx, "M2 -13 C8 -27 30 -27 40 -10 C28 -13 14 -14 2 -13Z", c, e, -25, -10, "M10 -18 C15 -23 22 -23 27 -21");
+        piece(ctx, "M-42 -5 L-64 3 C-69 5 -67 8 -61 7 L-34 0Z", degrade(ctx, -5, 7, c.aileClair, c.aile), e);
+        aile(ctx, "M24 1 L-17 16 C-25 19 -34 19 -35 15 L-10 0Z", c, e, 0, 18);
+        helice(ctx, 60, 0, 22, e, c.haut);
       },
-      feux: [[-57, -27], [-30, 4]],
     },
 
-    // Planeur : long, fin, ailes immenses, pas d'hélice
-    planeur: {
-      queue: [-58, -1],
+    // Corsaire : trapu, gros nez rond, ailes en mouette
+    corsaire: {
+      queue: [-56, -4],
+      feux: [[-55, -29], [-32, 14]],
       dessiner(ctx, c, e) {
-        if (e.sortieRoues > 0) {
-          ctx.fillStyle = "#1a0c26";
-          ctx.beginPath(); ctx.arc(4, 6 + 4 * e.sortieRoues, 4, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.fillStyle = c.queue;
-        ctx.beginPath(); ctx.moveTo(-50, -2); ctx.lineTo(-62, -25); ctx.lineTo(-55, -25); ctx.lineTo(-40, -4); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(-58, -25, 11, 2, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = degradeCorps(ctx, c, -8, 6);
-        ctx.beginPath();
-        ctx.moveTo(-62, -1); ctx.quadraticCurveTo(-40, -6, -10, -7); ctx.lineTo(38, -6);
-        ctx.quadraticCurveTo(58, -3, 62, 0); ctx.quadraticCurveTo(58, 4, 38, 5); ctx.lineTo(-10, 5);
-        ctx.quadraticCurveTo(-40, 4, -62, -1); ctx.fill();
-        ctx.fillStyle = c.bande; ctx.fillRect(-50, -1, 96, 2);
-        cockpit(ctx, c, 20, -5, 14, 6);
-        // Grande aile fine (elle ondule légèrement)
-        const flex = Math.sin(e.T * 3) * 0.6;
-        ctx.fillStyle = c.aile;
-        ctx.beginPath(); ctx.ellipse(-4, 1 + flex, 60, 3.4, -0.02, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = c.aileClair;
-        ctx.beginPath(); ctx.ellipse(-4, 0 + flex, 57, 1.2, -0.02, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = c.bande;
-        ctx.beginPath(); ctx.ellipse(54, 1 + flex, 6, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        roues(ctx, e.sortieRoues, 12, -40, 4);
+        aile(ctx, "M20 -10 L10 -17 L-2 -14 L-20 -25 C-25 -27 -28 -24 -25 -21 L-6 -8Z", c, e, -26, -8, true);
+        piece(ctx, "M-52 -4 C-58 -14 -62 -26 -54 -30 C-45 -33 -40 -24 -34 -9Z", degrade(ctx, -31, -5, c.queue, c.queue, c.milieu), e);
+        fuselage(ctx, "M-58 -4 C-42 -11 -18 -15 4 -16 L40 -17 C53 -16 57 -9 57 -1 C57 9 52 14 40 14 C6 15 -34 8 -58 -4Z", c, e, -17, 15, () => {
+          ctx.fillStyle = c.queue; ctx.fillRect(40, -20, 20, 40);
+          ctx.fillStyle = "rgba(60, 12, 8, 0.35)"; ctx.fillRect(38, -20, 2, 40);
+          ctx.fillStyle = c.bande; ctx.fillRect(-32, -20, 4, 40); ctx.fillRect(-25, -20, 4, 40);
+        });
+        verriere(ctx, "M-20 -14 C-15 -25 2 -28 14 -16 C4 -16 -8 -15 -20 -14Z", c, e, -25, -14, "M-11 -19 C-6 -23 0 -23 4 -21");
+        ctx.strokeStyle = "rgba(60, 20, 30, 0.5)"; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(-4, -15); ctx.lineTo(-2, -23); ctx.stroke();
+        piece(ctx, "M-36 -6 L-58 2 C-62 5 -60 8 -54 7 L-28 0Z", degrade(ctx, -6, 7, c.aileClair, c.aile), e);
+        aile(ctx, "M28 3 L10 13 L-4 9 L-28 16 C-35 18 -38 14 -33 11 L-6 0Z", c, e, 0, 17);
+        helice(ctx, 59, -1, 24, e, c.bande);
       },
-      feux: [[-62, -25], [58, 1]],
+    },
+
+    // Brise menthe : avion de tourisme, aile haute et grande cabine vitrée
+    brise: {
+      queue: [-62, -8],
+      feux: [[-64, -35], [-20, -23]],
+      dessiner(ctx, c, e) {
+        roues(ctx, e.sortieRoues, 14, 40, 3);
+        aile(ctx, "M18 -17 L6 -29 C2 -32 -8 -32 -9 -29 L0 -17Z", c, e, -31, -16, true);
+        piece(ctx, "M-58 -8 C-66 -18 -70 -30 -66 -35 C-57 -37 -50 -30 -44 -19 L-32 -9Z", degrade(ctx, -36, -8, c.milieu, c.queue, c.aile), e);
+        fuselage(ctx, "M-64 -9 C-34 -11 -16 -14 -6 -18 C14 -21 28 -18 35 -9 C50 -8 56 -3 56 2 C55 9 40 12 22 12 C-6 12 -36 2 -64 -9Z", c, e, -20, 12, () => {
+          bande(ctx, "M-66 -5 C-30 3 10 5 60 1", c.bande, 4);
+          bande(ctx, "M-66 0 C-30 8 10 9 60 5", c.aile, 1.6);
+        });
+        verriere(ctx, "M-2 -15 C12 -18 24 -16 31 -8 L6 -5 C0 -6 -4 -11 -2 -15Z", c, e, -17, -5, "M3 -12 C9 -14 15 -14 19 -12");
+        ctx.strokeStyle = c.bas; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(11, -16); ctx.lineTo(12, -5); ctx.moveTo(6, 6); ctx.lineTo(-8, -19); ctx.stroke();
+        piece(ctx, "M-46 -9 L-66 -3 C-71 -1 -69 2 -63 1 L-38 -5Z", degrade(ctx, -9, 1, c.aileClair, c.aile), e);
+        aile(ctx, "M26 -19 C28 -23 20 -24 12 -24 L-20 -26 C-30 -26 -32 -20 -22 -18 L14 -15 C20 -15 24 -16 26 -19Z", c, e, -26, -14);
+        helice(ctx, 58, 1, 20, e, c.bande);
+      },
+    },
+
+    // Planeur : long, fin, ailes immenses qui plient
+    planeur: {
+      queue: [-66, -2],
+      feux: [[-68, -25], [-70, 12]],
+      dessiner(ctx, c, e) {
+        if (e.sortieRoues > 0) { ctx.fillStyle = "#1c1230"; ctx.beginPath(); ctx.arc(6, 7 + 8 * e.sortieRoues, 4.5, 0, 7); ctx.fill(); }
+        const f = Math.sin(e.T * 1.8) * 1.2 - e.effort * 7; // le bout des ailes plie quand on monte
+        ctx.save(); ctx.transform(1, -f * 0.012, 0, 1, 0, 0);
+        aile(ctx, "M14 -8 C4 -17 -18 -27 -38 -32 C-42 -32 -42 -30 -38 -28 C-22 -21 -8 -12 -2 -7Z", c, e, -32, -6, true);
+        ctx.restore();
+        piece(ctx, "M-60 -3 C-65 -10 -70 -20 -69 -25 L-60 -25 L-48 -4Z", degrade(ctx, -25, -3, c.queue, c.milieu), e);
+        piece(ctx, "M-78 -24 C-78 -27 -56 -28 -53 -26 C-52 -24 -74 -22 -78 -24Z", c.queue, e);
+        fuselage(ctx, "M-68 -2 C-42 -4 -18 -5 2 -10 C24 -14 48 -9 66 3 C50 9 22 10 4 7 C-16 4 -42 1 -68 -2Z", c, e, -13, 9, () => bande(ctx, "M-70 0 C-30 2 20 5 70 4", c.bande, 2));
+        verriere(ctx, "M14 -10 C28 -18 46 -11 56 -2 C42 -3 26 -6 14 -10Z", c, e, -15, -2, "M24 -12 C32 -13 38 -10 43 -7");
+        ctx.save(); ctx.transform(1, -f * 0.02, 0, 1, 0, 0);
+        aile(ctx, "M20 0 C-4 5 -42 13 -74 13 C-80 13 -80 11 -74 9 C-44 5 -20 -1 -4 -4Z", c, e, -3, 13);
+        piece(ctx, "M-62 12 C-70 13 -80 14 -80 11 C-78 10 -70 9 -62 8Z", c.bande, e);
+        ctx.restore();
+      },
     },
 
     // Biplan : deux ailes, haubans, pilote avec écharpe
     biplan: {
-      queue: [-50, 0],
+      queue: [-52, -3],
+      feux: [[-55, -24], [-26, -24]],
       dessiner(ctx, c, e) {
-        // Train fixe (toujours visible)
-        ctx.strokeStyle = "#3a2416"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(8, 8); ctx.lineTo(4, 18); ctx.moveTo(16, 8); ctx.lineTo(4, 18); ctx.stroke();
-        ctx.fillStyle = "#1a0c16";
-        ctx.beginPath(); ctx.arc(4, 18, 5, 0, Math.PI * 2); ctx.fill();
-        // Aile du bas
-        ctx.fillStyle = c.aile;
-        ctx.beginPath(); ctx.ellipse(6, 7, 32, 4, 0, 0, Math.PI * 2); ctx.fill();
-        // Queue
-        ctx.fillStyle = c.queue;
-        ctx.beginPath(); ctx.moveTo(-40, -3); ctx.lineTo(-52, -22); ctx.lineTo(-44, -23); ctx.lineTo(-28, -6); ctx.closePath(); ctx.fill();
-        // Fuselage
-        ctx.fillStyle = degradeCorps(ctx, c, -12, 11);
-        ctx.beginPath();
-        ctx.moveTo(-50, -2); ctx.quadraticCurveTo(-42, -12, -15, -12); ctx.lineTo(30, -11);
-        ctx.quadraticCurveTo(46, -9, 48, 0); ctx.quadraticCurveTo(46, 9, 30, 10); ctx.lineTo(-15, 10);
-        ctx.quadraticCurveTo(-42, 8, -50, -2); ctx.fill();
-        ctx.fillStyle = c.bande; ctx.fillRect(-36, -2, 70, 3);
-        // Pilote dans le cockpit ouvert, avec lunettes et écharpe
-        ctx.fillStyle = "#2a1810";
-        ctx.beginPath(); ctx.ellipse(-4, -11, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#f2c9a0";
-        ctx.beginPath(); ctx.arc(-4, -16, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#6b3f1f";
-        ctx.beginPath(); ctx.arc(-4, -17.5, 4.6, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = "#9fd0ff"; ctx.fillRect(-2, -18, 4, 2.5);
-        ctx.strokeStyle = c.bande; ctx.lineWidth = 3; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(-6, -13);
-        ctx.quadraticCurveTo(-16, -14 + Math.sin(e.T * 9) * 3, -24, -11 + Math.sin(e.T * 9 + 1) * 4); ctx.stroke();
-        // Aile du haut + haubans
-        ctx.strokeStyle = "#5a3a20"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(-14, -20); ctx.lineTo(-12, 5); ctx.moveTo(24, -20); ctx.lineTo(26, 5);
-        ctx.moveTo(-14, -20); ctx.lineTo(26, 5); ctx.stroke();
-        ctx.fillStyle = c.aile;
-        ctx.beginPath(); ctx.ellipse(6, -22, 34, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = c.aileClair;
-        ctx.beginPath(); ctx.ellipse(6, -23.5, 32, 1.6, 0, 0, Math.PI * 2); ctx.fill();
-        helice(ctx, 51, e, "#f5e3c0");
+        ctx.strokeStyle = "#4a2f1c"; ctx.lineWidth = 2; ctx.lineCap = "round"; // train fixe
+        ctx.beginPath(); ctx.moveTo(8, 9); ctx.lineTo(12, 17); ctx.lineTo(22, 9); ctx.moveTo(-42, 1); ctx.lineTo(-46, 13); ctx.stroke();
+        ctx.fillStyle = "#22140e"; ctx.beginPath(); ctx.arc(12, 17, 5, 0, 7); ctx.fill();
+        ctx.fillStyle = c.bande; ctx.beginPath(); ctx.arc(12, 17, 2, 0, 7); ctx.fill();
+        aile(ctx, "M24 -23 L12 -33 C8 -35 -2 -35 -4 -32 L4 -23Z", c, e, -34, -22, true);
+        piece(ctx, "M-48 -3 C-55 -12 -60 -22 -53 -25 C-45 -28 -38 -20 -30 -7Z", degrade(ctx, -26, -4, c.queue, c.queue, c.milieu), e);
+        fuselage(ctx, "M-54 -3 C-38 -11 -14 -13 6 -13 L34 -13 C48 -12 51 -6 51 0 C51 8 46 12 34 12 C2 13 -30 6 -54 -3Z", c, e, -13, 12, () => {
+          ctx.fillStyle = c.bande; ctx.fillRect(34, -14, 4, 30); ctx.fillRect(-30, -14, 5, 30);
+          ctx.strokeStyle = "rgba(60, 30, 10, 0.25)"; ctx.lineWidth = 1;
+          for (const x of [-16, 8, 26]) { ctx.beginPath(); ctx.moveTo(x, -14); ctx.lineTo(x, 14); ctx.stroke(); }
+        });
+        // Pilote dans le cockpit ouvert
+        ctx.fillStyle = "#2a1810"; ctx.beginPath(); ctx.ellipse(-4, -12, 9, 2.6, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = c.bande; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-7, -14); ctx.bezierCurveTo(-14, -16 + Math.sin(e.T * 8) * 2, -20, -11 + Math.sin(e.T * 8 + 1) * 3, -28, -14 + Math.sin(e.T * 8 + 2) * 4); ctx.stroke();
+        ctx.fillStyle = "#f2c9a0"; ctx.beginPath(); ctx.arc(-4, -16.5, 4.4, 0, 7); ctx.fill();
+        ctx.fillStyle = "#6b3f1f"; ctx.beginPath(); ctx.arc(-4.4, -17.5, 4.7, 2.6, 6.2); ctx.fill();
+        ctx.fillStyle = "#bfe3ff"; ctx.beginPath(); ctx.ellipse(-0.8, -17, 1.8, 1.6, 0, 0, 7); ctx.fill();
+        piece(ctx, "M-36 -5 L-54 2 C-58 4 -56 7 -51 6 L-28 0Z", degrade(ctx, -5, 6, c.aileClair, c.aile), e);
+        aile(ctx, "M28 5 L-4 13 C-14 16 -24 15 -24 12 L2 3Z", c, e, 2, 15);
+        ctx.strokeStyle = "rgba(70, 40, 22, 0.9)"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-10, -22); ctx.lineTo(-6, 11); ctx.moveTo(16, -21); ctx.lineTo(18, 6); ctx.stroke();
+        ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-10, -22); ctx.lineTo(18, 6); ctx.stroke();
+        aile(ctx, "M30 -22 C32 -26 24 -27 14 -27 L-18 -29 C-30 -29 -34 -24 -24 -22 L16 -18 C24 -17 28 -19 30 -22Z", c, e, -29, -18);
+        helice(ctx, 53, 0, 22, e, c.bande);
       },
-      feux: [[-50, -22], [38, -22]],
     },
 
-    // Jet : nez pointu, ailes en flèche, flamme de réacteur
+    // Flèche noire : aile delta, lignes de lumière
     jet: {
-      queue: [-66, 0],
-      dessiner(ctx, c, e, objet) {
-        roues(ctx, e.sortieRoues, [14, 6], [-30, 7]);
-        // Flamme du réacteur
-        const f = 18 + Math.sin(e.T * 40) * 4 + (e.vitesse / 190) * 14;
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        const g = ctx.createLinearGradient(-60, 0, -60 - f, 0);
-        g.addColorStop(0, `rgba(${objet.moteur},0.95)`);
-        g.addColorStop(1, `rgba(${objet.moteur},0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.moveTo(-60, -4); ctx.lineTo(-60 - f, 0); ctx.lineTo(-60, 4); ctx.fill();
+      queue: [-60, 0],
+      feux: [[-64, -26], [-50, 18]],
+      dessiner(ctx, c, e, o) {
+        roues(ctx, e.sortieRoues, 18, -30, 5);
+        flamme(ctx, -57, 0, 5, e, o.moteur);
+        aile(ctx, "M12 -8 L-36 -22 L-45 -21 L-32 -7Z", c, e, -22, -6, true);
+        piece(ctx, "M-30 -8 L-58 -27 L-67 -27 L-54 -6Z", degrade(ctx, -27, -6, c.aileClair, c.queue), e);
+        fuselage(ctx, "M-58 -6 C-30 -10 6 -13 30 -9 C50 -6 64 -1 74 4 C54 7 20 9 -20 9 L-58 5Z", c, e, -12, 9, () => {
+          bande(ctx, "M-60 2 C-20 3 30 4 74 3", c.bande, 1.6);
+        });
+        ctx.fillStyle = "#0c0614"; ctx.fill(P("M-57 -6 L-61 -4 L-61 4 L-57 5Z"));
+        verriere(ctx, "M16 -11 C28 -16 44 -10 54 -3 C42 -4 28 -7 16 -11Z", c, e, -14, -3, "M26 -11 C33 -11 39 -8 43 -6");
+        aile(ctx, "M32 3 L-44 20 L-57 18 L-42 3Z", c, e, 2, 20);
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(${o.moteur}, ${0.55 + 0.25 * Math.sin(e.T * 3) + e.pousse * 0.2})`; ctx.lineWidth = 1.4;
+        ctx.stroke(P("M32 3 L-44 20")); ctx.stroke(P("M-30 -8 L-58 -27"));
         ctx.restore();
-        // Dérive en flèche
-        ctx.fillStyle = c.queue;
-        ctx.beginPath(); ctx.moveTo(-46, -6); ctx.lineTo(-60, -28); ctx.lineTo(-52, -28); ctx.lineTo(-30, -7); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = c.bande; ctx.fillRect(-59, -28, 7, 3);
-        // Fuselage pointu
-        ctx.fillStyle = degradeCorps(ctx, c, -10, 8);
-        ctx.beginPath();
-        ctx.moveTo(-60, -5); ctx.lineTo(-40, -9); ctx.lineTo(28, -8);
-        ctx.quadraticCurveTo(52, -6, 66, 0); ctx.quadraticCurveTo(52, 5, 28, 7); ctx.lineTo(-40, 7); ctx.lineTo(-60, 5);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#14091f"; ctx.fillRect(-63, -4, 4, 8); // tuyère
-        ctx.fillStyle = c.bande;
-        ctx.beginPath(); ctx.moveTo(-36, -1); ctx.lineTo(40, -1); ctx.lineTo(50, 1); ctx.lineTo(-36, 2); ctx.fill();
-        cockpit(ctx, c, 24, -6, 16, 6, false);
-        // Aile en flèche
-        ctx.fillStyle = c.aile;
-        ctx.beginPath(); ctx.moveTo(10, 2); ctx.lineTo(-26, 20); ctx.lineTo(-14, 20); ctx.lineTo(26, 3); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = c.aileClair; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(24, 3); ctx.lineTo(-14, 20); ctx.stroke();
       },
-      feux: [[-56, -28], [-20, 20]],
     },
 
-    // Raie abyssale : une aile volante vivante, qui bat des ailes et brille
-    raie: {
-      queue: [-36, 0],
-      dessiner(ctx, c, e, objet) {
-        const bat = 1 + Math.sin(e.T * 3.2) * 0.22;
-        // Queue en fouet
-        ctx.strokeStyle = c.bande; ctx.lineWidth = 2; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(-34, 0);
-        for (let i = 1; i <= 10; i++) ctx.lineTo(-34 - i * 4, Math.sin(e.T * 6 - i * 0.6) * i * 0.6);
-        ctx.stroke();
-        // Aura (pour qu'elle ressorte sur les fonds sombres)
-        glow(ctx, objet.moteur, 4, 0, 150, 0.35);
-        // Corps-aile
-        ctx.fillStyle = degradeCorps(ctx, c, -26 * bat, 26 * bat);
-        ctx.beginPath();
-        ctx.moveTo(48, 0);
-        ctx.quadraticCurveTo(32, -12, 12, -11);
-        ctx.quadraticCurveTo(-4, -24 * bat, -22, -26 * bat);
-        ctx.quadraticCurveTo(-14, -8, -36, 0);
-        ctx.quadraticCurveTo(-14, 8, -22, 26 * bat);
-        ctx.quadraticCurveTo(-4, 24 * bat, 12, 11);
-        ctx.quadraticCurveTo(32, 12, 48, 0);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)"; // contour lumineux
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        // Nervures
-        ctx.strokeStyle = c.aileClair; ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
-        for (const s of [-1, 1]) {
-          ctx.beginPath(); ctx.moveTo(20, 0); ctx.quadraticCurveTo(0, s * 10, -18, s * 22 * bat); ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-        // Nageoires avant (petites cornes)
-        ctx.strokeStyle = c.haut; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(44, -3); ctx.quadraticCurveTo(54, -6, 52, -11); ctx.stroke();
-        // Œil
-        ctx.fillStyle = c.vitre;
-        ctx.beginPath(); ctx.arc(36, -3, 2, 0, Math.PI * 2); ctx.fill();
-        // Taches lumineuses qui pulsent
-        const taches = [[18, -6], [6, -12 * bat], [-8, -18 * bat], [6, 12 * bat], [-8, 18 * bat], [-20, 0]];
-        taches.forEach(([x, y], i) => glow(ctx, objet.moteur, x, y, 12, 0.5 + 0.5 * Math.sin(e.T * 3 + i)));
-      },
+    // Comète : une goutte de nacre aux ailes en croissant
+    comete: {
+      queue: [-58, 0],
       feux: [],
+      dessiner(ctx, c, e, o) {
+        roues(ctx, e.sortieRoues, 18, -30, 6);
+        flamme(ctx, -52, 0, 7, e, o.moteur);
+        aile(ctx, "M16 -11 C2 -22 -22 -32 -50 -33 C-36 -26 -24 -17 -16 -9Z", c, e, -32, -8, true);
+        piece(ctx, "M-30 -8 C-44 -16 -58 -22 -74 -22 C-63 -14 -58 -6 -54 0Z", degrade(ctx, -22, 0, c.queue, c.milieu), e);
+        fuselage(ctx, "M-60 0 C-32 -13 8 -18 36 -11 C55 -7 66 -1 69 3 C55 10 30 14 4 12 C-20 11 -46 6 -60 0Z", c, e, -16, 13, () => {
+          bande(ctx, "M-60 3 C-20 9 30 10 70 3", c.bande, 2.2);
+          ctx.fillStyle = degrade(ctx, -16, 13, "rgba(160, 220, 255, 0.35)", "rgba(255, 180, 240, 0.3)"); ctx.fillRect(-60, -18, 70, 34); // reflet nacré
+        });
+        verriere(ctx, "M16 -14 C30 -19 46 -11 55 -4 C42 -6 28 -9 16 -14Z", c, e, -17, -4, "M26 -14 C33 -13 39 -10 43 -8");
+        aile(ctx, "M24 2 C2 8 -22 21 -58 21 C-40 15 -30 6 -20 0Z", c, e, 0, 21);
+        ctx.strokeStyle = c.bande; ctx.lineWidth = 1.4; ctx.stroke(P("M24 2 C2 8 -22 21 -58 21"));
+      },
+    },
+
+    // Traîneau express (Noël) : caisse laquée, patins dorés, hotte et lanterne
+    traineau: {
+      queue: [-46, 4],
+      feux: [],
+      dessiner(ctx, c, e) {
+        ctx.strokeStyle = c.bande; ctx.lineCap = "round"; ctx.lineWidth = 1.8;
+        ctx.stroke(P("M-28 10 L-30 20 M6 10 L4 20 M34 8 L36 19"));
+        ctx.lineWidth = 3; ctx.stroke(P("M-48 17 C-46 20 -42 20 -36 20 L38 20 C56 20 66 12 64 4 C63 -2 56 -2 56 3"));
+        piece(ctx, "M-34 -10 C-42 -26 -30 -38 -14 -36 C2 -38 10 -24 4 -8Z", degrade(ctx, -37, -8, c.aileClair, c.aile, "#0f4a24"), e);
+        ctx.strokeStyle = c.bande; ctx.lineWidth = 2; ctx.stroke(P("M-30 -25 C-18 -20 -8 -20 4 -25"));
+        fuselage(ctx, "M-50 -24 C-58 -10 -52 10 -38 11 L36 11 C54 10 60 -2 56 -20 C50 -8 40 -6 28 -7 C10 -8 -2 -4 -14 -8 C-28 -12 -34 -28 -50 -24Z", c, e, -24, 11, () => {
+          bande(ctx, "M-54 4 C-20 8 20 8 58 2", c.bande, 2);
+          bande(ctx, "M-50 -24 C-34 -28 -28 -12 -14 -8 C-2 -4 10 -8 28 -7 C40 -6 50 -8 56 -20", c.haut, 5);
+        });
+        aile(ctx, "M18 1 L-20 13 C-27 15 -34 14 -34 11 L-10 -1Z", c, e, 0, 14);
+        ctx.fillStyle = c.bande; ctx.fill(P("M53 -22 L59 -22 L60 -13 L52 -13Z"));
+        glow(ctx, "255,215,140", 56, -17, 40, 0.75 + 0.15 * Math.sin(e.T * 5));
+      },
+    },
+
+    // Raie abyssale : une aile vivante, qui bat doucement
+    raie: {
+      queue: [-40, 1],
+      feux: [],
+      dessiner(ctx, c, e, o) {
+        const b = Math.sin(e.T * (2.4 + e.pousse * 1.6)), h = 1 + b * 0.2;
+        glow(ctx, o.moteur, 0, 0, 150, 0.28);
+        // Queue en fouet, de plus en plus fine
+        ctx.strokeStyle = c.bande; ctx.lineCap = "round";
+        let x0 = -34, y0 = 0;
+        for (let i = 1; i <= 14; i++) {
+          const x = -34 - i * 3.6, y = Math.sin(e.T * 4 - i * 0.45) * i * 0.6;
+          ctx.lineWidth = 3.4 - i * 0.2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke(); x0 = x; y0 = y;
+        }
+        const nageoire = (s, couleur) => {
+          ctx.fillStyle = couleur;
+          ctx.beginPath(); ctx.moveTo(34, 0);
+          ctx.bezierCurveTo(22, s * 10, 8, s * 20 * h, -20 - b * 4, s * 33 * h);
+          ctx.bezierCurveTo(-16, s * 18 * h, -20, s * 8, -40, 0); ctx.closePath(); ctx.fill();
+        };
+        nageoire(-1, degrade(ctx, -34, 0, c.bas, c.milieu));
+        nageoire(1, degrade(ctx, 0, 32, c.milieu, c.bas));
+        ctx.strokeStyle = `rgba(${e.lumiere.teinte}, 0.6)`; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(34, 0); ctx.bezierCurveTo(22, -10, 8, -20 * h, -20 - b * 4, -33 * h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(34, 0); ctx.bezierCurveTo(22, 10, 8, 20 * h, -20 - b * 4, 33 * h); ctx.stroke();
+        piece(ctx, "M52 0 C46 -9 24 -12 4 -8 C-12 -6 -28 -3 -42 0 C-28 4 -12 7 4 9 C24 12 46 8 52 0Z", degrade(ctx, -11, 11, c.haut, c.milieu, c.bas), e);
+        ctx.strokeStyle = c.haut; ctx.lineWidth = 3;
+        ctx.stroke(P("M48 -4 C57 -5 60 -9 58 -13 M48 4 C56 6 59 9 57 12"));
+        ctx.fillStyle = "#1a0c3a"; ctx.beginPath(); ctx.arc(38, -4, 2.4, 0, 7); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(38.8, -4.8, 0.9, 0, 7); ctx.fill();
+        [[18, -8], [4, -13 * h], [-9, -20 * h], [18, 8], [4, 13 * h], [-9, 20 * h], [-18, 0], [0, 0]].forEach(([x, y], i) => glow(ctx, o.moteur, x, y, 11, 0.55 + 0.4 * Math.sin(e.T * 2.5 + i)));
+      },
     },
   };
+  const forme = (objet) => MODELES[objet.forme] || MODELES[objet.modele] || MODELES.helice;
 
   // Dessine l'avion "objet" (du CATALOGUE). Le contexte doit déjà être placé/tourné.
   function dessinerAvion(ctx, objet, e) {
-    const m = MODELES[objet.modele] || MODELES.helice;
+    const m = forme(objet);
+    e = { pousse: 0, effort: 0, lumiere: { teinte: "255,235,245", nuit: 0.12 }, ...e };
     // Halo (avions légendaires)
     if (objet.halo) {
-      glow(ctx, objet.halo, 0, 0, 190 + Math.sin(e.T * 3) * 20, 0.35);
+      glow(ctx, objet.halo, 0, 0, 170 + Math.sin(e.T * 2) * 14, 0.22);
       for (let i = 0; i < 5; i++) {
         const a = e.T * 1.5 + (i / 5) * Math.PI * 2;
         glow(ctx, objet.halo, Math.cos(a) * 70, Math.sin(a) * 26, 10, 0.9);
       }
     }
     // Lueur du moteur
-    glow(ctx, objet.moteur, m.queue[0] - 6, m.queue[1], 52, 0.5 + 0.25 * Math.sin(e.T * 20));
+    glow(ctx, objet.moteur, m.queue[0] - 6, m.queue[1], 30 + e.pousse * 34, (0.25 + e.pousse * 0.35) * Math.min(1, e.vitesse / 120));
     m.dessiner(ctx, objet.c, e, objet);
     // Feux de navigation qui clignotent
     m.feux.forEach(([x, y], i) => {
-      if (Math.sin(e.T * 6 + i * 2) > 0.3) glow(ctx, i === 0 ? "255,95,168" : "255,245,250", x, y, 13, 1);
+      const k = Math.max(0, Math.sin(e.T * 4 + i * 2)) ** 3; // ils s'allument en douceur, plus forts la nuit
+      if (k > 0.02) glow(ctx, i === 0 ? "255,90,110" : "235,250,255", x, y, 10 + e.lumiere.nuit * 12, k);
     });
   }
 
   function pointQueue(objet) {
-    return (MODELES[objet.modele] || MODELES.helice).queue;
+    return forme(objet).queue;
   }
 
   // ---------- Les traînées ----------
-  // ligne(k, T, i) : couleur de la ligne (k = 0 au bout, 1 près de l'avion ; i = numéro du point)
-  // largeur(k)     : épaisseur de la ligne
-  // particule()    : nouvelle particule (vitesses en px/s, vers la gauche = négatif)
-  // chance         : nombre moyen de particules par image
-  const ARC = ["255,90,90", "255,170,80", "255,235,90", "110,240,140", "110,180,255", "200,120,255"];
+  // rubans : chaque ruban a sa couleur (pres : près de l'avion, loin : au bout), sa largeur l, sa force a,
+  //          son ondulation (onde en px, freq, vitesse, phase) et son décalage dec (en px)
+  // particule() : nouvelle particule (vitesses en px/s, vers la gauche = négatif)
+  // chance      : nombre moyen de particules par image
+  const au = (...liste) => liste[Math.floor(Math.random() * liste.length)];
+  const R = (pres, loin, l, a, o = {}) => ({ pres, loin, l, a, onde: 0, freq: 2, vitesse: 1, phase: 0, dec: 0, ...o });
   const TRAINEES = {
-    rose: {
-      ligne: (k) => `rgba(255, ${Math.round(80 + 80 * k)}, 170, ${k * 0.55})`,
-      largeur: (k) => 1 + k * 4,
-      chance: 1.4,
-      particule: () => ({ forme: "lueur", couleur: Math.random() < 0.6 ? "255,95,168" : "255,150,100", taille: alea(6, 14), vie: alea(0.5, 1.1), vx: alea(-60, -10), vy: alea(-8, 8) }),
+    rose: { // un voile de soie
+      rubans: [R("255,170,205", "255,120,190", 15, 0.3, { onde: 5, freq: 2.2 }), R("255,225,235", "255,130,170", 5, 0.75, { onde: 3, freq: 2.2, phase: 0.4 })],
+      chance: 0.25,
+      particule: () => ({ forme: "lueur", couleur: au("255,150,195", "255,190,150"), taille: alea(5, 10), vie: alea(0.6, 1.2), vx: alea(-40, -10), vy: alea(-6, 6) }),
     },
-    fumee: {
-      ligne: (k) => `rgba(240, 232, 250, ${k * 0.3})`,
-      largeur: (k) => 2 + k * 9,
-      chance: 1.2,
-      particule: () => ({ forme: "fumee", couleur: "235,228,245", taille: alea(10, 18), vie: alea(0.9, 1.7), vx: alea(-30, -5), vy: alea(-6, 2), grandit: 2.2 }),
+    fumee: { // épaisse, elle gonfle
+      rubans: [R("255,255,255", "225,225,240", 26, 0.4, { onde: 4, freq: 1.4, ouvre: 1 }), R("255,255,255", "245,245,255", 9, 0.6, { onde: 2, freq: 1.4 })],
+      chance: 0.7,
+      particule: () => ({ forme: "fumee", couleur: "245,244,252", taille: alea(9, 15), vie: alea(1, 1.8), vx: alea(-25, -5), vy: alea(-5, 5), grandit: 2.4 }),
     },
-    braises: {
-      ligne: (k) => `rgba(255, ${Math.round(110 + 70 * k)}, 60, ${k * 0.5})`,
-      largeur: (k) => 1 + k * 3,
-      chance: 2,
-      particule: () => ({ forme: "lueur", couleur: ["255,140,60", "255,90,40", "255,210,120"][Math.floor(Math.random() * 3)], taille: alea(3, 8), vie: alea(0.6, 1.4), vx: alea(-70, -10), vy: alea(-30, 0), gravite: 160 }),
-    },
-    coeurs: {
-      ligne: (k) => `rgba(255, 130, 195, ${k * 0.45})`,
-      largeur: (k) => 1 + k * 3,
-      chance: 0.35,
-      particule: () => ({ forme: "coeur", couleur: ["255,95,168", "255,160,205", "217,75,255"][Math.floor(Math.random() * 3)], taille: alea(9, 16), vie: alea(0.9, 1.6), vx: alea(-50, -10), vy: alea(8, 30), rot: alea(-0.4, 0.4) }), // vy > 0 = monte
-    },
-    menthe: {
-      ligne: (k) => `rgba(120, 255, 195, ${k * 0.55})`,
-      largeur: (k) => 1 + k * 4,
-      chance: 1.4,
-      particule: () => ({ forme: "lueur", couleur: Math.random() < 0.6 ? "120,255,190" : "210,255,235", taille: alea(5, 12), vie: alea(0.5, 1.1), vx: alea(-60, -10), vy: alea(-8, 8) }),
-    },
-    etoiles: {
-      ligne: (k) => `rgba(255, 240, 210, ${k * 0.35})`,
-      largeur: (k) => 1 + k * 2,
+    braises: { // un feu vif et des braises qui retombent
+      rubans: [R("255,150,60", "200,40,30", 12, 0.45, { onde: 4, freq: 5, vitesse: 3 }), R("255,235,160", "255,110,40", 4, 0.9, { onde: 2, freq: 5, vitesse: 3 })],
       chance: 0.9,
-      particule: () => ({ forme: "etoile", couleur: ["255,250,225", "255,215,150", "225,205,255"][Math.floor(Math.random() * 3)], taille: alea(6, 13), vie: alea(0.8, 1.6), vx: alea(-50, -5), vy: alea(-14, 14), rot: alea(0, 3) }),
+      particule: () => ({ forme: "lueur", couleur: au("255,140,60", "255,90,40", "255,210,120"), taille: alea(3, 7), vie: alea(0.6, 1.5), vx: alea(-60, -10), vy: alea(-10, 25), gravite: 120 }),
     },
-    arcenciel: {
-      ligne: (k, T, i) => `hsla(${(i * 5 + T * 160) % 360}, 100%, 65%, ${k * 0.75})`,
-      largeur: (k) => 2 + k * 5,
-      chance: 1.3,
-      particule: () => ({ forme: "lueur", couleur: ARC[Math.floor(Math.random() * ARC.length)], taille: alea(5, 11), vie: alea(0.5, 1), vx: alea(-60, -10), vy: alea(-10, 10) }),
+    coeurs: { // deux rubans qui se croisent
+      rubans: [R("255,150,200", "255,90,160", 5, 0.7, { onde: 9, freq: 4 }), R("255,205,230", "225,120,255", 5, 0.7, { onde: 9, freq: 4, phase: Math.PI })],
+      chance: 0.1,
+      particule: () => ({ forme: "coeur", couleur: au("255,95,168", "255,160,205", "235,110,220"), taille: alea(9, 14), vie: alea(1.2, 2), vx: alea(-30, -5), vy: alea(10, 24), rot: alea(-0.3, 0.3) }), // vy > 0 = monte
     },
-    aurore: {
-      ruban: true, // 3 rubans ondulants en plus de la ligne
-      ligne: (k, T, i) => `hsla(${300 + Math.sin(i * 0.05 + T) * 30}, 100%, 70%, ${k * 0.5})`,
-      largeur: (k) => 1 + k * 3,
-      chance: 1.6,
-      particule: () => Math.random() < 0.3
-        ? { forme: "etoile", couleur: "255,250,255", taille: alea(6, 11), vie: alea(0.8, 1.4), vx: alea(-40, -5), vy: alea(-15, 15), rot: alea(0, 3) }
-        : { forme: "lueur", couleur: ["217,75,255", "255,95,168", "255,150,100"][Math.floor(Math.random() * 3)], taille: alea(8, 16), vie: alea(0.6, 1.3), vx: alea(-50, -10), vy: alea(-10, 10) },
+    menthe: { // trois filets d'air
+      rubans: [-7, 0, 7].map((dec, i) => R("225,255,243", "90,225,170", i === 1 ? 5 : 3, i === 1 ? 0.75 : 0.5, { dec, onde: 4, freq: 1.8, vitesse: 1.6, phase: i * 0.9 })),
+      chance: 0.18,
+      particule: () => ({ forme: "lueur", couleur: au("120,255,190", "210,255,235"), taille: alea(4, 8), vie: alea(0.8, 1.4), vx: alea(-40, -10), vy: alea(-8, 8) }),
     },
-    neige: { // Noël : flocons qui tombent doucement
-      ligne: (k) => `rgba(220, 240, 255, ${k * 0.4})`,
-      largeur: (k) => 1 + k * 3,
-      chance: 1.1,
-      particule: () => ({ forme: "etoile", couleur: Math.random() < 0.7 ? "240,248,255" : "170,215,255", taille: alea(5, 11), vie: alea(1, 1.8), vx: alea(-40, -8), vy: alea(-18, -4), rot: alea(0, 3) }),
+    etoiles: { // un fil de lumière et des étoiles qui restent en l'air
+      rubans: [R("255,240,200", "190,170,255", 14, 0.16), R("255,252,235", "255,215,150", 2.2, 0.8)],
+      chance: 0.5,
+      particule: () => ({ forme: "etoile", couleur: au("255,250,225", "255,215,150", "225,205,255"), taille: alea(5, 11), vie: alea(1, 2), vx: alea(-12, 0), vy: alea(-12, 12), rot: alea(0, 3) }),
+    },
+    arcenciel: { // un vrai arc-en-ciel : sept bandes côte à côte
+      rubans: ["255,95,105", "255,160,80", "255,225,95", "110,225,130", "90,200,245", "110,130,255", "195,115,245"].map((c, i) => R(c, c, 3.6, 0.8, { dec: (i - 3) * 3.1, onde: 5, freq: 1.8, vitesse: 1.2 })),
+      chance: 0.12,
+      particule: () => ({ forme: "etoile", couleur: "255,255,255", taille: alea(4, 8), vie: alea(0.6, 1.1), vx: alea(-30, -5), vy: alea(-10, 10), rot: alea(0, 3) }),
+    },
+    aurore: { // des voiles de lumière qui se croisent
+      rubans: [R("120,255,205", "60,190,255", 22, 0.32, { onde: 13, freq: 1.5 }), R("235,130,255", "110,120,255", 18, 0.36, { onde: 15, freq: 1.9, phase: 2 }), R("255,150,200", "190,90,255", 12, 0.42, { onde: 10, freq: 2.4, phase: 4 }), R("255,255,255", "190,255,235", 2.5, 0.8, { onde: 8, freq: 1.7, phase: 1 })],
+      chance: 0.3,
+      particule: () => ({ forme: Math.random() < 0.5 ? "etoile" : "lueur", couleur: au("210,255,240", "240,200,255", "255,255,255"), taille: alea(4, 9), vie: alea(0.9, 1.6), vx: alea(-25, 0), vy: alea(-14, 14), rot: alea(0, 3) }),
+    },
+    neige: { // Noël : un souffle glacé, des flocons qui tombent
+      rubans: [R("255,255,255", "170,215,255", 12, 0.28, { onde: 4, freq: 1.6 }), R("255,255,255", "215,238,255", 3, 0.75, { onde: 3, freq: 1.6 })],
+      chance: 0.55,
+      particule: () => ({ forme: "flocon", couleur: au("255,255,255", "205,232,255"), taille: alea(5, 10), vie: alea(1.4, 2.4), vx: alea(-20, -3), vy: alea(-26, -8), rot: alea(0, 3) }),
     },
   };
-  const couleursRuban = ["217,75,255", "255,95,168", "255,150,100"];
 
   function styleTrainee(objet) { return TRAINEES[objet && objet.style] || TRAINEES.rose; }
 
@@ -362,8 +430,19 @@ const AvionsCiel = (() => {
       ctx.drawImage(lueur(p.couleur), x - t / 2, y - t / 2, t, t);
       return;
     }
+    if (p.forme === "flocon") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = Math.min(1, k * 1.6);
+      ctx.strokeStyle = `rgb(${p.couleur})`; ctx.lineWidth = 1.2;
+      ctx.save(); ctx.translate(x + Math.sin(T * 2 + p.rot * 3) * 4, y); ctx.rotate(p.rot + T * 0.6);
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI, c = Math.cos(a) * p.taille / 2, s = Math.sin(a) * p.taille / 2; ctx.moveTo(-c, -s); ctx.lineTo(c, s); }
+      ctx.stroke(); ctx.restore();
+      return;
+    }
     ctx.globalCompositeOperation = "lighter";
     if (p.forme === "coeur") {
+      ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = k;
       ctx.fillStyle = `rgb(${p.couleur})`;
       ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot || 0);
@@ -374,8 +453,6 @@ const AvionsCiel = (() => {
       ctx.bezierCurveTo(5 * s, -9 * s, 9 * s, -1 * s, 0, 5 * s);
       ctx.fill();
       ctx.restore();
-      ctx.globalAlpha = k * 0.4;
-      ctx.drawImage(lueur(p.couleur), x - t, y - t, t * 2, t * 2);
       return;
     }
     if (p.forme === "etoile") {
@@ -400,33 +477,30 @@ const AvionsCiel = (() => {
     ctx.drawImage(lueur(p.couleur), x - t / 2, y - t / 2, t, t);
   }
 
-  // Dessine la ligne de traînée. points = [{x, y}] à l'écran, du plus ancien au plus récent
-  function dessinerLigne(ctx, style, points, T) {
-    if (points.length < 2) return;
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    ctx.lineCap = "round";
+  // Dessine les rubans. points = [{x, y, t}] à l'écran, du plus ancien au plus récent (t : heure de naissance)
+  // Chaque ruban est une seule forme remplie : fin à la queue de l'avion, il s'ouvre puis s'efface.
+  function dessinerLigne(ctx, style, points, T, force = 1) {
     const n = points.length;
-    for (let i = 1; i < n; i++) {
-      const k = i / n;
-      ctx.strokeStyle = style.ligne(k, T, i);
-      ctx.lineWidth = style.largeur(k);
-      ctx.beginPath(); ctx.moveTo(points[i - 1].x, points[i - 1].y); ctx.lineTo(points[i].x, points[i].y); ctx.stroke();
-    }
-    if (style.ruban) {
-      couleursRuban.forEach((rgb, b) => {
-        for (let i = 1; i < n; i++) {
-          const k = i / n;
-          const o1 = Math.sin((i - 1) * 0.15 - T * 4 + b * 2) * 7 * k;
-          const o2 = Math.sin(i * 0.15 - T * 4 + b * 2) * 7 * k;
-          ctx.strokeStyle = `rgba(${rgb}, ${k * 0.35})`;
-          ctx.lineWidth = 2 + k * 5;
-          ctx.beginPath();
-          ctx.moveTo(points[i - 1].x, points[i - 1].y + o1);
-          ctx.lineTo(points[i].x, points[i].y + o2);
-          ctx.stroke();
-        }
-      });
+    if (n < 3) return;
+    const x0 = points[0].x, x1 = points[n - 1].x;
+    if (x1 - x0 < 2) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    for (const r of style.rubans) {
+      const g = ctx.createLinearGradient(x0, 0, x1, 0), a = Math.min(1, r.a * force);
+      g.addColorStop(0, `rgba(${r.loin},0)`); g.addColorStop(0.3, `rgba(${r.loin},${a * 0.3})`); g.addColorStop(0.75, `rgba(${r.pres},${a * 0.85})`); g.addColorStop(1, `rgba(${r.pres},${a})`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      const bord = [];
+      for (let i = 0; i < n; i++) {
+        const p = points[i], u = (x1 - p.x) / (x1 - x0), ouvert = Math.min(1, u * 5); // u : 0 à l'avion, 1 au bout
+        const y = p.y + r.dec * (0.35 + 0.65 * ouvert) + Math.sin((p.t === undefined ? i * 0.03 : p.t) * r.freq * 2 + T * r.vitesse + r.phase) * r.onde * Math.min(1, u * 2.5);
+        const l = r.l * (0.3 + 0.7 * ouvert) * (r.ouvre ? 0.6 + u * 1.5 : 1 - u * 0.45) / 2;
+        bord.push([p.x, y + l]);
+        if (i) ctx.lineTo(p.x, y - l); else ctx.moveTo(p.x, y - l);
+      }
+      for (let i = n - 1; i >= 0; i--) ctx.lineTo(bord[i][0], bord[i][1]);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -457,7 +531,7 @@ const AvionsCiel = (() => {
 
         // Historique (la traînée défile vers la gauche)
         for (const h of historique) h.x -= 140 * dt;
-        historique.push({ x: xQ, y: yQ });
+        historique.push({ x: xQ, y: yQ, t: T });
         historique = historique.filter((h) => h.x > -10).slice(-140);
         // Particules
         reserve += style.chance * dt * 60;
@@ -474,7 +548,7 @@ const AvionsCiel = (() => {
 
         // Fond
         const g = ctx.createLinearGradient(0, H, 0, 0);
-        g.addColorStop(0, "#5a1f6e"); g.addColorStop(1, "#160926");
+        g.addColorStop(0, "#e58d8f"); g.addColorStop(0.45, "#8a5a9c"); g.addColorStop(1, "#33306b"); // crépuscule
         ctx.globalCompositeOperation = "source-over";
         ctx.globalAlpha = 1;
         ctx.fillStyle = g;

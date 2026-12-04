@@ -357,7 +357,7 @@ const AURORES = [
 ];
 
 // ----- État du monde -----
-const A = { x: 0, alt: 0, cible: 0, vitesse: 0, roulage: 0, vy: 0, angle: 0 }; // l'avion
+const A = { x: 0, alt: 0, cible: 0, vitesse: 0, roulage: 0, vy: 0, angle: 0, rot: 0, effort: 0, pousse: 0, choc: 0, pose: 9 }; // l'avion
 const CAM = { x: 0, alt: 0 };
 let T = 0;                 // temps écoulé (secondes)
 let trainee = [];          // traînée lumineuse : positions passées de l'avion
@@ -370,11 +370,22 @@ let zoneMax = 0;           // zone la plus haute déjà atteinte (pour la banni�
 let porte = { franchie: false, eclat: 0 };
 let reserveParticules = 0;
 let VITRINE = false;       // l'accueil : l'avion vole tout seul derrière le menu
-const ALT_VITRINE = 1650;
+let ALT_VITRINE = 1650;   // plus haut sur téléphone : l'avion vole au-dessus du titre
+
+// La façon de voler de chaque modèle (les points gagnés, eux, ne changent pas)
+//  nerf : vitesse de réaction · amorti : 1 = net, moins = il dépasse un peu · nez : agilité du nez · penche : angle de montée
+const VOLS = {
+  helice:  { nerf: 2.7, amorti: 0.92, nez: 7, penche: 0.46, flotte: 3 },
+  planeur: { nerf: 2.2, amorti: 0.82, nez: 4.5, penche: 0.34, flotte: 6 },
+  biplan:  { nerf: 2.3, amorti: 0.95, nez: 5, penche: 0.4, flotte: 4 },
+  jet:     { nerf: 3.3, amorti: 0.98, nez: 9, penche: 0.56, flotte: 1.5 },
+  raie:    { nerf: 2.5, amorti: 0.84, nez: 5.5, penche: 0.46, flotte: 6 },
+};
 
 // Avion et traînée équipés dans la Salle des jeux (boutique / inventaire)
 const MON_AVION = Plateforme.equipe("avion");
 const MA_TRAINEE = Plateforme.equipe("trainee");
+const VOL = VOLS[MON_AVION.modele] || VOLS.helice;
 const STYLE_TRAINEE = AvionsCiel.styleTrainee(MA_TRAINEE);
 
 const Monde = {
@@ -383,7 +394,7 @@ const Monde = {
   // garderCiel : on remet l'avion sur la piste sans changer de ciel
   reinitialiser(garderCiel = false) {
     if (!garderCiel) Ciels.changer(null, cv);
-    A.cible = 0; A.alt = 0; A.vitesse = 0; A.roulage = 0; A.vy = 0; A.angle = 0;
+    A.cible = 0; A.alt = 0; A.vitesse = 0; A.roulage = 0; A.vy = 0; A.angle = 0; A.rot = 0; A.effort = 0; A.pousse = 0; A.choc = 0; A.pose = 9;
     trainee = []; particules = []; reperes = [];
     zoneMax = 0; porte = { franchie: false, eclat: 0 };
     this.quandPorteFranchie = null;
@@ -393,6 +404,9 @@ const Monde = {
     if (A.alt < 1 && alt > 0 && A.vitesse < 60) A.roulage = 1.2; // on roule sur la piste avant de décoller
     A.cible = alt;
   },
+
+  // Une erreur en vol : l'avion perd son élan, tangue et fume un instant
+  choc() { if (A.alt > 60) A.choc = 1.6; },
 
   ajouterRepere(mot, alt, indice) {
     const enAvance = alt > 0 || A.alt > 1 ? 260 : 70;
@@ -409,6 +423,7 @@ const modulo = (v, m) => ((v % m) + m) % m;
 function redimensionner() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const etroit = innerWidth < 820;
+  ALT_VITRINE = etroit ? 2600 : 1650;
   AVION_X = !VITRINE ? 0.38 : etroit ? 0.5 : 0.7;
   AVION_Y = !VITRINE ? 0.56 : etroit ? 0.15 : 0.42;
   W = cv.clientWidth; H = cv.clientHeight;
@@ -417,44 +432,105 @@ function redimensionner() {
   poussieres = Array.from({ length: 50 }, () => ({ x: hasard(0, W), y: hasard(0, H), r: hasard(0.6, 2), v: hasard(5, 18), p: hasard(0, 6) }));
 }
 
-// ---------- Mise à jour (physique simple) ----------
+// Léger balancement en vol, et petit rebond des roues à l'atterrissage (en pixels)
+function flottement() {
+  if (A.alt < 1) return -Math.abs(Math.sin(A.pose * 9)) * 7 * Math.exp(-A.pose * 4);
+  return Math.sin(T * 2.2) * VOL.flotte * Math.min(1, A.alt / 300);
+}
+
+// Les roues touchent la piste : rebond et poussière
+function atterrir() {
+  A.pose = 0;
+  if (MON_AVION.modele === "raie") return;
+  for (let i = 0; i < 12; i++) particules.push({ forme: "fumee", couleur: "215,208,225", x: A.x + hasard(-30, 24), alt: -50, vx: hasard(-60, 30), valt: hasard(10, 90), gravite: 0, taille: hasard(8, 14), grandit: 2, vie: 0, max: hasard(0.5, 1) });
+}
+
+// La lumière du ciel sur l'avion (dans l'espace : une clarté froide, la même pour tous)
+function lumiereAvion() {
+  const l = Ciels.actuel.lumiere, haut = limiter((CAM.alt - 7000) / 8000, 0, 1);
+  return { teinte: haut > 0.5 ? "205,200,255" : l.teinte, nuit: l.nuit + (0.34 - l.nuit) * haut };
+}
+
+// ---------- Mise à jour (la physique du vol) ----------
 function maj(dt) {
   T += dt;
   const enVol = A.cible > 0 || A.alt > 1;
-  const vCible = enVol || A.roulage > 0 ? 190 : 0;
-  A.vitesse += (vCible - A.vitesse) * Math.min(1, dt * (vCible > A.vitesse ? 1.4 : 0.7));
+  const turbo = document.body.classList.contains("turbo") && enVol;
+  A.choc = Math.max(0, A.choc - dt);
+  A.pose += dt;
+  A.pousse += ((turbo ? 1 : 0) - A.pousse) * Math.min(1, dt * 2);
+  // En montant il perd un peu de vitesse, en descendant il en reprend
+  const pente = limiter(A.vy / 1500, -1, 1);
+  const vCible = enVol || A.roulage > 0 ? (190 + A.pousse * 70 - pente * 45) * (A.choc > 0.8 ? 0.6 : 1) : 0;
+  A.vitesse += (vCible - A.vitesse) * Math.min(1, dt * (A.roulage > 0 ? 1.4 : vCible > A.vitesse ? 1.6 : 0.8));
 
-  const avant = A.alt;
+  // Montée : un vrai élan (accélération puis freinage en douceur)
+  let acc = 0;
   if (A.roulage > 0) A.roulage -= dt;
-  else {
-    A.alt += (A.cible - A.alt) * (1 - Math.exp(-dt * 1.25));
-    if (Math.abs(A.cible - A.alt) < 2) A.alt = A.cible;
+  else if (A.alt > 0 || A.cible > 0) {
+    const pas = 4; // petits pas : le vol reste le même si l'image saute
+    for (let i = 0; i < pas; i++) {
+      // Pour se poser, il vise un peu sous la piste : les roues touchent pour de bon
+      const ecart = (A.cible > 0 ? A.cible : -50) - A.alt;
+      const nerf = VOL.nerf * (A.choc > 1.25 ? 0.5 : 1);
+      acc = nerf * nerf * ecart - 2 * VOL.amorti * nerf * A.vy;
+      A.vy += acc * dt / pas;
+      A.alt += A.vy * dt / pas;
+      if (A.alt <= 0) {
+        if (A.cible <= 0) {
+          if (A.vy < -20) atterrir();
+          A.vy = 0; A.alt = 0; acc = 0;
+          break;
+        }
+        A.alt = 0; A.vy = Math.max(0, A.vy);
+      }
+    }
+    if (A.cible > 0 && Math.abs(A.cible - A.alt) < 1 && Math.abs(A.vy) < 4) { A.alt = A.cible; A.vy = 0; }
   }
-  A.vy = (A.alt - avant) / Math.max(dt, 0.001);
-  const angleCible = -Math.sign(A.vy) * Math.min(0.42, Math.sqrt(Math.abs(A.vy)) * 0.006);
-  A.angle += (angleCible - A.angle) * Math.min(1, dt * 5);
+  A.effort += (limiter(acc / 2500, -1, 1) - A.effort) * Math.min(1, dt * 6);
+
+  // Le nez : il suit la pente, anticipe l'élan, et se lève juste avant le décollage
+  let angleCible = -VOL.penche * Math.tanh(A.vy / 900) - A.effort * 0.12;
+  if (A.alt < 1) angleCible = A.roulage > 0 && A.roulage < 0.4 ? -0.14 : 0;
+  else if (A.cible <= 0 && A.alt < 350) angleCible = Math.min(angleCible, 0) - 0.1 * (1 - A.alt / 350); // arrondi avant la piste
+  else angleCible += Math.sin(T * 1.1) * 0.012 * VOL.flotte / 3;
+  if (A.choc > 0) angleCible += Math.sin(A.choc * 13) * 0.24 * A.choc / 1.6 + (A.choc > 0.9 ? 0.18 : 0);
+  for (let i = 0; i < 2; i++) {
+    A.rot += ((angleCible - A.angle) * VOL.nez * VOL.nez - A.rot * 1.5 * VOL.nez) * dt / 2;
+    A.angle += A.rot * dt / 2;
+  }
+  A.angle = limiter(A.angle, -0.75, 0.75);
   A.x += A.vitesse * dt;
-  if (VITRINE) { A.cible = A.alt = ALT_VITRINE + Math.sin(T * 0.35) * 70; A.vy = 0; A.angle = -0.06 + Math.sin(T * 0.35 + 1.2) * 0.05; }
+  if (VITRINE) {
+    A.cible = A.alt = ALT_VITRINE + Math.sin(T * 0.35) * 70;
+    A.vy = 0; A.effort = Math.sin(T * 0.7) * 0.2; A.rot = 0; A.choc = 0;
+    A.angle = -0.04 - Math.cos(T * 0.35) * 0.05 + Math.sin(T * 0.9) * 0.015;
+  }
 
   // Caméra : suit l'avion, mais ne descend pas sous le sol
-  const camMin = (H - SOL_BAS - H * AVION_Y) / ECHELLE;
+  const camMin = VITRINE ? 0 : (H - SOL_BAS - H * AVION_Y) / ECHELLE;
   CAM.alt += (Math.max(A.alt, camMin) - CAM.alt) * Math.min(1, dt * 3.2);
   CAM.x = A.x - W * AVION_X;
 
   // Position de la queue de l'avion équipé (on tient compte de son inclinaison)
   const [qx, qy] = AvionsCiel.pointQueue(MON_AVION);
   const queueX = A.x + qx * Math.cos(A.angle) - qy * Math.sin(A.angle);
-  const queueAlt = A.alt - (qx * Math.sin(A.angle) + qy * Math.cos(A.angle)) / ECHELLE;
+  const queueAlt = A.alt - (qx * Math.sin(A.angle) + qy * Math.cos(A.angle) + flottement()) / ECHELLE;
 
-  // Traînée
+  // Traînée : un point tous les quelques pixels, effacé au bout d'un moment (le turbo l'allonge)
   if (A.vitesse > 30) {
-    trainee.push({ x: queueX, alt: queueAlt });
-    if (trainee.length > 260) trainee.shift();
+    const d = trainee[trainee.length - 1];
+    if (!d || queueX - d.x > 5 || Math.abs(queueAlt - d.alt) * ECHELLE > 5) trainee.push({ x: queueX, alt: queueAlt, t: T });
   }
+  A.queueX = queueX; A.queueAlt = queueAlt;
+  const duree = 1.9 + A.pousse * 1.3;
+  while (trainee.length && T - trainee[0].t > duree) trainee.shift();
+  // Fumée grise après une erreur
+  if (A.choc > 0 && Math.random() < dt * 34) particules.push({ forme: "fumee", couleur: "70,66,86", x: queueX + 30, alt: queueAlt, vx: hasard(-40, -5), valt: hasard(20, 120), gravite: 0, taille: hasard(10, 17), grandit: 2.4, vie: 0, max: hasard(0.8, 1.5) });
 
   // Particules de la traînée équipée (voir plateforme/avions.js)
   if (A.vitesse > 20) {
-    reserveParticules += STYLE_TRAINEE.chance * (A.vitesse / 190) * dt * 60;
+    reserveParticules += STYLE_TRAINEE.chance * (A.vitesse / 190) * (1 + A.pousse) * dt * 60;
     while (reserveParticules >= 1) {
       reserveParticules--;
       const p = STYLE_TRAINEE.particule();
@@ -473,7 +549,7 @@ function maj(dt) {
   particules = particules.filter((p) => p.vie < p.max);
 
   // Traits de vitesse quand on monte ou descend vite
-  if (Math.abs(A.vy) > 2500 && Math.random() < 0.7) {
+  if ((Math.abs(A.vy) > 2500 || (A.pousse > 0.5 && A.vy > 500)) && Math.random() < dt * 40) {
     stries.push({ x: hasard(0, W), y: A.vy > 0 ? -40 : H + 40, l: hasard(40, 120), v: Math.sign(A.vy) * hasard(900, 1500), vie: 0 });
   }
   for (const s of stries) { s.y += s.v * dt; s.vie += dt; }
@@ -493,7 +569,7 @@ function maj(dt) {
   }
 
   // Porte de lumière franchie ?
-  const passePorte = MODE === "ascension" ? A.alt > ALTITUDE_MAX : A.cible === ALTITUDE_MAX && A.alt > ALTITUDE_MAX - 150;
+  const passePorte = MODE === "ascension" ? A.cible > ALTITUDE_MAX && A.alt > ALTITUDE_MAX : A.cible === ALTITUDE_MAX && A.alt > ALTITUDE_MAX - 150;
   if (!porte.franchie && passePorte) {
     porte.franchie = true;
     flash = 1;
@@ -511,7 +587,7 @@ function maj(dt) {
 
   $("altitude-nombre").textContent = fmt(A.alt);
   Musique.altitude = A.alt;
-  Son.moteur(VITRINE ? 0 : A.vitesse, A.vy);
+  Son.moteur(VITRINE ? 0 : A.vitesse, A.vy + A.effort * 2500 + A.pousse * 2500);
 }
 
 // ---------- Dessin ----------
@@ -724,8 +800,9 @@ function ligneCiel(alt, texte, couleur) {
 }
 
 function dessinerTrainee() {
-  const points = trainee.map((p) => ({ x: p.x - CAM.x, y: yEcran(p.alt) - 16 }));
-  AvionsCiel.dessinerLigne(ctx, STYLE_TRAINEE, points, T);
+  const points = trainee.map((p) => ({ x: p.x - CAM.x, y: yEcran(p.alt) - 16, t: p.t }));
+  if (points.length && A.vitesse > 30) points.push({ x: A.queueX - CAM.x, y: yEcran(A.queueAlt) - 16, t: T }); // elle part toujours de la queue
+  AvionsCiel.dessinerLigne(ctx, STYLE_TRAINEE, points, T, Math.min(1, A.vitesse / 150) + A.pousse * 0.3);
 }
 
 function dessinerReperes() {
@@ -788,11 +865,11 @@ function dessinerAvion(x, y, angle) {
   const auSol = A.alt < 30;
   ctx.save();
   ctx.translate(x, y);
+  ctx.translate(0, flottement());
   ctx.rotate(angle);
-  if (!auSol) ctx.translate(0, Math.sin(T * 2.2) * 3); // il flotte un peu
   if (MON_AVION.modele === "raie") ctx.translate(0, auSol ? -6 : 0); // la raie plane au-dessus de la piste
   const sortieRoues = auSol ? 1 : Math.max(0, 1 - A.alt / 400);
-  AvionsCiel.dessinerAvion(ctx, MON_AVION, { T, vitesse: A.vitesse, sortieRoues });
+  AvionsCiel.dessinerAvion(ctx, MON_AVION, { T, vitesse: A.vitesse, sortieRoues, pousse: A.pousse, effort: A.effort, lumiere: lumiereAvion() });
   ctx.restore();
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";

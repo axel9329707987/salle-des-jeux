@@ -130,12 +130,12 @@ const CATALOGUE = [
   { id: "titre-roi", nom: "Roi des marées", emplacement: "titre", rarete: "legendaire" },
 
   // ===== Plein Ciel : avions =====
-  // modele = forme de l'avion (voir plateforme/avions.js), c = ses couleurs, moteur = couleur de sa lueur
+  // modele = moteur et façon de voler, forme = son dessin s'il est à part (voir plateforme/avions.js), c = ses couleurs, moteur = couleur de sa lueur
   { id: "avion-libellule", nom: "Libellule", emplacement: "avion", rarete: "commun", defaut: true, modele: "helice", moteur: "255,95,168",
     c: { haut: "#f3e8ff", milieu: "#c9a8ff", bas: "#6b3f9e", bande: "#ff5fa8", aile: "#7d4bb8", aileClair: "#e6d4ff", queue: "#b07ad6", vitre: "#ff9ccf" } },
-  { id: "avion-corsaire", nom: "Corsaire", emplacement: "avion", rarete: "commun", modele: "helice", moteur: "255,150,100",
+  { id: "avion-corsaire", nom: "Corsaire", emplacement: "avion", rarete: "commun", modele: "helice", forme: "corsaire", moteur: "255,150,100",
     c: { haut: "#fff1e0", milieu: "#ff8a5c", bas: "#a3301f", bande: "#fff1e0", aile: "#c2412b", aileClair: "#ffc9a8", queue: "#ffd9b8", vitre: "#ffe0a8" } },
-  { id: "avion-menthe", nom: "Brise menthe", emplacement: "avion", rarete: "commun", modele: "helice", moteur: "120,255,190",
+  { id: "avion-menthe", nom: "Brise menthe", emplacement: "avion", rarete: "commun", modele: "helice", forme: "brise", moteur: "120,255,190",
     c: { haut: "#f0fff8", milieu: "#8af0c4", bas: "#2a8a68", bande: "#ffffff", aile: "#3fb48a", aileClair: "#d4ffec", queue: "#a8f5d4", vitre: "#c8fff0" } },
   { id: "avion-planeur", nom: "Planeur nacré", emplacement: "avion", rarete: "rare", modele: "planeur", moteur: "255,220,240",
     c: { haut: "#ffffff", milieu: "#f2e4f7", bas: "#b49ac4", bande: "#ff5fa8", aile: "#f7eefc", aileClair: "#ffffff", queue: "#ff5fa8", vitre: "#9fd0ff" } },
@@ -145,7 +145,7 @@ const CATALOGUE = [
     c: { haut: "#5a4a6e", milieu: "#2a1e38", bas: "#0e0816", bande: "#d94bff", aile: "#1e1428", aileClair: "#7a5c9a", queue: "#2a1e38", vitre: "#ff5fa8" } },
   { id: "avion-raie", nom: "Raie abyssale", emplacement: "avion", rarete: "epique", modele: "raie", moteur: "201,140,255",
     c: { haut: "#e2ccff", milieu: "#9a6ee8", bas: "#3c1f86", bande: "#e2b8ff", aile: "#4a2a8a", aileClair: "#ffffff", queue: "#e2b8ff", vitre: "#ffffff" } },
-  { id: "avion-comete", nom: "Comète", emplacement: "avion", rarete: "legendaire", modele: "jet", moteur: "255,240,250", halo: "255,220,245",
+  { id: "avion-comete", nom: "Comète", emplacement: "avion", rarete: "legendaire", modele: "jet", forme: "comete", moteur: "255,240,250", halo: "255,220,245",
     c: { haut: "#ffffff", milieu: "#ffe6f4", bas: "#e0b8ff", bande: "#ffd36b", aile: "#fff4fb", aileClair: "#ffffff", queue: "#ffd36b", vitre: "#ffd36b" } },
 
   // ===== Plein Ciel : traînées (voir plateforme/avions.js pour les effets) =====
@@ -168,7 +168,7 @@ const CATALOGUE = [
   { id: "trainee-flocons", nom: "Flocons", emplacement: "trainee", rarete: "rare", style: "neige", evenement: "noel" },
   { id: "fond-noel", nom: "Nuit de Noël", emplacement: "fond", rarete: "epique", evenement: "noel",
     vars: { "--fond-haut": "#123d4a", "--fond-bas": "#03080f" } },
-  { id: "avion-traineau", nom: "Traîneau express", emplacement: "avion", rarete: "epique", modele: "biplan", moteur: "255,215,140", evenement: "noel",
+  { id: "avion-traineau", nom: "Traîneau express", emplacement: "avion", rarete: "epique", modele: "biplan", forme: "traineau", moteur: "255,215,140", evenement: "noel",
     c: { haut: "#fff4f0", milieu: "#e0262e", bas: "#7a0f14", bande: "#ffd36b", aile: "#1f7a3e", aileClair: "#bff5cf", queue: "#ffd36b", vitre: "#ffe9a8" } },
   { id: "titre-pere-noel", nom: "Père Noël des abysses", emplacement: "titre", rarete: "legendaire", evenement: "noel" },
 

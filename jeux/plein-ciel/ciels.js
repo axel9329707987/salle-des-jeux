@@ -8,30 +8,35 @@
 // nuage : couleur du dessus, du dessous, et de la lumière (dessous : true = éclairé par en dessous)
 const CIELS = [
   { id: "crepuscule", nom: "Crépuscule",
+    lumiere: { teinte: "255,190,140", nuit: 0.22 }, // sur l'avion
     ciel: [[0, [255, 146, 104]], [1300, [214, 78, 118]], [3800, [112, 42, 122]], [8000, [48, 22, 92]]],
     astre: { couleur: "255,186,120", x: 0.72, haut: 26, r: 46 },
     montagnes: ["#7a3566", "#4c1f52", "#2a1038"], sol: "#160822", brume: "255,140,120",
     nuage: { haut: "#6d3c86", bas: "#ffa7a0", lueur: "255,180,170", dessous: true },
     etoiles: 0.1, lumieres: true, poussiere: "#ffc2dc", note: 0 },
   { id: "aube", nom: "Aube",
+    lumiere: { teinte: "255,226,180", nuit: 0.04 }, // sur l'avion
     ciel: [[0, [255, 214, 168]], [1400, [255, 170, 168]], [3800, [146, 150, 214]], [8000, [58, 76, 148]]],
     astre: { couleur: "255,236,190", x: 0.66, haut: 44, r: 40 },
     montagnes: ["#c48aa0", "#8a6590", "#4a4272"], sol: "#262448", brume: "255,220,190",
     nuage: { haut: "#fff2ea", bas: "#c79cc0", lueur: "255,240,215", dessous: false },
     etoiles: 0, lumieres: false, poussiere: "#fff0dc", note: 3 },
   { id: "jour", nom: "Plein jour",
+    lumiere: { teinte: "255,255,245", nuit: 0 }, // sur l'avion
     ciel: [[0, [190, 228, 250]], [1600, [122, 190, 244]], [4200, [62, 134, 222]], [8500, [26, 66, 150]]],
     astre: { couleur: "255,250,225", x: 0.76, haut: 190, r: 34 },
     montagnes: ["#8fb4d2", "#5b8fa8", "#2f6672"], sol: "#1c3f48", brume: "225,242,255",
     nuage: { haut: "#ffffff", bas: "#a9c3e2", lueur: "255,255,255", dessous: false },
     etoiles: 0, lumieres: false, poussiere: "#ffffff", note: 5 },
   { id: "orage", nom: "Orage",
+    lumiere: { teinte: "190,206,236", nuit: 0.34 }, // sur l'avion
     ciel: [[0, [132, 142, 158]], [1400, [84, 94, 120]], [4200, [44, 50, 80]], [8000, [24, 30, 62]]],
     astre: null,
     montagnes: ["#4e586c", "#343c50", "#1e2434"], sol: "#12161f", brume: "150,164,184",
     nuage: { haut: "#7d88a0", bas: "#2b3144", lueur: "170,186,214", dessous: false },
     etoiles: 0, lumieres: true, poussiere: "#c8d8f0", eclairs: true, note: -2 },
   { id: "nuit", nom: "Nuit étoilée",
+    lumiere: { teinte: "140,176,255", nuit: 0.62 }, // sur l'avion
     ciel: [[0, [38, 62, 112]], [1600, [24, 42, 92]], [4200, [16, 28, 72]], [8000, [12, 18, 54]]],
     astre: { couleur: "220,232,255", x: 0.74, haut: 210, r: 32, lune: true },
     montagnes: ["#253a66", "#172648", "#0d162e"], sol: "#070c1a", brume: "90,124,190",

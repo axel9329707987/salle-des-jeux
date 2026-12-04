@@ -16,6 +16,20 @@ header button { width: 44px; height: 44px; border: 0; border-radius: 50%; backgr
 
 #message { position: fixed; top: 66px; left: 50%; transform: translate(-50%, -8px); margin: 0; max-width: min(90vw, 560px); padding: 9px 18px; border-radius: 20px; background: rgba(6, 20, 54, .62); text-align: center; opacity: 0; transition: opacity .4s, transform .4s; pointer-events: none; }
 #message.visible { opacity: 1; transform: translate(-50%, 0); }
+/* La jauge de profondeur, sur le bord droit */
+#jauge { position: fixed; right: max(6px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); width: 44px; height: min(42vh, 300px); touch-action: none; cursor: ns-resize; z-index: 2; }
+#jauge::before { content: ""; position: absolute; left: 50%; top: 8px; bottom: 8px; width: 3px; transform: translateX(-50%); border-radius: 2px; background: linear-gradient(#d4f6ff, #3f8fc9 50%, #141a3c); opacity: .6; }
+#jauge button { position: absolute; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; font-size: 0; color: transparent; cursor: pointer; }
+#jauge button[data-etage="0"] { top: 8px; }
+#jauge button[data-etage="1"] { top: 50%; }
+#jauge button[data-etage="2"] { top: calc(100% - 8px); }
+#jauge button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: rgba(220, 245, 255, .6); }
+#jauge button::before { content: attr(data-nom); position: absolute; right: 34px; top: 50%; transform: translateY(-50%); font-size: .75rem; white-space: nowrap; color: rgba(235, 248, 255, .85); text-shadow: 0 1px 4px rgba(0, 0, 0, .6); opacity: 0; transition: opacity .3s; }
+#jauge:hover button::before, #jauge.actif button::before, #jauge button:focus-visible::before { opacity: 1; }
+#jauge-curseur { position: absolute; left: 50%; width: 14px; height: 26px; margin: -13px 0 0 -7px; border-radius: 8px; background: #e6fbff; box-shadow: 0 0 12px #9feaff; pointer-events: none; }
+/* Le nom de l'étage, un instant, quand on y arrive */
+#etage-nom { position: fixed; top: 24%; left: 50%; transform: translate(-50%, 8px); margin: 0; font-size: 1.6rem; letter-spacing: .08em; opacity: 0; transition: opacity .7s, transform .7s; pointer-events: none; text-shadow: 0 2px 14px rgba(0, 0, 0, .65); }
+#etage-nom.vu { opacity: .92; transform: translate(-50%, 0); }
 
 nav { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 22px; background: rgba(6, 20, 54, .55); backdrop-filter: blur(10px); }
 nav button { min-width: 92px; min-height: 52px; padding: 6px 12px; border: 0; border-radius: 17px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; transition: background .2s; }

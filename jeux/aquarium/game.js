@@ -30,6 +30,7 @@ const Ecran = {
     Labo.maj();
     if (this.choisie && !Vie.d.creatures.includes(this.choisie)) this.choisir(null);
     Rendu.dessiner(dt, this.choisie);
+    this.majJauge();
     this.lireEvenements();
     this.tMessage -= dt;
     if (this.tMessage <= 0) this.suivant();
@@ -76,6 +77,17 @@ const Ecran = {
     Plateforme.ajouterCredits(n * REGLAGES.jetons);
     Vie.sauver();
     return ` +${n * REGLAGES.jetons} jetons.`;
+  },
+  // Le curseur de la jauge suit la vue ; le nom de l'étage apparaît quand on change d'étage
+  majJauge() {
+    const j = $("jauge"), et = Rendu.etageVu();
+    $("jauge-curseur").style.top = `${8 + (j.clientHeight - 16) * Rendu.cam / (REGLAGES.hauteur - 1000)}px`;
+    if (this.etage !== undefined && et !== this.etage) {
+      const n = $("etage-nom");
+      n.textContent = ["La surface", "Le récif", "Les abysses"][et]; n.classList.add("vu");
+      clearTimeout(this.tEtage); this.tEtage = setTimeout(() => n.classList.remove("vu"), 1800);
+    }
+    this.etage = et;
   },
   message(texte, duree = 4) { if (this.file.length > 3) this.file.shift(); this.file.push({ texte, duree }); },
   suivant() {
@@ -269,6 +281,19 @@ const Ecran = {
     bac.addEventListener("pointermove", (e) => { Vie.doigt = ici(e); if (e.buttons || e.pointerType === "touch") this.glisser(Vie.doigt); });
     const partir = (e) => { if (e.type === "pointerleave" || e.pointerType !== "mouse") Vie.doigt = null; };
     for (const n of ["pointerup", "pointercancel", "pointerleave"]) bac.addEventListener(n, partir);
+    // La jauge de profondeur et la molette : le doigt dans l'eau reste pour les caresses
+    const jauge = $("jauge"), bas = REGLAGES.hauteur - 1000;
+    const viser = (e) => { const r = jauge.getBoundingClientRect(); Rendu.camBut = borne((e.clientY - r.top - 8) / (r.height - 16), 0, 1) * bas; };
+    jauge.addEventListener("pointerdown", (e) => {
+      e.stopPropagation(); Son.init();
+      const b = e.target.closest("[data-etage]");
+      if (b) { Rendu.allerA(+b.dataset.etage); return; }
+      jauge.setPointerCapture(e.pointerId); this.glisseJauge = true; jauge.classList.add("actif"); viser(e);
+    });
+    jauge.addEventListener("pointermove", (e) => { e.stopPropagation(); if (this.glisseJauge) viser(e); });
+    for (const n of ["pointerup", "pointercancel"]) jauge.addEventListener(n, (e) => { e.stopPropagation(); this.glisseJauge = false; jauge.classList.remove("actif"); });
+    jauge.addEventListener("click", (e) => { const b = e.target.closest("[data-etage]"); if (b) Rendu.allerA(+b.dataset.etage); });
+    bac.addEventListener("wheel", (e) => { e.preventDefault(); Rendu.camBut = borne(Rendu.camBut + (e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * 1.2, 0, bas); }, { passive: false });
     for (const b of document.querySelectorAll("[data-outil]")) b.addEventListener("click", () => {
       Son.init();
       if (b.dataset.outil === "planter" && this.outil !== "planter") return this.graines();

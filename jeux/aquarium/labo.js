@@ -4,14 +4,20 @@
 
 const Labo = {
   a: null, b: null, graine: null, attente: 45, pret: 0, enCours: null,
-  // La cloche du labo, sur le sable, là où il y a le moins de plantes
+  // La cloche du labo, sur le sable : entière à l'écran, loin de la faille, là où il y a le moins de plantes
   cloche() {
-    const P = (Vie.d && Vie.d.plantes) || [];
-    if (this._nP !== P.length) {
-      this._nP = P.length; let m = -1;
-      for (const u of [0.15, 0.34, 0.5]) { const q = Math.min(1, ...P.map((p) => Math.abs(p.x - u))); if (q > m + 0.02) { m = q; this._cl = u; } }
+    const P = (Vie.d && Vie.d.plantes) || [], L = Vie.largeur, r = 118, cle = `${P.length}-${Math.round(L)}`;
+    if (this._cle !== cle) {
+      this._cle = cle; let m = -1; this._clx = r + 8;
+      const [f0, f1] = REGLAGES.faille.map((f) => f * L);
+      for (const u of [0.15, 0.34, 0.5, 0.92]) {
+        const x = borne(u * L, r + 8, L - r - 8);
+        if (x + r > f0 - 10 && x - r < f1 + 10) continue; // elle mordrait sur la faille
+        const q = Math.min(L, ...P.map((p) => Math.abs(p.x * L - x)));
+        if (q > m + 20) { m = q; this._clx = x; }
+      }
     }
-    return { x: Vie.largeur * this._cl, y: REGLAGES.fond - 8, r: 118 };
+    return { x: this._clx, y: REGLAGES.fond - 8, r };
   },
 
   ouvrir() {
@@ -70,6 +76,7 @@ const Labo = {
     if (this.raison()) return;
     this.enCours = { a: this.a, b: this.b, graine: this.graine, fin: Vie.t + this.attente };
     $("panneau-labo").classList.add("cache");
+    Rendu.allerA(1); // on va voir la cloche
     Son.bulle();
     Ecran.message(`${Vie.nom(this.a)} et ${Vie.nom(this.b)} nagent vers la cloche du labo. Patience…`, 4.5);
     this.afficher();

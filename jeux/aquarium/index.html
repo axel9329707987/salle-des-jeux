@@ -6,7 +6,7 @@
   <title>L'Aquarium</title>
   <meta property="og:title" content="L'Aquarium">
   <meta property="og:description" content="Un petit monde vivant : nourris-le, marque tes créatures préférées et découvre de nouvelles espèces.">
-  <link rel="stylesheet" href="style.css?v=aeb1381e">
+  <link rel="stylesheet" href="style.css?v=62e0272b">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#0e3e68">
@@ -19,6 +19,14 @@
 </head>
 <body>
   <canvas id="bac" aria-label="L'aquarium"></canvas>
+  <!-- La jauge de profondeur : toucher un repère pour y aller, ou glisser -->
+  <div id="jauge" role="navigation" aria-label="Profondeur">
+    <button data-etage="0" data-nom="Surface" aria-label="Aller à la surface">Surface</button>
+    <button data-etage="1" data-nom="Récif" aria-label="Aller au récif">Récif</button>
+    <button data-etage="2" data-nom="Abysses" aria-label="Aller aux abysses">Abysses</button>
+    <span id="jauge-curseur"></span>
+  </div>
+  <p id="etage-nom" aria-live="polite"></p>
 
   <header>
     <a href="../../index.html">← La BR</a>
@@ -127,7 +135,7 @@
   <script src="ame.js?v=a24e5ff3"></script>
   <script src="rendu.js?v=0d0799ba"></script>
   <script src="son.js?v=1dc62208"></script>
-  <script src="labo.js?v=896c96a7"></script>
-  <script src="game.js?v=de0696ef"></script>
+  <script src="labo.js?v=9324f9b6"></script>
+  <script src="game.js?v=e061e0c9"></script>
 </body>
 </html>

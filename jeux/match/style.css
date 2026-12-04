@@ -176,3 +176,33 @@ button.principal { background: linear-gradient(90deg, #ff4f8b, #ff8a5c); color: 
 .bulle.moi:has(.reac) { margin-bottom: 8px; }
 @keyframes reac { from { transform: scale(0); } }
 @media (prefers-reduced-motion: reduce) { .bulle .reac.pop { animation: none; } }
+
+/* Mode IA */
+.ia { margin: 4px 0; padding: 12px 14px; border-radius: 16px; background: rgba(140, 110, 255, .12); border: 1px solid rgba(160, 130, 255, .3); text-align: left; font-size: .9rem; line-height: 1.4; }
+.ia > b { display: block; margin-bottom: 4px; font-size: 1rem; }
+.ia > b small { padding: 1px 6px; border-radius: 8px; background: rgba(160, 130, 255, .35); font-size: .7rem; vertical-align: middle; }
+.ia p { margin: 4px 0; }
+.ia .petit { font-size: .78rem; opacity: .7; }
+.ia-choix { display: flex; gap: 8px; margin-top: 8px; }
+.ia-choix button, .ia > button { flex: 1; min-height: 44px; border-radius: 12px; background: rgba(160, 130, 255, .25); font-weight: 600; }
+.ia-choix small { display: block; font-weight: 400; font-size: .72rem; opacity: .8; }
+.ia .jauge { height: 8px; margin: 6px 0; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.ia .jauge i { display: block; height: 100%; background: linear-gradient(90deg, #8c6eff, #ff4f8b); transition: width .3s; }
+
+/* ----- Le mode à deux ----- */
+.duo-titre { margin: 10px 0 0; text-align: center; font-size: 1.6rem; }
+.duo p { margin: 0; }
+.duo-code { text-align: center; font-size: 2.8rem; font-weight: 800; letter-spacing: .18em; color: #ffd1e8; user-select: all; }
+.duo-champ-code { text-transform: uppercase; letter-spacing: .3em; font-size: 1.3rem; text-align: center; }
+.duo-erreur { padding: 8px 12px; border-radius: 12px; background: rgba(255, 84, 112, .18); color: #ffc2cf; text-align: center; }
+.accueil .duo-retour { background: none; opacity: .7; }
+.duo-choix { padding-bottom: 20px; }
+.duo-marge { margin: 0 18px 8px; font-size: .9rem; }
+.duo-fiche { flex: none; max-height: 34%; overflow-y: auto; padding: 8px 14px; background: rgba(255, 255, 255, .06); border-bottom: 1px solid rgba(255, 255, 255, .08); font-size: .85rem; line-height: 1.4; }
+.duo-fiche p { margin: 0 0 4px; }
+.duo-petit { min-height: 34px; padding: 0 10px; border-radius: 12px; background: rgba(255, 255, 255, .1); font-size: .8rem; }
+.duo-reacs { display: flex; gap: 6px; justify-content: center; }
+.duo-reacs button { width: 42px; height: 36px; border-radius: 12px; background: rgba(255, 255, 255, .08); font-size: 1.15rem; }
+.duo-reacs button:hover { background: rgba(255, 79, 139, .2); }
+.duo-bloquer { background: rgba(255, 84, 112, .14) !important; color: #ffc2cf !important; }
+.gestes button.refuse { opacity: .55; text-decoration: line-through; }

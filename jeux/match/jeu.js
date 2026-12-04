@@ -248,6 +248,98 @@ const tolerance = (p) => p.tolerance;
 const humeur = (r) => (r.inter >= 80 ? "amour" : r.inter >= 55 ? "sourire" : r.inter >= 30 ? "neutre" : "triste");
 const emoji = (r) => (r.bloque ? "🚫" : r.inter >= 80 ? "😍" : r.inter >= 55 ? "🙂" : r.inter >= 30 ? "😐" : "🥶");
 
+// =====================================================================
+//  MODE IA : l'IA écrit, le jeu garde les règles
+// =====================================================================
+const TON_IA = {
+  doux: "doux, gentil, attentionné, un peu timide",
+  cash: "direct, piquant, sûr de toi, tu taquines facilement",
+  drole: "drôle, spontané, tu fais des blagues tout le temps",
+  chic: "élégant, posé, un peu distant, tu choisis tes mots",
+};
+function ressentiIA(r) {
+  return r.inter >= 80 ? "tu es sous le charme, tu as très envie de le/la revoir" : r.inter >= 55 ? "tu l'aimes bien, tu es attiré(e)" : r.inter >= 30 ? "tu es curieux(se), sans plus pour l'instant" : "tu n'es pas très emballé(e), tu réponds un peu froidement";
+}
+function messagesIA(p, r) {
+  const elle = p.g === "f", fille = S.moi.g === "f", f = r.faits || {};
+  const noms = (l) => l.filter((x) => NOMS_THEMES[x]).map((x) => NOMS_THEMES[x]).join(", ");
+  const sait = Object.entries(f).map(([k, v]) => ({ prenom: "prénom", metier: "métier", animal: "animal", ville: "habite à", sport: "sport", jeu: "joue à", aime: "aime" }[k] + " : " + v.v)).join(" ; ");
+  const humeurs = { fatiguee: "Aujourd'hui tu es fatigué(e).", joyeuse: "Aujourd'hui tu es de très bonne humeur.", conquise: "Hier, votre rendez-vous t'a beaucoup plu.", froide: "Hier, votre rendez-vous était moyen." };
+  const systeme = [
+    `Tu es ${p.nom}, ${p.age} ans, ${elle ? "une femme" : "un homme"}. Métier : ${p.metier}. Tu vis à Paris, quartier ${p.quartier}.`,
+    `Ta bio sur l'appli : « ${p.bio} »`,
+    `Ton caractère : ${TON_IA[p.ton]}.`,
+    `Tu adores : ${noms(p.aime)}. Tu détestes : ${noms(p.deteste) || "les gens lourds"}${p.deteste.includes("lourd") ? ", les gens lourds" : ""}${p.deteste.includes("ennui") ? ", les gens ennuyeux" : ""}.`,
+    `Ce que tu peux raconter sur toi : ${Object.values(p.infos).join(" ")}`,
+    `Tu discutes sur une appli de rencontre avec ${fille ? "une fille" : "un garçon"}${f.prenom ? " qui s'appelle " + f.prenom.v : ""}.${sait ? " Ce que tu sais de " + (fille ? "elle" : "lui") + " : " + sait + "." : ""}`,
+    `En ce moment, ${ressentiIA(r)}. ${humeurs[r.humeurJ] || ""} ${r.dates ? `Vous êtes déjà sortis ensemble ${r.dates} fois.` : "Vous ne vous êtes jamais vus en vrai."}`,
+    "Règles :",
+    "- Écris comme par SMS, en français courant, 1 ou 2 phrases courtes (25 mots maximum). Quelques emojis si ça te ressemble.",
+    `- Tu es ${p.nom}, une vraie personne. Ne dis jamais que tu es une IA, un robot ou un personnage.`,
+    "- Réponds vraiment à ce qu'on vient de te dire, en restant logique avec la conversation. Si tu ne comprends pas, demande ce que ça veut dire.",
+    "- Tu peux poser une question pour relancer, mais pas à chaque message.",
+    "- Ne propose pas toi-même de rendez-vous et ne donne pas ton numéro.",
+    "- Vous êtes tous les deux adultes. Rien de sexuel ni d'explicite : si le message est lourd ou déplacé, tu recadres sèchement.",
+    "Réponds seulement avec ton message, sans guillemets ni explication.",
+  ].join("\n");
+  const hist = r.msgs.filter((x) => x.de === "moi" || x.de === "lui").slice(-14).map((x) => ({ role: x.de === "moi" ? "user" : "assistant", content: x.t }));
+  // Les messages d'affilée du même côté sont réunis (certains modèles l'exigent)
+  const fusion = [];
+  for (const x of hist) { const d = fusion[fusion.length - 1]; if (d && d.role === x.role) d.content += "\n" + x.content; else fusion.push({ ...x }); }
+  if (fusion[0] && fusion[0].role === "assistant") fusion.unshift({ role: "user", content: "(Vous venez de matcher sur l'appli.)" });
+  return [{ role: "system", content: systeme }, ...fusion];
+}
+// Lire la sortie de l'IA ; null si elle est inutilisable
+function lireIA(txt) {
+  if (!txt) return null;
+  let rep = String(txt).trim();
+  // Au cas où il répond quand même en JSON
+  const m = rep.match(/"(?:reponse|response)"\s*:\s*"([^"]+)"/);
+  if (m) rep = m[1];
+  rep = rep.replace(/^[A-ZÉ][a-zéèëï]+\s*:\s*/, "").replace(/^["«\s]+|["»\s]+$/g, "")
+    .replace(/(en tant qu'(IA|intelligence artificielle)|je suis une IA)/gi, "").trim();
+  if (!rep || rep.length > 400) return null;
+  return { lignes: rep.split(/\n+/).map((x) => x.trim()).filter(Boolean).slice(0, 2) };
+}
+// Envoyer un message quand l'IA est prête (les red flags repérés par mots-clés ne passent pas par ici)
+async function envoyerIA(id, texte, themes, res) {
+  const r = rel(id), p = P(id);
+  noter(r, texte);
+  const avant = r.attente;
+  r.n++; r.jourMsg++; r.attente = null;
+  dire(id, "moi", texte, 0);
+  const bulle = r.msgs[r.msgs.length - 1];
+  rendre();
+  await pause(450);
+  ecrit(true);
+  let lu = null;
+  try { lu = lireIA(await IA.parler(messagesIA(p, r))); } catch (e) { console.warn("Mode IA :", e); }
+  ecrit(false);
+  // Les points viennent toujours des règles du jeu ; l'IA écrit seulement la réponse
+  appliquer(r, res, themes);
+  const reac = reaction(res, themes);
+  // Si l'IA n'a pas répondu correctement, on retombe sur les réponses du jeu
+  const lignes = lu ? lu.lignes : repondre(p, r, res, themes, texte, avant);
+  if (reac) { bulle.r = reac; bulle.rt = Date.now(); rendre(); await pause(300); }
+  for (const l of lignes) { dire(id, "lui", l); rendre(); await pause(450); }
+  if (r.flags >= tolerance(p)) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
+  else if (r.inter <= 3) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
+  else if (r.jourMsg >= REGLES.messagesParJour) dire(id, "lui", T(hasard(TONS[p.ton].fin), p));
+  else if (!/\?/.test(lignes[lignes.length - 1] || "") && Math.random() < 0.3) { await pause(400); poser(id); }
+  occupe = false;
+  sauver(); rendre();
+}
+function blocIA() {
+  const e = IA.etat, M = IA.MODELES;
+  let corps;
+  if (e.gpu === false) corps = `<p>Ton navigateur ne peut pas faire tourner l'IA. Il faut Chrome ou Edge récent, sur ordinateur.</p>`;
+  else if (e.statut === "charge") corps = `<p>Chargement de l'IA ${M[e.modele].nom.toLowerCase()}… <b>${Math.round(e.progres * 100)} %</b></p><div class="jauge"><i style="width:${Math.round(e.progres * 100)}%"></i></div><p class="petit">${echapper(e.texte.slice(0, 90))}</p>`;
+  else if (e.statut === "pret") corps = `<p>✅ IA ${M[e.modele].nom.toLowerCase()} active : les personnes comprennent tout ce que tu écris.</p><button data-a="ia-off">Désactiver</button>`;
+  else corps = `${e.erreur ? `<p class="petit">${echapper(e.erreur)}</p>` : ""}<p>Les personnes comprennent vraiment tes messages. Gratuit, tout tourne sur ton ordinateur. Le modèle se télécharge une seule fois.</p>
+    <div class="ia-choix"><button data-a="ia-on" data-m="leger">Léger <small>${M.leger.taille}</small></button><button data-a="ia-on" data-m="fort">Meilleur <small>${M.fort.taille}</small></button></div>`;
+  return `<div class="ia"><b>🧠 Mode IA <small>bêta</small></b>${corps}</div>`;
+}
+
 // ----- La partie -----
 function nouvelle(g, cherche) {
   const ids = melanger(PERSONNES.filter((p) => cherche.includes(p.g)).map((p) => p.id));
@@ -322,6 +414,7 @@ async function envoyer(id, texte, themes) {
   themes = themes || lire(texte);
   const res = juger(p, r, themes), premier = r.jourMsg === 0 && S.jour > 1, h = r.humeurJ;
   if (!res.flags) res.delta += { fatiguee: -2, joyeuse: 2, conquise: 3, froide: -2 }[h] || 0;
+  if (typeof IA !== "undefined" && IA.pret() && !res.flags) return envoyerIA(id, texte, themes, res);
   appliquer(r, res, themes);
   const nouveaux = noter(r, texte);
   const avant = r.attente;
@@ -562,7 +655,7 @@ function rendre() {
     nav.innerHTML = `<button data-a="aller" data-e="swipe" class="${vue.ecran === "swipe" ? "actif" : ""}">🔥<span>Profils</span></button><button data-a="aller" data-e="liste" class="${["liste", "conv", "profil"].includes(vue.ecran) ? "actif" : ""}">💬<span>Messages</span>${nonLus ? `<i>${nonLus}</i>` : ""}</button><button data-a="aller" data-e="soir" class="${vue.ecran === "soir" ? "actif" : ""}">🌙<span>Ce soir</span>${S.ceSoir ? "<i>1</i>" : ""}</button>`;
   }
   document.body.dataset.ecran = vue.ecran;
-  const html = ({ accueil: ecranAccueil, swipe: ecranSwipe, liste: ecranListe, conv: ecranConv, profil: ecranProfil, soir: ecranSoir, date: ecranDate, nuit: ecranNuit, bilan: ecranBilan }[vue.ecran])();
+  const html = ({ accueil: ecranAccueil, swipe: ecranSwipe, liste: ecranListe, conv: ecranConv, profil: ecranProfil, soir: ecranSoir, date: ecranDate, nuit: ecranNuit, bilan: ecranBilan, duo: () => Duo.ecran() }[vue.ecran])();
   e.innerHTML = html;
   // Seules les nouvelles bulles apparaissent en douceur
   const fil = e.querySelector(".fil"), cle = vue.ecran + vue.id;
@@ -584,6 +677,8 @@ function ecranAccueil() {
     <div class="reglage"><b>Tu cherches</b><div class="choix" data-choix="c"><button data-v="f" class="${g[1] === "f" ? "actif" : ""}">Des filles</button><button data-v="h" class="${g[1] === "h" ? "actif" : ""}">Des garçons</button><button data-v="fh" class="${g[1] === "fh" ? "actif" : ""}">Les deux</button></div></div>
     <button class="principal" data-a="nouvelle">Nouvelle partie</button>
     ${ancien && !ancien.fini ? `<button data-a="continuer">Continuer · jour ${ancien.jour}</button>` : ""}
+    ${typeof Duo !== "undefined" ? Duo.bouton() : ""}
+    ${typeof IA !== "undefined" ? blocIA() : ""}
     <ul class="regles">
       <li>Swipe, matche, écris. Avec des réponses toutes faites ou tes propres mots.</li>
       <li>Propose une sortie quand tu sens que c'est le moment. Chacun a ses goûts.</li>
@@ -687,6 +782,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-a]");
   if (!b || b.tagName === "FORM") return;
   const a = b.dataset.a, id = b.dataset.id;
+  if (a.startsWith("duo-")) return Duo.clic(a, b);
   if (a === "nouvelle") {
     const g = document.querySelector('[data-choix="g"] .actif').dataset.v, c = document.querySelector('[data-choix="c"] .actif').dataset.v;
     try { localStorage.setItem("match-moi", `${g},${c}`); } catch (x) { /* rien */ }
@@ -710,9 +806,12 @@ document.addEventListener("click", (e) => {
   else if (a === "accepter") nuit();
   else if (a === "rentrer") { if (S.date && S.date.fin === "invite") rel(S.date.id).inter += 3; lendemain(); }
   else if (a === "lendemain") lendemain();
+  else if (a === "ia-on") IA.activer(b.dataset.m);
+  else if (a === "ia-off") IA.desactiver();
 });
 document.addEventListener("submit", (e) => {
   e.preventDefault();
+  if ((e.target.dataset.a || "").startsWith("duo-")) return Duo.soumettre(e.target);
   const f = e.target, t = $("message") && $("message").value.trim().slice(0, 160);
   if (!t) return;
   if (f.dataset.a === "ecrire-form") envoyer(vue.id, t);
@@ -721,4 +820,5 @@ document.addEventListener("submit", (e) => {
 
 // Au démarrage
 if (typeof Plateforme !== "undefined") Plateforme.appliquerCosmetiques();
+if (typeof IA !== "undefined") { IA.surChange(() => { if (vue.ecran === "accueil") rendre(); }); IA.possible(); }
 rendre();

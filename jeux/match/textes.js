@@ -17,7 +17,7 @@ const MOTS = {
   humour: ["mdr", "ptdr", "lol\\b", "haha", "hihi", "xd\\b", "blague", "😂", "🤣", "rigol", "drole", "marrant"],
   sport: ["sport", "foot", "salle", "muscu", "course", "courir", "running", "velo", "basket", "tennis", "natation", "nager", "boxe", "escalade", "yoga", "crossfit", "marathon", "fitness"],
   fete: ["soiree", "fete", "boite", "club\\b", "alcool", "bieres?", "vodka", "shots?", "flash", "cuite", "bourre", "teuf", "apero", "mojito", "cocktails?", "danser", "festival"],
-  voyage: ["voyage", "vacances", "partir", "japon", "italie", "espagne", "plage", "avion", "backpack", "road.?trip", "pays", "tokyo", "new york", "bali", "maroc", "portugal", "grece"],
+  voyage: ["voyage", "vacances", "partir", "japon", "italie", "espagne", "plage", "avion", "backpack", "road.?trip", "pays", "tokyo", "new york", "bali", "maroc", "portugal", "grece", "londres", "barcelone", "rome\\b", "berlin", "amsterdam", "thailande", "mexique", "\\busa\\b", "etats unis", "canada", "australie", "bresil", "vietnam", "croatie", "istanbul", "lisbonne", "dubai", "senegal", "algerie", "tunisie", "corse"],
   animaux: ["chat", "chien", "animal", "animaux", "chaton", "chiot", "rats?\\b", "souris", "oiseau", "cheval", "lapin", "hamster", "patate"],
   musique: ["musique", "concert", "rap\\b", "rock", "chanson", "chante", "artiste", "playlist", "guitare", "piano", "jazz", "techno", "spotify", "album", "son\\b"],
   cinema: ["film", "cinema", "series?\\b", "netflix", "anime", "manga", "marvel", "acteur", "actrice", "disney", "ghibli", "miyazaki"],
@@ -27,7 +27,7 @@ const MOTS = {
   nature: ["nature", "rando", "montagne", "foret", "\\bmer\\b", "camping", "jardin", "plantes?", "fleurs?", "lac\\b", "campagne"],
   art: ["\\bart\\b", "musee", "expo", "peinture", "dessin", "photos?\\b", "livres?", "lire\\b", "lecture", "poesie", "poeme", "theatre", "roman", "galerie"],
   mode: ["mode\\b", "fringues", "vetements", "shopping", "sneakers", "sacs?\\b", "\\blook\\b", "maquillage", "marques?", "zara", "gucci", "chaussures"],
-  travail: ["travail", "boulot", "taf\\b", "\\bjob", "etudes", "\\bfac\\b", "cours\\b", "ecole", "stage", "bureau", "patron", "metier", "bosse"],
+  travail: ["travail", "boulot", "taf\\b", "\\bjob", "etudes", "\\bfac\\b", "cours\\b", "ecole", "stage", "bureau", "patron", "metier", "bosse", "infirmi", "etudiant", "\\bprof\\b", "professeu", "developpeu", "\\bdev\\b", "serveu", "vendeu", "ingenieur", "medecin", "comptable", "commercial", "alternance", "master\\b", "licence\\b", "\\bbts\\b", "prepa\\b", "caissi", "livreur", "chauffeur", "coiffeu", "policier", "pompier", "kine\\b", "architecte", "graphiste", "mecanicien", "electricien", "plombier", "boulang"],
   romantique: ["coeur", "❤", "♥", "amour", "romantique", "ame soeur", "destin", "pour toujours", "coup de foudre", "papillons", "tomber amoureu"],
 };
 // Thèmes dont on peut demander des nouvelles ("et toi, le sport ?")
@@ -319,3 +319,40 @@ const DEJA_FLOU = { doux: "Tu ne m'as pas déjà demandé ça ? 😊", cash: "Tu
 // Son avis sur un sujet quand son profil n'en dit rien
 const AVIS_AIME = ["{S}, carrément ! J'adore ça.", "{S} ? Oh oui. Grave.", "{S}, ça me parle beaucoup, oui."];
 const AVIS_BOF = ["{S} ? Bof, pas trop mon truc, honnêtement.", "{S}… un peu, sans plus.", "{S} ? Pas vraiment, non. Mais raconte, toi ?"];
+
+// ----- Elle relance sur ce que tu viens de dire -----
+const RELANCES = {
+  sport: ["Tu en fais depuis longtemps ?", "C'est quoi ton meilleur souvenir de sport ?", "Tu fais ça pour le plaisir ou t'es {compétiteur|compétitrice} ?"],
+  fete: ["Ta dernière grosse soirée, c'était quand ?", "T'es plutôt bar tranquille ou boîte jusqu'à 6h ?"],
+  voyage: ["T'as goûté quoi de bon là-bas ?", "Tu y retournerais ?", "C'est quoi le prochain voyage ?"],
+  animaux: ["Il s'appelle comment ?", "Tu as une photo ? 🥺", "Il dort avec toi ?"],
+  musique: ["Tu me conseilles un son ?", "Ton dernier concert, c'était quoi ?"],
+  cinema: ["Le dernier que t'as vu, c'était quoi ?", "Tu regardes plutôt seul{te} ou à plusieurs ?"],
+  bouffe: ["Tu cuisines, toi ?", "Ton resto préféré à Paris, c'est quoi ?"],
+  famille: ["Vous êtes proches ?", "T'as des frères et sœurs ?"],
+  gaming: ["Tu joues à quoi en ce moment ?", "T'es {bon|bonne} ou tu ragequit ? 😄"],
+  nature: ["C'est quoi le plus bel endroit que t'as vu ?", "Tu pars souvent te mettre au vert ?"],
+  art: ["Tu dessines, toi ?", "Ta dernière expo, c'était quoi ?"],
+  mode: ["Ton style, tu le décrirais comment ?", "Ta pièce préférée dans ton armoire ?"],
+  travail: ["Ça te plaît ?", "Tu fais ça depuis longtemps ?", "Tu te vois faire ça toute ta vie ?"],
+  romantique: ["T'as déjà eu un vrai coup de foudre ?", "C'est quoi le truc le plus romantique qu'on t'ait fait ?"],
+};
+// ----- Elle se souvient de ce que tu lui as raconté -----
+const RAPPELS = {
+  animal: ["Au fait, ton {x}, il s'appelle comment ?", "J'ai vu un {x} dans la rue, j'ai pensé à toi 😄 Il va bien, le tien ?"],
+  metier: ["Alors, ta journée {dx}, ça a été ?", "Ça se passe bien, la vie {dx} ?"],
+  ville: ["T'es toujours à {x} ? C'est comment là-bas ?", "Faudra que tu me fasses visiter {x} 😏"],
+  sport: ["Tu as fait un peu {dx} aujourd'hui ?", "Tu m'avais parlé {dx}… tu en fais depuis longtemps ?"],
+  aime: ["Tu m'as dit que t'aimais {x}… c'est quoi qui te plaît là-dedans ?", "Je repensais à un truc : t'aimes vraiment {x} ? 😄"],
+  jeu: ["Alors, {x}, t'as avancé ?", "Tu m'apprendras à jouer à {x} ?"],
+};
+// ----- Quand tu dis que tu n'aimes pas un truc -----
+const NEG_AIME = ["Ah… dommage, moi j'adore {S} 😕", "Ah bon ? Moi {S}, c'est ma vie. On va devoir en parler.", "Aïe. Pourtant {S}, c'est un peu mon truc."];
+const NEG_DETESTE = ["Enfin quelqu'un qui pense comme moi ! {S}, très peu pour moi aussi.", "Ah merci ! {S}, je supporte pas non plus 😄", "On est d'accord. {S}, non merci."];
+// ----- Son humeur du jour (premier message de la journée) -----
+const HUMEUR_JOUR = {
+  fatiguee: ["Journée épuisante… je suis mort[|e] 😴", "Désolé[|e] si je réponds lentement, je suis crevé[|e]."],
+  joyeuse: ["Je suis de super bonne humeur aujourd'hui ☀️", "Journée parfaite aujourd'hui, j'ai la pêche !"],
+  conquise: ["Je repense encore à hier soir 😊", "Hier c'était vraiment bien. Je voulais te le dire."],
+  froide: ["Hier c'était… sympa.", "Bon. Hier, c'était pas fou, hein."],
+};

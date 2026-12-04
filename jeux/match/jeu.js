@@ -34,12 +34,15 @@ function T(s, p, x = {}) {
 }
 
 // ----- Comprendre un message écrit -----
-const normaliser = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’'`]/g, " ").replace(/\s+/g, " ");
+const ARGOT = [[/\b(jsuis|jsui|chui|chuis|jsuis)\b/g, "je suis"], [/\bjai\b/g, "j ai"], [/\bjaime\b/g, "j aime"], [/\bjadore\b/g, "j adore"], [/\bslt\b/g, "salut"], [/\bcv\b/g, "ca va"], [/\b(pk|pq|pkoi|pourkoi)\b/g, "pourquoi"], [/\bkoi\b/g, "quoi"], [/\bke\b/g, "que"], [/\b(tfk|tfq)\b/g, "tu fais quoi"], [/\bc\b(?! est)/g, "c est"], [/\bjsp\b/g, "je sais pas"], [/\bmtn\b/g, "maintenant"], [/\bbcp\b/g, "beaucoup"], [/\bqqn\b/g, "quelqu un"], [/\b(ajd|auj)\b/g, "aujourd hui"], [/\bdsl\b/g, "desole"], [/\bbjr\b/g, "bonjour"], [/\b(tjr|tjrs)\b/g, "toujours"], [/\b(vrm|vrmt)\b/g, "vraiment"], [/\bqd\b/g, "quand"], [/\bpr\b/g, "pour"], [/\bya\b/g, "il y a"], [/\bstp\b/g, "s il te plait"]];
+const normaliser = (s) => ARGOT.reduce((x, [re, v]) => x.replace(re, v), s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’'`]/g, " ").replace(/\s+/g, " "));
 const RE = Object.fromEntries(Object.entries(MOTS).map(([k, l]) => [k, new RegExp(`(?:^|[^a-z0-9])(?:${l.join("|")})`)]));
 function lire(texte) {
   const n = ` ${normaliser(texte)} `, t = new Set();
   for (const k in RE) if (RE[k].test(n)) t.add(k);
   if (t.has("insulte")) t.delete("compliment");
+  const neg = n.match(/(j aime pas|j aime vraiment pas|j aime pas trop|je deteste|je supporte pas|pas fan d|j ai horreur d|ca me saoule|je kiffe pas|j adore pas|pas trop mon truc) ?(du |de la |des |de l |d |le |la |les |l |de )?(\S+( \S+)?)/);
+  if (neg) for (const k in RE) if (SUJETS.includes(k) && RE[k].test(" " + neg[3] + " ")) { t.delete(k); t.add("neg_" + k); }
   if (n.trim().length > 5 && /^ ?(aucun|aucune|rien|ni l un|ni l une|ni |pas vraiment|pas trop|jamais|personne)( |$)/.test(n)) t.add("refus");
   if (/(😏|😉|😘|😜|tu me donnes des raisons|tu verras|qui sait|a toi de (voir|deviner)|devine|tu aimerais bien|ca depend de toi|si tu es sage)/.test(n)) t.add("taquin");
   if (t.has("controle") && /\?/.test(texte) && /(t es|tu es|es tu|tu serais) (un peu )?jalou/.test(n) && !/(tu parles a qui|t etais ou|je veux savoir)/.test(n)) t.delete("controle");
@@ -68,6 +71,12 @@ function juger(p, r, themes) {
     else if (t === "humour") delta += p.ton === "drole" ? 7 : 3;
     else if (t === "ex" || t === "vantard") delta -= 5;
     else if (t === "refus") delta += 1;
+    else if (t.startsWith("neg_")) {
+      const x = t.slice(4);
+      if (p.aime.includes(x)) { delta -= 3; if (cle === "ok") { cle = "negAime"; th = x; } }
+      else if (p.deteste.includes(x)) { delta += 8; if (cle === "ok") { cle = "negDeteste"; th = x; } }
+      else delta += 1;
+    }
     else if (t === "taquin") delta += p.ton === "doux" ? (r.inter >= 50 ? 4 : 1) : 6;
     else delta += 3;
   }
@@ -83,7 +92,7 @@ function juger(p, r, themes) {
 function appliquer(r, res, themes) {
   r.inter = borne(r.inter + res.delta, 0, 100);
   r.flags += res.flags;
-  for (const t of themes) r.vus[t] = (r.vus[t] || 0) + 1;
+  for (const t of themes) { r.vus[t] = (r.vus[t] || 0) + 1; if (t.startsWith("neg_")) r.vus[t.slice(4)] = (r.vus[t.slice(4)] || 0) + 1; }
 }
 // Les mots qu'elle répond
 // Sa propre réponse à la question qu'elle vient de poser (quand on lui dit « et toi ? »)
@@ -127,6 +136,34 @@ const majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 function avis(p, r, t) {
   return pioche(r, p.aime.includes(t) ? AVIS_AIME : AVIS_BOF).replace("{S}", majuscule(NOMS_THEMES[t] || t));
 }
+// Ce que tu racontes sur toi : elle le retient
+const MOT = "[a-zàâäéèêëîïôöûüçœ'-]";
+function noter(r, texte) {
+  const s = (" " + texte.toLowerCase().replace(/[’`]/g, "'") + " ").replace(/\b(jsuis|jsui|chui|chuis)\b/g, "je suis").replace(/\bjai\b/g, "j'ai").replace(/\bjaime\b/g, "j'aime").replace(/\bjadore\b/g, "j'adore").replace(/\bjhabite\b/g, "j'habite"), f = (r.faits = r.faits || {}), nouveaux = [];
+  const garde = (k, v) => { v = (v || "").trim().replace(/[.,!?;:]+$/, ""); if (v && v.length < 30 && (!f[k] || f[k].v !== v)) { f[k] = { v, n: r.n, jour: S.jour }; nouveaux.push(k); } };
+  let m;
+  if ((m = s.match(/j'?ai (?:un|une|deux|trois|des) (chien|chienne|chat|chatte|chaton|chiot|lapin|hamster|perroquet|rat|serpent|cheval|poisson|tortue|furet|cochon d'inde)s?\b/))) garde("animal", m[1]);
+  if ((m = s.match(/je (?:suis|bosse comme|travaille comme|taffe comme|fais) (?:un |une )?(infirmi[eè]re?|étudiante?|prof|professeure?|développeuse|développeur|dev|serveuse|serveur|vendeuse|vendeur|ingénieure?|avocate?|cuisinière?|cuisinier|coiffeuse|coiffeur|policière?|policier|pompier|comptable|commerciale?|médecin|kiné|chauffeur|livreur|livreuse|architecte|graphiste|photographe|caissière?|caissier|plombier|électricien|mécanicien|boulangère?|boulanger|barman|barmaid|militaire|stagiaire|alternante?|vétérinaire|pharmacienne?|pharmacien|journaliste|youtubeu[rs]e?|streameu[rs]e?)\b/))) garde("metier", m[1]);
+  if ((m = s.match(/je suis en (fac|master|licence|bts|prépa|alternance|médecine|droit|école d'\S+)/))) garde("metier", "étudiant");
+  if ((m = s.match(/(?:j'?habite|je vis) (?:à |a |au |aux |en |sur |dans le |dans la |dans )([a-zàâäéèêëîïôöûüç][a-zàâäéèêëîïôöûüç'-]+(?: [a-zàâäéèêëîïôöûüç'-]+){0,2}?)(?= depuis| et | mais | avec | pour | chez | c'est| c est| y a| il y|[,.!?]| $)/))) garde("ville", m[1].replace(/\b\w/g, (c) => c.toUpperCase()));
+  if ((m = s.match(/je (?:fais|pratique) (?:du |de la |de l'|de l |le |la )?(foot|basket|tennis|rugby|judo|karaté|vélo|yoga|muscu|boxe|hand|volley|ski|surf|skate|natation|running|crossfit|escalade|danse|équitation|badminton|ping-pong|pilates)\b/)) || (m = s.match(/je joue au (foot|basket|tennis|rugby|hand|volley|badminton|ping-pong|golf)\b/))) garde("sport", m[1]);
+  else if ((m = s.match(/je joue (?:à|a) ([a-z0-9àâäéèêëîïôöûüç' :-]{2,24}?)(?= en ce moment| depuis| tous| et |[,.!?]| $)/))) garde("jeu", m[1].replace(/^(la |le |les |l')/, "").replace(/\b\w/g, (c) => c.toUpperCase()));
+  if ((m = s.match(/je m'?appelle ([a-zàâäéèêëîïôöûüç-]{2,20})/))) garde("prenom", m[1].charAt(0).toUpperCase() + m[1].slice(1));
+  if ((m = s.match(/j'?(?:aime|adore|kiffe) (?:trop |grave |beaucoup |bien |vraiment )?((?:le |la |les |l')?[a-zàâäéèêëîïôöûüç]{4,20})/)) && !/j'?(?:aime|adore|kiffe) (?:pas|trop pas|bien pas)/.test(s) && !/^(bien|quand|trop|quoi|comme|cette|vraiment|beaucoup|tellement|parler|discuter)$/.test(m[1])) garde("aime", m[1]);
+  if (nouveaux.includes("metier")) r.vus.travail = (r.vus.travail || 0) + 1;
+  if (nouveaux.includes("animal")) r.vus.animaux = (r.vus.animaux || 0) + 1;
+  if (nouveaux.includes("sport")) r.vus.sport = (r.vus.sport || 0) + 1;
+  return nouveaux;
+}
+// Un souvenir qu'elle peut ressortir (pas tout de suite)
+function rappel(r) {
+  const f = r.faits || {}; r.rappels = r.rappels || [];
+  const k = Object.keys(RAPPELS).find((x) => f[x] && !r.rappels.includes(x) && (S.jour > f[x].jour || r.n - f[x].n >= 3));
+  if (!k) return null;
+  r.rappels.push(k);
+  const v = f[k].v, dx = (/^[aeiouyéèêâîôh]/i.test(v) ? "d'" : "de ") + v;
+  return pioche(r, RAPPELS[k]).replace(/\{dx\}/g, dx).replace(/\{x\}/g, v);
+}
 // Tirer une phrase sans répéter les dernières
 function pioche(r, liste) {
   r.recents = r.recents || [];
@@ -143,6 +180,8 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
   else if (res.cle === "aime") L.push(pioche(r, AIME[res.th] || ton.top));
   else if (res.cle === "compliment") L.push(pioche(r, ton.compliment));
   else if (res.cle === "ennui") L.push(pioche(r, ton.ennui));
+  else if (res.cle === "negAime") L.push(pioche(r, NEG_AIME).replace("{S}", NOMS_THEMES[res.th]));
+  else if (res.cle === "negDeteste") L.push(pioche(r, NEG_DETESTE).replace("{S}", majuscule(NOMS_THEMES[res.th])));
   else if (themes.includes("taquin")) L.push(pioche(r, R.taquin));
   else if (themes.includes("humour")) L.push(pioche(r, R.rire));
   else if (themes.includes("refus")) L.push(pioche(r, R.refus));
@@ -245,8 +284,10 @@ async function envoyer(id, texte, themes) {
   if (occupe || r.bloque || r.jourMsg >= REGLES.messagesParJour || !texte.trim()) return;
   occupe = true;
   themes = themes || lire(texte);
-  const res = juger(p, r, themes);
+  const res = juger(p, r, themes), premier = r.jourMsg === 0 && S.jour > 1, h = r.humeurJ;
+  if (!res.flags) res.delta += { fatiguee: -2, joyeuse: 2, conquise: 3, froide: -2 }[h] || 0;
   appliquer(r, res, themes);
+  const nouveaux = noter(r, texte);
   const avant = r.attente;
   r.n++; r.jourMsg++; r.attente = null;
   dire(id, "moi", texte, res.flags);
@@ -254,16 +295,22 @@ async function envoyer(id, texte, themes) {
   await pause(600);
   ecrit(true); await pause(700 + Math.random() * 700); ecrit(false);
   const lignes = repondre(p, r, res, themes, texte, avant);
+  if (nouveaux.includes("prenom") && !res.flags) lignes.unshift(T("Enchanté[|e], " + r.faits.prenom.v + " 😊", p));
+  if (premier && HUMEUR_JOUR[h] && !res.flags) lignes.unshift(T(pioche(r, HUMEUR_JOUR[h]), p));
   for (const l of lignes) { dire(id, "lui", l); rendre(); await pause(500); }
   if (r.flags >= tolerance(p)) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
   else if (r.inter <= 3) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
   else if (r.jourMsg >= REGLES.messagesParJour) dire(id, "lui", T(hasard(TONS[p.ton].fin), p));
   else if (!res.flags && !/\?\s*\S{0,3}$|et toi/i.test(lignes[lignes.length - 1] || "")) {
     const info = Object.keys(p.infos).find((k) => k !== "defaut" && !r.dits.includes(k));
-    if (!avant && info && Math.random() < 0.35) {
+    r.relances = r.relances || [];
+    const th = themes.find((x) => RELANCES[x] && !r.relances.includes(x) && !p.deteste.includes(x)), souvenir = Math.random() < 0.35 && rappel(r);
+    if (th && Math.random() < 0.6) { r.relances.push(th); await pause(400); dire(id, "lui", T(pioche(r, RELANCES[th]), p)); }
+    else if (souvenir) { await pause(400); dire(id, "lui", T(souvenir, p)); }
+    else if (!avant && info && Math.random() < 0.35) {
       await pause(600); r.dits.push(info);
       dire(id, "lui", pioche(r, ANECDOTE)); rendre(); await pause(700); dire(id, "lui", T(p.infos[info], p));
-    } else if (Math.random() < 0.7) { await pause(400); poser(id); }
+    } else if (Math.random() < (h === "fatiguee" ? 0.35 : 0.7)) { await pause(400); poser(id); }
   }
   occupe = false;
   sauver(); rendre();
@@ -375,12 +422,13 @@ async function geste(k) {
 }
 function finDate() {
   const d = S.date, r = rel(d.id), p = P(d.id);
-  r.dates++; S.stats.dates++; gagner(REGLES.jetonsDate);
+  r.dates++; S.stats.dates++; gagner(REGLES.jetonsDate); r.dateJour = S.jour;
   d.q = null; d.fini = true;
   if (r.inter >= 84 && r.dates >= p.rythme && r.bisou && !d.refus && !r.nuit) { d.log.push({ de: "lui", t: T(hasard(FIN_DATE.invite), p) }); d.fin = "invite"; d.visage = "amour"; }
   else if (r.inter >= 55) { d.log.push({ de: "lui", t: T(hasard(FIN_DATE.super), p) }); d.fin = "super"; d.visage = "sourire"; }
   else if (r.inter >= 25) { d.log.push({ de: "lui", t: T(hasard(FIN_DATE.bof), p) }); d.fin = "bof"; d.visage = "neutre"; }
   else { d.log.push({ de: "lui", t: T(hasard(FIN_DATE.nul), p) }); d.fin = "nul"; d.visage = "triste"; bloquer(d.id); }
+  r.dateFin = d.fin;
   // Ses amis l'apprendront peut-être
   for (const f of S.amis[d.id] || []) {
     const rf = rel(f);
@@ -408,6 +456,8 @@ function lendemain() {
     const r = S.rel[id], p = P(id);
     r.jourMsg = 0;
     if (r.bloque) continue;
+    const x = Math.random();
+    r.humeurJ = r.dateJour === S.jour - 1 && !r.nuit ? (r.dateFin === "bof" ? "froide" : "conquise") : x < 0.2 ? "fatiguee" : x < 0.4 ? "joyeuse" : null;
     if (r.nuitJour === S.jour - 1) { dire(id, "lui", T(hasard(APRES_NUIT), p)); continue; }
     if (r.dernier < S.jour - 1) {
       r.inter = borne(r.inter - 5, 0, 100);

@@ -9,6 +9,7 @@
 const MOTS = {
   insulte: ["conn?asse", "con\\b", "conne\\b", "pute", "salope", "debile", "idiot", "ta gueule", "ftg", "abruti", "bouffon", "moche", "grosse vache", "cassos", "ferme la", "nulle?\\b", "pauvre (fille|mec|type)", "batard", "enfoire"],
   lourd: ["t es bonne", "tu es bonne", "t es chaude?", "sexy", "nude", "photo de toi", "dans (mon|ton) lit", "coucher avec", "on baise", "baiser", "seins", "fesses", "ton cul", "sexe", "chez moi ce soir", "viens chez moi", "a poil", "en sous.?vetements", "bebe viens"],
+  cru: ["cuni", "cunni", "cunnilingus", "fellation", "tailler une pipe", "faire une pipe", "sucer", "branler", "branlette", "levrette", "sodomi", "gorge profonde", "partouze", "plan a trois", "plan cul", "plan q", "niquer", "nique ", "porno", "porn ", "masturb", "ejacul", "orgasme", "faire jouir", "bander", "ma bite", "ta bite", "une bite", "bite ", "ta chatte", "ton minou", "tes tetons", "en string", "en levrette", "capote", "preservatif", "kamasutra", "faire l amour", "te prendre sauvagement", "te lecher", "je te leche", "te doigter", "doigter"],
   controle: ["tu parles a qui", "t etais ou", "pourquoi tu (reponds|repond) pas", "ton code", "ton mot de passe", "tu sors pas sans", "je t interdis", "t as pas le droit", "tu es a moi", "t es a moi", "jaloux", "jalouse", "tes potes? (mecs|gars)", "je veux savoir ou"],
   ex: ["mon ex", "mon ancienne", "mon ancien", "ex copine", "ex copain", "rupture", "elle m a quitte", "il m a quitte", "m a largue", "on s est separes", "\\bex\\b"],
   argent: ["argent", "thunes?", "riche", "salaire", "euros", "€", "rolex", "lambo", "ferrari", "fric", "crypto", "bitcoin", "invest", "millions?", "porsche", "gagne bien"],
@@ -282,6 +283,19 @@ const PETITES = [
   } },
 ];
 // Quand elle ne comprend pas la question
+// Quand le message est cru : selon la personne, ça l'amuse… ou pas du tout
+const CRU_AMUSE = {
+  doux: ["Oh… 😳 Bon, on verra ça plus tard.", "Hihi, t'es pas timide toi 🙈"],
+  cash: ["Ah, pas mal 😏", "T'es direct, j'aime bien. Mais calme-toi un peu 😏", "Haha, on verra si tu tiens tes promesses 😏", "Note pour plus tard 😏"],
+  drole: ["Wow 😂 Direct le menu dégustation", "Haha, tu ne perds pas de temps toi 😂", "Ok j'ai rougi. Un peu. 😂", "Pas mal la technique d'approche 😂"],
+  chic: ["Audacieux. On en reparlera.", "Hm. Joli culot."],
+};
+const CRU_CHOQUE = {
+  doux: ["Euh… 😳 On peut parler d'autre chose ?", "Wow. Là tu me mets mal à l'aise.", "Je… je ne m'attendais pas à ça. Pas cool."],
+  cash: ["Non mais t'es sérieux{te} ?", "Calme-toi. Vraiment."],
+  drole: ["Euh. Gênance niveau 1000 😬", "Ok, on va faire comme si j'avais rien lu."],
+  chic: ["Je te demande pardon ?", "Je préfère faire comme si je n'avais rien lu.", "Ce n'est pas le genre de conversation que j'apprécie."],
+};
 // Quand elle doit y aller alors que vous vous voyez ce soir
 const FIN_SOIR = ["Bon, je file me préparer. À tout à l'heure 😊", "Je vais me préparer ! À ce soir 😘", "Allez, je te laisse. À tout à l'heure 😄", "À ce soir. Sois à l'heure."];
 const ESQUIVE = {

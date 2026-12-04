@@ -49,7 +49,7 @@ function lire(texte) {
   if (t.has("controle") && /\?/.test(texte) && /(t es|tu es|es tu|tu serais) (un peu )?jalou/.test(n) && !/(tu parles a qui|t etais ou|je veux savoir)/.test(n)) t.delete("controle");
   if (/(a toi de (me )?(dire|voir|deviner)|dis moi toi|toi dis moi|je te laisse deviner|devine|c est toi qui vois|je te retourne la question|toi d abord|c est un secret|mystere|tu le sauras|a ton avis)/.test(n)) t.add("esquive");
   // « tu me manques », « t'es belle » : une phrase qui commence par « tu » n'est pas forcément une question
-  const affirme = ["esquive", "douceur", "compliment", "insulte", "lourd", "taquin", "humour"].some((x) => t.has(x));
+  const affirme = ["esquive", "douceur", "compliment", "insulte", "lourd", "cru", "taquin", "humour"].some((x) => t.has(x));
   if (/\?/.test(texte) || /^ ?(et toi|est ce|comment|pourquoi|quel|c est quoi)/.test(n) || (!affirme && /^ ?(tu |t |qu|ou )/.test(n))) t.add("question");
   if (!t.size && /^ ?(ok|oui|non|ouais|ouai|bof|cool|ah|dac|d accord|k|mh|hm|ouep|grave|trop|ah bon)\W* ?$/.test(n)) t.add("ennui");
   if (n.trim().length <= 3 && !t.has("humour")) t.add("ennui");
@@ -65,6 +65,13 @@ function juger(p, r, themes) {
     else if (t === "lourd") {
       if (p.ton === "cash" && (r.dates >= 1 || r.inter >= 70)) delta += 4; // certaines aiment qu'on soit direct… au bon moment
       else { flags++; if (cle !== "insulte") { cle = "flag"; th = t; } }
+    } else if (t === "cru") {
+      // Un message cru : ça dépend de qui le reçoit (et du nombre de fois)
+      const deja = r.vus.cru || 0, chaud = r.dates >= 1 || r.inter >= 65;
+      const amusee = (p.ton === "cash" || p.ton === "drole") && !p.deteste.includes("lourd");
+      if (p.deteste.includes("lourd") || deja >= (amusee ? 3 : 1)) { flags++; if (cle !== "insulte") { cle = "flag"; th = "lourd"; } } // elle s'énerve
+      else if (amusee) { delta += chaud ? 3 : -1; if (cle === "ok") cle = "cru"; } // « ah, pas mal »
+      else { delta -= 6; if (cle === "ok") cle = "choque"; } // elle s'offusque
     } else if (t === "controle") { flags++; if (cle !== "insulte") { cle = "flag"; th = t; } }
     else if (p.deteste.includes(t)) { flags++; if (cle !== "insulte") { cle = "flag"; th = t; } }
     else if (p.aime.includes(t)) {
@@ -184,6 +191,8 @@ function reaction(res, themes) {
   if (res.cle === "negDeteste") return "🙌";
   if (res.cle === "negAime") return "😕";
   if (res.cle === "ennui") return "🙄";
+  if (res.cle === "cru") return "😏";
+  if (res.cle === "choque") return "😳";
   if (themes.includes("humour")) return "😂";
   if (themes.includes("taquin") || themes.includes("esquive")) return "😏";
   if (res.delta >= 8) return "❤️";
@@ -208,6 +217,8 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
   else if (res.cle === "aime") L.push(pioche(r, AIME[res.th] || ton.top));
   else if (res.cle === "compliment") L.push(pioche(r, ton.compliment));
   else if (res.cle === "ennui") L.push(pioche(r, ton.ennui));
+  else if (res.cle === "cru") L.push(pioche(r, CRU_AMUSE[p.ton]));
+  else if (res.cle === "choque") L.push(pioche(r, CRU_CHOQUE[p.ton]));
   else if (res.cle === "douceur") L.push(pioche(r, DOUCEUR[p.ton].ok));
   else if (res.cle === "douceurTot") L.push(pioche(r, DOUCEUR[p.ton].tot));
   else if (res.cle === "negAime") L.push(pioche(r, NEG_AIME).replace("{S}", NOMS_THEMES[res.th]));
@@ -512,7 +523,7 @@ async function repondreDate(texte, themes) {
   d.log.push({ de: "moi", t: texte, f: res.flags });
   const bulle = d.log[d.log.length - 1], reac = reaction(res, themes), avant = d.q;
   d.q = null;
-  d.visage = res.cle === "insulte" ? "fache" : res.flags ? "choc" : res.cle === "aime" ? "rire" : res.cle === "compliment" ? (r.inter >= 60 ? "amour" : "gene") : res.cle === "ennui" ? "triste" : humeur(r);
+  d.visage = res.cle === "insulte" ? "fache" : res.flags ? "choc" : res.cle === "aime" ? "rire" : res.cle === "compliment" ? (r.inter >= 60 ? "amour" : "gene") : res.cle === "ennui" ? "triste" : res.cle === "cru" ? "rire" : res.cle === "choque" ? "choc" : humeur(r);
   rendre();
   await pause(900);
   if (reac) { bulle.r = reac; bulle.rt = Date.now(); rendre(); await pause(350); }

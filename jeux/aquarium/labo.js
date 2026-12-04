@@ -3,7 +3,16 @@
 // =====================================================================
 
 const Labo = {
-  a: null, b: null, graine: null, attente: 45, pret: 0,
+  a: null, b: null, graine: null, attente: 45, pret: 0, enCours: null,
+  // La cloche du labo, sur le sable, là où il y a le moins de plantes
+  cloche() {
+    const P = (Vie.d && Vie.d.plantes) || [];
+    if (this._nP !== P.length) {
+      this._nP = P.length; let m = -1;
+      for (const u of [0.82, 0.18, 0.62, 0.38]) { const q = Math.min(1, ...P.map((p) => Math.abs(p.x - u))); if (q > m + 0.02) { m = q; this._cl = u; } }
+    }
+    return { x: Vie.largeur * this._cl, y: REGLAGES.fond - 8, r: 118 };
+  },
 
   ouvrir() {
     const la = (c) => c && Vie.d.creatures.includes(c);
@@ -47,6 +56,7 @@ const Labo = {
     el.innerHTML = `${lignes.join("")}<li><b>Couleur</b><i style="background:linear-gradient(90deg,${deg})"></i></li>`;
   },
   raison() {
+    if (this.enCours) return `Croisement en cours… ${Math.max(1, Math.ceil(this.enCours.fin - Vie.t))} s`;
     if (!this.a || !this.b) return "Choisis deux parents";
     if (this.empeche(this.a) || this.empeche(this.b)) return "Un parent doit se reposer";
     if (Vie.d.creatures.length >= Vie.maximum()) return "L'aquarium est plein";
@@ -55,11 +65,29 @@ const Labo = {
   },
   bouton() { const r = this.raison(); $("labo-croiser").disabled = !!r; $("labo-croiser").textContent = r || "Croiser"; },
 
+  // Les parents vont dans la cloche ; l'œuf naît au bout de l'attente
   croiser() {
     if (this.raison()) return;
-    const { a, b } = this, m = this.milieu(), d = Vie.d, id = Legendes.trouver(a.g, b.g, m);
+    this.enCours = { a: this.a, b: this.b, graine: this.graine, fin: Vie.t + this.attente };
+    $("panneau-labo").classList.add("cache");
+    Son.bulle();
+    Ecran.message(`${Vie.nom(this.a)} et ${Vie.nom(this.b)} nagent vers la cloche du labo. Patience…`, 4.5);
+    this.afficher();
+  },
+  maj() {
+    const L = this.enCours;
+    if (!L) return;
+    const la = (c) => Vie.d.creatures.includes(c);
+    if (!la(L.a) || !la(L.b)) { this.enCours = null; Ecran.message("Le croisement s'arrête : un parent n'est plus là.", 4); return; }
+    if (Vie.t < L.fin) return;
+    this.enCours = null;
+    this.finir(L);
+  },
+  finir({ a, b, graine }) {
+    const m = { ...this.milieu(), plante: graine }, d = Vie.d, id = Legendes.trouver(a.g, b.g, m), cl = this.cloche();
+    if (graine !== null && !(d.graines[graine] > 0)) graine = null;
     let g = Genes.petit(a.g, b.g, d.eau), phrase = "Un œuf est né au laboratoire.";
-    if (this.graine !== null) { if (Math.random() < 0.8) Plantes.influer(g, this.graine, 120); d.graines[this.graine]--; }
+    if (graine !== null) { if (Math.random() < 0.8) Plantes.influer(g, graine, 120); d.graines[graine]--; }
     if (id) {
       // Bonne recette : une chance, puis la certitude après plusieurs essais
       d.essais[id] = (d.essais[id] || 0) + 1;
@@ -68,13 +96,14 @@ const Labo = {
     }
     a.ponte = b.ponte = REGLAGES.ponte * 0.8;
     a.ventre -= 0.15; b.ventre -= 0.15;
-    const o = Vie.pondre(g, alea(0.4, 0.6) * Vie.largeur, REGLAGES.fond - 160, Math.max(a.gen, b.gen) + 1, 0, Vie.parents(a, b));
+    const o = Vie.pondre(g, cl.x + alea(-20, 20), cl.y - 50, Math.max(a.gen, b.gen) + 1, 0, Vie.parents(a, b));
     o.mere = a.id;
     Ame.noter(a, `A eu un œuf au labo avec ${Vie.nom(b)}.`); Ame.noter(b, `A eu un œuf au labo avec ${Vie.nom(a)}.`);
     Rendu.eclat(o, g.legende ? 46 : 20);
     if (id) Son.decouverte(); else Son.naissance();
-    this.pret = Vie.t + this.attente;
+    this.pret = Vie.t;
     $("labo-resultat").textContent = phrase;
+    Ecran.message(phrase, 5);
     Vie.sauver();
     this.afficher();
   },

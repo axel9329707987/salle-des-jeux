@@ -27,6 +27,7 @@ const Ecran = {
     const brut = (t - this.dernier) / 1000, dt = Math.min(0.05, Math.max(0, brut));
     this.dernier = t;
     Vie.maj(dt);
+    Labo.maj();
     if (this.choisie && !Vie.d.creatures.includes(this.choisie)) this.choisir(null);
     Rendu.dessiner(dt, this.choisie);
     this.lireEvenements();
@@ -53,7 +54,7 @@ const Ecran = {
       else if (e.type === "amies") { Rendu.eclat(c, 12); Rendu.eclat(e.info, 12); Son.marque(); this.message(`${nom} et ${Vie.nom(e.info)} sont amies.`, 4.5); }
       else if (e.type === "rivales") this.message(`${nom} et ${Vie.nom(e.info)} ne se supportent plus.`, 4.5);
       else if (e.type === "visite") this.message("Un œuf inconnu tombe dans ton aquarium.", 4.5);
-      else if (e.type === "miam") Rendu.bulle(c.x * Rendu.ech, c.y * Rendu.ech, 2.5);
+      else if (e.type === "miam") { Rendu.bulle(c.x * Rendu.ech, c.y * Rendu.ech, 2.5); if (e.info && !e.info.plancton) Rendu.miettes(e.info.x * Rendu.ech, e.info.y * Rendu.ech, e.info.faim); }
       else if (e.type === "mort") { Rendu.eclat(c, 8); Son.mort(); this.message(`${nom} ${e.info === "faim" ? "est morte de faim" : e.info === "mangée" ? "a été mangée" : "est morte de vieillesse"}.`, 4); }
     }
   },

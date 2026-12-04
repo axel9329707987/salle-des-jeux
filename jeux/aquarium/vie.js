@@ -272,7 +272,7 @@ const Vie = {
   nourrir(x, y) {
     if (this.d.reserve < 1) return false;
     this.d.reserve--;
-    for (let i = 0; i < 4; i++) this.nourriture.push({ x: x + alea(-26, 26), y: y + alea(-14, 14), z: alea(0.1, 0.7), vy: alea(22, 38), force: 0.14, p: alea(0, 6) });
+    for (let i = 0; i < 4; i++) this.nourriture.push({ x: x + alea(-26, 26), y: y + alea(-14, 14), z: alea(0.1, 0.7), vy: alea(14, 24), force: 0.14, p: alea(0, 6) });
     return true;
   },
   // La graine que donne une plante : la sienne, ou un croisement avec une voisine
@@ -352,6 +352,9 @@ const Vie = {
     if (this.doigt && Math.hypot(this.doigt.x - c.x, this.doigt.y - c.y) < 150) c._reveil = 30;
     if (faim && this.nourriture.some((n) => !n.plancton && Math.hypot(n.x - c.x, n.y - c.y) < 300)) c._reveil = 30;
     c._dort = !!this.estNuit && !g.legende && g.lueur < 0.6 && c.ventre > 0.3 && !c._reveil;
+    const auLabo = Labo.enCours && (c === Labo.enCours.a || c === Labo.enCours.b);
+    if (auLabo) { c._dort = false; c._reveil = 30; }
+    c._miam = Math.max(0, (c._miam || 0) - dt);
     let vitesse = (c._dort ? 13 : 46) * g.vif, fx = 0, fy = 0, presse = 1;
     // 1. Fuir une chasseuse affamée
     for (const p of this.d.creatures) {
@@ -374,7 +377,7 @@ const Vie = {
       for (const p of this.nourriture) if (!p.mange) { const q = Math.hypot(p.x - c.x, p.y - c.y); if (q < best) { best = q; n = p; } }
       if (n) {
         fx += (n.x - c.x) / best * 2; fy += (n.y - c.y) / best * 2; presse = 1.5;
-        if (best < 26 + 18 * s) { n.mange = true; c.ventre = Math.min(1, c.ventre + n.force); c._nage += 1; if (!n.plancton) Ame.attacher(c, AME.repas); this.dire("miam", c); }
+        if (best < 26 + 18 * s) { const avait = c.ventre; n.mange = true; c.ventre = Math.min(1, c.ventre + n.force); c._nage += 1; c._miam = 0.45; if (!n.plancton) Ame.attacher(c, AME.repas); this.dire("miam", c, { x: n.x, y: n.y, plancton: !!n.plancton, faim: avait < 0.4 }); }
       }
     }
     // 4. Le doigt du joueur : les curieuses viennent, les timides s'en vont
@@ -387,7 +390,9 @@ const Vie = {
     for (const p of this.d.creatures) {
       if (p === c || p.oeuf) continue;
       const dx = p.x - c.x, dy = p.y - c.y, q = Math.hypot(dx, dy) || 1;
-      if (q < 60) { fx -= dx / q * 0.8; fy -= dy / q * 0.8; }
+      // Chacune garde son espace, plus grand pour les grandes
+      const esp = 50 * (s + this.taille(p)) + 14;
+      if (q < esp) { const k = (1 - q / esp) * 4.5; fx -= dx / q * k; fy -= dy / q * k; }
       else if (q < 300 && g.social > 0.5 && (Genes.espece(p.g) === Genes.espece(c.g) || (this.peutPondre(c) && this.peutPondre(p)))) { fx += dx / q * 0.45; fy += dy / q * 0.45; }
       else if (q < 160 && g.social < 0.25) { fx -= dx / q * 0.4; fy -= dy / q * 0.4; }
     }
@@ -400,10 +405,18 @@ const Vie = {
       c._but = { x: alea(0.08, 0.92) * this.largeur, y: alea(130, REGLAGES.fond - 90), z: alea(0.05, 0.9) };
       c._tBut = alea(5, 13);
     }
-    if (c._dort && c._but.y < REGLAGES.fond - 190) c._but.y = alea(REGLAGES.fond - 170, REGLAGES.fond - 70);
+    // Les dormeuses s'étalent le long du sable, chacune à sa place
+    if (c._dort && c._but.y < REGLAGES.fond - 190) { const u = (c.id * 0.618) % 1; c._but.x = (0.06 + u * 0.88) * this.largeur + alea(-30, 30); c._but.y = alea(REGLAGES.fond - 150, REGLAGES.fond - 75); }
     const bx = c._but.x - c.x, by = c._but.y - c.y, bq = Math.hypot(bx, by) || 1;
     fx += bx / bq * 0.8; fy += by / bq * 0.8;
     c.z += (c._but.z - c.z) * Math.min(1, dt * 0.12);
+    // Les deux parents du labo vont tourner dans la cloche
+    if (auLabo) {
+      const cl = Labo.cloche(), ang = this.t * 1.1 + (c === Labo.enCours.a ? 0 : Math.PI);
+      const dx = cl.x + Math.cos(ang) * cl.r * 0.42 - c.x, dy = cl.y - cl.r * 0.42 + Math.sin(ang) * cl.r * 0.2 - c.y, q = Math.hypot(dx, dy) || 1;
+      fx = dx / q * 6 + fx * 0.15; fy = dy / q * 6 + fy * 0.15; presse = q > 120 ? 1.8 : 0.7;
+      c.z += (0.3 - c.z) * Math.min(1, dt);
+    }
     // Bords
     const m = 70;
     if (c.x < m) fx += (m - c.x) / 18; if (c.x > this.largeur - m) fx -= (c.x - this.largeur + m) / 18;
@@ -417,6 +430,12 @@ const Vie = {
     c._vy += (fy / f * vitesse * pulse * 0.75 - c._vy) * k;
     c.x = borne(c.x + c._vx * dt, 10, this.largeur - 10);
     c.y = borne(c.y + c._vy * dt, 40, REGLAGES.fond - 10);
+    // Si deux se touchent quand même, elles s'écartent doucement
+    for (const p of this.d.creatures) {
+      if (p === c || p.oeuf) continue;
+      const dx = c.x - p.x, dy = c.y - p.y, q = Math.hypot(dx, dy) || 1, min = 38 * (s + this.taille(p));
+      if (q < min) { const u = Math.min(1, dt * 3) * (min - q) * 0.5; c.x = borne(c.x + dx / q * u, 10, this.largeur - 10); c.y = borne(c.y + dy / q * u * 0.6, 40, REGLAGES.fond - 10); }
+    }
     c._nage += dt * (2.2 + Math.hypot(c._vx, c._vy) * 0.055);
     if (Math.abs(c._vx) > 6) c._sens = Math.sign(c._vx);
     c._vue += (c._sens - c._vue) * Math.min(1, dt * 4);

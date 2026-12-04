@@ -10,7 +10,7 @@ const PALETTES = {
 };
 
 const Rendu = {
-  cv: null, ctx: null, W: 0, H: 0, T: 0, ech: 1, pal: null, bulles: [], poussiere: [], eclats: [],
+  cv: null, ctx: null, W: 0, H: 0, T: 0, ech: 1, pal: null, bulles: [], poussiere: [], eclats: [], coeurs: [],
   halos: {}, nuit: 0,
 
   init(cv) { this.cv = cv; this.ctx = cv.getContext("2d"); this.base = JSON.parse(JSON.stringify(PALETTES[Vie.d.eau])); this.pal = { ...this.base }; this.taille(); },
@@ -68,7 +68,8 @@ const Rendu = {
     const betes = d.creatures.map((c) => ({ z: c.z, f: () => this.placer(c, c === choisie) }));
     const miam = Vie.nourriture.map((n) => ({ z: n.z, f: () => this.grain(n) }));
     const graines = Vie.graines.map((s) => ({ z: 0.02, f: () => this.graine(s) }));
-    for (const o of [...plantes, ...betes, ...miam, ...graines].sort((a, b) => b.z - a.z)) o.f();
+    const labo = [{ z: 0.5, f: () => this.cloche(false) }, { z: 0.2, f: () => this.cloche(true) }];
+    for (const o of [...labo, ...plantes, ...betes, ...miam, ...graines].sort((a, b) => b.z - a.z)) o.f();
     this.particules(dt);
     // Bord doux tout autour
     const v = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.4, W / 2, H / 2, Math.hypot(W, H) * 0.6);
@@ -147,8 +148,9 @@ const Rendu = {
   grain(n) {
     const { ctx, ech: e } = this, x = n.x * e, y = n.y * e, a = Math.min(1, (60 - (n.age || 0)) / 5);
     if (n.plancton) { this.lueur(ctx, 150, x, y, 14 * e, 0.5 * a, 70, 75); return; }
-    ctx.globalAlpha = a; ctx.fillStyle = "#ffcf8f"; ctx.beginPath(); ctx.arc(x, y, 3.4 * e, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
-    this.lueur(ctx, 36, x, y, 20 * e, 0.35 * a);
+    ctx.globalAlpha = a; ctx.fillStyle = "#ffb85c"; ctx.beginPath(); ctx.arc(x, y, 5.2 * e, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff1d6"; ctx.beginPath(); ctx.arc(x - 1.6 * e, y - 1.6 * e, 1.9 * e, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    this.lueur(ctx, 36, x, y, 26 * e, 0.45 * a);
   },
   particules(dt) {
     const { ctx, W, H, T } = this;
@@ -169,7 +171,32 @@ const Rendu = {
     this.bulles = this.bulles.filter((b) => b.y > -10);
     for (const s of this.eclats) { s.vie += dt; s.x += s.vx * dt; s.y += s.vy * dt; this.lueur(ctx, s.h, s.x, s.y, s.t * (1 - s.vie / s.max), 1 - s.vie / s.max, 90, 72); }
     this.eclats = this.eclats.filter((s) => s.vie < s.max);
+    for (const h of this.coeurs) { h.vie += dt; h.y -= 26 * dt; ctx.globalAlpha = Math.max(0, 1 - h.vie / 1.4); this.coeur(ctx, h.x + Math.sin(h.vie * 5) * 3, h.y, 6 * this.ech + 2); }
+    this.coeurs = this.coeurs.filter((h) => h.vie < 1.4);
     ctx.globalAlpha = 1;
+  },
+  // Des miettes quand elle mange (et un petit cœur si elle avait faim)
+  miettes(x, y, faim) {
+    for (let i = 0; i < 7; i++) { const a = alea(0, 6.3), v = alea(10, 45); this.eclats.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h: 36, t: alea(5, 10), vie: 0, max: alea(0.4, 0.9) }); }
+    if (faim) this.coeurs.push({ x, y: y - 14 * this.ech, vie: 0 });
+  },
+  // La cloche du labo, posée sur le sable (le fond derrière les poissons, le verre devant)
+  cloche(devant) {
+    const { ctx, ech: e, T } = this, cl = Labo.cloche(), x = cl.x * e, y = cl.y * e, r = cl.r * e, actif = !!Labo.enCours;
+    ctx.save();
+    if (!devant) {
+      if (actif) this.lueur(ctx, 170, x, y - r * 0.45, r * 1.6, 0.35 + 0.15 * Math.sin(T * 3), 80, 70);
+      ctx.fillStyle = `rgba(170,230,255,${actif ? 0.13 : 0.06})`; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.95, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+      if (actif && Math.random() < 0.1) this.bulle(x + alea(-r * 0.6, r * 0.6), y - 12 * e, alea(1.5, 3.2));
+    } else {
+      ctx.strokeStyle = `rgba(200,240,255,${actif ? 0.6 : 0.32})`; ctx.lineWidth = 2 * e; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.95, 0, Math.PI, 0); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 4 * e; ctx.lineCap = "round"; ctx.beginPath(); ctx.ellipse(x, y, r * 0.8, r * 0.76, 0, Math.PI * 1.15, Math.PI * 1.4); ctx.stroke();
+      const sg = ctx.createLinearGradient(0, y - 6 * e, 0, y + 14 * e); sg.addColorStop(0, "#9fb3c8"); sg.addColorStop(1, "#4a5a70");
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(x - r * 1.06, y - 6 * e, r * 2.12, 18 * e, 6 * e); ctx.fill();
+      ctx.fillStyle = actif ? `hsl(150,80%,${55 + 15 * Math.sin(T * 5)}%)` : "#5d6f86"; ctx.beginPath(); ctx.arc(x, y + 3 * e, 3.5 * e, 0, 7); ctx.fill();
+      if (actif) this.lueur(ctx, 150, x, y + 3 * e, 14 * e, 0.6);
+    }
+    ctx.restore();
   },
   bulle(x, y, r) { this.bulles.push({ x, y, r, v: alea(24, 60), p: alea(0, 6) }); },
   eclat(c, n = 22) {
@@ -192,6 +219,7 @@ const Rendu = {
       ctx.globalAlpha = 1 - c.z * 0.28;
       const s = Vie.taille(c) * k;
       ctx.scale(s, s);
+      if (c._miam > 0) { const m = Math.sin(Math.PI * (1 - c._miam / 0.45)); ctx.scale(1 - 0.08 * m, 1 + 0.22 * m); } // elle avale
       this.creature(ctx, c.g, c._nage, T + c._ph, { dort: c._dort, humeur: c._humeur, faible: c.sante < 0.6, v, bebe: c.age < REGLAGES.adulte ? 1 - c.age / REGLAGES.adulte : 0 });
       ctx.restore();
     }

@@ -114,7 +114,7 @@ const Ame = {
         const q = Math.hypot(d.x - c.x, d.y - c.y), loin = c.lien >= 0.85 ? 900 : 480;
         if (q < loin && q > 75) { vers(d, c.lien >= 0.85 ? 2.4 : 1.7); r.allure = 1.4; }
       }
-      if (c._bonjour) { const q = vers({ x: Vie.largeur * (0.3 + (c.id % 5) * 0.1), y: 420 }, 2); r.allure = q > 150 ? 1.6 : 0.8; c.z += (0.05 - c.z) * Math.min(1, dt); }
+      if (c._bonjour) { const q = vers({ x: Vie.largeur * (0.2 + ((c.id * 0.618) % 1) * 0.6), y: 330 + ((c.id * 0.37) % 1) * 200 }, 2); r.allure = q > 150 ? 1.6 : 0.8; c.z += (0.05 - c.z) * Math.min(1, dt); }
       if (c._seule > 25 && g.social > 0.5) r.allure *= 0.7;
       if (c._triste) { r.allure *= 0.6; r.y += 0.5; }
       if (c._aise) r.allure *= 0.35;

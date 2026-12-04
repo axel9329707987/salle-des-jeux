@@ -240,6 +240,12 @@ const TITRES = [
 const fixe = (p, liste, sel = "") => { let h = 7; for (const c of p.id + sel) h = (h * 31 + c.charCodeAt(0)) % 9973; return liste[h % liste.length]; };
 const parTon = (p, l) => l[["doux", "cash", "drole", "chic"].indexOf(p.ton)] || l[0];
 const PETITES = [
+  { id: "rentre", re: /(bien rentre|t es (bien )?rentre|tu es (bien )?rentre|bien arrive|t es arrive|tu es arrive|rentre(e)? chez toi|arrive(e)? chez toi)/, r: (p, r) => {
+    const recent = r && r.dateJour && S.jour - r.dateJour <= 1;
+    if (!recent) return parTon(p, ["Rentré[|e] d'où ? 😄 Je suis chez moi, tranquille.", "Rentré[|e] de quoi ? Je bouge pas de chez moi.", "Euh… je suis pas sorti[|e], moi 😂", "Je n'étais pas sorti[|e]. Mais merci de t'en soucier."]);
+    if (r.dateFin === "super" || r.dateFin === "invite") return parTon(p, ["Oui, bien rentré[|e] 😊 J'ai souri tout le trajet.", "Oui. Et j'ai pensé à toi dans le métro. Voilà, c'est dit.", "Oui ! Sans me perdre, exploit 😂 C'était trop bien hier.", "Oui, merci. C'était une très belle soirée."]);
+    return parTon(p, ["Oui, bien rentré[|e], merci.", "Oui. Merci.", "Oui, sans encombre.", "Oui, merci de demander."]);
+  } },
   { id: "cava", re: /(ca va|comment tu vas|comment vas|la forme|bien ou quoi|tu vas bien|quoi de neuf)/, r: (p) => parTon(p, ["Ça va bien, merci 😊 Et toi ?", "Ça va. Ça ira mieux si t'es intéressant{te}.", "Ça va, j'ai mangé, donc tout va bien 😄 Et toi ?", "Très bien, merci. Et toi ?"]) },
   { id: "prenom", re: /(ton (vrai )?prenom|tu t appelles|comment tu t appel)/, r: (p) => parTon(p, ["{nom}. C'est écrit juste au-dessus 😊", "{nom}. Faut suivre 😏", "{nom}. Enchanté{e}, moi c'est aussi {nom}. Attends.", "{nom}. Et je préfère qu'on ne l'écorche pas."]) },
   { id: "age", re: /(quel age|t as quel age|ton age|tu as quel age|t as combien|tu as combien)/, r: (p) => `${p.age} ans. ` + parTon(p, ["Et toi ?", "Pourquoi, ça compte ?", "Mais dans ma tête j'en ai 12.", "Un bel âge, non ?"]) },

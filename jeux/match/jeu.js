@@ -228,7 +228,7 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
       if (th && p.infos[th]) cles.push(th);
       if (pe.id === "celib") cles.push("q:ex");
       if (th) parle(r, th);
-      L.push(redire(p, r, cles, () => pe.r(p)));
+      L.push(redire(p, r, cles, () => pe.r(p, r)));
     } else if (ET_TOI.test(n) && q) { if (themes.includes("refus")) L.push(sienne(p, q, r, themes, texte)); }
     else if (qq) {
       const deja = r.qs.includes(qq.id) && !r.dits.includes("q:" + qq.id) ? "Tu me reposes ma question ? 😄 " : "";
@@ -257,6 +257,13 @@ const TON_IA = {
   drole: "drôle, spontané, tu fais des blagues tout le temps",
   chic: "élégant, posé, un peu distant, tu choisis tes mots",
 };
+// Le jeu sait-il déjà répondre à ce message ? Alors pas besoin de l'IA (plus fiable)
+function compris(r, texte, themes) {
+  const n = ` ${normaliser(texte)} `;
+  if (themes.some((t) => t !== "question" && t !== "ennui")) return true;
+  if (PETITES.some((x) => x.re.test(n)) || QUESTIONS.some((x) => Q_RE[x.id] && Q_RE[x.id].test(n))) return true;
+  return ET_TOI.test(n) && !!r.attente;
+}
 function ressentiIA(r) {
   return r.inter >= 80 ? "tu es sous le charme, tu as très envie de le/la revoir" : r.inter >= 55 ? "tu l'aimes bien, tu es attiré(e)" : r.inter >= 30 ? "tu es curieux(se), sans plus pour l'instant" : "tu n'es pas très emballé(e), tu réponds un peu froidement";
 }
@@ -272,7 +279,7 @@ function messagesIA(p, r) {
     `Tu adores : ${noms(p.aime)}. Tu détestes : ${noms(p.deteste) || "les gens lourds"}${p.deteste.includes("lourd") ? ", les gens lourds" : ""}${p.deteste.includes("ennui") ? ", les gens ennuyeux" : ""}.`,
     `Ce que tu peux raconter sur toi : ${Object.values(p.infos).join(" ")}`,
     `Tu discutes sur une appli de rencontre avec ${fille ? "une fille" : "un garçon"}${f.prenom ? " qui s'appelle " + f.prenom.v : ""}.${sait ? " Ce que tu sais de " + (fille ? "elle" : "lui") + " : " + sait + "." : ""}`,
-    `En ce moment, ${ressentiIA(r)}. ${humeurs[r.humeurJ] || ""} ${r.dates ? `Vous êtes déjà sortis ensemble ${r.dates} fois.` : "Vous ne vous êtes jamais vus en vrai."}`,
+    `En ce moment, ${ressentiIA(r)}. ${humeurs[r.humeurJ] || ""} ${r.dates ? `Vous êtes déjà sortis ensemble ${r.dates} fois.` : "Vous ne vous êtes jamais vus en vrai."}${r.dateJour && S.jour - r.dateJour <= 1 && r.dateSortie ? ` ${S.jour === r.dateJour ? "Ce soir" : "Hier soir"}, vous étiez ensemble (${sortie(r.dateSortie).nom}) et tu es rentré(e) chez toi ; c'était ${r.dateFin === "super" || r.dateFin === "invite" ? "une très bonne soirée" : "une soirée moyenne"}.` : ""}`,
     "Règles :",
     "- Écris comme par SMS, en français courant, 1 ou 2 phrases courtes (25 mots maximum). Quelques emojis si ça te ressemble.",
     `- Tu es ${p.nom}, une vraie personne. Ne dis jamais que tu es une IA, un robot ou un personnage.`,
@@ -414,7 +421,7 @@ async function envoyer(id, texte, themes) {
   themes = themes || lire(texte);
   const res = juger(p, r, themes), premier = r.jourMsg === 0 && S.jour > 1, h = r.humeurJ;
   if (!res.flags) res.delta += { fatiguee: -2, joyeuse: 2, conquise: 3, froide: -2 }[h] || 0;
-  if (typeof IA !== "undefined" && IA.pret() && !res.flags) return envoyerIA(id, texte, themes, res);
+  if (typeof IA !== "undefined" && IA.pret() && !res.flags && !compris(r, texte, themes)) return envoyerIA(id, texte, themes, res);
   appliquer(r, res, themes);
   const nouveaux = noter(r, texte);
   const avant = r.attente;
@@ -555,7 +562,7 @@ async function geste(k) {
 }
 function finDate() {
   const d = S.date, r = rel(d.id), p = P(d.id);
-  r.dates++; S.stats.dates++; gagner(REGLES.jetonsDate); r.dateJour = S.jour;
+  r.dates++; S.stats.dates++; gagner(REGLES.jetonsDate); r.dateJour = S.jour; r.dateSortie = d.sortie;
   d.q = null; d.fini = true;
   if (r.inter >= 84 && r.dates >= p.rythme && r.bisou && !d.refus && !r.nuit) { d.log.push({ de: "lui", t: T(hasard(FIN_DATE.invite), p) }); d.fin = "invite"; d.visage = "amour"; }
   else if (r.inter >= 55) { d.log.push({ de: "lui", t: T(hasard(FIN_DATE.super), p) }); d.fin = "super"; d.visage = "sourire"; }

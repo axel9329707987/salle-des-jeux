@@ -301,3 +301,21 @@ const THEME_Q = { plat: "bouffe", voyage: "voyage", animal: "animaux", musique: 
 const PAREIL = ["Pareil ! On est faits pour s'entendre 😄", "Comme moi ! Bon point pour toi.", "Pareil, je te jure.", "Moi aussi ! Ça commence bien."];
 const MOI = ["Moi ? ", "Moi : ", "Perso : "];
 const ANECDOTE = ["Truc au hasard sur moi :", "Tiens, un truc sur moi :", "Je te raconte un truc ?", "Tu sais quoi ?"];
+
+// ----- Mémoire : quand tu reposes une question -----
+const DEJA = {
+  doux: ["Tu m'as déjà posé la question 😅 ", "Je te l'ai déjà dit, tête en l'air 😊 ", "Hihi, tu as oublié ? "],
+  cash: ["Je te l'ai déjà dit. Suis un peu. ", "Tu m'écoutes ou pas ? ", "Deuxième fois que tu demandes. "],
+  drole: ["Déjà-vu 👀 ", "Tu as la mémoire d'un poisson rouge ? 🐟 ", "Je te l'ai déjà dit mais je suis sympa : "],
+  chic: ["Tu me l'as déjà demandé. ", "Je l'ai déjà dit, mais soit. ", "Tu ne m'écoutais pas ? "],
+};
+const AGACE = {
+  doux: ["Tu m'as déjà demandé ça deux fois… Tu m'écoutes vraiment ? 😕", "Je t'ai déjà répondu. Ça me vexe un peu, tu sais."],
+  cash: ["Encore ?? T'écoutes rien de ce que je dis 🙄", "Troisième fois. Tu fais exprès ?"],
+  drole: ["On est dans une boucle temporelle ou quoi 😂 Je t'ai DÉJÀ répondu.", "Allô ? C'est la troisième fois 📞"],
+  chic: ["Je ne vais pas me répéter une troisième fois.", "Tu ne retiens rien de ce que je dis. C'est dommage."],
+};
+const DEJA_FLOU = { doux: "Tu ne m'as pas déjà demandé ça ? 😊", cash: "Tu m'as déjà demandé ça. Suis un peu.", drole: "Attends, tu m'as pas déjà demandé ça ? 👀", chic: "Il me semble que tu me l'as déjà demandé." };
+// Son avis sur un sujet quand son profil n'en dit rien
+const AVIS_AIME = ["{S}, carrément ! J'adore ça.", "{S} ? Oh oui. Grave.", "{S}, ça me parle beaucoup, oui."];
+const AVIS_BOF = ["{S} ? Bof, pas trop mon truc, honnêtement.", "{S}… un peu, sans plus.", "{S} ? Pas vraiment, non. Mais raconte, toi ?"];

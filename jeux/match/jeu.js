@@ -42,6 +42,7 @@ function lire(texte) {
   if (t.has("insulte")) t.delete("compliment");
   if (n.trim().length > 5 && /^ ?(aucun|aucune|rien|ni l un|ni l une|ni |pas vraiment|pas trop|jamais|personne)( |$)/.test(n)) t.add("refus");
   if (/(😏|😉|😘|😜|tu me donnes des raisons|tu verras|qui sait|a toi de (voir|deviner)|devine|tu aimerais bien|ca depend de toi|si tu es sage)/.test(n)) t.add("taquin");
+  if (t.has("controle") && /\?/.test(texte) && /(t es|tu es|es tu|tu serais) (un peu )?jalou/.test(n) && !/(tu parles a qui|t etais ou|je veux savoir)/.test(n)) t.delete("controle");
   if (/\?/.test(texte) || /^ ?(et toi|tu |t |est ce|qu|comment|pourquoi|ou |quel|c est quoi)/.test(n)) t.add("question");
   if (!t.size && /^ ?(ok|oui|non|ouais|ouai|bof|cool|ah|dac|d accord|k|mh|hm|ouep|grave|trop|ah bon)\W* ?$/.test(n)) t.add("ennui");
   if (n.trim().length <= 3 && !t.has("humour")) t.add("ennui");
@@ -94,7 +95,37 @@ function sienne(p, q, r, themes = [], texte = "") {
   const s = o[0].replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (p.g === "f" ? b : a)).replace(/\{te\}/g, p.g === "f" ? "e" : "");
   const mots = normaliser(s).split(/[^a-z0-9]+/).filter((m) => m.length > 2), dit = ` ${normaliser(texte)} `;
   if (mots[0] && dit.includes(` ${mots[0]}`)) return pioche(r, PAREIL);
-  return "Moi ? " + s.charAt(0).toLowerCase() + s.slice(1);
+  return "Moi ? " + s;
+}
+// Ce qui parle de la même chose
+const PETITE_TH = { plat: "bouffe", film: "cinema", musique: "musique", animal: "animaux", sport: "sport", voyage: "voyage", metier: "travail" };
+const Q_PETITE = { plat: "plat", voyage: "voyage", animal: "animal", musique: "musique", boulot: "metier", ex: "celib", film: "film", sport: "sport" };
+const Q_RE = { we: /week ?end/, dimanche: /dimanche/, talent: /talent/, reve: /(ton|tes) reves?( |$)/, jaloux: /jalou/, ami: /(tes potes|tes amis|tes copines|tes copains).*(diraient|disent|pensent)/, matin: /matin ou (du )?soir|soir ou (du )?matin/, plage: /mer ou (la )?montagne|montagne ou (la )?mer/, ananas: /ananas/, kdo: /cadeau/, soiree: /pire soiree/, nul: /(rend|rendent) (fou|folle|ouf)|t enerve/ };
+// Est-ce qu'on a déjà parlé de cette question ? (posée par elle, par toi, ou le sujet déjà abordé)
+function dejaParle(r, q) {
+  const th = THEME_Q[q.id], pe = Q_PETITE[q.id];
+  return r.dits.includes("q:" + q.id) || (pe && r.dits.includes("p:" + pe)) || (th && (r.vus[th] || r.dits.includes(th)));
+}
+// Une question écrite par toi, déjà posée avec d'autres mots ?
+function dejaDemande(r, n) {
+  const mots = [...new Set(n.split(/[^a-z0-9]+/).filter((m) => m.length > 2))];
+  r.demandes = r.demandes || [];
+  const deja = mots.length >= 2 && r.demandes.some((d) => { const m2 = d.split(" "), com = m2.filter((x) => mots.includes(x)).length; return com >= Math.max(2, Math.ceil(0.7 * Math.max(mots.length, m2.length))); });
+  if (mots.length >= 2) r.demandes.push(mots.join(" "));
+  if (r.demandes.length > 30) r.demandes.shift();
+  return deja;
+}
+// Répondre, en se souvenant de ce qu'on a déjà dit
+function redire(p, r, cles, reponse) {
+  const n = Math.max(0, ...cles.map((c) => r.dits.filter((x) => x === c).length));
+  cles.forEach((c) => r.dits.push(c));
+  if (n >= 2) { r.inter = borne(r.inter - 6, 0, 100); return pioche(r, AGACE[p.ton]); }
+  const txt = reponse();
+  return n === 1 ? pioche(r, DEJA[p.ton]) + txt : txt;
+}
+const majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function avis(p, r, t) {
+  return pioche(r, p.aime.includes(t) ? AVIS_AIME : AVIS_BOF).replace("{S}", majuscule(NOMS_THEMES[t] || t));
 }
 // Tirer une phrase sans répéter les dernières
 function pioche(r, liste) {
@@ -118,15 +149,23 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
   else if (q) L.push(pioche(r, R.curieux));
   else if (!themes.includes("question")) L.push(pioche(r, res.delta >= 6 ? ton.top : [...ton.ok, ...R.curieux]));
   // Elle donne aussi sa réponse à sa propre question : c'est une conversation, pas un interrogatoire
-  if (q && !res.flags && !themes.includes("refus")) L.push(sienne(p, q, r, themes, texte));
+  if (q && !res.flags && !themes.includes("refus")) { L.push(sienne(p, q, r, themes, texte)); r.dits.push("q:" + q.id); if (q.id === "ex") r.dits.push("p:celib"); }
   if (themes.includes("question") && !res.flags) {
-    const pe = PETITES.find((x) => x.re.test(n));
-    if (pe) { L.push((r.dits.includes("p:" + pe.id) ? "Je te l'ai déjà dit 😄 " : "") + pe.r(p)); r.dits.push("p:" + pe.id); }
-    else if (ET_TOI.test(n) && q) { if (themes.includes("refus")) L.push(sienne(p, q, r, themes, texte)); }
-    else {
-      const t = themes.find((x) => p.infos[x] && !r.dits.includes(x)) || (ET_TOI.test(n) && !r.dits.includes("defaut") ? "defaut" : null);
-      if (t) { L.push(p.infos[t]); r.dits.push(t); } else L.push(pioche(r, ESQUIVE[p.ton]));
-    }
+    const pe = PETITES.find((x) => x.re.test(n)), qq = !pe && QUESTIONS.find((x) => Q_RE[x.id] && Q_RE[x.id].test(n));
+    const sujet = themes.find((x) => SUJETS.includes(x) || p.infos[x]), flou = dejaDemande(r, n);
+    if (pe) {
+      const th = PETITE_TH[pe.id], cles = ["p:" + pe.id];
+      if (th && p.infos[th]) cles.push(th);
+      if (pe.id === "celib") cles.push("q:ex");
+      L.push(redire(p, r, cles, () => pe.r(p)));
+    } else if (ET_TOI.test(n) && q) { if (themes.includes("refus")) L.push(sienne(p, q, r, themes, texte)); }
+    else if (qq) {
+      const deja = r.qs.includes(qq.id) && !r.dits.includes("q:" + qq.id) ? "Tu me reposes ma question ? 😄 " : "";
+      if (!r.qs.includes(qq.id)) r.qs.push(qq.id);
+      L.push(deja + redire(p, r, ["q:" + qq.id], () => sienne(p, qq, r, [], "")));
+    } else if (sujet) L.push(redire(p, r, [sujet], () => p.infos[sujet] || avis(p, r, sujet)));
+    else if (ET_TOI.test(n)) L.push(redire(p, r, ["defaut"], () => p.infos.defaut));
+    else L.push(flou ? DEJA_FLOU[p.ton] : pioche(r, ESQUIVE[p.ton]));
   }
   return L.map((x) => T(x, p));
 }
@@ -191,7 +230,7 @@ function swiper(oui) {
   rendre();
 }
 function poser(id, date = false) {
-  const r = rel(id), p = P(id), l = (date ? QUESTIONS_DATE : QUESTIONS).filter((q) => !r.qs.includes(q.id));
+  const r = rel(id), p = P(id), l = (date ? QUESTIONS_DATE : QUESTIONS).filter((q) => !r.qs.includes(q.id) && (date || !dejaParle(r, q)));
   if (!l.length) return null;
   const q = hasard(l);
   r.qs.push(q.id);
@@ -481,7 +520,7 @@ function suggestions(id) {
   const r = rel(id), p = P(id);
   if (r.attente) return question(r.attente).r.map(([t, th]) => ({ t: T(t, p), th }));
   if (!r.n && !r.msgs.some((m) => m.de === "lui")) return [{ t: "Salut ! Ça va ?", th: ["question"] }, { t: "Ton profil m'a fait rire 😄", th: ["compliment", "humour"] }, { t: "Wesh, t'es bonne toi", th: ["lourd"] }];
-  const sujets = melanger(SUJETS.filter((s) => !r.dits.includes(s))).slice(0, 2);
+  const sujets = melanger(SUJETS.filter((s) => !r.dits.includes(s) && !r.vus[s])).slice(0, 2);
   return [...sujets.map((s) => ({ t: `Et toi, ${NOMS_THEMES[s]}, ça te parle ?`, th: [s, "question"] })), hasard([{ t: "T'as un sourire magnifique", th: ["compliment"] }, { t: "Tu m'as fait rire, j'avoue 😂", th: ["humour"] }, { t: "Et sinon, mon ex…", th: ["ex"] }])];
 }
 function ecranConv() {

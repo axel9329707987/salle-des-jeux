@@ -156,7 +156,7 @@ const QUESTIONS_DATE = [
   { id: "d11", q: "Tu regardes souvent ton téléphone en date ?", r: [["Jamais, je suis avec toi", ["romantique"]], ["Attends, je réponds juste à un message…", ["ennui"]], ["Seulement pour vérifier que tu as pas d'autres matchs", ["controle"]]] },
   { id: "d12", q: "Ta chanson préférée, là, maintenant ?", r: [["Celle qui passait quand je t'ai vu{e} arriver", ["romantique", "musique"]], ["Un vieux son de rap français", ["musique"]], ["J'écoute que des podcasts sur la crypto", ["argent"]]] },
   { id: "d13", q: "Qu'est-ce que tu cherches ici, vraiment ?", r: [["Quelqu'un avec qui rire", ["humour"]], ["Une vraie histoire", ["romantique"]], ["Rien de sérieux, on verra bien", ["fete"]]] },
-  { id: "d14", q: "On partage l'addition ?", r: [["Bien sûr, c'est normal", ["romantique"]], ["C'est moi qui invite, j'insiste", ["compliment"]], ["Moi j'ai pris qu'une eau, je paye pas", ["argent"]]] },
+  { id: "d14", ou: ["resto", "bar"], q: "On partage l'addition ?", r: [["Bien sûr, c'est normal", ["romantique"]], ["C'est moi qui invite, j'insiste", ["compliment"]], ["Moi j'ai pris qu'une eau, je paye pas", ["argent"]]] },
 ];
 
 // ----- Les sorties : ce que la personne dit quand tu proposes -----
@@ -188,15 +188,15 @@ const LIEUX = {
 };
 // Un moment propre à chaque sortie
 const MOMENTS = {
-  rats: { q: "Un rat énorme passe juste à côté !", r: [["Je l'attrape à mains nues 🐀", ["animaux", "humour"]], ["Je crie et je me cache derrière toi", ["humour"]], ["Je te protège", ["romantique"]]] },
-  flash: { q: "On trinque à quoi ?", r: [["À nous 🥂", ["romantique"]], ["À ce banc, le meilleur bar de Paris", ["humour"]], ["Au prochain flash, et au suivant", ["fete"]]] },
-  cine: { q: "Le film commence. Tu fais quoi de l'accoudoir ?", r: [["Je te le laisse, galant{te}", ["compliment"]], ["Je le partage, nos bras se touchent", ["romantique"]], ["Je mange tout le pop-corn", ["humour"]]] },
-  resto: { q: "Le serveur renverse un verre sur toi.", r: [["Pas grave, ça arrive", ["romantique"]], ["Je lui fais une scène, c'est inadmissible", ["insulte"]], ["Je rigole, au moins on s'en souviendra", ["humour"]]] },
-  bar: { q: "Ta chanson préférée passe.", r: [["Je t'entraîne sur la piste", ["fete", "musique"]], ["Je chante à fond, faux", ["humour", "musique"]], ["Je reste assis{te}, j'ai pas envie", ["ennui"]]] },
-  shopping: { q: "Je sors de la cabine. Alors ?", r: [["Ça te va trop bien", ["compliment", "mode"]], ["Ça te grossit un peu, non ?", ["insulte"]], ["Je te l'offre", ["argent", "romantique"]]] },
-  cuisine: { q: "Oups, la sauce brûle !", r: [["Je sauve la sauce comme un chef", ["bouffe"]], ["On commande une pizza, tant pis", ["humour", "bouffe"]], ["C'est ta faute, t'as pas surveillé", ["insulte"]]] },
-  netflix: { q: "On regarde quoi ?", r: [["Un film d'horreur, pour se faire peur", ["cinema"]], ["Une comédie romantique", ["romantique", "cinema"]], ["Peu importe, on ne va pas regarder 😏", ["lourd"]]] },
-  maison: { q: "Tu me fais visiter ?", r: [["Voici ma collection de plantes", ["nature"]], ["Et voici… ma chambre 😏", ["lourd"]], ["Je te prépare un thé d'abord", ["romantique"]]] },
+  rats: { libre: ["Haha ok, on garde nos distances avec lui 😂", "Il nous a regardés de travers, non ?"], q: "Un rat énorme passe juste à côté !", r: [["Je l'attrape à mains nues 🐀", ["animaux", "humour"]], ["Je crie et je me cache derrière toi", ["humour"]], ["Je te protège", ["romantique"]]] },
+  flash: { libre: ["Ok, à ça alors 🥂", "Tchin ! 🥂"], q: "On trinque à quoi ?", r: [["À nous 🥂", ["romantique"]], ["À ce banc, le meilleur bar de Paris", ["humour"]], ["Au prochain flash, et au suivant", ["fete"]]] },
+  cine: { libre: ["Chut, ça commence 🤫", "Ok ok 😄 Regarde, ça commence."], q: "Le film commence. Tu fais quoi de l'accoudoir ?", r: [["Je te le laisse, galant{te}", ["compliment"]], ["Je le partage, nos bras se touchent", ["romantique"]], ["Je mange tout le pop-corn", ["humour"]]] },
+  resto: { libre: ["Merci… c'est gentil de le prendre comme ça 😅", "Bon, au moins c'était de l'eau 😂"], q: "Le serveur renverse un verre sur toi.", r: [["Pas grave, ça arrive", ["romantique"]], ["Je lui fais une scène, c'est inadmissible", ["insulte"]], ["Je rigole, au moins on s'en souviendra", ["humour"]]] },
+  bar: { libre: ["Haha ok 😄 Elle est trop bien cette chanson.", "Tu me fais rire 😄"], q: "Ta chanson préférée passe.", r: [["Je t'entraîne sur la piste", ["fete", "musique"]], ["Je chante à fond, faux", ["humour", "musique"]], ["Je reste assis{te}, j'ai pas envie", ["ennui"]]] },
+  shopping: { libre: ["Hmm, je vais réfléchir 😄", "Merci pour l'avis !"], q: "Je sors de la cabine. Alors ?", r: [["Ça te va trop bien", ["compliment", "mode"]], ["Ça te grossit un peu, non ?", ["insulte"]], ["Je te l'offre", ["argent", "romantique"]]] },
+  cuisine: { libre: ["Ouf, merci 😅 Tu m'as sauvé le dîner.", "Bien vu ! Ça sent déjà moins le brûlé 😂"], q: "Oups, la sauce brûle !", r: [["Je sauve la sauce comme un chef", ["bouffe"]], ["On commande une pizza, tant pis", ["humour", "bouffe"]], ["C'est ta faute, t'as pas surveillé", ["insulte"]]] },
+  netflix: { libre: ["Ok, va pour ça 😊", "Bon choix. Pop-corn ?"], q: "On regarde quoi ?", r: [["Un film d'horreur, pour se faire peur", ["cinema"]], ["Une comédie romantique", ["romantique", "cinema"]], ["Peu importe, on ne va pas regarder 😏", ["lourd"]]] },
+  maison: { libre: ["C'est mignon chez toi 😊", "J'aime bien l'ambiance ici."], q: "Tu me fais visiter ?", r: [["Voici ma collection de plantes", ["nature"]], ["Et voici… ma chambre 😏", ["lourd"]], ["Je te prépare un thé d'abord", ["romantique"]]] },
 };
 
 // ----- Les gestes -----

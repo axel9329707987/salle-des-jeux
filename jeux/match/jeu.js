@@ -417,7 +417,7 @@ function swiper(oui) {
   rendre();
 }
 function poser(id, date = false) {
-  const r = rel(id), p = P(id), l = (date ? QUESTIONS_DATE : QUESTIONS).filter((q) => !r.qs.includes(q.id) && (date || !dejaParle(r, q)));
+  const r = rel(id), p = P(id), l = (date ? QUESTIONS_DATE : QUESTIONS).filter((q) => !r.qs.includes(q.id) && (date || !dejaParle(r, q)) && (!q.ou || (S.date && q.ou.includes(S.date.sortie))));
   if (!l.length) return null;
   const q = hasard(l);
   r.qs.push(q.id);
@@ -517,6 +517,7 @@ async function repondreDate(texte, themes) {
   const d = S.date, r = rel(d.id), p = P(d.id);
   if (occupe || d.fini || !texte.trim()) return;
   occupe = true;
+  const tape = !themes;
   themes = themes || lire(texte);
   const res = juger(p, r, themes);
   appliquer(r, res, themes);
@@ -527,7 +528,9 @@ async function repondreDate(texte, themes) {
   rendre();
   await pause(900);
   if (reac) { bulle.r = reac; bulle.rt = Date.now(); rendre(); await pause(350); }
-  for (const l of repondre(p, r, res, themes, texte, avant)) { d.log.push({ de: "lui", t: l }); rendre(); await pause(600); }
+  // Une réponse libre au moment du date (la sauce brûle…) : elle réagit à la situation
+  const libre = tape && avant === "moment" && !res.flags && res.cle === "ok" && !themes.includes("question") && MOMENTS[d.sortie].libre;
+  for (const l of libre ? [pioche(r, libre)] : repondre(p, r, res, themes, texte, avant)) { d.log.push({ de: "lui", t: l }); rendre(); await pause(600); }
   d.tour++;
   if (r.flags >= tolerance(p)) {
     d.visage = "fache";

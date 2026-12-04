@@ -404,7 +404,7 @@ const Vie = {
     const auLabo = Labo.enCours && (c === Labo.enCours.a || c === Labo.enCours.b);
     if (auLabo) { c._dort = false; c._reveil = 30; }
     c._miam = Math.max(0, (c._miam || 0) - dt);
-    let vitesse = (c._dort ? 13 : 46) * g.vif, fx = 0, fy = 0, presse = 1;
+    let vitesse = (c._dort ? 13 : 46) * g.vif, fx = 0, fy = 0, fz = 0, presse = 1;
     // 1. Fuir une chasseuse affamée
     for (const p of this.d.creatures) {
       if (p._proie === c.id) { const dx = c.x - p.x, dy = c.y - p.y, q = Math.hypot(dx, dy) || 1; if (q < 260) { c._reveil = 10; fx += dx / q * 3; fy += dy / q * 3; presse = 2.1; } }
@@ -446,6 +446,8 @@ const Vie = {
       if (q < esp) { const k = (1 - q / esp) * 4.5; fx -= dx / q * k; fy -= dy / q * k; }
       else if (q < 300 && g.social > 0.5 && this.chemin(c, p) === p && (Genes.espece(p.g) === Genes.espece(c.g) || (this.peutPondre(c) && this.peutPondre(p)))) { fx += dx / q * 0.45; fy += dy / q * 0.45; }
       else if (q < 160 && g.social < 0.25) { fx -= dx / q * 0.4; fy -= dy / q * 0.4; }
+      // Proches à l'écran et à la même profondeur : l'une passe devant, l'autre derrière (on les voit en 3D)
+      if (q < esp * 2.2) { const dz = p.z - c.z; if (Math.abs(dz) < 0.25) fz -= (dz || (c.id < p.id ? 0.01 : -0.01)) > 0 ? 1 - q / (esp * 2.2) : -(1 - q / (esp * 2.2)); }
     }
     // 5 bis. Ses envies : jouer, bouder, te suivre (voir ame.js)
     const envie = Ame.envies(c, dt, presse);
@@ -471,13 +473,14 @@ const Vie = {
     const vers = this.chemin(c, c._but), bx = vers.x - c.x, by = vers.y - c.y, bq = Math.hypot(bx, by) || 1;
     fx += bx / bq * 0.8; fy += by / bq * 0.8;
     c.z += (c._but.z - c.z) * Math.min(1, dt * 0.12);
+    if (!auLabo) c.z = borne(c.z + borne(fz, -1, 1) * dt * 0.25, 0.03, 0.95);
     // Les deux parents du labo vont tourner dans la cloche
     if (auLabo) {
       const cl = Labo.cloche(), ang = this.t * 1.1 + (c === Labo.enCours.a ? 0 : Math.PI);
       const ici = this.chemin(c, { x: cl.x + Math.cos(ang) * cl.r * 0.42, y: cl.y - cl.r * 0.42 + Math.sin(ang) * cl.r * 0.2 });
       const dx = ici.x - c.x, dy = ici.y - c.y, q = Math.hypot(dx, dy) || 1;
       fx = dx / q * 6 + fx * 0.15; fy = dy / q * 6 + fy * 0.15; presse = q > 120 ? 1.8 : 0.7;
-      c.z += (0.3 - c.z) * Math.min(1, dt);
+      c.z += (0.5 - c.z) * Math.min(1, dt); // au milieu de la cloche
     }
     // Bords
     const m = 70;

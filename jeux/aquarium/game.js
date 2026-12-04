@@ -12,7 +12,7 @@ const Ecran = {
   demarrer() {
     Son.lire();
     const retour = Vie.charger();
-    Rendu.init($("bac"));
+    Rendu.init($("bac"), $("bac3d"));
     this.brancher();
     this.majBoutons();
     const amis = Ame.bonjour();
@@ -262,10 +262,11 @@ const Ecran = {
       this.majBoutons();
       return;
     }
+    // On cherche à l'écran : en 3D, la plus proche de nous gagne quand deux se cachent
     let c = null, best = 1e9;
     for (const b of Vie.d.creatures) {
-      const q = Math.hypot(b.x - p.x, b.y - p.y), r = (b.oeuf ? 34 : 34 + 34 * Vie.taille(b)) * Rendu.prof(b.z) + 12 / Rendu.ech;
-      if (q < r && q < best) { best = q; c = b; }
+      const s = Rendu.versEcran(b.x, b.y, b.z), q = Math.hypot(s.x - x, s.y - y), r = (b.oeuf ? 34 : 34 + 34 * Vie.taille(b)) * s.k + 12;
+      if (q < r && q / r + b.z * 0.3 < best) { best = q / r + b.z * 0.3; c = b; }
     }
     this.choisir(c);
     let pl = null;
@@ -275,17 +276,19 @@ const Ecran = {
   },
 
   // Le doigt glisse sur une créature : une caresse
-  glisser(p) {
+  glisser(x, y) {
     if (this.outil !== "regarder") return;
-    const c = Vie.d.creatures.find((b) => !b.oeuf && Math.hypot(b.x - p.x, b.y - p.y) < (30 + 30 * Vie.taille(b)) * Rendu.prof(b.z) + 8 / Rendu.ech);
+    const c = Vie.d.creatures.find((b) => { if (b.oeuf) return false; const s = Rendu.versEcran(b.x, b.y, b.z); return Math.hypot(s.x - x, s.y - y) < (30 + 30 * Vie.taille(b)) * s.k + 8; });
     if (c && Ame.caresser(c)) { Rendu.eclat({ x: c.x, y: c.y, g: { t: 335, t2: 345 } }, 10); Son.caresse(); this.majFiche(); }
   },
 
   brancher() {
     const bac = $("bac"), ici = (e) => Rendu.monde(e.clientX, e.clientY);
-    bac.addEventListener("pointerdown", (e) => { Son.init(); this.pointeur = { x: e.clientX, y: e.clientY }; Vie.doigt = ici(e); this.toucher(e.clientX, e.clientY); });
-    bac.addEventListener("pointermove", (e) => { this.pointeur = { x: e.clientX, y: e.clientY }; Vie.doigt = ici(e); if (e.buttons || e.pointerType === "touch") this.glisser(Vie.doigt); });
-    const partir = (e) => { if (e.type === "pointerleave" || e.pointerType !== "mouse") Vie.doigt = null; };
+    // La vue penche un peu vers le doigt, comme quand on se décale devant la vitre
+    const pencher = (e) => { if (typeof Trois !== "undefined") Trois.vise = { x: borne(e.clientX / innerWidth * 2 - 1, -1, 1), y: borne(e.clientY / innerHeight * 2 - 1, -1, 1) }; };
+    bac.addEventListener("pointerdown", (e) => { Son.init(); this.pointeur = { x: e.clientX, y: e.clientY }; Vie.doigt = ici(e); pencher(e); this.toucher(e.clientX, e.clientY); });
+    bac.addEventListener("pointermove", (e) => { this.pointeur = { x: e.clientX, y: e.clientY }; Vie.doigt = ici(e); pencher(e); if (e.buttons || e.pointerType === "touch") this.glisser(e.clientX, e.clientY); });
+    const partir = (e) => { if (e.type === "pointerleave" || e.pointerType !== "mouse") { Vie.doigt = null; if (typeof Trois !== "undefined") Trois.vise = { x: 0, y: 0 }; } };
     for (const n of ["pointerup", "pointercancel", "pointerleave"]) bac.addEventListener(n, partir);
     // La jauge de profondeur et la molette : le doigt dans l'eau reste pour les caresses
     const jauge = $("jauge"), bas = REGLAGES.hauteur - 1000;

@@ -9,12 +9,20 @@ const PALETTES = {
   abysses: { haut: [14, 30, 66], milieu: [8, 16, 46], bas: [4, 6, 24], sable: [28, 30, 62], rayon: "110,130,255" },
 };
 
+// La 3D est-elle là ? (voir trois.js)
+const en3D = () => typeof Trois !== "undefined" && Trois.ok;
+
 const Rendu = {
   cv: null, ctx: null, W: 0, H: 0, T: 0, ech: 1, pal: null, bulles: [], poussiere: [], eclats: [], coeurs: [],
   cam: 1000, camBut: 1000, // la caméra : le haut de la vue, dans le monde (on arrive au récif)
   halos: {}, nuit: 0,
 
-  init(cv) { this.cv = cv; this.ctx = cv.getContext("2d"); this.base = JSON.parse(JSON.stringify(PALETTES[Vie.d.eau])); this.pal = { ...this.base }; this.taille(); },
+  init(cv, cv3d) {
+    this.cv = cv; this.ctx = cv.getContext("2d"); this.base = JSON.parse(JSON.stringify(PALETTES[Vie.d.eau])); this.pal = { ...this.base };
+    this.taille();
+    // La vraie 3D si l'appareil sait la faire ; sinon on garde le dessin à plat
+    if (cv3d && window.THREE && typeof Trois !== "undefined" && !Trois.init(cv3d)) cv3d.remove();
+  },
   taille() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // assez net, et fluide sur téléphone
     this.W = this.cv.clientWidth || innerWidth; this.H = this.cv.clientHeight || innerHeight;
@@ -24,10 +32,19 @@ const Rendu = {
     const avant = Vie.largeur;
     Vie.largeur = this.W / this.ech;
     if (Vie.d) for (const c of Vie.d.creatures) c.x = c.x / avant * Vie.largeur;
+    if (en3D()) Trois.taille();
     this.poussiere = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), r: alea(0.5, 1.8), v: alea(2, 8), p: alea(0, 6) }));
   },
   // écran → monde
-  monde: (x, y) => ({ x: x / Rendu.ech, y: y / Rendu.ech + Rendu.cam }),
+  monde(x, y) {
+    if (en3D()) return Trois.monde(x, y, Trois.derniere && Trois.zoom > 0.5 ? Trois.derniere.z : 0.5);
+    return { x: x / this.ech, y: y / this.ech + this.cam };
+  },
+  // monde → écran : où tombe un point (en pixels), et combien de pixels pour une unité du monde
+  versEcran(x, y, z = 0.5) {
+    if (en3D()) { const s = Trois.ecran(x, y, z); return { x: s.x, y: s.y, k: s.k * this.ech }; }
+    return { x: x * this.ech, y: (y - this.cam) * this.ech, k: this.prof(z) * this.ech };
+  },
   // Glisser doucement vers un étage (0 surface, 1 récif, 2 abysses)
   allerA(etage) { this.camBut = borne(etage * 1000, 0, REGLAGES.hauteur - 1000); },
   etageVu() { return Vie.etageDe(this.cam + 500); },
@@ -71,6 +88,7 @@ const Rendu = {
     this.pal.rayon = this.nuit > 0.5 ? "160,190,255" : cible.rayon;
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     this.cam += (this.camBut - this.cam) * Math.min(1, dt * 3);
+    if (en3D()) return this.dessiner3D(dt, choisie);
     const cam = this.cam, e = this.ech, d = Vie.d;
     const g = ctx.createLinearGradient(0, 0, 0, H);
     for (const u of [0, 0.5, 1]) g.addColorStop(u, this.rgb(this.eau(cam + u * 1000)));
@@ -91,10 +109,40 @@ const Rendu = {
     for (const o of [...labo, ...plantes, ...betes, ...miam, ...graines].sort((a, b) => b.z - a.z)) o.f();
     this.particules(dt);
     ctx.restore();
-    // Bord doux tout autour
-    const v = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.4, W / 2, H / 2, Math.hypot(W, H) * 0.6);
+    this.vignette();
+  },
+  // Bord doux tout autour
+  vignette() {
+    const { ctx, W, H } = this, v = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.4, W / 2, H / 2, Math.hypot(W, H) * 0.6);
     v.addColorStop(0, `rgba(2,6,24,${this.nuit * 0.2})`); v.addColorStop(1, `rgba(2,6,24,${0.5 + this.nuit * 0.2})`);
     ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  },
+  // Avec la 3D : trois.js dessine le bac ; ce calque transparent, posé dessus, ajoute la lumière, les bulles et les petits signes
+  dessiner3D(dt, choisie) {
+    const { ctx, W, H } = this, e = this.ech, cam = this.cam, L = Vie.largeur;
+    Trois.dessiner(dt, choisie);
+    ctx.clearRect(0, 0, W, H);
+    this.rayons();
+    // Le plan du milieu du bac, tel que la caméra le voit : les bulles, les éclats et les graines y vivent
+    const a = Trois.ecran(L / 2, cam + 500), b = Trois.ecran(L / 2 + 100, cam + 500), k = (b.x - a.x) / 100 / e;
+    const vu = (y) => Math.abs(y - Trois.centre) < 750;
+    ctx.save(); ctx.transform(k, 0, 0, k, a.x - L / 2 * e * k, a.y - (cam + 500) * e * k);
+    if (cam < 160) this.surface();
+    for (const q of Vie.graines) if (vu(q.y)) this.graine(q);
+    if (Labo.enCours && Math.random() < 0.1) { const cl = Labo.cloche(); this.bulle((cl.x + alea(-cl.r * 0.6, cl.r * 0.6)) * e, (cl.y - 12) * e, alea(1.5, 3.2)); }
+    this.particules(dt);
+    ctx.restore();
+    // Les petits signes au-dessus des créatures
+    for (const c of Vie.d.creatures) {
+      if (!vu(c.y)) continue;
+      const s = Trois.ecran(c.x, c.y, c.z);
+      if (s.y < -80 || s.y > H + 80) continue;
+      ctx.save(); ctx.translate(s.x, s.y);
+      if (c === choisie && Trois.zoom < 0.9) { ctx.globalAlpha = 1 - Trois.zoom; this.anneau(c, s.k * e); ctx.globalAlpha = 1; }
+      this.marques(c, s.k * e);
+      ctx.restore();
+    }
+    this.vignette();
   },
   // Un rayon de lumière aux bords doux, dessiné une fois par couleur
   rayon() {
@@ -279,7 +327,7 @@ const Rendu = {
     const { ctx, ech: e, T } = this, k = this.prof(c.z) * e;
     ctx.save();
     ctx.translate(c.x * e, c.y * e);
-    if (choisie) { ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 7]); ctx.lineDashOffset = -T * 12; ctx.beginPath(); ctx.arc(0, 0, (c.oeuf ? 34 : 40 + 42 * Vie.taille(c)) * k, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    if (choisie) this.anneau(c, k);
     if (c.oeuf) this.oeuf(c, k);
     else {
       const v = Math.hypot(c._vx, c._vy), pente = c.g.corps === 3 ? 0 : Math.atan2(c._vy, Math.abs(c._vx) + 22) * 0.6;
@@ -294,10 +342,20 @@ const Rendu = {
       ctx.restore();
     }
     ctx.globalAlpha = 1;
+    this.marques(c, k);
+    ctx.restore();
+  },
+  // L'anneau qui tourne autour de la créature choisie
+  anneau(c, k) {
+    const { ctx, T } = this;
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 7]); ctx.lineDashOffset = -T * 12; ctx.beginPath(); ctx.arc(0, 0, (c.oeuf ? 34 : 40 + 42 * Vie.taille(c)) * k, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  },
+  // Au-dessus d'elle : son humeur, le cœur si on la garde, le petit point si elle a faim
+  marques(c, k) {
+    const { ctx, T } = this;
     if (!c.oeuf && c._bulle > 0 && c._humeur) this.humeur(ctx, c._humeur, (c.garde ? 18 : 6), -(44 + 34 * Vie.taille(c)) * k - 8, Math.min(1, c._bulle, (3.6 - c._bulle) * 3));
     if (c.garde) { const y = -(c.oeuf ? 32 : 34 + 34 * Vie.taille(c)) * k + Math.sin(T * 2 + c._ph) * 2; this.coeur(ctx, 0, y, 5.5); }
-    else if (!c.oeuf && c.ventre < 0.2) { ctx.fillStyle = "#ffcf8f"; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(T * 4); ctx.beginPath(); ctx.arc(0, -(34 + 34 * Vie.taille(c)) * k, 3.5, 0, 7); ctx.fill(); }
-    ctx.restore();
+    else if (!c.oeuf && c.ventre < 0.2) { ctx.fillStyle = "#ffcf8f"; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(T * 4); ctx.beginPath(); ctx.arc(0, -(34 + 34 * Vie.taille(c)) * k, 3.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   },
   // Un petit signe au-dessus d'elle quand son humeur change
   humeur(ctx, h, x, y, a) {

@@ -192,12 +192,30 @@ const Rendu = {
       ctx.globalAlpha = 1 - c.z * 0.28;
       const s = Vie.taille(c) * k;
       ctx.scale(s, s);
-      this.creature(ctx, c.g, c._nage, T + c._ph, { dort: c._dort, faible: c.sante < 0.6, v, bebe: c.age < REGLAGES.adulte ? 1 - c.age / REGLAGES.adulte : 0 });
+      this.creature(ctx, c.g, c._nage, T + c._ph, { dort: c._dort, humeur: c._humeur, faible: c.sante < 0.6, v, bebe: c.age < REGLAGES.adulte ? 1 - c.age / REGLAGES.adulte : 0 });
       ctx.restore();
     }
     ctx.globalAlpha = 1;
+    if (!c.oeuf && c._bulle > 0 && c._humeur) this.humeur(ctx, c._humeur, (c.garde ? 18 : 6), -(44 + 34 * Vie.taille(c)) * k - 8, Math.min(1, c._bulle, (3.6 - c._bulle) * 3));
     if (c.garde) { const y = -(c.oeuf ? 32 : 34 + 34 * Vie.taille(c)) * k + Math.sin(T * 2 + c._ph) * 2; this.coeur(ctx, 0, y, 5.5); }
     else if (!c.oeuf && c.ventre < 0.2) { ctx.fillStyle = "#ffcf8f"; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(T * 4); ctx.beginPath(); ctx.arc(0, -(34 + 34 * Vie.taille(c)) * k, 3.5, 0, 7); ctx.fill(); }
+    ctx.restore();
+  },
+  // Un petit signe au-dessus d'elle quand son humeur change
+  humeur(ctx, h, x, y, a) {
+    if (a <= 0 || !["effrayee", "faim", "triste", "faible", "aise", "fachee", "joueuse", "seule", "contente"].includes(h)) return;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y + Math.sin(this.T * 3) * 2);
+    ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(-9, 13, 3, 0, 7); ctx.fill();
+    ctx.strokeStyle = ctx.fillStyle = { effrayee: "#d9622b", faim: "#c98a2c", triste: "#3f78c9", faible: "#6b7688", aise: "#f0568c", fachee: "#d13b3b", joueuse: "#8a4fd0", seule: "#3f78c9", contente: "#2c9a6a" }[h];
+    ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.beginPath();
+    if (h === "aise") { this.coeur(ctx, 0, 0.5, 5.5); }
+    else if (h === "effrayee") { ctx.moveTo(0, -6); ctx.lineTo(0, 1.5); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 5.5, 1.5, 0, 7); ctx.fill(); }
+    else if (h === "triste" || h === "seule") { ctx.moveTo(0, -7); ctx.quadraticCurveTo(6, 1, 3.6, 4); ctx.arc(0, 2.6, 4.4, 0.4, 2.74); ctx.quadraticCurveTo(-6, 1, 0, -7); ctx.fill(); }
+    else if (h === "fachee") { for (const [p, q] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.moveTo(p * 2, q * 6); ctx.quadraticCurveTo(p * 2, q * 2, p * 6, q * 2); } ctx.stroke(); }
+    else if (h === "joueuse") { ctx.moveTo(-1, 5); ctx.lineTo(-1, -6); ctx.lineTo(5, -4); ctx.stroke(); ctx.beginPath(); ctx.ellipse(-3, 5, 3, 2.2, -0.3, 0, 7); ctx.fill(); }
+    else if (h === "faim") { ctx.arc(0, 0, 4.5, 0, 7); ctx.fill(); }
+    else if (h === "faible") { for (let i = -1; i < 2; i++) { ctx.moveTo(i * 5 + 1.4, 0); ctx.arc(i * 5, 0, 1.4, 0, 7); } ctx.fill(); }
+    else { ctx.arc(0, -1, 5.5, 0.3, 2.84); ctx.stroke(); ctx.beginPath(); ctx.arc(-3, -3.5, 1.3, 0, 7); ctx.arc(3, -3.5, 1.3, 0, 7); ctx.fill(); }
     ctx.restore();
   },
   coeur(ctx, x, y, s) {
@@ -218,7 +236,7 @@ const Rendu = {
 
   // ----- Le corps d'une créature, tournée vers la droite, ~100 de long. Tout vient des gènes. -----
   creature(ctx, g, nage, T, o = {}) {
-    this._dort = o.dort;
+    this._dort = o.dort; this._humeur = o.humeur;
     if (g.legende) return Legendes.dessiner(ctx, g, nage, T, o);
     const teint = (l, a = 1, h = g.t, s = 72) => `hsla(${h},${o.faible ? s * 0.4 : s}%,${l}%,${a})`;
     const L = 92 * g.lon * (g.corps === 2 ? 1.35 : g.corps === 1 ? 0.78 : 1), dos = (g.corps === 1 ? 37 : g.corps === 2 ? 11 : g.corps === 4 ? 44 : 23) * g.haut;
@@ -318,11 +336,20 @@ const Rendu = {
     else for (let i = 0; i < 4; i++) { ctx.lineWidth = 1.4; const b = Math.sin(T * 1.6 + i) * 6; ctx.beginPath(); ctx.moveTo(x - i * 5, y + 3); ctx.bezierCurveTo(x + 6 - i * 6, y - 14, x - 14 - i * 8, y - 22 + b, x - 30 - i * 9, y - 18 + b); ctx.stroke(); }
   },
   oeil(ctx, g, x, y, r, T) {
+    const H = this._dort ? "" : this._humeur;
+    if (H === "aise") { // yeux fermés de plaisir
+      ctx.strokeStyle = "#0a0a22"; ctx.lineWidth = Math.max(1.6, r * 0.34); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(x, y + r * 0.4, r * 0.85, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); return;
+    }
+    if (H === "effrayee") r *= 1.22;
     ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
     if (this._dort || Math.sin(T * 0.7) > 0.992) { ctx.fillStyle = `hsl(${g.t},50%,50%)`; ctx.beginPath(); ctx.arc(x, y, r + 0.5, 0, 7); ctx.fill(); return; } // clignement
     ctx.fillStyle = `hsl(${g.t2},70%,32%)`; ctx.beginPath(); ctx.arc(x + r * 0.14, y, r * 0.74, 0, 7); ctx.fill();
     ctx.fillStyle = "#0a0a22"; ctx.beginPath(); ctx.arc(x + r * 0.18, y, r * 0.48, 0, 7); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x + r * 0.4, y - r * 0.32, r * 0.24, 0, 7); ctx.fill();
+    // La paupière dit l'humeur
+    const biais = { fachee: 0.5, triste: -0.42, seule: -0.36, faible: 0, faim: -0.2 }[H];
+    if (biais !== undefined) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r + 0.6, 0, 7); ctx.clip(); ctx.translate(x, y); ctx.rotate(biais); ctx.fillStyle = `hsl(${g.t},45%,46%)`; ctx.fillRect(-r * 2, -r * 2, r * 4, r * 1.62); ctx.restore(); }
   },
   meduse(ctx, g, nage, T, o, teint, plein) {
     const p = Math.sin(nage * 0.7), r = 36 * g.lon * (1 - p * 0.09), h = 34 * g.haut * (1 + p * 0.12), long = 62 * g.nag;

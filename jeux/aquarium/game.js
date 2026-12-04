@@ -15,6 +15,8 @@ const Ecran = {
     Rendu.init($("bac"));
     this.brancher();
     this.majBoutons();
+    const amis = Ame.bonjour();
+    if (amis.length) this.message(`${Vie.nom(amis[0])} vient te dire bonjour.`, 5);
     if (retour) this.resume(retour);
     else if (!Object.keys(Vie.d.especes).length) this.message("Deux œufs reposent sur le sable. Ils vont bientôt éclore.", 9);
     this.dernier = performance.now();
@@ -47,6 +49,9 @@ const Ecran = {
         this.message(`${c.g.legende ? "Espèce légendaire" : "Nouvelle espèce"} : ${Genes.nom(e.info)} !${this.recompenses([e])}`, c.g.legende ? 9 : 6);
       } else if (e.type === "naissance") { Rendu.eclat(c, 14); Son.naissance(); this.message(c.g.legende || c.nom ? `Naissance : ${nom}.` : `Une ${nom} est née.`, 3.5); }
       else if (e.type === "oeuf") { Rendu.eclat(c, 10); Son.naissance(); this.message(`Un œuf ! Parents : ${c.parents.map(Vie.nomParent).join(" et ")}.`, 4); }
+      else if (e.type === "lien") { Rendu.eclat(c, 26); Son.decouverte(); this.message(`${nom} : ${e.info.toLowerCase()}.`, 4.5); }
+      else if (e.type === "amies") { Rendu.eclat(c, 12); Rendu.eclat(e.info, 12); Son.marque(); this.message(`${nom} et ${Vie.nom(e.info)} sont amies.`, 4.5); }
+      else if (e.type === "rivales") this.message(`${nom} et ${Vie.nom(e.info)} ne se supportent plus.`, 4.5);
       else if (e.type === "visite") this.message("Un œuf inconnu tombe dans ton aquarium.", 4.5);
       else if (e.type === "miam") Rendu.bulle(c.x * Rendu.ech, c.y * Rendu.ech, 2.5);
       else if (e.type === "mort") { Rendu.eclat(c, 8); Son.mort(); this.message(`${nom} ${e.info === "faim" ? "est morte de faim" : e.info === "mangée" ? "a été mangée" : "est morte de vieillesse"}.`, 4); }
@@ -119,8 +124,11 @@ const Ecran = {
     }
     const min = Math.floor(c.age / 60);
     $("fiche-espece").textContent = c.oeuf ? (c.parents && c.parents.length ? `Parents : ${c.parents.map(Vie.nomParent).join(" et ")}` : "Parents inconnus") : Genes.nom(Genes.espece(c.g));
-    $("fiche-infos").textContent = c.oeuf ? "Bientôt éclos." : `${c.g.legende ? "Légendaire : ne meurt jamais · " : c._dort ? "Elle dort · " : ""}Génération ${c.gen} · ${Vie.adulte(c) ? "adulte" : "jeune"} · ${min < 1 ? "vient de naître" : `${min} min`} · ${Genes.caractere(c.g)}`;
-    $("btn-famille").classList.toggle("cache", !(c.parents && c.parents.length));
+    $("fiche-infos").textContent = c.oeuf ? "Bientôt éclos." : `${c.g.legende ? "Légendaire : ne meurt jamais · " : ""}Génération ${c.gen} · ${Vie.adulte(c) ? "adulte" : "jeune"} · ${min < 1 ? "vient de naître" : `${min} min`} · ${Genes.caractere(c.g)}`;
+    $("btn-famille").classList.toggle("cache", c.oeuf && !(c.parents && c.parents.length));
+    $("fiche-humeur").textContent = c.oeuf ? "" : HUMEURS[c._humeur] || "Calme";
+    $("fiche-lien").style.width = `${c.lien * 100}%`;
+    $("fiche-niveau").textContent = c.oeuf ? "" : LIENS[Ame.niveau(c)][1];
     $("fiche-ventre").style.width = `${c.ventre * 100}%`;
     $("fiche-sante").style.width = `${Math.max(0, c.sante) * 100}%`;
     $("btn-garder").classList.toggle("actif", c.garde);
@@ -162,11 +170,16 @@ const Ecran = {
   },
   famille() {
     const c = this.choisie;
-    if (!c || !c.parents) return;
+    if (!c) return;
+    const parents = c.parents || [], amie = Ame.trouver(c.amie), rivale = Ame.trouver(c.rivale), petits = Vie.d.creatures.filter((x) => x.mere === c.id);
     const carte = (nom, i, sous = "") => `<figure><canvas data-p="${i}"></canvas><figcaption>${echapper(nom)}${sous}</figcaption></figure>`;
-    $("famille-arbre").innerHTML = `<div class="rang">${c.parents.map((p, i) => carte(Vie.nomParent(p), i, p.p && p.p.length ? `<small>né de ${echapper(p.p.join(" et "))}</small>` : "<small>parents inconnus</small>")).join("")}</div><i></i><div class="rang">${carte(c.oeuf ? c.nom || "Œuf" : Vie.nom(c), "moi", `<small>génération ${c.gen}</small>`)}</div>`;
+    $("famille-arbre").innerHTML = `${parents.length ? `<div class="rang">${parents.map((p, i) => carte(Vie.nomParent(p), i, p.p && p.p.length ? `<small>né de ${echapper(p.p.join(" et "))}</small>` : "<small>parents inconnus</small>")).join("")}</div><i></i>` : ""}<div class="rang">${carte(c.oeuf ? c.nom || "Œuf" : Vie.nom(c), "moi", `<small>génération ${c.gen}</small>`)}</div>`;
+    const ligne = (titre, x) => (x ? `<button data-aller="${x.id}"><b>${titre}</b> ${echapper(x.oeuf ? x.nom || "Œuf" : Vie.nom(x))}</button>` : "");
+    $("famille-liens").innerHTML = ligne("Amie", amie) + ligne("Rivale", rivale) + petits.map((x) => ligne("Petit", x)).join("");
+    $("famille-journal").innerHTML = [...c.journal].reverse().map((l) => `<li><small>${new Date(l.q).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small> ${echapper(l.t)}</li>`).join("");
+    $("famille-titre").classList.toggle("cache", !c.journal.length);
     $("panneau-famille").classList.remove("cache");
-    for (const cv of $("famille-arbre").querySelectorAll("canvas")) { const g = cv.dataset.p === "moi" ? (c.oeuf ? null : c.g) : c.parents[cv.dataset.p].g; if (g) Rendu.portrait(cv, g); else cv.remove(); }
+    for (const cv of $("famille-arbre").querySelectorAll("canvas")) { const g = cv.dataset.p === "moi" ? (c.oeuf ? null : c.g) : parents[cv.dataset.p].g; if (g) Rendu.portrait(cv, g); else cv.remove(); }
   },
 
   // ----- Le contenu du carnet -----
@@ -242,10 +255,17 @@ const Ecran = {
     if (c || pl) Son.bulle();
   },
 
+  // Le doigt glisse sur une créature : une caresse
+  glisser(p) {
+    if (this.outil !== "regarder") return;
+    const c = Vie.d.creatures.find((b) => !b.oeuf && Math.hypot(b.x - p.x, b.y - p.y) < (30 + 30 * Vie.taille(b)) * Rendu.prof(b.z) + 8 / Rendu.ech);
+    if (c && Ame.caresser(c)) { Rendu.eclat({ x: c.x, y: c.y, g: { t: 335, t2: 345 } }, 10); Son.caresse(); this.majFiche(); }
+  },
+
   brancher() {
     const bac = $("bac"), ici = (e) => Rendu.monde(e.clientX, e.clientY);
     bac.addEventListener("pointerdown", (e) => { Son.init(); Vie.doigt = ici(e); this.toucher(e.clientX, e.clientY); });
-    bac.addEventListener("pointermove", (e) => { Vie.doigt = ici(e); });
+    bac.addEventListener("pointermove", (e) => { Vie.doigt = ici(e); if (e.buttons || e.pointerType === "touch") this.glisser(Vie.doigt); });
     const partir = (e) => { if (e.type === "pointerleave" || e.pointerType !== "mouse") Vie.doigt = null; };
     for (const n of ["pointerup", "pointercancel", "pointerleave"]) bac.addEventListener(n, partir);
     for (const b of document.querySelectorAll("[data-outil]")) b.addEventListener("click", () => {
@@ -268,6 +288,7 @@ const Ecran = {
     };
     $("btn-labo").onclick = () => { Son.init(); Labo.ouvrir(); };
     Labo.brancher();
+    $("famille-liens").onclick = (e) => { const b = e.target.closest("[data-aller]"), c = b && Ame.trouver(+b.dataset.aller); if (c) { $("panneau-famille").classList.add("cache"); this.choisir(c); } };
     $("btn-famille").onclick = () => this.famille();
     $("plante-fermer").onclick = () => this.choisirPlante(null);
     $("btn-deterrer").onclick = () => { if (!this.plante) return; Vie.deterrer(this.plante); Son.marque(); this.message("La graine revient dans ta réserve.", 3); this.choisirPlante(null); this.majBoutons(); Vie.sauver(); };
@@ -321,7 +342,7 @@ const Ecran = {
     let parti = 0;
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { parti = Date.now(); Vie.sauver(); }
-      else if (parti) { const r = Vie.rattraper((Date.now() - parti) / 1000); parti = 0; this.dernier = performance.now(); if (r && r.secondes > 900) this.resume(r); }
+      else if (parti) { const r = Vie.rattraper((Date.now() - parti) / 1000); parti = 0; this.dernier = performance.now(); if (r && r.secondes > 900) this.resume(r); Ame.bonjour(); }
     });
     addEventListener("pagehide", () => Vie.sauver());
   },

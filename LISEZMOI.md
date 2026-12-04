@@ -45,6 +45,7 @@ jeux/
   aquarium/                 ← le 6e : un petit monde vivant (pas de score)
     index.html, style.css
     vie.js                  ← gènes, faim, petits, chasse, sauvegarde ; réglages tout en haut
+    ame.js                  ← humeurs, lien avec le joueur, amies, rivales, journal
     plantes.js              ← les dix plantes : effets, croisements, dessin
     legendes.js             ← les douze espèces légendaires : recettes, indices, dessin
     labo.js                 ← le laboratoire (choisir deux parents)

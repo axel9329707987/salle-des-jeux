@@ -52,6 +52,7 @@ const Son = {
   suite(l, fort = 0.09, ecart = 0.12) { if (this.ctx && !this.muet) l.forEach((d, i) => this.note(this.hz(24 + d), this.ctx.currentTime + i * ecart, 1.3, fort, 0.01, "triangle")); },
   decouverte() { this.suite([0, 4, 7, 12, 16]); },
   naissance() { this.suite([7, 12], 0.07); },
+  caresse() { this.suite([7, 9], 0.04, 0.1); },
   marque() { this.suite([12, 16], 0.07, 0.08); },
   mort() { this.suite([3, -2], 0.05, 0.25); },
 };

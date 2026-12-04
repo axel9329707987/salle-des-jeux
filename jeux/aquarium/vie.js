@@ -120,6 +120,7 @@ const Vie = {
     d.essais = compte(d.essais, (k) => k >= 1 && k < LEGENDES.length, {});
     d.plantesVues = compte(d.plantesVues, plante, { 0: 1, 1: 1, 2: 1 });
     for (const p of d.plantes) d.plantesVues[p.type] = 1;
+    for (const c of d.creatures) Ame.completer(c, d.creatures);
     for (const c of d.creatures) if (c.parents) c.parents = Array.isArray(c.parents) ? c.parents.filter((p) => typeof p === "string" || (p && typeof p.nom === "string" && this.bons(p.g) && Array.isArray(p.p))) : null;
   },
   bons: (g) => !!g && Number.isFinite(g.t) && Number.isFinite(g.t2) && (g.legende === undefined || (Number.isInteger(g.legende) && g.legende > 0 && g.legende < LEGENDES.length)) && Object.keys(CHOIX).every((k) => Number.isInteger(g[k]) && g[k] >= 0 && g[k] < CHOIX[k]) && Object.keys(PART).every((k) => Number.isFinite(g[k])),
@@ -156,13 +157,14 @@ const Vie = {
 
   // ----- Naissances et morts -----
   pondre(g, x, y, gen, age = 0, parents = null) {
-    const c = { id: this.d.id++, g, x, y, z: alea(0.1, 0.8), oeuf: true, age, ventre: 0.8, sante: 1, garde: false, nom: "", gen, parents, ponte: REGLAGES.ponte * 0.4, vie: REGLAGES.vieillesse * alea(0.75, 1.3) };
+    const c = { id: this.d.id++, g, x, y, z: alea(0.1, 0.8), oeuf: true, age, ventre: 0.8, sante: 1, garde: false, nom: "", gen, parents, lien: 0, amie: 0, rivale: 0, mere: 0, journal: [], ponte: REGLAGES.ponte * 0.4, vie: REGLAGES.vieillesse * alea(0.75, 1.3) };
     this.preparer(c);
     this.d.creatures.push(c);
     return c;
   },
   eclore(c) {
     c.oeuf = false; c.age = 0; c.ventre = 0.75;
+    Ame.noter(c, c.parents && c.parents.length ? `Naissance. Parents : ${c.parents.map(this.nomParent).join(" et ")}.` : "Naissance, d'un œuf inconnu.");
     this.d.nes++;
     const cle = Genes.espece(c.g), nouvelle = !this.d.especes[cle];
     if (nouvelle) this.d.especes[cle] = { g: { ...c.g }, n: 1, quand: Date.now() };
@@ -171,13 +173,14 @@ const Vie = {
     return nouvelle;
   },
   mourir(c, cause) {
+    Ame.partir(c, true);
     this.d.creatures = this.d.creatures.filter((x) => x !== c);
     this.dire("mort", c, cause);
   },
   dire(type, c, info) { this.evenements.push({ type, c, info }); },
   // Un écran étroit contient moins de monde
   maximum() { return this.largeur < 800 ? 15 : REGLAGES.maxCreatures; },
-  relacher(c) { this.d.creatures = this.d.creatures.filter((x) => x !== c); },
+  relacher(c) { Ame.partir(c); this.d.creatures = this.d.creatures.filter((x) => x !== c); },
   gardesMax() { return Math.min(REGLAGES.gardesMax, REGLAGES.gardesDebut + Math.floor(Object.keys(this.d.especes).length / REGLAGES.especesParGarde)); },
   gardes() { return this.d.creatures.filter((c) => c.garde).length; },
   garder(c) {
@@ -216,6 +219,8 @@ const Vie = {
     const p = this.d.plantes.find((q) => q.h > 0.6 && Math.abs(q.x * this.largeur - x) < 110); // la plante d'à côté marque parfois le petit
     if (p && Math.random() < 0.3) Plantes.influer(g, p.type, p.t);
     const o = this.pondre(g, x, (a.y + b.y) / 2, Math.max(a.gen, b.gen) + 1, 0, this.parents(a, b));
+    o.mere = a.id;
+    Ame.noter(a, `A eu un œuf avec ${this.nom(b)}.`); Ame.noter(b, `A eu un œuf avec ${this.nom(a)}.`);
     this.dire("oeuf", o);
     return true;
   },
@@ -369,14 +374,14 @@ const Vie = {
       for (const p of this.nourriture) if (!p.mange) { const q = Math.hypot(p.x - c.x, p.y - c.y); if (q < best) { best = q; n = p; } }
       if (n) {
         fx += (n.x - c.x) / best * 2; fy += (n.y - c.y) / best * 2; presse = 1.5;
-        if (best < 26 + 18 * s) { n.mange = true; c.ventre = Math.min(1, c.ventre + n.force); c._nage += 1; this.dire("miam", c); }
+        if (best < 26 + 18 * s) { n.mange = true; c.ventre = Math.min(1, c.ventre + n.force); c._nage += 1; if (!n.plancton) Ame.attacher(c, AME.repas); this.dire("miam", c); }
       }
     }
     // 4. Le doigt du joueur : les curieuses viennent, les timides s'en vont
     if (this.doigt && presse === 1) {
       const dx = this.doigt.x - c.x, dy = this.doigt.y - c.y, q = Math.hypot(dx, dy) || 1;
       if (g.courage > 0.6 && q < 420 && q > 70) { fx += dx / q * 1.6; fy += dy / q * 1.6; presse = 1.25; }
-      else if (g.courage < 0.33 && q < 170) { fx -= dx / q * 3; fy -= dy / q * 3; presse = 1.9; }
+      else if (g.courage < 0.33 && c.lien < 0.4 && q < 170) { fx -= dx / q * 3; fy -= dy / q * 3; presse = 1.9; }
     }
     // 5. La compagnie
     for (const p of this.d.creatures) {
@@ -386,6 +391,9 @@ const Vie = {
       else if (q < 300 && g.social > 0.5 && (Genes.espece(p.g) === Genes.espece(c.g) || (this.peutPondre(c) && this.peutPondre(p)))) { fx += dx / q * 0.45; fy += dy / q * 0.45; }
       else if (q < 160 && g.social < 0.25) { fx -= dx / q * 0.4; fy -= dy / q * 0.4; }
     }
+    // 5 bis. Ses envies : jouer, bouder, te suivre (voir ame.js)
+    const envie = Ame.envies(c, dt, presse);
+    fx += envie.x; fy += envie.y;
     // 6. Se promener
     c._tBut -= dt;
     if (!c._but || c._tBut <= 0 || Math.hypot(c._but.x - c.x, c._but.y - c.y) < 40) {
@@ -402,7 +410,7 @@ const Vie = {
     if (c.y < 110) fy += (110 - c.y) / 18; if (c.y > REGLAGES.fond - 60) fy -= (c.y - REGLAGES.fond + 60) / 18;
 
     const f = Math.hypot(fx, fy) || 1;
-    vitesse *= presse * (0.8 + 0.2 * s) * (0.55 + 0.45 * c.sante);
+    vitesse *= presse * envie.allure * (0.8 + 0.2 * s) * (0.55 + 0.45 * c.sante);
     const pulse = g.corps === 3 ? 0.55 + 0.75 * Math.max(0, Math.sin(c._nage * 0.7)) : 1; // les méduses avancent par à-coups
     const k = Math.min(1, dt * 1.5);
     c._vx += (fx / f * vitesse * pulse - c._vx) * k;

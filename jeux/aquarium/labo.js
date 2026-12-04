@@ -69,6 +69,8 @@ const Labo = {
     a.ponte = b.ponte = REGLAGES.ponte * 0.8;
     a.ventre -= 0.15; b.ventre -= 0.15;
     const o = Vie.pondre(g, alea(0.4, 0.6) * Vie.largeur, REGLAGES.fond - 160, Math.max(a.gen, b.gen) + 1, 0, Vie.parents(a, b));
+    o.mere = a.id;
+    Ame.noter(a, `A eu un œuf au labo avec ${Vie.nom(b)}.`); Ame.noter(b, `A eu un œuf au labo avec ${Vie.nom(a)}.`);
     Rendu.eclat(o, g.legende ? 46 : 20);
     if (id) Son.decouverte(); else Son.naissance();
     this.pret = Vie.t + this.attente;

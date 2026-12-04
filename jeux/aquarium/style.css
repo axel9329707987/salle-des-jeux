@@ -24,7 +24,7 @@ nav button span { font-size: .8rem; opacity: .75; }
 nav button:hover { background: rgba(255, 255, 255, .1); }
 nav button.actif { background: rgba(150, 235, 255, .28); }
 
-#fiche, #fiche-plante { position: fixed; right: 16px; top: 72px; width: 268px; padding: 16px; border-radius: 22px; background: rgba(6, 20, 54, .66); backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 7px; }
+#fiche, #fiche-plante { position: fixed; right: 16px; top: 72px; width: 292px; padding: 16px; border-radius: 22px; background: rgba(6, 20, 54, .66); backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 7px; }
 #fiche-image, #plante-image { width: 100%; height: 130px; }
 #plante-nom { font-size: 1.15rem; }
 #fiche-plante p { margin: 0; font-size: .92rem; line-height: 1.35; opacity: .9; }
@@ -39,8 +39,11 @@ nav button.actif { background: rgba(150, 235, 255, .28); }
 .jauge i { flex: 1; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .15); overflow: hidden; }
 .jauge b { display: block; height: 100%; border-radius: 4px; background: #ffcf8f; transition: width .4s; }
 #fiche-sante { background: #8df0c4; }
+#fiche-lien { background: #ff8fb4; }
+#fiche .humeur { display: flex; justify-content: space-between; gap: 10px; opacity: 1; }
+#fiche.oeuf .humeur { display: none; }
 .choix { display: flex; gap: 8px; margin-top: 4px; }
-.choix button { flex: 1; padding: 0 6px; min-height: 44px; border: 0; border-radius: 15px; background: rgba(255, 255, 255, .14); font-weight: 600; }
+.choix button { flex: 1; padding: 0 4px; font-size: .92rem; white-space: nowrap; min-height: 44px; border: 0; border-radius: 15px; background: rgba(255, 255, 255, .14); font-weight: 600; }
 #btn-garder.actif { background: #ff8fb4; color: #40081f; }
 #fiche small { opacity: .75; text-align: center; }
 
@@ -103,6 +106,10 @@ nav button.actif { background: rgba(150, 235, 255, .28); }
 #famille-arbre canvas { width: 100%; height: 96px; }
 #famille-arbre small { display: block; opacity: .7; font-size: .8rem; margin-top: 3px; }
 #famille-arbre > i { display: block; width: 2px; height: 22px; margin: 0 auto; background: rgba(255, 255, 255, .35); }
+#famille-liens { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+#famille-liens button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 15px; background: rgba(255, 255, 255, .09); font-size: .9rem; }
+#famille-journal { list-style: none; padding: 0; margin: 0; font-size: .92rem; }
+#famille-journal small { display: inline-block; min-width: 58px; opacity: .65; }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
 
 @media (max-width: 640px) {
@@ -121,7 +128,7 @@ nav button.actif { background: rgba(150, 235, 255, .28); }
   .boite.large { padding: 20px 16px; }
   #fiche-nom { width: calc(100% - 40px); }
   #fiche.oeuf { grid-template-columns: 1fr; }
-  #fiche .jauge, .choix, #fiche small { grid-column: 1 / -1; }
+  #fiche .jauge, #fiche .humeur, .choix, #fiche small { grid-column: 1 / -1; }
   #carnet-liste { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .boite, #message { animation: none; transition: none; } }

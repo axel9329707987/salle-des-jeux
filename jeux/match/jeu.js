@@ -34,7 +34,7 @@ function T(s, p, x = {}) {
 }
 
 // ----- Comprendre un message écrit -----
-const ARGOT = [[/\b(jsuis|jsui|chui|chuis|jsuis)\b/g, "je suis"], [/\bjai\b/g, "j ai"], [/\bjaime\b/g, "j aime"], [/\bjadore\b/g, "j adore"], [/\bslt\b/g, "salut"], [/\bcv\b/g, "ca va"], [/\b(pk|pq|pkoi|pourkoi)\b/g, "pourquoi"], [/\bkoi\b/g, "quoi"], [/\bke\b/g, "que"], [/\b(tfk|tfq)\b/g, "tu fais quoi"], [/\bc\b(?! est)/g, "c est"], [/\bjsp\b/g, "je sais pas"], [/\bmtn\b/g, "maintenant"], [/\bbcp\b/g, "beaucoup"], [/\bqqn\b/g, "quelqu un"], [/\b(ajd|auj)\b/g, "aujourd hui"], [/\bdsl\b/g, "desole"], [/\bbjr\b/g, "bonjour"], [/\b(tjr|tjrs)\b/g, "toujours"], [/\b(vrm|vrmt)\b/g, "vraiment"], [/\bqd\b/g, "quand"], [/\bpr\b/g, "pour"], [/\bya\b/g, "il y a"], [/\bstp\b/g, "s il te plait"]];
+const ARGOT = [[/\b(jsuis|jsui|chui|chuis|jsuis)\b/g, "je suis"], [/\bjai\b/g, "j ai"], [/\bjaime\b/g, "j aime"], [/\bjadore\b/g, "j adore"], [/\bslt\b/g, "salut"], [/\bcv\b/g, "ca va"], [/\b(pk|pq|pkoi|pourkoi)\b/g, "pourquoi"], [/\bkoi\b/g, "quoi"], [/\bke\b/g, "que"], [/\b(tfk|tfq)\b/g, "tu fais quoi"], [/\bc\b(?! est)/g, "c est"], [/\bjsp\b/g, "je sais pas"], [/\bmtn\b/g, "maintenant"], [/\bbcp\b/g, "beaucoup"], [/\bqqn\b/g, "quelqu un"], [/\b(ajd|auj)\b/g, "aujourd hui"], [/\b(qaund|qand|quan|kan|quanf)\b/g, "quand"], [/\bdsl\b/g, "desole"], [/\bbjr\b/g, "bonjour"], [/\b(tjr|tjrs)\b/g, "toujours"], [/\b(vrm|vrmt)\b/g, "vraiment"], [/\bqd\b/g, "quand"], [/\bpr\b/g, "pour"], [/\bya\b/g, "il y a"], [/\bstp\b/g, "s il te plait"]];
 const normaliser = (s) => ARGOT.reduce((x, [re, v]) => x.replace(re, v), s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’'`]/g, " ").replace(/\s+/g, " "));
 const RE = Object.fromEntries(Object.entries(MOTS).map(([k, l]) => [k, new RegExp(`(?:^|[^a-z0-9])(?:${l.join("|")})`)]));
 function lire(texte) {
@@ -333,7 +333,7 @@ async function envoyerIA(id, texte, themes, res) {
   for (const l of lignes) { dire(id, "lui", l); rendre(); await pause(450); }
   if (r.flags >= tolerance(p)) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
   else if (r.inter <= 3) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
-  else if (r.jourMsg >= REGLES.messagesParJour) dire(id, "lui", T(hasard(TONS[p.ton].fin), p));
+  else if (r.jourMsg >= REGLES.messagesParJour) dire(id, "lui", T(S.ceSoir && S.ceSoir.id === id ? parTon(p, FIN_SOIR) : hasard(TONS[p.ton].fin), p));
   else if (!/\?/.test(lignes[lignes.length - 1] || "") && Math.random() < 0.3) { await pause(400); poser(id); }
   occupe = false;
   sauver(); rendre();
@@ -440,7 +440,7 @@ async function envoyer(id, texte, themes) {
   for (const l of lignes) { dire(id, "lui", l); rendre(); await pause(500); }
   if (r.flags >= tolerance(p)) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
   else if (r.inter <= 3) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
-  else if (r.jourMsg >= REGLES.messagesParJour) dire(id, "lui", T(hasard(TONS[p.ton].fin), p));
+  else if (r.jourMsg >= REGLES.messagesParJour) dire(id, "lui", T(S.ceSoir && S.ceSoir.id === id ? parTon(p, FIN_SOIR) : hasard(TONS[p.ton].fin), p));
   else if (!res.flags && !/\?\s*\S{0,3}$|et toi/i.test(lignes[lignes.length - 1] || "")) {
     const info = Object.keys(p.infos).find((k) => k !== "defaut" && !r.dits.includes(k));
     r.relances = r.relances || [];
@@ -723,7 +723,7 @@ function ecranConv() {
   const flags = r.flags ? `<span class="flags">${"🚩".repeat(r.flags)}</span>` : "";
   let bas;
   if (r.bloque) bas = `<p class="info">${T("Tu ne peux plus écrire à {nom}.", p)}</p>`;
-  else if (r.jourMsg >= REGLES.messagesParJour) bas = `<p class="info">${T("{nom} est hors ligne. Reviens demain.", p)}</p>${S.ceSoir ? "" : `<button class="proposer" data-a="sorties">📅 Proposer un date</button>`}`;
+  else if (r.jourMsg >= REGLES.messagesParJour) bas = `<p class="info">${T(S.ceSoir && S.ceSoir.id === id ? "{nom} se prépare pour ce soir." : "{nom} est hors ligne. Reviens demain.", p)}</p>${S.ceSoir ? "" : `<button class="proposer" data-a="sorties">📅 Proposer un date</button>`}`;
   else bas = `<div class="suggestions">${suggestions(id).map((s, i) => `<button data-a="chip" data-i="${i}">${echapper(s.t)}</button>`).join("")}</div>
     <form class="saisie" data-a="ecrire-form"><input id="message" autocomplete="off" maxlength="160" placeholder="Écris ton message…"><button aria-label="Envoyer">➤</button></form>
     <button class="proposer" data-a="sorties" ${S.ceSoir ? "disabled" : ""}>${S.ceSoir ? `Ce soir, tu vois déjà ${P(S.ceSoir.id).nom}` : "📅 Proposer un date"}</button>`;

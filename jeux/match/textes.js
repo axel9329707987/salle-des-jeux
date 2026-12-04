@@ -265,6 +265,12 @@ const PETITES = [
   { id: "reseau", re: /(\binsta\b|snap|numero|ton 06|ton 07|ton tel|whatsapp|tiktok)/, r: (p) => parTon(p, ["Doucement 😊 On apprend d'abord à se connaître ici.", "Gagne-le d'abord 😏", "Mon numéro ? Faut d'abord passer l'entretien 😂", "Chaque chose en son temps."]) },
   { id: "passion", re: /(passion|hobby|loisir|tu aimes quoi|tu kiffes quoi|t aimes quoi|tu fais quoi de ton temps)/, r: (p) => p.infos[p.aime.find((t) => p.infos[t])] || p.infos.defaut },
   { id: "toi", re: /(parle moi de toi|presente toi|decris toi|raconte moi|qui es tu|t es qui)/, r: (p) => p.infos.defaut },
+  // « Tu viens quand ? » / « On se voit à quelle heure ? »
+  { id: "quand", re: /(tu vien\w* (a )?quand|t arrive\w* (a )?quand|tu arrive\w* (a )?quand|on se (voit|retrouve|rejoint) (a )?quand|(a )?quelle heure|c est (pour )?quand|tu passes quand|on se voit ce soir|t es en route|tu es en route|t es ou\b)/, r: (p) => {
+    const soir = S && S.ceSoir && S.ceSoir.id === p.id ? S.ceSoir.sortie : null;
+    if (soir) return parTon(p, ["Ce soir, comme prévu 😊 Je suis en train de me préparer !", "Ce soir. Sois à l'heure 😏", "Ce soir ! Je finis de me préparer et j'arrive 😄", "Ce soir, " + sortie(soir).court + ". J'ai hâte."]);
+    return parTon(p, ["Venir où ? 😄 Tu ne m'as encore rien proposé.", "Quand tu m'auras invité[|e] quelque part 😏", "Propose-moi une sortie d'abord 😂", "Il faudrait d'abord une invitation."]);
+  } },
   // « On va chez moi ? » : ça dépend de ce qui est prévu ce soir
   { id: "chez", re: /(chez moi|chez toi|a la maison|chez nous)/, r: (p, r, n = "") => {
     const soir = S && S.ceSoir && S.ceSoir.id === p.id ? S.ceSoir.sortie : null;
@@ -276,6 +282,8 @@ const PETITES = [
   } },
 ];
 // Quand elle ne comprend pas la question
+// Quand elle doit y aller alors que vous vous voyez ce soir
+const FIN_SOIR = ["Bon, je file me préparer. À tout à l'heure 😊", "Je vais me préparer ! À ce soir 😘", "Allez, je te laisse. À tout à l'heure 😄", "À ce soir. Sois à l'heure."];
 const ESQUIVE = {
   doux: ["Hmm, bonne question… je sais pas trop 😅", "Oh, je n'y ai jamais vraiment réfléchi.", "Haha, aucune idée 😅"],
   cash: ["Question bizarre.", "Joker. Pose une meilleure question 😏", "Euh. Passe."],

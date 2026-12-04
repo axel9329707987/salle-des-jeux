@@ -268,3 +268,36 @@ const ESQUIVE = {
   chic: ["Joli détour. Je te retourne la question.", "Je garde un peu de mystère. Et toi ?"],
 };
 const ET_TOI = /(^| )(et toi|et vous|toi aussi|et de ton cote|toi alors)\W*$/;
+
+// ----- Pour que ça vive : réagir à ce que tu dis, et donner son avis -----
+const REAGIT = {
+  doux: {
+    rire: ["Hihi, t'es bête 😄", "Ahah, tu m'as eu[|e] avec celle-là.", "Tu me fais rire, c'est malin 😊"],
+    taquin: ["Oh… 🙈 T'es {taquin|taquine}, toi.", "Hmm, je vois le genre 😳", "Je fais semblant de pas avoir compris 🙈"],
+    refus: ["Ah, t'es difficile toi 😅 Tu aimes quoi, alors ?", "Aucun ? D'accord… tu me surprends.", "Hmm, je note : pas facile à convaincre."],
+    curieux: ["Ah oui ? Raconte un peu.", "C'est mignon, ça.", "Je m'en doutais un peu, tu sais.", "Oh, je ne t'imaginais pas comme ça !"],
+  },
+  cash: {
+    rire: ["Ok, celle-là elle est drôle. Je l'admets.", "Mdr. T'as un point.", "Pas mal. Tu remontes dans mon estime 😏"],
+    taquin: ["Oh, on joue à ça ? 😏 J'aime bien.", "Fais attention, je réponds toujours aux défis.", "Tu crois que tu me fais peur ? 😏"],
+    refus: ["Aucun ? T'es pénible, toi. J'aime bien.", "Réponse de quelqu'un qui veut faire son intéressant{te}.", "Non mais choisis, on n'est pas en démocratie."],
+    curieux: ["Ah ouais ? Je t'imaginais pas comme ça.", "Intéressant. Pas sûr que ce soit une qualité.", "Ok. Je note. Je juge en silence.", "Hm. Ça passe."],
+  },
+  drole: {
+    rire: ["MDR j'ai ri fort, mon voisin a tapé au mur 😂", "Ok t'es drôle, c'est officiel 🏆", "Ahahah je l'avais pas vue venir"],
+    taquin: ["Ohlala 😳 je rougis derrière mon écran", "Attention, tu flirtes là. Je le note dans le dossier 📁", "Mais c'est qu'{il|elle} me drague 😂"],
+    refus: ["« Aucun » c'est pas une réponse, c'est une philosophie 😂", "Toi t'aimes rien, t'es un chat en fait 🐱", "Ok {monsieur|madame} Pas-Content 😂"],
+    curieux: ["Attends, vraiment ?? 😂", "Je m'y attendais pas du tout, j'adore.", "Ok ça c'est une info capitale.", "Je savais que t'étais bizarre. C'est un compliment."],
+  },
+  chic: {
+    rire: ["C'est drôle. Vraiment.", "Tu as de l'esprit, c'est rare.", "J'ai souri. Ne le répète pas."],
+    taquin: ["Tu joues avec le feu, tu sais ?", "Hm. Intéressant. Continue.", "Tu as de l'audace. Ça me plaît."],
+    refus: ["Ni l'un ni l'autre ? Quelle exigence. J'aime ça.", "Tu sais ce que tu ne veux pas. C'est un début.", "Aucun ? Tu me fais languir."],
+    curieux: ["Ah. Je ne m'y attendais pas.", "Voilà qui est inattendu.", "Tu m'intrigues un peu plus.", "Je vois. C'est assez toi, je crois."],
+  },
+};
+// Ce dont parle chaque question, pour qu'elle réponde avec ses propres mots
+const THEME_Q = { plat: "bouffe", voyage: "voyage", animal: "animaux", musique: "musique", boulot: "travail", soiree: "fete", film: "cinema", sport: "sport" };
+const PAREIL = ["Pareil ! On est faits pour s'entendre 😄", "Comme moi ! Bon point pour toi.", "Pareil, je te jure.", "Moi aussi ! Ça commence bien."];
+const MOI = ["Moi ? ", "Moi : ", "Perso : "];
+const ANECDOTE = ["Truc au hasard sur moi :", "Tiens, un truc sur moi :", "Je te raconte un truc ?", "Tu sais quoi ?"];

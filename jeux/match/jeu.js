@@ -40,6 +40,8 @@ function lire(texte) {
   const n = ` ${normaliser(texte)} `, t = new Set();
   for (const k in RE) if (RE[k].test(n)) t.add(k);
   if (t.has("insulte")) t.delete("compliment");
+  if (n.trim().length > 5 && /^ ?(aucun|aucune|rien|ni l un|ni l une|ni |pas vraiment|pas trop|jamais|personne)( |$)/.test(n)) t.add("refus");
+  if (/(😏|😉|😘|😜|tu me donnes des raisons|tu verras|qui sait|a toi de (voir|deviner)|devine|tu aimerais bien|ca depend de toi|si tu es sage)/.test(n)) t.add("taquin");
   if (/\?/.test(texte) || /^ ?(et toi|tu |t |est ce|qu|comment|pourquoi|ou |quel|c est quoi)/.test(n)) t.add("question");
   if (!t.size && /^ ?(ok|oui|non|ouais|ouai|bof|cool|ah|dac|d accord|k|mh|hm|ouep|grave|trop|ah bon)\W* ?$/.test(n)) t.add("ennui");
   if (n.trim().length <= 3 && !t.has("humour")) t.add("ennui");
@@ -64,6 +66,8 @@ function juger(p, r, themes) {
     } else if (t === "compliment") { delta += r.inter > 45 ? 8 : 3; if (cle === "ok") cle = "compliment"; }
     else if (t === "humour") delta += p.ton === "drole" ? 7 : 3;
     else if (t === "ex" || t === "vantard") delta -= 5;
+    else if (t === "refus") delta += 1;
+    else if (t === "taquin") delta += p.ton === "doux" ? (r.inter >= 50 ? 4 : 1) : 6;
     else delta += 3;
   }
   if (themes.includes("question")) delta += 5;
@@ -82,26 +86,46 @@ function appliquer(r, res, themes) {
 }
 // Les mots qu'elle répond
 // Sa propre réponse à la question qu'elle vient de poser (quand on lui dit « et toi ? »)
-function sienne(p, q) {
-  const o = q.r.find(([, th]) => th.some((x) => p.aime.includes(x))) || q.r.find(([, th]) => !th.some((x) => p.deteste.includes(x) || x === "controle" || x === "insulte")) || q.r[0];
-  const s = o[0].replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (p.g === "f" ? b : a));
+function sienne(p, q, r, themes = [], texte = "") {
+  const th = THEME_Q[q.id];
+  if (q.id === "ex") return PETITES.find((x) => x.id === "celib").r(p);
+  if (th && p.infos[th] && !r.dits.includes(th)) { r.dits.push(th); return pioche(r, MOI) + p.infos[th]; }
+  const o = q.r.find(([, x]) => x.some((y) => p.aime.includes(y))) || q.r.find(([, x]) => !x.some((y) => p.deteste.includes(y) || y === "controle" || y === "insulte" || y === "vantard" || y === "ennui")) || q.r[0];
+  const s = o[0].replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (p.g === "f" ? b : a)).replace(/\{te\}/g, p.g === "f" ? "e" : "");
+  const mots = normaliser(s).split(/[^a-z0-9]+/).filter((m) => m.length > 2), dit = ` ${normaliser(texte)} `;
+  if (mots[0] && dit.includes(` ${mots[0]}`)) return pioche(r, PAREIL);
   return "Moi ? " + s.charAt(0).toLowerCase() + s.slice(1);
 }
+// Tirer une phrase sans répéter les dernières
+function pioche(r, liste) {
+  r.recents = r.recents || [];
+  const l = liste.filter((x) => !r.recents.includes(x)), x = hasard(l.length ? l : liste);
+  r.recents.push(x); if (r.recents.length > 12) r.recents.shift();
+  return x;
+}
 function repondre(p, r, res, themes, texte = "", avant = null) {
-  const ton = TONS[p.ton], L = [];
-  if (res.cle === "insulte") L.push(hasard(DETESTE.insulte));
-  else if (res.cle === "flag") L.push(hasard(DETESTE[res.th] || DETESTE.lourd));
-  else if (res.cle === "aime") L.push(hasard(AIME[res.th] || ton.top));
-  else if (res.cle === "compliment") L.push(hasard(ton.compliment));
-  else if (res.cle === "ennui") L.push(hasard(ton.ennui));
-  else if (!themes.includes("question")) L.push(hasard(res.delta >= 6 ? ton.top : ton.ok));
+  const ton = TONS[p.ton], R = REAGIT[p.ton], L = [], n = ` ${normaliser(texte)} `;
+  // Si tu changes de sujet avec ta propre question, elle laisse tomber la sienne
+  const q = avant && !(themes.includes("question") && !ET_TOI.test(n)) && QUESTIONS.find((x) => x.id === avant);
+  if (res.cle === "insulte") L.push(pioche(r, DETESTE.insulte));
+  else if (res.cle === "flag") L.push(pioche(r, DETESTE[res.th] || DETESTE.lourd));
+  else if (res.cle === "aime") L.push(pioche(r, AIME[res.th] || ton.top));
+  else if (res.cle === "compliment") L.push(pioche(r, ton.compliment));
+  else if (res.cle === "ennui") L.push(pioche(r, ton.ennui));
+  else if (themes.includes("taquin")) L.push(pioche(r, R.taquin));
+  else if (themes.includes("humour")) L.push(pioche(r, R.rire));
+  else if (themes.includes("refus")) L.push(pioche(r, R.refus));
+  else if (q) L.push(pioche(r, R.curieux));
+  else if (!themes.includes("question")) L.push(pioche(r, res.delta >= 6 ? ton.top : [...ton.ok, ...R.curieux]));
+  // Elle donne aussi sa réponse à sa propre question : c'est une conversation, pas un interrogatoire
+  if (q && !res.flags && !themes.includes("refus")) L.push(sienne(p, q, r, themes, texte));
   if (themes.includes("question") && !res.flags) {
-    const n = ` ${normaliser(texte)} `, pe = PETITES.find((x) => x.re.test(n)), q = avant && QUESTIONS.find((x) => x.id === avant);
+    const pe = PETITES.find((x) => x.re.test(n));
     if (pe) { L.push((r.dits.includes("p:" + pe.id) ? "Je te l'ai déjà dit 😄 " : "") + pe.r(p)); r.dits.push("p:" + pe.id); }
-    else if (ET_TOI.test(n) && q) L.push(sienne(p, q));
+    else if (ET_TOI.test(n) && q) { if (themes.includes("refus")) L.push(sienne(p, q, r, themes, texte)); }
     else {
       const t = themes.find((x) => p.infos[x] && !r.dits.includes(x)) || (ET_TOI.test(n) && !r.dits.includes("defaut") ? "defaut" : null);
-      if (t) { L.push(p.infos[t]); r.dits.push(t); } else L.push(hasard(ESQUIVE[p.ton]));
+      if (t) { L.push(p.infos[t]); r.dits.push(t); } else L.push(pioche(r, ESQUIVE[p.ton]));
     }
   }
   return L.map((x) => T(x, p));
@@ -195,7 +219,13 @@ async function envoyer(id, texte, themes) {
   if (r.flags >= tolerance(p)) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
   else if (r.inter <= 3) bloquer(id, T(hasard(TONS[p.ton].bloque), p));
   else if (r.jourMsg >= REGLES.messagesParJour) dire(id, "lui", T(hasard(TONS[p.ton].fin), p));
-  else if (!res.flags && !/\?\s*\S{0,3}$/.test(lignes[lignes.length - 1] || "") && Math.random() < 0.65) { await pause(400); poser(id); }
+  else if (!res.flags && !/\?\s*\S{0,3}$|et toi/i.test(lignes[lignes.length - 1] || "")) {
+    const info = Object.keys(p.infos).find((k) => k !== "defaut" && !r.dits.includes(k));
+    if (!avant && info && Math.random() < 0.35) {
+      await pause(600); r.dits.push(info);
+      dire(id, "lui", pioche(r, ANECDOTE)); rendre(); await pause(700); dire(id, "lui", T(p.infos[info], p));
+    } else if (Math.random() < 0.7) { await pause(400); poser(id); }
+  }
   occupe = false;
   sauver(); rendre();
 }

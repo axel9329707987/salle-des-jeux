@@ -11,6 +11,7 @@ const PALETTES = {
 
 const Rendu = {
   cv: null, ctx: null, W: 0, H: 0, T: 0, ech: 1, pal: null, bulles: [], poussiere: [], eclats: [], coeurs: [],
+  cam: 1000, camBut: 1000, // la caméra : le haut de la vue, dans le monde (on arrive au récif)
   halos: {}, nuit: 0,
 
   init(cv) { this.cv = cv; this.ctx = cv.getContext("2d"); this.base = JSON.parse(JSON.stringify(PALETTES[Vie.d.eau])); this.pal = { ...this.base }; this.taille(); },
@@ -26,7 +27,18 @@ const Rendu = {
     this.poussiere = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), r: alea(0.5, 1.8), v: alea(2, 8), p: alea(0, 6) }));
   },
   // écran → monde
-  monde: (x, y) => ({ x: x / Rendu.ech, y: y / Rendu.ech }),
+  monde: (x, y) => ({ x: x / Rendu.ech, y: y / Rendu.ech + Rendu.cam }),
+  // Glisser doucement vers un étage (0 surface, 1 récif, 2 abysses)
+  allerA(etage) { this.camBut = borne(etage * 1000, 0, REGLAGES.hauteur - 1000); },
+  etageVu() { return Vie.etageDe(this.cam + 500); },
+  // La couleur de l'eau selon la profondeur : claire en haut, presque noire en bas
+  eau(y) {
+    const p = this.pal, pts = [[0, p.haut.map((v) => v + (230 - v) * 0.3)], [1000, p.haut], [1500, p.milieu], [2000, p.bas], [2350, p.bas.map((v) => v * 0.22)], [3000, p.bas.map((v) => v * 0.1)]];
+    let i = 1;
+    while (i < pts.length - 1 && y > pts[i][0]) i++;
+    const [y0, a] = pts[i - 1], [y1, b] = pts[i], u = borne((y - y0) / (y1 - y0), 0, 1);
+    return a.map((v, j) => v + (b[j] - v) * u);
+  },
   // Devant : plus bas et plus grand. Au fond : plus petit.
   prof: (z) => 1.12 - z * 0.42,
   rgb: (c, a = 1) => `rgba(${c.map(Math.round).join(",")},${a})`,
@@ -58,19 +70,27 @@ const Rendu = {
     }
     this.pal.rayon = this.nuit > 0.5 ? "160,190,255" : cible.rayon;
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    this.cam += (this.camBut - this.cam) * Math.min(1, dt * 3);
+    const cam = this.cam, e = this.ech, d = Vie.d;
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, this.rgb(this.pal.haut)); g.addColorStop(0.5, this.rgb(this.pal.milieu)); g.addColorStop(1, this.rgb(this.pal.bas));
+    for (const u of [0, 0.5, 1]) g.addColorStop(u, this.rgb(this.eau(cam + u * 1000)));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    this.rayons(); this.rochers(); this.sable();
-    const e = this.ech, d = Vie.d;
-    // Du fond vers l'avant
-    const plantes = d.plantes.map((p, i) => ({ z: i % 2 ? 0.85 : 0.35, f: () => this.plante(p, i) }));
-    const betes = d.creatures.map((c) => ({ z: c.z, f: () => this.placer(c, c === choisie) }));
-    const miam = Vie.nourriture.map((n) => ({ z: n.z, f: () => this.grain(n) }));
-    const graines = Vie.graines.map((s) => ({ z: 0.02, f: () => this.graine(s) }));
-    const labo = [{ z: 0.5, f: () => this.cloche(false) }, { z: 0.2, f: () => this.cloche(true) }];
+    this.rayons();
+    // Tout le reste est dessiné dans le monde, décalé par la caméra
+    ctx.save(); ctx.translate(0, -cam * e);
+    if (cam < 160) this.surface();
+    if (cam > 640 && cam < 2080) { this.rochers(); this.sable(); }
+    if (cam > 1820) this.abysses();
+    // Du fond vers l'avant (seulement ce qui est à l'écran)
+    const vu = (y) => y > cam - 250 && y < cam + 1250, recif = vu(REGLAGES.fond);
+    const plantes = recif ? d.plantes.map((p, i) => ({ z: i % 2 ? 0.85 : 0.35, f: () => this.plante(p, i) })) : [];
+    const betes = d.creatures.filter((c) => vu(c.y)).map((c) => ({ z: c.z, f: () => this.placer(c, c === choisie) }));
+    const miam = Vie.nourriture.filter((n) => vu(n.y)).map((n) => ({ z: n.z, f: () => this.grain(n) }));
+    const graines = Vie.graines.filter((q) => vu(q.y)).map((q) => ({ z: 0.02, f: () => this.graine(q) }));
+    const labo = recif ? [{ z: 0.5, f: () => this.cloche(false) }, { z: 0.2, f: () => this.cloche(true) }] : [];
     for (const o of [...labo, ...plantes, ...betes, ...miam, ...graines].sort((a, b) => b.z - a.z)) o.f();
     this.particules(dt);
+    ctx.restore();
     // Bord doux tout autour
     const v = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.4, W / 2, H / 2, Math.hypot(W, H) * 0.6);
     v.addColorStop(0, `rgba(2,6,24,${this.nuit * 0.2})`); v.addColorStop(1, `rgba(2,6,24,${0.5 + this.nuit * 0.2})`);
@@ -89,17 +109,18 @@ const Rendu = {
     return (this.rayonImage = c);
   },
   rayons() {
-    const { ctx, W, H, T } = this, img = this.rayon();
+    const { ctx, W, H, T } = this, img = this.rayon(), k = this.cam <= 1000 ? 1 : Math.max(0, 1 - (this.cam - 1000) / 900);
+    if (k <= 0) return;
     ctx.save(); ctx.globalCompositeOperation = "lighter";
     for (let i = 0; i < 6; i++) {
       const x = W * (0.1 + i * 0.18) + Math.sin(T * 0.17 + i * 2) * W * 0.05, l = Math.max(90, W * (0.12 + 0.06 * Math.sin(T * 0.23 + i)));
-      ctx.globalAlpha = (0.55 + 0.45 * Math.sin(T * 0.3 + i * 1.7)) * (1 - this.nuit * 0.55);
+      ctx.globalAlpha = (0.55 + 0.45 * Math.sin(T * 0.3 + i * 1.7)) * (1 - this.nuit * 0.55) * k;
       ctx.save(); ctx.translate(x, -20); ctx.transform(1, 0, -0.18, 1, 0, 0); ctx.drawImage(img, -l / 2, 0, l, H * 0.9); ctx.restore();
     }
     ctx.restore();
   },
   rochers() {
-    const { ctx, W, H, ech: e } = this, sol = REGLAGES.fond * e;
+    const { ctx, W, ech: e } = this, sol = REGLAGES.fond * e, H = (REGLAGES.fond + 40) * e;
     for (const [k, a, dec] of [[1, 0.35, 0], [0.62, 0.55, 400]]) {
       ctx.fillStyle = this.rgb(this.pal.bas, a);
       ctx.beginPath(); ctx.moveTo(0, H);
@@ -110,16 +131,32 @@ const Rendu = {
       ctx.lineTo(W, H); ctx.fill();
     }
   },
+  // Le plateau du récif : du sable dessus, de la roche dessous, ouvert par la faille
   sable() {
-    const { ctx, W, H, T, ech: e } = this, sol = (REGLAGES.fond - 22) * e;
-    const g = ctx.createLinearGradient(0, sol, 0, H);
-    g.addColorStop(0, this.rgb(this.pal.sable)); g.addColorStop(1, this.rgb(this.pal.sable.map((v) => v * 0.35)));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H);
-    for (let x = 0; x <= W + 14; x += 14) ctx.lineTo(x, sol + (10 * Math.sin(x / e * 0.008) + 5 * Math.sin(x / e * 0.023 + 2)) * e);
-    ctx.lineTo(W, H); ctx.fill();
-    // Galets et coquillages, toujours à la même place
+    const { ctx, W, T, ech: e } = this, sol = (REGLAGES.fond - 22) * e, dessous = REGLAGES.plafondAbysses * e;
+    const a = REGLAGES.faille[0] * W, b = REGLAGES.faille[1] * W;
+    const vague = (x) => sol + (10 * Math.sin(x / e * 0.008) + 5 * Math.sin(x / e * 0.023 + 2)) * e;
+    const roche = (x) => dessous + (14 * Math.sin(x / e * 0.011) + 8 * Math.sin(x / e * 0.031 + 1)) * e;
+    const recul = (y, k) => (8 + Math.abs(14 * Math.sin(y / e * 0.05 + k) + 10 * Math.sin(y / e * 0.013 + k * 2))) * e + (y - sol) * 0.2;
+    const g = ctx.createLinearGradient(0, sol, 0, dessous);
+    g.addColorStop(0, this.rgb(this.pal.sable)); g.addColorStop(0.2, this.rgb(this.pal.sable.map((v) => v * 0.45))); g.addColorStop(1, this.rgb(this.pal.bas.map((v) => v * 0.3)));
+    ctx.fillStyle = g;
+    // à gauche de la faille
+    ctx.beginPath(); ctx.moveTo(-14, roche(-14));
+    for (let x = -14; x < a; x += 14) ctx.lineTo(x, vague(x));
+    for (let y = sol; y <= dessous; y += 12) ctx.lineTo(a - recul(y, 1), y);
+    for (let x = a - recul(dessous, 1); x > -14; x -= 14) ctx.lineTo(x, roche(x));
+    ctx.fill();
+    // à droite
+    ctx.beginPath(); ctx.moveTo(b + recul(dessous, 2), roche(b));
+    for (let y = dessous; y >= sol; y -= 12) ctx.lineTo(b + recul(y, 2), y);
+    for (let x = b; x <= W + 14; x += 14) ctx.lineTo(x, vague(x));
+    for (let x = W + 14; x > b; x -= 14) ctx.lineTo(x, roche(x));
+    ctx.fill();
+    // Galets et coquillages, toujours à la même place (pas dans la faille)
     for (let i = 0; i < 16; i++) {
       const x = (i * 0.618 % 1) * W, y = sol + (34 + (i * 37) % 62) * e, r = (5 + (i * 7) % 9) * e;
+      if (x > a - 40 * e && x < b + 40 * e) continue;
       if (i % 5 === 2) { // coquillage
         ctx.fillStyle = `hsla(${20 + i * 9},40%,${72 - this.nuit * 34}%,.8)`; ctx.beginPath(); ctx.arc(x, y, r * 1.2, Math.PI, 0); ctx.quadraticCurveTo(x, y + r, x - r * 1.2, y); ctx.fill();
         ctx.strokeStyle = "rgba(60,30,40,.3)"; ctx.lineWidth = 1; for (let j = -2; j < 3; j++) { ctx.beginPath(); ctx.moveTo(x, y + r * 0.4); ctx.lineTo(x + j * r * 0.45, y - r * (1.05 - Math.abs(j) * 0.18)); ctx.stroke(); }
@@ -128,11 +165,40 @@ const Rendu = {
     // Reflets de l'eau sur le sable
     ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(${this.pal.rayon},.09)`; ctx.lineWidth = 2;
     for (let i = 0; i < 4; i++) {
-      ctx.beginPath();
-      for (let x = 0; x <= W; x += 16) ctx.lineTo(x, sol + (26 + i * 20) * e + Math.sin(x * 0.02 + T * 0.8 + i * 2) * 6 * e + Math.sin(x * 0.047 - T * 0.6 + i) * 4 * e);
+      for (const [x0, x1] of [[0, a - 30 * e], [b + 30 * e, W]]) {
+        ctx.beginPath();
+        for (let x = x0; x <= x1; x += 16) ctx.lineTo(x, sol + (26 + i * 20) * e + Math.sin(x * 0.02 + T * 0.8 + i * 2) * 6 * e + Math.sin(x * 0.047 - T * 0.6 + i) * 4 * e);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  },
+  // La ligne d'eau, tout en haut
+  surface() {
+    const { ctx, W, T, ech: e } = this, g = ctx.createLinearGradient(0, 0, 0, 120 * e);
+    g.addColorStop(0, `rgba(${this.pal.rayon},${0.5 - this.nuit * 0.3})`); g.addColorStop(1, `rgba(${this.pal.rayon},0)`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 120 * e);
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      ctx.strokeStyle = `rgba(255,255,255,${(0.4 - k * 0.1) * (1 - this.nuit * 0.5)})`; ctx.beginPath();
+      for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, (10 + k * 12) * e + Math.sin(x * 0.012 + T * (1.1 + k * 0.4) + k) * 5 * e + Math.sin(x * 0.031 - T * 0.7 + k) * 3 * e);
       ctx.stroke();
     }
     ctx.restore();
+  },
+  // Le fond des abysses : roche sombre, pierres, quelques lueurs posées
+  abysses() {
+    const { ctx, W, T, ech: e } = this, sol = (REGLAGES.abysses - 18) * e, bas = (REGLAGES.hauteur + 40) * e, roche = [46, 44, 72].map((v) => v * (1 - this.nuit * 0.35));
+    const g = ctx.createLinearGradient(0, sol, 0, bas);
+    g.addColorStop(0, this.rgb(roche)); g.addColorStop(1, "rgb(2,3,8)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, bas);
+    for (let x = 0; x <= W + 14; x += 14) ctx.lineTo(x, sol + (12 * Math.sin(x / e * 0.006 + 3) + 6 * Math.sin(x / e * 0.027)) * e);
+    ctx.lineTo(W, bas); ctx.fill();
+    for (let i = 0; i < 12; i++) {
+      const x = ((i * 0.618 + 0.3) % 1) * W, y = sol + (26 + (i * 29) % 50) * e, r = (6 + (i * 5) % 10) * e;
+      ctx.fillStyle = this.rgb(roche.map((v) => v * (0.7 + (i % 3) * 0.2)), 0.9); ctx.beginPath(); ctx.ellipse(x, y, r * 1.7, r * 0.8, 0, 0, 7); ctx.fill();
+      if (i % 2 === 0) this.lueur(ctx, 170 + i * 12, x + r, y - r * 0.6, 40 * e, 0.45 + 0.3 * Math.sin(T * 1.3 + i), 85, 65);
+    }
   },
   plante(p, i) { Plantes.dessiner(this.ctx, p, p.x * this.W, (REGLAGES.fond + (i % 2 ? -12 : 16)) * this.ech, this.ech, this.T, Math.max(this.nuit, Vie.d.eau === "abysses" ? 0.7 : 0), i); },
   // Une graine qui flotte et brille : on la touche pour la prendre
@@ -147,6 +213,7 @@ const Rendu = {
   },
   grain(n) {
     const { ctx, ech: e } = this, x = n.x * e, y = n.y * e, a = Math.min(1, (60 - (n.age || 0)) / 5);
+    if (n.neige) { this.lueur(ctx, 200, x, y, 12 * e, 0.45 * a, 30, 85); ctx.globalAlpha = 0.75 * a; ctx.fillStyle = "#dfefff"; ctx.beginPath(); ctx.arc(x, y, 1.6 * e + 0.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; return; }
     if (n.plancton) { this.lueur(ctx, 150, x, y, 14 * e, 0.5 * a, 70, 75); return; }
     ctx.globalAlpha = a; ctx.fillStyle = "#ffb85c"; ctx.beginPath(); ctx.arc(x, y, 5.2 * e, 0, 7); ctx.fill();
     ctx.fillStyle = "#fff1d6"; ctx.beginPath(); ctx.arc(x - 1.6 * e, y - 1.6 * e, 1.9 * e, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
@@ -159,16 +226,19 @@ const Rendu = {
       p.y -= p.v * dt / H;
       if (p.y < 0) p.y = 1;
       ctx.globalAlpha = 0.14 + 0.14 * Math.sin(T + p.p);
-      ctx.beginPath(); ctx.arc(p.x * W + Math.sin(T * 0.4 + p.p) * 10, p.y * H, p.r, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x * W + Math.sin(T * 0.4 + p.p) * 10, p.y * H + this.cam * this.ech, p.r, 0, 7); ctx.fill();
     }
-    if (Math.random() < dt * 0.9 && this.bulles.length < 30) this.bulle(alea(0, W), REGLAGES.fond * this.ech, alea(1.5, 4.5));
+    if (Math.random() < dt * 0.9 && this.bulles.length < 30) { // des bulles montent du sol visible
+      const x = alea(0, W), s = Vie.sol(x / this.ech, this.cam + 1000 < REGLAGES.plafondAbysses ? REGLAGES.fond : REGLAGES.abysses - 1);
+      if (s < this.cam + 1000) this.bulle(x, s * this.ech, alea(1.5, 4.5));
+    }
     ctx.strokeStyle = `rgba(${this.pal.rayon},.8)`; ctx.lineWidth = 1;
     for (const b of this.bulles) {
       b.y -= b.v * dt; b.x += Math.sin(T * 2.4 + b.p) * 12 * dt;
       ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke();
       ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.2, 0, 7); ctx.stroke();
     }
-    this.bulles = this.bulles.filter((b) => b.y > -10);
+    this.bulles = this.bulles.filter((b) => b.y > this.cam * this.ech - 10);
     for (const s of this.eclats) { s.vie += dt; s.x += s.vx * dt; s.y += s.vy * dt; this.lueur(ctx, s.h, s.x, s.y, s.t * (1 - s.vie / s.max), 1 - s.vie / s.max, 90, 72); }
     this.eclats = this.eclats.filter((s) => s.vie < s.max);
     for (const h of this.coeurs) { h.vie += dt; h.y -= 26 * dt; ctx.globalAlpha = Math.max(0, 1 - h.vie / 1.4); this.coeur(ctx, h.x + Math.sin(h.vie * 5) * 3, h.y, 6 * this.ech + 2); }

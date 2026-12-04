@@ -20,7 +20,7 @@ const REGLAGES = {
   abysses: 2890,           // le fond des abysses
   hauteur: 3000,           // trois étages de 1000
   plafondAbysses: 2060,    // le dessous du plateau du récif
-  faille: [0.40, 0.60],    // où le plateau s'ouvre vers les abysses (part de la largeur)
+  faille: [0.64, 0.82],    // où le plateau s'ouvre vers les abysses (part de la largeur), à côté de la barre d'outils
 };
 // Où chaque étage se promène : 0 surface, 1 récif, 2 abysses
 const ZONES = [[120, 880], [1130, 1830], [2150, 2830]];
@@ -202,7 +202,7 @@ const Vie = {
   etageDe: (y) => (y < 1000 ? 0 : y < 2000 ? 1 : 2),
   // L'étage où elle aime vivre : celles qui brillent en bas, les vives et courageuses en haut
   etage(c) {
-    if (c._etage === undefined) { const g = c.g; c._etage = g.legende ? LEGENDES[g.legende].etage ?? 1 : g.lueur > 0.72 ? 2 : g.vif > 1.05 && g.courage > 0.5 ? 0 : 1; }
+    if (c._etage === undefined) { const g = c.g; c._etage = g.legende ? LEGENDES[g.legende].etage ?? 1 : g.lueur > 0.69 ? 2 : g.vif > 1.02 && g.courage > 0.45 ? 0 : 1; }
     return c._etage;
   },
   // Pour passer du récif aux abysses (ou l'inverse), on passe par la faille

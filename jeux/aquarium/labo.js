@@ -9,7 +9,7 @@ const Labo = {
     const P = (Vie.d && Vie.d.plantes) || [];
     if (this._nP !== P.length) {
       this._nP = P.length; let m = -1;
-      for (const u of [0.85, 0.15, 0.72, 0.28]) { const q = Math.min(1, ...P.map((p) => Math.abs(p.x - u))); if (q > m + 0.02) { m = q; this._cl = u; } }
+      for (const u of [0.15, 0.34, 0.5]) { const q = Math.min(1, ...P.map((p) => Math.abs(p.x - u))); if (q > m + 0.02) { m = q; this._cl = u; } }
     }
     return { x: Vie.largeur * this._cl, y: REGLAGES.fond - 8, r: 118 };
   },

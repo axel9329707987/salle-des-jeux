@@ -1,6 +1,6 @@
 // =====================================================================
 //  LA VIE DE L'AQUARIUM — gènes, faim, petits, chasse, sauvegarde. Aucun dessin ici (voir rendu.js).
-//  Le monde fait 1000 de haut et Vie.largeur de large ; z va de 0 (devant) à 1 (au fond).
+//  Le monde fait 3000 de haut (surface, récif, abysses) et Vie.largeur de large ; z va de 0 (devant) à 1 (au fond).
 // =====================================================================
 
 const REGLAGES = {
@@ -11,13 +11,19 @@ const REGLAGES = {
   faim: 540,               // secondes pour se vider le ventre
   jeune: 240,              // secondes pour mourir de faim, ventre vide
   ponte: 130,              // attente entre deux œufs
-  maxCreatures: 26, maxPlantes: 12, reserveMax: 24, recharge: 2.2,
+  maxCreatures: 40, maxPlantes: 12, reserveMax: 24, recharge: 2.2,
   mutation: 0.1,
   gardesDebut: 3, gardesMax: 8, especesParGarde: 6,
   absenceMax: 24 * 3600, ralenti: 24, // une journée d'absence = une heure de vie
   jetons: 2, jetonsParJour: 10,
-  fond: 890,               // hauteur du sable
+  fond: 1890,              // le sable du récif (un plateau percé d'une faille)
+  abysses: 2890,           // le fond des abysses
+  hauteur: 3000,           // trois étages de 1000
+  plafondAbysses: 2060,    // le dessous du plateau du récif
+  faille: [0.40, 0.60],    // où le plateau s'ouvre vers les abysses (part de la largeur)
 };
+// Où chaque étage se promène : 0 surface, 1 récif, 2 abysses
+const ZONES = [[120, 880], [1130, 1830], [2150, 2830]];
 
 const GENRES = ["Lunelle", "Perline", "Filandre", "Ombrelle", "Nacrelle"];
 const QUEUES = ["", "voilée", "fourchue", "effilée", "palmée"];
@@ -92,7 +98,7 @@ const Vie = {
   t: 0, tPlancton: 0, tVisite: 70, tGraine: 45, heureForcee: null,
 
   neuf() {
-    const d = { v: 1, creatures: [], plantes: [], especes: {}, eau: "claire", reserve: REGLAGES.reserveMax, id: 1, t: Date.now(), jour: "", gagnes: 0, nes: 0 };
+    const d = { v: 1, version: 2, creatures: [], plantes: [], especes: {}, eau: "claire", reserve: REGLAGES.reserveMax, id: 1, t: Date.now(), jour: "", gagnes: 0, nes: 0 };
     this.d = d;
     for (const x of [0.4, 0.56]) this.pondre(Genes.nouveau(), x * this.largeur, REGLAGES.fond - 10, 1, REGLAGES.eclosion * alea(0.75, 0.85));
     // Les deux premières se plaisent et ne chassent pas : l'aquarium démarre toujours
@@ -138,6 +144,14 @@ const Vie = {
         for (const k of Object.keys(d.especes)) if (!d.especes[k] || !bons(d.especes[k].g) || Genes.espece(d.especes[k].g) !== k) delete d.especes[k];
         if (!EAUX[d.eau]) d.eau = "claire";
         this.completer(d);
+        // L'aquarium d'avant devient le récif (on garde une copie, au cas où)
+        if (d.version !== 2) {
+          try { localStorage.setItem(REGLAGES.cle + "-avant-profondeur", brut); } catch (e) { /* plein */ }
+          for (const c of d.creatures) c.y += 1000;
+          const [f0, f1] = REGLAGES.faille;
+          for (const p of d.plantes) if (p.x > f0 - 0.02 && p.x < f1 + 0.02) p.x = p.x < 0.5 ? f0 - 0.02 : f1 + 0.02;
+          d.version = 2;
+        }
         this.d = d;
         for (const c of d.creatures) this.preparer(c);
         return this.rattraper((Date.now() - d.t) / 1000);
@@ -179,7 +193,30 @@ const Vie = {
   },
   dire(type, c, info) { this.evenements.push({ type, c, info }); },
   // Un écran étroit contient moins de monde
-  maximum() { return this.largeur < 800 ? 15 : REGLAGES.maxCreatures; },
+  maximum() { return this.largeur < 800 ? 24 : REGLAGES.maxCreatures; },
+  // ----- Les trois étages -----
+  dansFaille(x) { const u = x / this.largeur; return u > REGLAGES.faille[0] && u < REGLAGES.faille[1]; },
+  // Le sol sous ce point : le sable du récif, ou le fond des abysses (sous le plateau, ou dans la faille)
+  sol(x, y) { return y > REGLAGES.fond + 5 || this.dansFaille(x) ? REGLAGES.abysses : REGLAGES.fond; },
+  plafond(x, y) { return y > REGLAGES.fond + 5 && !this.dansFaille(x) ? REGLAGES.plafondAbysses : 40; },
+  etageDe: (y) => (y < 1000 ? 0 : y < 2000 ? 1 : 2),
+  // L'étage où elle aime vivre : celles qui brillent en bas, les vives et courageuses en haut
+  etage(c) {
+    if (c._etage === undefined) { const g = c.g; c._etage = g.legende ? LEGENDES[g.legende].etage ?? 1 : g.lueur > 0.72 ? 2 : g.vif > 1.05 && g.courage > 0.5 ? 0 : 1; }
+    return c._etage;
+  },
+  // Pour passer du récif aux abysses (ou l'inverse), on passe par la faille
+  chemin(c, p) {
+    const dessus = c.y < REGLAGES.fond + 5, la = p.y < REGLAGES.fond + 5;
+    if (dessus === la || this.dansFaille(c.x)) return p;
+    const [f0, f1] = REGLAGES.faille;
+    return { x: borne(c.x, (f0 + 0.04) * this.largeur, (f1 - 0.04) * this.largeur), y: dessus ? REGLAGES.fond - 60 : REGLAGES.plafondAbysses + 60 };
+  },
+  // Garde une créature dans l'eau : pas dans le sable, pas dans la roche du plateau
+  contenir(c) {
+    if (c.y > REGLAGES.fond - 5 && c.y < REGLAGES.plafondAbysses + 5) c.x = borne(c.x, REGLAGES.faille[0] * this.largeur + 12, REGLAGES.faille[1] * this.largeur - 12);
+    c.y = borne(c.y, this.plafond(c.x, c.y) + 10, this.sol(c.x, c.y) - 10);
+  },
   relacher(c) { Ame.partir(c); this.d.creatures = this.d.creatures.filter((x) => x !== c); },
   gardesMax() { return Math.min(REGLAGES.gardesMax, REGLAGES.gardesDebut + Math.floor(Object.keys(this.d.especes).length / REGLAGES.especesParGarde)); },
   gardes() { return this.d.creatures.filter((c) => c.garde).length; },
@@ -283,6 +320,7 @@ const Vie = {
   ramasser(type) { const d = this.d, neuve = !d.plantesVues[type]; d.graines[type] = (d.graines[type] || 0) + 1; d.plantesVues[type] = 1; return neuve; },
   deterrer(p) { this.d.plantes = this.d.plantes.filter((q) => q !== p); this.ramasser(p.type); },
   planter(x, type) {
+    if (x / this.largeur > REGLAGES.faille[0] - 0.02 && x / this.largeur < REGLAGES.faille[1] + 0.02) return "Pas de sable ici : c'est la faille.";
     if (!this.d.graines[type]) return "Tu n'as plus cette graine.";
     if (this.d.plantes.length >= REGLAGES.maxPlantes) return `Le sable est plein : ${REGLAGES.maxPlantes} plantes au maximum.`;
     const px = borne(x / this.largeur, 0.04, 0.96);
@@ -306,6 +344,12 @@ const Vie = {
       const p = d.plantes.length ? auHasard(d.plantes) : { x: Math.random(), h: 1 };
       this.nourriture.push({ x: p.x * this.largeur, y: REGLAGES.fond - 120 * p.h, z: alea(0.2, 0.7), vy: alea(-16, -7), force: 0.07, plancton: true, p: alea(0, 6) });
     }
+    // La neige marine tombe dans les abysses : c'est leur plancton
+    this.tNeige = (this.tNeige || 0) - dt;
+    if (this.tNeige <= 0) {
+      this.tNeige = alea(2.5, 4);
+      if (this.nourriture.filter((n) => n.neige).length < 25) this.nourriture.push({ x: alea(0.05, 0.95) * this.largeur, y: REGLAGES.plafondAbysses + 20, z: alea(0.2, 0.8), vy: alea(6, 10), force: 0.07, plancton: true, neige: true, p: alea(0, 6) });
+    }
     // Un œuf inconnu arrive quand il reste de la place
     this.tVisite -= dt * (1 + 0.6 * Math.min(2, d.plantes.filter((p) => p.type === 8 && p.h > 0.6).length));
     if (this.tVisite <= 0) {
@@ -325,7 +369,8 @@ const Vie = {
       n.x += Math.sin(this.t * 1.3 + n.p) * 9 * dt;
       n.y += n.vy * dt;
       n.age = (n.age || 0) + dt;
-      if (n.y > REGLAGES.fond) { n.y = REGLAGES.fond; n.vy = 0; }
+      const sol = this.sol(n.x, n.y);
+      if (n.y > sol) { n.y = sol; n.vy = 0; }
     }
     this.nourriture = this.nourriture.filter((n) => n.age < 60 && n.y > 20 && !n.mange);
     for (const c of [...d.creatures]) { this.vieillir(c, dt); if (d.creatures.includes(c)) this.bouger(c, dt); }
@@ -342,7 +387,8 @@ const Vie = {
 
   bouger(c, dt) {
     if (c.oeuf) { // l'œuf tombe et roule un peu
-      if (c.y < REGLAGES.fond - 8) c.y = Math.min(REGLAGES.fond - 8, c.y + 42 * dt);
+      const bas = this.sol(c.x, c.y) - 8;
+      if (c.y < bas) c.y = Math.min(bas, c.y + 42 * dt);
       return;
     }
     const g = c.g, s = this.taille(c), faim = c.ventre < 0.7;
@@ -373,7 +419,7 @@ const Vie = {
     }
     // 3. Manger
     if (faim && presse === 1 && !c._dort) {
-      let n = null, best = 380;
+      let n = null, best = c.ventre < 0.35 ? 600 : 380; // très affamée, elle voit plus loin
       for (const p of this.nourriture) if (!p.mange) { const q = Math.hypot(p.x - c.x, p.y - c.y); if (q < best) { best = q; n = p; } }
       if (n) {
         fx += (n.x - c.x) / best * 2; fy += (n.y - c.y) / best * 2; presse = 1.5;
@@ -400,27 +446,39 @@ const Vie = {
     const envie = Ame.envies(c, dt, presse);
     fx += envie.x; fy += envie.y;
     // 6. Se promener
+    // Elle se promène dans son étage ; si elle en est sortie, elle y revient
     c._tBut -= dt;
-    if (!c._but || c._tBut <= 0 || Math.hypot(c._but.x - c.x, c._but.y - c.y) < 40) {
-      c._but = { x: alea(0.08, 0.92) * this.largeur, y: alea(130, REGLAGES.fond - 90), z: alea(0.05, 0.9) };
+    const et = this.etage(c), Z = ZONES[et];
+    const finie = !c._but || (c._but.dodo ? !c._dort : c._tBut <= 0 || Math.hypot(c._but.x - c.x, c._but.y - c.y) < 40 || c._but.y < Z[0] - 60 || c._but.y > Z[1] + 60);
+    if (finie) {
+      c._but = { x: alea(0.08, 0.92) * this.largeur, y: alea(Z[0], Z[1]), z: alea(0.05, 0.9) };
       c._tBut = alea(5, 13);
     }
     // Les dormeuses s'étalent le long du sable, chacune à sa place
-    if (c._dort && c._but.y < REGLAGES.fond - 190) { const u = (c.id * 0.618) % 1; c._but.x = (0.06 + u * 0.88) * this.largeur + alea(-30, 30); c._but.y = alea(REGLAGES.fond - 150, REGLAGES.fond - 75); }
-    const bx = c._but.x - c.x, by = c._but.y - c.y, bq = Math.hypot(bx, by) || 1;
+    // La nuit : le récif et les abysses dorment étalés sur leur fond, la surface flotte sur place
+    if (c._dort && !c._but.dodo) {
+      const u = (c.id * 0.618) % 1;
+      let x = (0.06 + u * 0.88) * this.largeur + alea(-30, 30);
+      if (et === 1 && this.dansFaille(x)) x = (x / this.largeur < 0.5 ? REGLAGES.faille[0] - 0.04 : REGLAGES.faille[1] + 0.04) * this.largeur;
+      c._but = et === 0 ? { x: c.x, y: borne(c.y, Z[0], Z[1]), z: c.z, dodo: 1 }
+        : { x, y: et === 1 ? alea(REGLAGES.fond - 150, REGLAGES.fond - 75) : alea(REGLAGES.abysses - 100, REGLAGES.abysses - 30), z: c._but.z, dodo: 1 };
+    }
+    const vers = this.chemin(c, c._but), bx = vers.x - c.x, by = vers.y - c.y, bq = Math.hypot(bx, by) || 1;
     fx += bx / bq * 0.8; fy += by / bq * 0.8;
     c.z += (c._but.z - c.z) * Math.min(1, dt * 0.12);
     // Les deux parents du labo vont tourner dans la cloche
     if (auLabo) {
       const cl = Labo.cloche(), ang = this.t * 1.1 + (c === Labo.enCours.a ? 0 : Math.PI);
-      const dx = cl.x + Math.cos(ang) * cl.r * 0.42 - c.x, dy = cl.y - cl.r * 0.42 + Math.sin(ang) * cl.r * 0.2 - c.y, q = Math.hypot(dx, dy) || 1;
+      const ici = this.chemin(c, { x: cl.x + Math.cos(ang) * cl.r * 0.42, y: cl.y - cl.r * 0.42 + Math.sin(ang) * cl.r * 0.2 });
+      const dx = ici.x - c.x, dy = ici.y - c.y, q = Math.hypot(dx, dy) || 1;
       fx = dx / q * 6 + fx * 0.15; fy = dy / q * 6 + fy * 0.15; presse = q > 120 ? 1.8 : 0.7;
       c.z += (0.3 - c.z) * Math.min(1, dt);
     }
     // Bords
     const m = 70;
     if (c.x < m) fx += (m - c.x) / 18; if (c.x > this.largeur - m) fx -= (c.x - this.largeur + m) / 18;
-    if (c.y < 110) fy += (110 - c.y) / 18; if (c.y > REGLAGES.fond - 60) fy -= (c.y - REGLAGES.fond + 60) / 18;
+    const haut = this.plafond(c.x, c.y) + 70, bas = this.sol(c.x, c.y) - 60;
+    if (c.y < haut) fy += (haut - c.y) / 18; if (c.y > bas) fy -= (c.y - bas) / 18;
 
     const f = Math.hypot(fx, fy) || 1;
     vitesse *= presse * envie.allure * (0.8 + 0.2 * s) * (0.55 + 0.45 * c.sante);
@@ -429,12 +487,13 @@ const Vie = {
     c._vx += (fx / f * vitesse * pulse - c._vx) * k;
     c._vy += (fy / f * vitesse * pulse * 0.75 - c._vy) * k;
     c.x = borne(c.x + c._vx * dt, 10, this.largeur - 10);
-    c.y = borne(c.y + c._vy * dt, 40, REGLAGES.fond - 10);
+    c.y += c._vy * dt;
+    this.contenir(c);
     // Si deux se touchent quand même, elles s'écartent doucement
     for (const p of this.d.creatures) {
       if (p === c || p.oeuf) continue;
       const dx = c.x - p.x, dy = c.y - p.y, q = Math.hypot(dx, dy) || 1, min = 38 * (s + this.taille(p));
-      if (q < min) { const u = Math.min(1, dt * 3) * (min - q) * 0.5; c.x = borne(c.x + dx / q * u, 10, this.largeur - 10); c.y = borne(c.y + dy / q * u * 0.6, 40, REGLAGES.fond - 10); }
+      if (q < min) { const u = Math.min(1, dt * 3) * (min - q) * 0.5; c.x = borne(c.x + dx / q * u, 10, this.largeur - 10); c.y += dy / q * u * 0.6; this.contenir(c); }
     }
     c._nage += dt * (2.2 + Math.hypot(c._vx, c._vy) * 0.055);
     if (Math.abs(c._vx) > 6) c._sens = Math.sign(c._vx);

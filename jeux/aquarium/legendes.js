@@ -11,18 +11,18 @@ const chaud = (x) => x.t < 48 || x.t > 325;
 
 const LEGENDES = [
   null,
-  { nom: "Dragon de corail", teinte: [8, 45], indice: "Un ruban et une nacre, dans l'eau claire, nourris d'un corail en branches.", recette: (a, b, m) => deux(a, b, corps(2), corps(4)) && m.eau === "claire" && m.plante === 1 },
-  { nom: "Raie de lune", teinte: [225, 50], indice: "Deux nacres qui s'aiment la nuit, sous une fleur qui ne s'ouvre qu'alors.", recette: (a, b, m) => a.corps === 4 && b.corps === 4 && m.nuit && m.plante === 6 },
-  { nom: "Lanterne royale", teinte: [285, 48], indice: "Deux fanaux se sont trouvés au plus profond des abysses.", recette: (a, b, m) => a.antenne === 1 && b.antenne === 1 && m.eau === "abysses" },
-  { nom: "Hippocampe d'ambre", teinte: [36, 18], indice: "Un ruban, une perle, une eau chaude et une prairie.", recette: (a, b, m) => deux(a, b, corps(2), corps(1)) && m.eau === "chaude" && m.plante === 3 },
-  { nom: "Nautile d'opale", teinte: [190, 300], indice: "Deux perles et l'éponge qui souffle des bulles.", recette: (a, b, m) => a.corps === 1 && b.corps === 1 && m.plante === 7 },
-  { nom: "Reine des ombrelles", teinte: [318, 265], indice: "Deux ombrelles, la nuit, qui ne portent pas la même traîne.", recette: (a, b, m) => a.corps === 3 && b.corps === 3 && a.queue !== b.queue && m.nuit },
-  { nom: "Carpe d'or", teinte: [44, 14], indice: "En plein jour, eau claire : une lunelle voilée, une lunelle fourchue.", recette: (a, b, m) => a.corps === 0 && b.corps === 0 && deux(a, b, (x) => x.queue === 1, (x) => x.queue === 2) && m.eau === "claire" && !m.nuit },
-  { nom: "Axolotl d'aurore", teinte: [334, 165], indice: "Des filaments dans l'eau froide, et l'anémone qui soigne.", recette: (a, b, m) => (a.antenne === 3 || b.antenne === 3) && m.eau === "froide" && m.plante === 2 },
-  { nom: "Baleine de poche", teinte: [216, 195], indice: "Deux géantes dans l'eau froide. L'enfant sera petit.", recette: (a, b, m) => a.taille > 1.12 && b.taille > 1.12 && m.eau === "froide" },
-  { nom: "Serpent d'étoiles", teinte: [238, 205], indice: "Deux étoilées, de nuit, là où il fait déjà noir.", recette: (a, b, m) => a.motif === 4 && b.motif === 4 && m.nuit && m.eau === "abysses" },
-  { nom: "Phénix des mers", teinte: [14, 46], indice: "Deux couleurs de feu, l'eau chaude, la lumière du jour.", recette: (a, b, m) => chaud(a) && chaud(b) && m.eau === "chaude" && !m.nuit },
-  { nom: "Poulpe de velours", teinte: [272, 330], indice: "Une ombrelle et une chasseuse, dans les abysses, près du corail qui apaise.", recette: (a, b, m) => deux(a, b, corps(3), (x) => x.chasse > 0.75) && m.eau === "abysses" && m.plante === 5 },
+  { nom: "Dragon de corail", etage: 1, teinte: [8, 45], indice: "Un ruban et une nacre, dans l'eau claire, nourris d'un corail en branches.", recette: (a, b, m) => deux(a, b, corps(2), corps(4)) && m.eau === "claire" && m.plante === 1 },
+  { nom: "Raie de lune", etage: 0, teinte: [225, 50], indice: "Deux nacres qui s'aiment la nuit, sous une fleur qui ne s'ouvre qu'alors.", recette: (a, b, m) => a.corps === 4 && b.corps === 4 && m.nuit && m.plante === 6 },
+  { nom: "Lanterne royale", etage: 2, teinte: [285, 48], indice: "Deux fanaux se sont trouvés au plus profond des abysses.", recette: (a, b, m) => a.antenne === 1 && b.antenne === 1 && m.eau === "abysses" },
+  { nom: "Hippocampe d'ambre", etage: 1, teinte: [36, 18], indice: "Un ruban, une perle, une eau chaude et une prairie.", recette: (a, b, m) => deux(a, b, corps(2), corps(1)) && m.eau === "chaude" && m.plante === 3 },
+  { nom: "Nautile d'opale", etage: 2, teinte: [190, 300], indice: "Deux perles et l'éponge qui souffle des bulles.", recette: (a, b, m) => a.corps === 1 && b.corps === 1 && m.plante === 7 },
+  { nom: "Reine des ombrelles", etage: 0, teinte: [318, 265], indice: "Deux ombrelles, la nuit, qui ne portent pas la même traîne.", recette: (a, b, m) => a.corps === 3 && b.corps === 3 && a.queue !== b.queue && m.nuit },
+  { nom: "Carpe d'or", etage: 0, teinte: [44, 14], indice: "En plein jour, eau claire : une lunelle voilée, une lunelle fourchue.", recette: (a, b, m) => a.corps === 0 && b.corps === 0 && deux(a, b, (x) => x.queue === 1, (x) => x.queue === 2) && m.eau === "claire" && !m.nuit },
+  { nom: "Axolotl d'aurore", etage: 1, teinte: [334, 165], indice: "Des filaments dans l'eau froide, et l'anémone qui soigne.", recette: (a, b, m) => (a.antenne === 3 || b.antenne === 3) && m.eau === "froide" && m.plante === 2 },
+  { nom: "Baleine de poche", etage: 0, teinte: [216, 195], indice: "Deux géantes dans l'eau froide. L'enfant sera petit.", recette: (a, b, m) => a.taille > 1.12 && b.taille > 1.12 && m.eau === "froide" },
+  { nom: "Serpent d'étoiles", etage: 2, teinte: [238, 205], indice: "Deux étoilées, de nuit, là où il fait déjà noir.", recette: (a, b, m) => a.motif === 4 && b.motif === 4 && m.nuit && m.eau === "abysses" },
+  { nom: "Phénix des mers", etage: 0, teinte: [14, 46], indice: "Deux couleurs de feu, l'eau chaude, la lumière du jour.", recette: (a, b, m) => chaud(a) && chaud(b) && m.eau === "chaude" && !m.nuit },
+  { nom: "Poulpe de velours", etage: 2, teinte: [272, 330], indice: "Une ombrelle et une chasseuse, dans les abysses, près du corail qui apaise.", recette: (a, b, m) => deux(a, b, corps(3), (x) => x.chasse > 0.75) && m.eau === "abysses" && m.plante === 5 },
 ];
 
 const Legendes = {

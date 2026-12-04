@@ -233,7 +233,7 @@ const Ecran = {
       return;
     }
     if (this.outil === "nourrir") {
-      if (Vie.nourrir(p.x, Math.min(p.y, REGLAGES.fond - 60))) Son.bulle(); else this.message("Plus de nourriture. Elle revient toute seule.", 2.5);
+      if (Vie.nourrir(p.x, Math.min(p.y, Vie.sol(p.x, p.y) - 60))) Son.bulle(); else this.message("Plus de nourriture. Elle revient toute seule.", 2.5);
       this.majBoutons();
       return;
     }

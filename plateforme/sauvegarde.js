@@ -12,6 +12,7 @@ const CLES_DES_JEUX = [
   "blind-test-records-v1",
   "plein-ciel-ascension-record",
   "plein-ciel-vol-du-jour",
+  "aquarium-v1",                   // L'Aquarium : créatures, espèces, plantes
   "boum-costume",
   "boum-difficulte",
 ];

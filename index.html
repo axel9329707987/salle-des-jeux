@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap">
   <link rel="stylesheet" href="plateforme/cosmetiques.css?v=c620931d">
-  <link rel="stylesheet" href="plateforme/accueil.css?v=7fa7e8a0">
+  <link rel="stylesheet" href="plateforme/accueil.css?v=acb308a7">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#070709">
@@ -216,12 +216,31 @@
           <span class="jouer">Jouer<svg class="ic"><use href="#i-fleche"/></svg></span>
         </a>
 
+        <a class="jeu-carte" href="jeux/aquarium/index.html" style="--c:#38BDF8">
+          <div class="art art-aquarium" aria-hidden="true">
+            <i class="bulle" style="left:18%"></i><i class="bulle" style="left:47%;animation-delay:-2s"></i><i class="bulle" style="left:82%;animation-delay:-3.1s"></i>
+            <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice">
+              <path d="M0 148Q80 132 160 146T320 140V170H0Z" fill="#3d5f86"/>
+              <path d="M38 150C28 120 46 108 36 78M52 150C62 126 50 112 60 92M270 148C258 118 276 104 264 72M286 148C296 126 284 112 292 94" fill="none" stroke="#3fbf9a" stroke-width="7" stroke-linecap="round"/>
+              <g class="poisson"><path d="M92 74L62 54Q68 74 62 94Z" fill="#ff9ad5"/><path d="M86 74C104 46 150 46 172 74C150 102 104 102 86 74Z" fill="#ff7fb8"/><path d="M112 58Q126 40 146 56Z" fill="#ffc0e4"/><path d="M118 55Q108 74 118 93M134 52Q124 74 134 96" stroke="#b8408c" stroke-width="5" fill="none"/><circle cx="154" cy="69" r="7" fill="#fff"/><circle cx="156" cy="69" r="4" fill="#1a1240"/></g>
+              <g class="poisson lent"><path d="M236 112L254 100Q250 112 254 124Z" fill="#8ff0e0"/><path d="M240 112C228 96 202 96 190 112C202 128 228 128 240 112Z" fill="#4fd2e8"/><circle cx="202" cy="109" r="5" fill="#fff"/><circle cx="201" cy="109" r="3" fill="#1a1240"/></g>
+            </svg>
+          </div>
+          <div class="carte-texte">
+            <div class="tags"><span>Détente</span><span>Collection</span></div>
+            <h3>L'Aquarium</h3>
+            <p>Un petit monde vivant. Nourris-le, garde tes préférées et découvre de nouvelles espèces.</p>
+            <p class="gains"><svg class="jeton-mini"><use href="#i-jeton"/></svg><b>2</b> par nouvelle espèce · 10 par jour au maximum</p>
+          </div>
+          <span class="jouer">Ouvrir<svg class="ic"><use href="#i-fleche"/></svg></span>
+        </a>
+
         <!-- Terminal de suggestion -->
         <div class="jeu-carte terminal">
           <div class="terminal-barre"><i></i><i></i><i></i><span>arriere-salle — prochain_jeu.sh</span></div>
           <div class="terminal-corps">
             <p><span class="invite">$</span> salle --prochain-jeu</p>
-            <p class="sortie">› table n°6 : en préparation…</p>
+            <p class="sortie">› table n°7 : en préparation…</p>
             <p class="sortie">› statut : <b>réservée</b></p>
             <p><span class="invite">$</span> idee --proposer<span class="curseur"></span></p>
             <p class="sortie discret">Une idée de jeu ? Dis-la : la prochaine table, c'est peut-être la tienne.</p>
@@ -311,7 +330,7 @@
 
   <script src="plateforme/plateforme.js?v=6bed911b"></script>
   <script src="plateforme/club.js?v=5cf31c88"></script>
-  <script src="plateforme/sauvegarde.js?v=f90d3648"></script>
+  <script src="plateforme/sauvegarde.js?v=3cb1e010"></script>
   <script src="plateforme/skins.js?v=1507a60e"></script>
   <script src="plateforme/avions.js?v=34af439b"></script>
   <script src="plateforme/accueil-club.js?v=4699cb4c"></script>

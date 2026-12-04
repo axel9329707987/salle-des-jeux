@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L'Aquarium</title>
+  <meta property="og:title" content="L'Aquarium">
+  <meta property="og:description" content="Un petit monde vivant : nourris-le, marque tes créatures préférées et découvre de nouvelles espèces.">
+  <link rel="stylesheet" href="style.css?v=2d2f2898">
+  <!-- Appli installable (voir plateforme/pwa.js) -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0e3e68">
+  <link rel="icon" type="image/png" href="../../plateforme/icones/favicon-64.png">
+  <link rel="apple-touch-icon" href="../../plateforme/icones/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="../../plateforme/pwa.js?v=920670b7"></script>
+</head>
+<body>
+  <canvas id="bac" aria-label="L'aquarium"></canvas>
+
+  <header>
+    <a href="../../index.html">← Salle des jeux</a>
+    <span id="nb-creatures"></span>
+    <button id="btn-aide" aria-label="Comment ça marche">?</button>
+    <button id="btn-son" aria-label="Couper ou remettre le son">🔊</button>
+  </header>
+
+  <p id="message" role="status"></p>
+
+  <section id="fiche" class="cache" aria-label="Fiche de la créature">
+    <button id="fiche-fermer" aria-label="Fermer la fiche">×</button>
+    <canvas id="fiche-image"></canvas>
+    <input id="fiche-nom" maxlength="24" aria-label="Nom de la créature" autocomplete="off">
+    <p id="fiche-espece"></p>
+    <p id="fiche-infos"></p>
+    <div class="jauge"><span>Ventre</span><i><b id="fiche-ventre"></b></i></div>
+    <div class="jauge"><span>Santé</span><i><b id="fiche-sante"></b></i></div>
+    <div class="choix"><button id="btn-garder">♡ Garder</button><button id="btn-relacher">Relâcher</button></div>
+    <small>Créatures gardées : <span id="fiche-gardes"></span></small>
+  </section>
+
+  <nav aria-label="Gestes">
+    <button data-outil="nourrir"><b>Nourrir</b><span id="reserve"></span></button>
+    <button data-outil="planter"><b>Planter</b><span id="nb-plantes"></span></button>
+    <button id="btn-eau"><b>Eau</b><span id="nom-eau"></span></button>
+    <button id="btn-carnet"><b>Carnet</b><span id="nb-especes"></span></button>
+  </nav>
+
+  <div id="panneau-carnet" class="panneau cache"><div class="boite large">
+    <button class="fermer" aria-label="Fermer">×</button>
+    <h2>Carnet</h2><p id="carnet-compte"></p><div id="carnet-liste"></div>
+  </div></div>
+
+  <div id="panneau-eau" class="panneau cache"><div class="boite">
+    <button class="fermer" aria-label="Fermer">×</button>
+    <h2>L'eau</h2><p>Elle change les petits qui vont naître.</p><div id="eau-liste"></div>
+  </div></div>
+
+  <div id="panneau-retour" class="panneau cache"><div class="boite">
+    <h2 id="retour-duree"></h2><ul id="retour-liste"></ul>
+    <button class="fermer principal">Voir l'aquarium</button>
+  </div></div>
+
+  <div id="panneau-aide" class="panneau cache"><div class="boite">
+    <button class="fermer" aria-label="Fermer">×</button>
+    <h2>Comment ça marche</h2>
+    <ul>
+      <li><b>Nourrir</b> : choisis Nourrir, puis touche l'eau.</li>
+      <li><b>Garder</b> : touche une créature, puis « Garder ». Rien ne pourra la tuer.</li>
+      <li><b>Les autres</b> peuvent mourir de faim, de vieillesse, ou se faire manger.</li>
+      <li><b>Relâcher</b> : la créature repart en mer et laisse de la place.</li>
+      <li><b>Des petits</b> naissent quand deux adultes bien nourris se croisent. Ils mélangent leurs parents.</li>
+      <li><b>L'eau</b> décide des mutations.</li>
+      <li><b>Les plantes</b> donnent du plancton, même quand tu n'es pas là.</li>
+      <li><b>Ton absence</b> : la vie continue, mais bien plus lentement.</li>
+    </ul>
+  </div></div>
+
+  <script src="../../plateforme/plateforme.js?v=6bed911b"></script>
+  <script src="../../plateforme/club.js?v=5cf31c88"></script>
+  <script src="vie.js?v=9d53e08d"></script>
+  <script src="rendu.js?v=8282177d"></script>
+  <script src="son.js?v=e7312481"></script>
+  <script src="game.js?v=6cbda5fb"></script>
+</body>
+</html>

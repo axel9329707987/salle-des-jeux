@@ -1,7 +1,7 @@
 {
   "name": "La Salle des Jeux",
   "short_name": "Salle des Jeux",
-  "description": "Blind Test, Boum Island, Lost Vegas, Plein Ciel, La Dernière Marée : des jeux, des jetons, une boutique et des coffres.",
+  "description": "Blind Test, Boum Island, Lost Vegas, Plein Ciel, La Dernière Marée, L'Aquarium : des jeux, des jetons, une boutique et des coffres.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
@@ -19,6 +19,7 @@
     { "name": "Boum Island", "url": "./jeux/boum-island/index.html", "icons": [{ "src": "plateforme/icones/icone-192.png", "sizes": "192x192" }] },
     { "name": "Lost Vegas", "url": "./jeux/las-petas/index.html", "icons": [{ "src": "plateforme/icones/icone-192.png", "sizes": "192x192" }] },
     { "name": "Plein Ciel", "url": "./jeux/plein-ciel/index.html", "icons": [{ "src": "plateforme/icones/icone-192.png", "sizes": "192x192" }] },
-    { "name": "La Dernière Marée", "url": "./jeux/derniere-maree/index.html", "icons": [{ "src": "plateforme/icones/icone-192.png", "sizes": "192x192" }] }
+    { "name": "La Dernière Marée", "url": "./jeux/derniere-maree/index.html", "icons": [{ "src": "plateforme/icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "L'Aquarium", "url": "./jeux/aquarium/index.html", "icons": [{ "src": "plateforme/icones/icone-192.png", "sizes": "192x192" }] }
   ]
 }

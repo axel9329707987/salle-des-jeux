@@ -1,0 +1,364 @@
+// =====================================================================
+//  LE DESSIN DE L'AQUARIUM — l'eau, le sable, les plantes, les créatures. Aucune règle ici (voir vie.js).
+// =====================================================================
+
+const PALETTES = {
+  claire: { haut: [38, 120, 150], milieu: [14, 62, 104], bas: [8, 26, 62], sable: [64, 92, 116], rayon: "190,245,255" },
+  chaude: { haut: [72, 150, 140], milieu: [26, 88, 112], bas: [46, 34, 78], sable: [132, 104, 110], rayon: "255,235,190" },
+  froide: { haut: [96, 140, 190], milieu: [38, 72, 136], bas: [16, 28, 82], sable: [92, 108, 150], rayon: "220,235,255" },
+  abysses: { haut: [14, 30, 66], milieu: [8, 16, 46], bas: [4, 6, 24], sable: [28, 30, 62], rayon: "110,130,255" },
+};
+
+const Rendu = {
+  cv: null, ctx: null, W: 0, H: 0, T: 0, ech: 1, pal: null, bulles: [], poussiere: [], eclats: [],
+  halos: {},
+
+  init(cv) { this.cv = cv; this.ctx = cv.getContext("2d"); this.pal = JSON.parse(JSON.stringify(PALETTES[Vie.d.eau])); this.taille(); },
+  taille() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // assez net, et fluide sur téléphone
+    this.W = this.cv.clientWidth || innerWidth; this.H = this.cv.clientHeight || innerHeight;
+    this.cv.width = this.W * dpr; this.cv.height = this.H * dpr;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ech = this.H / 1000;
+    const avant = Vie.largeur;
+    Vie.largeur = this.W / this.ech;
+    if (Vie.d) for (const c of Vie.d.creatures) c.x = c.x / avant * Vie.largeur;
+    this.poussiere = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), r: alea(0.5, 1.8), v: alea(2, 8), p: alea(0, 6) }));
+  },
+  // écran → monde
+  monde: (x, y) => ({ x: x / Rendu.ech, y: y / Rendu.ech }),
+  // Devant : plus bas et plus grand. Au fond : plus petit.
+  prof: (z) => 1.12 - z * 0.42,
+  rgb: (c, a = 1) => `rgba(${c.map(Math.round).join(",")},${a})`,
+
+  halo(h, s = 90, l = 65) {
+    const cle = `${Math.round(h / 12)}-${s}-${l}`;
+    if (this.halos[cle]) return this.halos[cle];
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"), d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    d.addColorStop(0, `hsla(${h},${s}%,${l}%,1)`); d.addColorStop(0.2, `hsla(${h},${s}%,${l}%,.5)`); d.addColorStop(0.45, `hsla(${h},${s}%,${l}%,.17)`); d.addColorStop(0.72, `hsla(${h},${s}%,${l}%,.04)`); d.addColorStop(1, `hsla(${h},${s}%,${l}%,0)`);
+    g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+    return (this.halos[cle] = c);
+  },
+  lueur(ctx, h, x, y, t, a, s, l) {
+    if (a <= 0.01) return;
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= Math.min(1, a);
+    ctx.drawImage(this.halo(h, s, l), x - t / 2, y - t / 2, t, t); ctx.restore();
+  },
+
+  // ----- Toute l'image -----
+  dessiner(dt, choisie) {
+    const { ctx, W, H } = this;
+    this.T += dt;
+    const cible = PALETTES[Vie.d.eau];
+    for (const k of ["haut", "milieu", "bas", "sable"]) this.pal[k] = this.pal[k].map((v, i) => v + (cible[k][i] - v) * Math.min(1, dt * 1.2));
+    this.pal.rayon = cible.rayon;
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, this.rgb(this.pal.haut)); g.addColorStop(0.5, this.rgb(this.pal.milieu)); g.addColorStop(1, this.rgb(this.pal.bas));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    this.rayons(); this.rochers(); this.sable();
+    const e = this.ech, d = Vie.d;
+    // Du fond vers l'avant
+    const plantes = d.plantes.map((p, i) => ({ z: i % 2 ? 0.85 : 0.35, f: () => this.plante(p, i) }));
+    const betes = d.creatures.map((c) => ({ z: c.z, f: () => this.placer(c, c === choisie) }));
+    const miam = Vie.nourriture.map((n) => ({ z: n.z, f: () => this.grain(n) }));
+    for (const o of [...plantes, ...betes, ...miam].sort((a, b) => b.z - a.z)) o.f();
+    this.particules(dt);
+    // Bord doux tout autour
+    const v = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.4, W / 2, H / 2, Math.hypot(W, H) * 0.6);
+    v.addColorStop(0, "rgba(2,6,24,0)"); v.addColorStop(1, "rgba(2,6,24,.5)");
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  },
+  // Un rayon de lumière aux bords doux, dessiné une fois par couleur
+  rayon() {
+    if (this.rayonDe === this.pal.rayon) return this.rayonImage;
+    const c = document.createElement("canvas"); c.width = 64; c.height = 128;
+    const g = c.getContext("2d"), l = g.createLinearGradient(0, 0, 64, 0), v = g.createLinearGradient(0, 0, 0, 128);
+    l.addColorStop(0, `rgba(${this.pal.rayon},0)`); l.addColorStop(0.5, `rgba(${this.pal.rayon},.22)`); l.addColorStop(1, `rgba(${this.pal.rayon},0)`);
+    g.fillStyle = l; g.fillRect(0, 0, 64, 128);
+    v.addColorStop(0, "rgba(0,0,0,1)"); v.addColorStop(1, "rgba(0,0,0,0)");
+    g.globalCompositeOperation = "destination-in"; g.fillStyle = v; g.fillRect(0, 0, 64, 128);
+    this.rayonDe = this.pal.rayon;
+    return (this.rayonImage = c);
+  },
+  rayons() {
+    const { ctx, W, H, T } = this, img = this.rayon();
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 6; i++) {
+      const x = W * (0.1 + i * 0.18) + Math.sin(T * 0.17 + i * 2) * W * 0.05, l = Math.max(90, W * (0.12 + 0.06 * Math.sin(T * 0.23 + i)));
+      ctx.globalAlpha = 0.55 + 0.45 * Math.sin(T * 0.3 + i * 1.7);
+      ctx.save(); ctx.translate(x, -20); ctx.transform(1, 0, -0.18, 1, 0, 0); ctx.drawImage(img, -l / 2, 0, l, H * 0.9); ctx.restore();
+    }
+    ctx.restore();
+  },
+  rochers() {
+    const { ctx, W, H, ech: e } = this, sol = REGLAGES.fond * e;
+    for (const [k, a, dec] of [[1, 0.35, 0], [0.62, 0.55, 400]]) {
+      ctx.fillStyle = this.rgb(this.pal.bas, a);
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= W + 12; x += 12) {
+        const m = x / e + dec;
+        ctx.lineTo(x, sol - (95 + 70 * Math.sin(m * 0.0052) + 38 * Math.sin(m * 0.013 + 1) + 12 * Math.sin(m * 0.041)) * k * e);
+      }
+      ctx.lineTo(W, H); ctx.fill();
+    }
+  },
+  sable() {
+    const { ctx, W, H, T, ech: e } = this, sol = (REGLAGES.fond - 22) * e;
+    const g = ctx.createLinearGradient(0, sol, 0, H);
+    g.addColorStop(0, this.rgb(this.pal.sable)); g.addColorStop(1, this.rgb(this.pal.sable.map((v) => v * 0.35)));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W + 14; x += 14) ctx.lineTo(x, sol + (10 * Math.sin(x / e * 0.008) + 5 * Math.sin(x / e * 0.023 + 2)) * e);
+    ctx.lineTo(W, H); ctx.fill();
+    // Reflets de l'eau sur le sable
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(${this.pal.rayon},.09)`; ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 16) ctx.lineTo(x, sol + (26 + i * 20) * e + Math.sin(x * 0.02 + T * 0.8 + i * 2) * 6 * e + Math.sin(x * 0.047 - T * 0.6 + i) * 4 * e);
+      ctx.stroke();
+    }
+    ctx.restore();
+  },
+  plante(p, i) {
+    const { ctx, T, ech: e } = this, x = p.x * this.W, y = (REGLAGES.fond + (i % 2 ? -12 : 16)) * e, h = 150 * p.h * e, nuit = Vie.d.eau === "abysses";
+    const c = (l, a = 1) => `hsla(${p.t},${p.type === 1 ? 60 : 48}%,${l}%,${a})`;
+    ctx.lineCap = "round";
+    if (p.type === 0) for (let k = 0; k < 5; k++) { // algues
+      const l = h * (0.75 + 0.35 * Math.sin(k * 2.3 + i) + 0.2), bx = x + (k - 2) * 9 * e;
+      const b1 = Math.sin(T * 0.8 + k + i) * 14 * e, b2 = Math.sin(T * 0.8 + k + i + 1.2) * 26 * e;
+      const g = ctx.createLinearGradient(0, y, 0, y - l); g.addColorStop(0, c(16)); g.addColorStop(1, c(46));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx - 4 * e, y);
+      ctx.bezierCurveTo(bx - 11 * e + b1 * 0.4, y - l * 0.35, bx - 9 * e + b1, y - l * 0.7, bx + b2, y - l);
+      ctx.bezierCurveTo(bx + 11 * e + b1, y - l * 0.7, bx + 10 * e + b1 * 0.4, y - l * 0.35, bx + 4 * e, y); ctx.fill();
+    } else if (p.type === 1) { // corail en branches
+      const branche = (bx, by, a, l, n) => {
+        const ex = bx + Math.cos(a) * l, ey = by + Math.sin(a) * l;
+        ctx.strokeStyle = c(58 - n * 8); ctx.lineWidth = (2 + n * 2.6) * e * Math.min(1, p.h + 0.2);
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
+        if (n) { const s = Math.sin(T * 0.6 + n + i) * 0.03; branche(ex, ey, a - 0.42 + s, l * 0.72, n - 1); branche(ex, ey, a + 0.4 + s, l * 0.7, n - 1); }
+        else { ctx.fillStyle = c(74); ctx.beginPath(); ctx.arc(ex, ey, 3 * e, 0, 7); ctx.fill(); if (nuit) this.lueur(ctx, p.t, ex, ey, 26 * e, 0.5); }
+      };
+      branche(x, y, -1.57, h * 0.34, 3);
+    } else { // anémone
+      for (let k = 0; k < 13; k++) {
+        const u = (k - 6) / 6, l = h * (0.62 - Math.abs(u) * 0.16), s = Math.sin(T * 1.1 + k * 0.7) * 9 * e, ex = x + u * 46 * e * p.h + s, ey = y - l;
+        ctx.strokeStyle = c(40 + (k % 3) * 6); ctx.lineWidth = 5.5 * e;
+        ctx.beginPath(); ctx.moveTo(x + u * 18 * e, y); ctx.quadraticCurveTo(x + u * 30 * e, y - l * 0.6, ex, ey); ctx.stroke();
+        ctx.fillStyle = c(78); ctx.beginPath(); ctx.arc(ex, ey, 4 * e, 0, 7); ctx.fill();
+        if (nuit) this.lueur(ctx, p.t, ex, ey, 24 * e, 0.4);
+      }
+    }
+  },
+  grain(n) {
+    const { ctx, ech: e } = this, x = n.x * e, y = n.y * e, a = Math.min(1, (60 - (n.age || 0)) / 5);
+    if (n.plancton) { this.lueur(ctx, 150, x, y, 14 * e, 0.5 * a, 70, 75); return; }
+    ctx.globalAlpha = a; ctx.fillStyle = "#ffcf8f"; ctx.beginPath(); ctx.arc(x, y, 3.4 * e, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    this.lueur(ctx, 36, x, y, 20 * e, 0.35 * a);
+  },
+  particules(dt) {
+    const { ctx, W, H, T } = this;
+    ctx.fillStyle = `rgba(${this.pal.rayon},1)`;
+    for (const p of this.poussiere) {
+      p.y -= p.v * dt / H;
+      if (p.y < 0) p.y = 1;
+      ctx.globalAlpha = 0.14 + 0.14 * Math.sin(T + p.p);
+      ctx.beginPath(); ctx.arc(p.x * W + Math.sin(T * 0.4 + p.p) * 10, p.y * H, p.r, 0, 7); ctx.fill();
+    }
+    if (Math.random() < dt * 0.9 && this.bulles.length < 30) this.bulle(alea(0, W), REGLAGES.fond * this.ech, alea(1.5, 4.5));
+    ctx.strokeStyle = `rgba(${this.pal.rayon},.8)`; ctx.lineWidth = 1;
+    for (const b of this.bulles) {
+      b.y -= b.v * dt; b.x += Math.sin(T * 2.4 + b.p) * 12 * dt;
+      ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke();
+      ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.2, 0, 7); ctx.stroke();
+    }
+    this.bulles = this.bulles.filter((b) => b.y > -10);
+    for (const s of this.eclats) { s.vie += dt; s.x += s.vx * dt; s.y += s.vy * dt; this.lueur(ctx, s.h, s.x, s.y, s.t * (1 - s.vie / s.max), 1 - s.vie / s.max, 90, 72); }
+    this.eclats = this.eclats.filter((s) => s.vie < s.max);
+    ctx.globalAlpha = 1;
+  },
+  bulle(x, y, r) { this.bulles.push({ x, y, r, v: alea(24, 60), p: alea(0, 6) }); },
+  eclat(c, n = 22) {
+    const x = c.x * this.ech, y = c.y * this.ech;
+    for (let i = 0; i < n; i++) { const a = alea(0, 6.3), v = alea(15, 90); this.eclats.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h: i % 2 ? c.g.t : c.g.t2, t: alea(8, 24), vie: 0, max: alea(0.6, 1.6) }); }
+  },
+
+  // ----- Une créature à sa place dans l'eau -----
+  placer(c, choisie) {
+    const { ctx, ech: e, T } = this, k = this.prof(c.z) * e;
+    ctx.save();
+    ctx.translate(c.x * e, c.y * e);
+    if (choisie) { ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 7]); ctx.lineDashOffset = -T * 12; ctx.beginPath(); ctx.arc(0, 0, (c.oeuf ? 34 : 40 + 42 * Vie.taille(c)) * k, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    if (c.oeuf) this.oeuf(c, k);
+    else {
+      const v = Math.hypot(c._vx, c._vy), pente = c.g.corps === 3 ? 0 : Math.atan2(c._vy, Math.abs(c._vx) + 22) * 0.6;
+      const vue = Math.abs(c._vue) < 0.2 ? 0.2 * Math.sign(c._vue || 1) : c._vue; // elle se retourne
+      ctx.save(); ctx.scale(vue, 1);
+      if (c.g.corps === 3) ctx.rotate(c._vx * Math.sign(vue) * 0.004); else ctx.rotate(pente);
+      ctx.globalAlpha = 1 - c.z * 0.28;
+      const s = Vie.taille(c) * k;
+      ctx.scale(s, s);
+      this.creature(ctx, c.g, c._nage, T + c._ph, { faible: c.sante < 0.6, v, bebe: c.age < REGLAGES.adulte ? 1 - c.age / REGLAGES.adulte : 0 });
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    if (c.garde) { const y = -(c.oeuf ? 32 : 34 + 34 * Vie.taille(c)) * k + Math.sin(T * 2 + c._ph) * 2; this.coeur(ctx, 0, y, 5.5); }
+    else if (!c.oeuf && c.ventre < 0.2) { ctx.fillStyle = "#ffcf8f"; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(T * 4); ctx.beginPath(); ctx.arc(0, -(34 + 34 * Vie.taille(c)) * k, 3.5, 0, 7); ctx.fill(); }
+    ctx.restore();
+  },
+  coeur(ctx, x, y, s) {
+    ctx.fillStyle = "#ff8fb4"; ctx.beginPath(); ctx.moveTo(x, y + s);
+    ctx.bezierCurveTo(x - s * 1.8, y - s * 0.3, x - s * 0.9, y - s * 1.6, x, y - s * 0.6); ctx.bezierCurveTo(x + s * 0.9, y - s * 1.6, x + s * 1.8, y - s * 0.3, x, y + s); ctx.fill();
+  },
+  oeuf(c, k) {
+    const { ctx, T } = this, pret = borne(c.age / REGLAGES.eclosion, 0, 1), r = 15 * k * (0.75 + 0.25 * pret);
+    ctx.rotate(Math.sin(T * (3 + pret * 9) + c._ph) * 0.06 * (0.3 + pret));
+    this.lueur(ctx, c.g.t, 0, 0, r * 7, 0.35 + 0.25 * Math.sin(T * 2 + c._ph) + pret * 0.2);
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.4, 0, 0, 0, r * 1.2);
+    g.addColorStop(0, `hsla(${c.g.t},90%,92%,.95)`); g.addColorStop(0.6, `hsla(${c.g.t},75%,66%,.75)`); g.addColorStop(1, `hsla(${c.g.t2},70%,46%,.85)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.86, r * 1.08, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = `hsla(${c.g.t2},70%,20%,${0.2 + pret * 0.4})`; // la petite ombre qui bouge dedans
+    ctx.beginPath(); ctx.ellipse(Math.sin(T * 1.7 + c._ph) * r * 0.2, r * 0.12, r * 0.4 * (0.4 + pret * 0.6), r * 0.26, Math.sin(T) * 0.5, 0, 7); ctx.fill();
+  },
+
+  // ----- Le corps d'une créature, tournée vers la droite, ~100 de long. Tout vient des gènes. -----
+  creature(ctx, g, nage, T, o = {}) {
+    const teint = (l, a = 1, h = g.t, s = 72) => `hsla(${h},${o.faible ? s * 0.4 : s}%,${l}%,${a})`;
+    const L = 92 * g.lon * (g.corps === 2 ? 1.35 : g.corps === 1 ? 0.78 : 1), dos = (g.corps === 1 ? 37 : g.corps === 2 ? 11 : g.corps === 4 ? 44 : 23) * g.haut;
+    const plein = 0.92 - g.trans * 0.42;
+    this.lueur(ctx, g.t, 0, 0, L * 2.3, (0.08 + g.lueur * 0.4) * (o.faible ? 0.4 : 1), 85, 60);
+    if (g.corps === 3) return this.meduse(ctx, g, nage, T, o, teint, plein);
+
+    // La colonne ondule de la tête (u = 0) à la queue (u = 1)
+    const N = 18, amp = (g.corps === 2 ? 13 : g.corps === 4 ? 2.5 : 6.5) * (0.55 + Math.min(1, (o.v || 20) / 60) * 0.5);
+    const P = (u) => ({ x: L * (0.5 - u), y: Math.sin(nage * 1.6 - u * (g.corps === 2 ? 6 : 3.2)) * amp * u * u * (g.corps === 2 ? 1.1 : 1) });
+    const W = (u) => {
+      if (g.corps === 2) return dos * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.12)), 0.5) * (1 - u * 0.55);
+      if (g.corps === 4) return dos * Math.pow(Math.sin(Math.PI * Math.pow(u * 0.96 + 0.02, 0.85)), 1.15) + 3 * (1 - u);
+      const tete = Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u * 0.93 + 0.035, g.corps === 1 ? 0.86 : 0.66))), 0.8);
+      return dos * tete + 2.6;
+    };
+    const pts = Array.from({ length: N + 1 }, (_, i) => { const u = i / N, p = P(u); return { ...p, w: W(u) }; });
+    const contour = new Path2D();
+    contour.moveTo(pts[0].x + 4, pts[0].y);
+    for (const p of pts) contour.lineTo(p.x, p.y - p.w);
+    for (let i = N; i >= 0; i--) contour.lineTo(pts[i].x, pts[i].y + pts[i].w * (g.corps === 1 ? 0.95 : 0.86));
+    contour.closePath();
+    const fin = pts[N], bat = Math.sin(nage * 1.6 - 3.6);
+
+    // Nageoire du fond et queue
+    this.nageoire(ctx, L * 0.1, dos * 0.4, 30 * g.nag, -0.5 + bat * 0.25, teint(40, 0.5, g.t2));
+    this.queue(ctx, g, fin.x + 2, fin.y, bat, teint, dos);
+    // Voile du dos
+    ctx.fillStyle = teint(58, 0.55, g.t2);
+    const a = Math.floor(N * (g.corps === 2 ? 0.14 : 0.28)), b = Math.floor(N * (g.corps === 2 ? 1 : 0.82)), hv = (g.corps === 2 ? 13 : 21) * g.nag;
+    const voile = (signe, force) => {
+      ctx.beginPath(); ctx.moveTo(pts[a].x, pts[a].y - signe * pts[a].w * 0.7);
+      for (let i = a; i <= b; i++) { const u = (i - a) / (b - a); ctx.lineTo(pts[i].x - 7 * g.nag * u, pts[i].y - signe * (pts[i].w * 0.8 + hv * force * Math.pow(Math.sin(Math.PI * (0.12 + u * 0.85)), 0.7) * (0.85 + 0.15 * Math.sin(i * 2.1 + nage)))); }
+      ctx.lineTo(pts[b].x, pts[b].y - signe * pts[b].w * 0.5); ctx.fill();
+    };
+    voile(1, 1); if (g.corps !== 1) voile(-1, 0.6);
+    if (g.corps === 4) { // longues nageoires de la Nacrelle
+      for (const s of [-1, 1]) {
+        const q = pts[8], bx = q.x - 34 * g.nag, by = q.y + s * (dos + 34 * g.nag);
+        ctx.beginPath(); ctx.moveTo(pts[5].x, pts[5].y + s * dos * 0.7); ctx.quadraticCurveTo(q.x - 4, q.y + s * (dos + 12), bx + bat * 6, by); ctx.quadraticCurveTo(q.x - 12, q.y + s * dos * 0.9, pts[12].x, pts[12].y + s * dos * 0.4); ctx.fill();
+      }
+    }
+    // Corps
+    const gr = ctx.createLinearGradient(0, -dos, 0, dos);
+    gr.addColorStop(0, teint(70, plein)); gr.addColorStop(0.45, teint(54, plein)); gr.addColorStop(1, teint(78, plein * 0.8, g.t2, 55));
+    ctx.fillStyle = gr; ctx.fill(contour);
+    ctx.save(); ctx.clip(contour);
+    this.motif(ctx, g, L, dos, teint, T);
+    const om = ctx.createLinearGradient(0, -dos, 0, dos);
+    om.addColorStop(0, "rgba(255,255,255,.34)"); om.addColorStop(0.35, "rgba(255,255,255,0)"); om.addColorStop(1, "rgba(6,10,50,.3)");
+    ctx.fillStyle = om; ctx.fillRect(-L, -dos - 10, L * 2, dos * 2 + 20);
+    if (g.trans > 0.5) { // on devine l'intérieur
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1.2; ctx.beginPath(); for (const p of pts) ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.beginPath(); for (let i = 5; i < N - 2; i++) { ctx.moveTo(pts[i].x, pts[i].y - pts[i].w * 0.5); ctx.lineTo(pts[i].x - 4, pts[i].y + pts[i].w * 0.45); } ctx.globalAlpha *= 0.5; ctx.stroke(); ctx.globalAlpha *= 2;
+      this.lueur(ctx, g.t2, L * 0.16, dos * 0.2, 26, 0.6 + 0.25 * Math.sin(T * 3));
+    }
+    ctx.restore();
+    ctx.strokeStyle = teint(86, 0.5); ctx.lineWidth = 1.2; ctx.stroke(contour);
+    // Nageoire de devant, antennes, œil, bouche
+    this.nageoire(ctx, L * 0.12, dos * 0.35, 27 * g.nag, 0.5 + bat * 0.35, teint(72, 0.65, g.t2));
+    this.antennes(ctx, g, L * 0.36, -W(0.14) * 0.85, T, teint);
+    const ox = L * (g.corps === 1 ? 0.27 : 0.34), oy = -W(0.16) * 0.22, r = 6.2 * g.oeil * (1 + (o.bebe || 0) * 0.5) * (g.corps === 2 ? 0.7 : 1);
+    this.oeil(ctx, g, ox, oy, r, T);
+    if (g.chasse > 0.75) { ctx.strokeStyle = "rgba(10,10,40,.55)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(L * 0.49, 4); ctx.lineTo(L * 0.4, 6); ctx.stroke(); ctx.fillStyle = "#fff"; for (let i = 0; i < 3; i++) { const x = L * (0.47 - i * 0.03); ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x - 3, 4.4); ctx.lineTo(x - 1.5, 8); ctx.fill(); } }
+    else { ctx.strokeStyle = "rgba(10,10,40,.4)"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(L * 0.485, 2); ctx.quadraticCurveTo(L * 0.455, 6, L * 0.425, 4); ctx.stroke(); }
+  },
+  nageoire(ctx, x, y, l, a, couleur) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = couleur;
+    ctx.beginPath(); ctx.moveTo(6, -2); ctx.quadraticCurveTo(-l * 0.2, l * 0.15, -l, l * 0.55); ctx.quadraticCurveTo(-l * 0.55, l * 0.75, -l * 0.25, l * 0.6); ctx.quadraticCurveTo(2, l * 0.45, 6, -2); ctx.fill();
+    ctx.restore();
+  },
+  queue(ctx, g, x, y, bat, teint, dos) {
+    const l = 40 * g.nag, h = (17 + dos * 0.45) * (0.7 + g.nag * 0.3);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(bat * 0.22); ctx.scale(1 - Math.abs(bat) * 0.14, 1);
+    const gr = ctx.createLinearGradient(0, 0, -l, 0); gr.addColorStop(0, teint(56, 0.85)); gr.addColorStop(1, teint(72, 0.4, g.t2));
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(6, -3);
+    if (g.queue === 0) { ctx.bezierCurveTo(-l * 0.4, -h, -l, -h * 0.7, -l * 0.85, 0); ctx.bezierCurveTo(-l, h * 0.7, -l * 0.4, h, 6, 3); }
+    else if (g.queue === 1) { const w = bat * 9; ctx.bezierCurveTo(-l * 0.5, -h * 1.1, -l * 1.1, -h * 1.5 + w, -l * 1.75, -h * 0.9 + w); ctx.bezierCurveTo(-l * 1.2, -h * 0.4, -l * 1.5, h * 0.2 + w, -l * 1.8, h * 1.1 - w); ctx.bezierCurveTo(-l * 1.1, h * 1.3, -l * 0.5, h, 6, 3); }
+    else if (g.queue === 2) { ctx.quadraticCurveTo(-l * 0.5, -h * 0.4, -l * 1.15, -h * 1.2); ctx.quadraticCurveTo(-l * 0.55, -h * 0.1, -l * 0.5, 0); ctx.quadraticCurveTo(-l * 0.55, h * 0.1, -l * 1.15, h * 1.2); ctx.quadraticCurveTo(-l * 0.5, h * 0.4, 6, 3); }
+    else if (g.queue === 3) { ctx.quadraticCurveTo(-l * 0.8, -h * 0.3, -l * 2, bat * 10); ctx.quadraticCurveTo(-l * 0.8, h * 0.3, 6, 3); }
+    else { for (let i = 0; i <= 6; i++) { const a = Math.PI * (0.72 + i * 0.0935), r = l * 1.05; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * -r * 0.95); if (i < 6) { const m = a + Math.PI * 0.047; ctx.lineTo(Math.cos(m) * r * 0.82, Math.sin(m) * -r * 0.8); } } ctx.lineTo(6, 3); }
+    ctx.fill(); ctx.strokeStyle = teint(88, 0.35); ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  },
+  motif(ctx, g, L, dos, teint, T) {
+    const c = teint(34, 0.6, g.t2, 70), clair = teint(88, 0.85, g.t2);
+    if (g.motif === 1) { ctx.fillStyle = c; for (let i = 0; i < 5; i++) { const x = L * (0.24 - i * 0.145); ctx.beginPath(); ctx.moveTo(x, -dos - 8); ctx.quadraticCurveTo(x - 10, 0, x - 2, dos + 8); ctx.lineTo(x - 9, dos + 8); ctx.quadraticCurveTo(x - 17, 0, x - 8, -dos - 8); ctx.fill(); } }
+    else if (g.motif === 2) { ctx.fillStyle = clair; for (let i = 0; i < 16; i++) { const x = L * (0.26 - (i % 8) * 0.092), y = (i < 8 ? -0.42 : 0.12) * dos + Math.sin(i * 2.3) * dos * 0.14; ctx.beginPath(); ctx.arc(x, y, 1.5 + (i % 3) * 1.1, 0, 7); ctx.fill(); } }
+    else if (g.motif === 3) { const b = ctx.createLinearGradient(0, -dos, 0, dos); b.addColorStop(0.1, teint(30, 0.75, g.t2)); b.addColorStop(0.42, teint(30, 0, g.t2)); ctx.fillStyle = b; ctx.fillRect(-L, -dos - 8, L * 2, dos * 2 + 16); ctx.strokeStyle = clair; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L * 0.3, -dos * 0.06); ctx.quadraticCurveTo(0, dos * 0.12, -L * 0.45, 0); ctx.stroke(); }
+    else if (g.motif === 4) for (let i = 0; i < 10; i++) this.lueur(ctx, g.t2, L * (0.22 - i * 0.07), Math.sin(i * 2.1) * dos * 0.5, 9 + (i % 3) * 4, 0.6 + 0.4 * Math.sin(T * 2 + i * 1.3), 90, 80);
+  },
+  antennes(ctx, g, x, y, T, teint) {
+    if (!g.antenne) return;
+    ctx.strokeStyle = teint(72, 0.9, g.t2); ctx.lineWidth = 2; ctx.lineCap = "round";
+    if (g.antenne === 1) { const ex = x + 22 + Math.sin(T * 1.5) * 4, ey = y - 25 + Math.sin(T * 1.9) * 4; ctx.beginPath(); ctx.moveTo(x - 4, y + 4); ctx.quadraticCurveTo(x, y - 28, ex, ey); ctx.stroke(); this.lueur(ctx, g.t2, ex, ey, 46, 0.85 + 0.15 * Math.sin(T * 3), 90, 72); ctx.fillStyle = "#fffbe8"; ctx.beginPath(); ctx.arc(ex, ey, 4, 0, 7); ctx.fill(); }
+    else if (g.antenne === 2) { for (const s of [0, 9]) { ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - s, y + 4); ctx.quadraticCurveTo(x - 4 - s, y - 10, x + 4 - s, y - 17); ctx.stroke(); } }
+    else for (let i = 0; i < 4; i++) { ctx.lineWidth = 1.4; const b = Math.sin(T * 1.6 + i) * 6; ctx.beginPath(); ctx.moveTo(x - i * 5, y + 3); ctx.bezierCurveTo(x + 6 - i * 6, y - 14, x - 14 - i * 8, y - 22 + b, x - 30 - i * 9, y - 18 + b); ctx.stroke(); }
+  },
+  oeil(ctx, g, x, y, r, T) {
+    ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    if (Math.sin(T * 0.7) > 0.992) { ctx.fillStyle = `hsl(${g.t},50%,50%)`; ctx.beginPath(); ctx.arc(x, y, r + 0.5, 0, 7); ctx.fill(); return; } // clignement
+    ctx.fillStyle = `hsl(${g.t2},70%,32%)`; ctx.beginPath(); ctx.arc(x + r * 0.14, y, r * 0.74, 0, 7); ctx.fill();
+    ctx.fillStyle = "#0a0a22"; ctx.beginPath(); ctx.arc(x + r * 0.18, y, r * 0.48, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x + r * 0.4, y - r * 0.32, r * 0.24, 0, 7); ctx.fill();
+  },
+  meduse(ctx, g, nage, T, o, teint, plein) {
+    const p = Math.sin(nage * 0.7), r = 36 * g.lon * (1 - p * 0.09), h = 34 * g.haut * (1 + p * 0.12), long = 62 * g.nag;
+    ctx.lineCap = "round";
+    const n = [6, 8, 4, 5, 9][g.queue];
+    for (let i = 0; i < n; i++) { // tentacules
+      const u = (i + 0.5) / n * 2 - 1, large = g.queue === 1 || g.queue === 2 || g.queue === 4;
+      ctx.strokeStyle = teint(72, 0.5, i % 2 ? g.t : g.t2); ctx.lineWidth = g.queue === 2 ? 6 : large ? 3.6 : 2;
+      ctx.beginPath();
+      for (let k = 0; k <= 10; k++) { const v = k / 10; ctx.lineTo(u * r * 0.72 * (1 - v * 0.25) + Math.sin(T * 1.5 + v * 4 + i) * 8 * v, 6 + v * long * (g.queue === 3 ? 1.6 : 1) * (0.75 + 0.25 * Math.sin(i * 2.1))); }
+      ctx.stroke();
+    }
+    const c = new Path2D();
+    c.moveTo(-r, 6); c.bezierCurveTo(-r * 1.04, -h * 1.15, r * 1.04, -h * 1.15, r, 6);
+    for (let i = 0; i < 6; i++) { const x1 = r - (i + 1) * r / 3; c.quadraticCurveTo(x1 + r / 6, 14 + p * 3, x1, 6); }
+    const gr = ctx.createRadialGradient(-r * 0.2, -h * 0.5, 2, 0, -h * 0.1, r * 1.25);
+    gr.addColorStop(0, teint(90, plein)); gr.addColorStop(0.5, teint(64, plein * 0.75)); gr.addColorStop(1, teint(52, plein * 0.85, g.t2));
+    ctx.fillStyle = gr; ctx.fill(c);
+    ctx.save(); ctx.clip(c); ctx.translate(0, -h * 0.3); this.motif(ctx, g, r * 1.7, h * 0.7, teint, T); ctx.restore();
+    this.lueur(ctx, g.t2, 0, -h * 0.2, r * 1.3, 0.4 + g.lueur * 0.4 + 0.15 * p);
+    ctx.strokeStyle = teint(90, 0.6); ctx.lineWidth = 1.4; ctx.stroke(c);
+    this.antennes(ctx, g, r * 0.3, -h * 0.72, T, teint);
+    const e = 5 * g.oeil * (1 + (o.bebe || 0) * 0.5);
+    this.oeil(ctx, g, r * 0.12, -2, e, T); this.oeil(ctx, g, r * 0.56, -2, e * 0.92, T);
+  },
+  // Petit portrait (carnet, fiche)
+  portrait(cv, g, ombre = false) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth || 140, H = cv.clientHeight || 96;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext("2d"), k = Math.min(W / 215, H / 150);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.translate(W / 2 + 14 * k, H / 2 - (g.corps === 3 ? 12 * k : 0)); ctx.scale(k, k);
+    this.creature(ctx, g, 1.2, 1.4, { v: 30 });
+    return ombre;
+  },
+};

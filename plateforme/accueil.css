@@ -267,18 +267,21 @@ a.jeu-carte:hover::after { opacity: 1; }
 
 .jeu-carte.vedette { grid-column: span 2; flex-direction: row; min-height: 330px; }
 .jeu-carte.haute { grid-row: span 2; }
-.jeu-carte.terminal { grid-column: span 2; }
+.jeu-carte.terminal { grid-column: span 1; }
 
 /* La scène animée : sombre et quasi monochrome au repos (micro-touche signature), tout s'allume au survol */
 .art { position: relative; height: 170px; overflow: hidden; flex: none; border-bottom: 1px solid var(--trait); }
 .art, .art::before, .art * { transition: filter 0.45s; }
-.art-boum::before, .art-vegas::before, .art-ciel::before, .art-maree::before {
+.art-boum::before, .art-vegas::before, .art-ciel::before, .art-maree::before, .art-aquarium::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
 }
 a.jeu-carte:not(:hover) .art-boum::before,
 a.jeu-carte:not(:hover) .art-vegas::before,
 a.jeu-carte:not(:hover) .art-ciel::before,
 a.jeu-carte:not(:hover) .art-maree::before,
+a.jeu-carte:not(:hover) .art-aquarium::before,
+a.jeu-carte:not(:hover) .art-aquarium svg,
+a.jeu-carte:not(:hover) .art-aquarium .bulle,
 a.jeu-carte:not(:hover) .art-boum .ile,
 a.jeu-carte:not(:hover) .art-boum .parachute,
 a.jeu-carte:not(:hover) .art-boum .avion,
@@ -425,6 +428,14 @@ a.jeu-carte:not(:hover) .art-ciel .trainee {
   box-shadow: 0 0 10px rgba(6, 182, 212, 0.25);
 }
 @keyframes volArt2 { 50% { top: 44%; } }
+
+/* L'Aquarium */
+.art-aquarium::before { background: linear-gradient(#2f8fb0, #14508a 55%, #0a2250); }
+.art-aquarium svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.art-aquarium .poisson { animation: poissonArt 5s ease-in-out infinite alternate; }
+.art-aquarium .poisson.lent { animation-duration: 7s; animation-direction: alternate-reverse; }
+@keyframes poissonArt { from { transform: translate(-10px, 4px); } to { transform: translate(22px, -6px); } }
+.art-aquarium .bulle { position: absolute; bottom: -20px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(200, 245, 255, 0.7); animation: bulleArt 4s linear infinite; }
 
 /* La Dernière Marée : sous l'eau */
 .art-maree::before { background: linear-gradient(#0e5a6e, #062530 70%, #02080d); }

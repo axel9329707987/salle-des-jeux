@@ -42,6 +42,11 @@ jeux/
     js/cartes.js            ← paquet, évaluation des mains de poker
     js/personnages.js       ← portraits et répliques (Gérard, Tony Montagne, Mamie Corleone, Kévin Bellefortune…)
     js/blackjack.js, roulette.js, poker.js, bar.js, boutiques.js, ville.js
+  aquarium/                 ← le 6e : un petit monde vivant (pas de score)
+    index.html, style.css
+    vie.js                  ← gènes, faim, petits, chasse, sauvegarde ; réglages tout en haut
+    rendu.js                ← tout le dessin (à remplacer si on passe en 3D)
+    son.js, game.js         ← les sons, puis l'écran (gestes, fiche, carnet)
   boum-island/              ← le 4e jeu : battle royale 3D (Three.js), toi contre 19 bots
     index.html, style.css, js/…
     js/evenements.js        ← largages, tempête et prime ; réglages tout en haut

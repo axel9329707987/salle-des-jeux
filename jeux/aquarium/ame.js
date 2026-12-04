@@ -72,7 +72,7 @@ const Ame = {
   // Les envies de la créature : une force, et une allure. Appelé à chaque image.
   envies(c, dt, presse) {
     const g = c.g, r = { x: 0, y: 0, allure: 1 };
-    const vers = (p, f) => { const dx = p.x - c.x, dy = p.y - c.y, q = Math.hypot(dx, dy) || 1; r.x += dx / q * f; r.y += dy / q * f; return q; };
+    const vers = (cible, f) => { const p = Vie.chemin(c, cible), dx = p.x - c.x, dy = p.y - c.y, q = Math.hypot(dx, dy) || 1; r.x += dx / q * f; r.y += dy / q * f; return q; };
     for (const k of ["_aise", "_triste", "_caresse", "_bonjour", "_effroi", "_bulle", "_jeu"]) c[k] = Math.max(0, (c[k] || 0) - dt);
     c._grogne = Math.max(0, (c._grogne || 0) - dt);
 
@@ -140,7 +140,7 @@ const Ame = {
   // Celles qui t'aiment viennent te saluer quand tu arrives
   bonjour() {
     const l = Vie.d.creatures.filter((c) => !c.oeuf && c.lien >= 0.55).sort((a, b) => b.lien - a.lien);
-    for (const c of l.slice(0, 5)) { c._bonjour = 9; c._reveil = 25; }
+    for (const c of l.filter((x) => Vie.etageDe(x.y) === Rendu.etageVu()).slice(0, 5)) { c._bonjour = 9; c._reveil = 25; } // celles de l'étage que tu regardes
     return l;
   },
 };

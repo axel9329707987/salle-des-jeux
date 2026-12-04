@@ -38,7 +38,7 @@ nav button span { font-size: .8rem; opacity: .75; }
 nav button:hover { background: rgba(255, 255, 255, .1); }
 nav button.actif { background: rgba(150, 235, 255, .28); }
 
-#fiche, #fiche-plante { position: fixed; right: 16px; top: 72px; width: 292px; padding: 16px; border-radius: 22px; background: rgba(6, 20, 54, .66); backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 7px; }
+#fiche, #fiche-plante { z-index: 3; position: fixed; right: 16px; top: 72px; width: 292px; padding: 16px; border-radius: 22px; background: rgba(6, 20, 54, .66); backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 7px; }
 #fiche-image, #plante-image { width: 100%; height: 130px; }
 #plante-nom { font-size: 1.15rem; }
 #fiche-plante p { margin: 0; font-size: .92rem; line-height: 1.35; opacity: .9; }

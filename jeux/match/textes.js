@@ -29,7 +29,7 @@ const MOTS = {
   art: ["\\bart\\b", "musee", "expo", "peinture", "dessin", "photos?\\b", "livres?", "lire\\b", "lecture", "poesie", "poeme", "theatre", "roman", "galerie"],
   mode: ["mode\\b", "fringues", "vetements", "shopping", "sneakers", "sacs?\\b", "\\blook\\b", "maquillage", "marques?", "zara", "gucci", "chaussures"],
   travail: ["travail", "boulot", "taf\\b", "\\bjob", "etudes", "\\bfac\\b", "cours\\b", "ecole", "stage", "bureau", "patron", "metier", "bosse", "infirmi", "etudiant", "\\bprof\\b", "professeu", "developpeu", "\\bdev\\b", "serveu", "vendeu", "ingenieur", "medecin", "comptable", "commercial", "alternance", "master\\b", "licence\\b", "\\bbts\\b", "prepa\\b", "caissi", "livreur", "chauffeur", "coiffeu", "policier", "pompier", "kine\\b", "architecte", "graphiste", "mecanicien", "electricien", "plombier", "boulang"],
-  romantique: ["coeur", "❤", "♥", "amour", "romantique", "ame soeur", "destin", "pour toujours", "coup de foudre", "papillons", "tomber amoureu"],
+  romantique: ["coeur", "❤", "♥", "amour", "romantique", "ame soeur", "destin", "pour toujours", "coup de foudre", "papillons", "tomber amoureu", "se marier", "on se mari", "mariage", "epouser", "ma femme", "mon mari"],
 };
 // Thèmes dont on peut demander des nouvelles ("et toi, le sport ?")
 const SUJETS = ["sport", "fete", "voyage", "animaux", "musique", "cinema", "bouffe", "famille", "gaming", "nature", "art", "mode", "travail", "argent", "romantique"];
@@ -402,6 +402,20 @@ const HUMEUR_JOUR = {
 
 // ----- La drague douce (« pour toi », « tu me manques »…) -----
 // ok : elle t'apprécie déjà · tot : c'est un peu tôt
+// Quand tu dis juste bonjour
+const SALUT = {
+  doux: ["Coucou toi 😊", "Hey ! Ça me fait plaisir 😊", "Coucou ! J'attendais ton message 🙈"],
+  cash: ["Hey.", "Salut. Tu commences fort, dis donc 😏", "Yo."],
+  drole: ["Hey hey hey 👋", "Salut l'artiste 😄", "Coucou ! Tu tombes bien, je m'ennuyais 😂"],
+  chic: ["Bonsoir.", "Hello. Ravi[|e] de te lire.", "Salut. Je t'écoute."],
+};
+// Quand tu l'appelles « babygirl », « bébé », « ma belle »…
+const SURNOM = {
+  doux: { ok: ["Hihi, j'aime bien quand tu m'appelles comme ça 🙈", "Oh… t'es mignon{te} 😊"], tot: ["Euh… on se connaît à peine 😅", "Ça fait un peu vite, non ? 😅"] },
+  cash: { ok: ["Ça passe. Pour cette fois 😏", "Continue comme ça 😏"], tot: ["Pas de surnom, on n'en est pas là 😂", "Calme-toi avec les surnoms."] },
+  drole: { ok: ["J'adore, je garde 😂", "Ok j'ai souri bêtement 😄"], tot: ["Wow, déjà les surnoms ? 😂", "On se calme avec les petits noms 😂"] },
+  chic: { ok: ["Hm. Ça me plaît, je l'avoue.", "Charmant."], tot: ["Je préfère mon prénom, merci.", "Un peu familier, non ?"] },
+};
 const DOUCEUR = {
   doux: { ok: ["Oh… c'est trop mignon 🙈", "Arrête, tu vas me faire fondre 🥹", "Tu sais parler, toi 😊"], tot: ["Oh… euh, c'est gentil 😳", "Doucement, on se connaît à peine 🙈"] },
   cash: { ok: ["Ah ouais ? Prouve-le 😏", "Ok, celle-là elle marche. Un peu.", "Tu sais que je vais te prendre au mot ?"], tot: ["Wow, tu t'emballes vite toi 😂", "Calme-toi, on s'est même pas vu{te}s."] },

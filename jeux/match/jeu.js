@@ -45,11 +45,14 @@ function lire(texte) {
   if (neg) for (const k in RE) if (SUJETS.includes(k) && RE[k].test(" " + neg[3] + " ")) { t.delete(k); t.add("neg_" + k); }
   if (n.trim().length > 5 && /^ ?(aucun|aucune|rien|ni l un|ni l une|ni |pas vraiment|pas trop|jamais|personne)( |$)/.test(n)) t.add("refus");
   if (/(pour toi|avec toi|j ai hate de te (voir|revoir|parler)|tu me manques|je pense (beaucoup |souvent )?a toi|t es (vraiment |trop )?(different|speciale?)|je ferais (n importe quoi|tout)|grace a toi|j (adore|aime bien|aime trop) (te parler|parler avec toi|nos (conv|discussions))|ca me fait (trop |vraiment )?plaisir de te parler|pour tes beaux yeux|tu illumines|tu me fais sourire|tu me rends (fou|folle|dingue)|t es (la|le) (seule?|plus belle|plus beau))/.test(n)) t.add("douceur");
+  if (/^ ?(salut|hey|coucou|bonjour|bonsoir|yo|hello|hi|cc|wesh|re|slt)( |$)/.test(n)) t.add("salut");
+  if (/(babygirl|baby|bebe|ma belle|mon beau|ma puce|mon chou|mon ange|cherie|cheri|princesse|ma reine|mon roi|beau gosse|ma jolie|ma chere)( |$)/.test(n) && !t.has("lourd")) t.add("surnom");
+  if (/j ai reve (de toi|de nous|qu on|que tu|que toi|que nous)/.test(n)) t.add("douceur");
   if (/(😏|😉|😘|😜|tu me donnes des raisons|tu verras|qui sait|tu aimerais bien|ca depend de toi|si tu es sage)/.test(n)) t.add("taquin");
   if (t.has("controle") && /\?/.test(texte) && /(t es|tu es|es tu|tu serais) (un peu )?jalou/.test(n) && !/(tu parles a qui|t etais ou|je veux savoir)/.test(n)) t.delete("controle");
   if (/(a toi de (me )?(dire|voir|deviner)|dis moi toi|toi dis moi|je te laisse deviner|devine|c est toi qui vois|je te retourne la question|toi d abord|c est un secret|mystere|tu le sauras|a ton avis)/.test(n)) t.add("esquive");
   // « tu me manques », « t'es belle » : une phrase qui commence par « tu » n'est pas forcément une question
-  const affirme = ["esquive", "douceur", "compliment", "insulte", "lourd", "cru", "taquin", "humour"].some((x) => t.has(x));
+  const affirme = ["salut", "surnom", "esquive", "douceur", "compliment", "insulte", "lourd", "cru", "taquin", "humour"].some((x) => t.has(x));
   if (/\?/.test(texte) || /^ ?(et toi|est ce|comment|pourquoi|quel|c est quoi)/.test(n) || (!affirme && /^ ?(tu |t |qu|ou )/.test(n))) t.add("question");
   if (!t.size && /^ ?(ok|oui|non|ouais|ouai|bof|cool|ah|dac|d accord|k|mh|hm|ouep|grave|trop|ah bon)\W* ?$/.test(n)) t.add("ennui");
   if (n.trim().length <= 3 && !t.has("humour")) t.add("ennui");
@@ -60,7 +63,8 @@ function lire(texte) {
 function juger(p, r, themes) {
   let delta = 0, flags = 0, cle = "ok", th = null;
   for (const t of themes) {
-    if (t === "question" || t === "ennui") continue;
+    if (t === "question" || t === "ennui" || t === "salut") continue;
+    if (t === "surnom") { const chaud = r.inter >= 60 || r.dates >= 1; delta += chaud ? 4 : -2; if (cle === "ok") cle = chaud ? "surnom" : "surnomTot"; continue; }
     if (t === "insulte") { flags += 2; cle = "insulte"; th = t; }
     else if (t === "lourd") {
       if (p.ton === "cash" && (r.dates >= 1 || r.inter >= 70)) delta += 4; // certaines aiment qu'on soit direct… au bon moment
@@ -123,6 +127,9 @@ function sienne(p, q, r, themes = [], texte = "") {
   if (mots[0] && dit.includes(` ${mots[0]}`)) return pioche(r, PAREIL);
   return "Moi ? " + s;
 }
+// « J'habite à Nice, et toi ? » : elle répond sur le même sujet que toi
+const MIROIR = [[/(j habite|je vis (a|en|au|dans)|je viens de|je suis de)/, "ou"], [/(je travaille|je bosse|je taffe|je suis etudiant|je suis en (fac|master|licence|bts))/, "metier"], [/j ai (un|une|des|deux) (chien|chat|lapin|animal|hamster|chiot)/, "animal"], [/j ecoute/, "musique"], [/(je fais du|je fais de la|je pratique|je joue au)/, "sport"], [/(je regarde|mon film|ma serie)/, "film"], [/(mon plat|je mange|j adore manger)/, "plat"], [/(je suis celib|je suis seul)/, "celib"], [/j ai [0-9]+ ans/, "age"], [/(ma couleur|je prefere le (bleu|rouge|vert|noir|jaune|rose|violet))/, "couleur"]];
+const miroir = (n) => { const m = MIROIR.find(([re]) => re.test(n)); return m && PETITES.find((x) => x.id === m[1]); };
 // Ce qui parle de la même chose
 const PETITE_TH = { plat: "bouffe", film: "cinema", musique: "musique", animal: "animaux", sport: "sport", voyage: "voyage", metier: "travail" };
 const Q_PETITE = { plat: "plat", voyage: "voyage", animal: "animal", musique: "musique", boulot: "metier", ex: "celib", film: "film", sport: "sport" };
@@ -192,6 +199,8 @@ function reaction(res, themes) {
   if (res.cle === "negAime") return "😕";
   if (res.cle === "ennui") return "🙄";
   if (res.cle === "cru") return "😏";
+  if (res.cle === "surnom") return "😊";
+  if (res.cle === "surnomTot") return "😅";
   if (res.cle === "choque") return "😳";
   if (themes.includes("humour")) return "😂";
   if (themes.includes("taquin") || themes.includes("esquive")) return "😏";
@@ -218,6 +227,8 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
   else if (res.cle === "compliment") L.push(pioche(r, ton.compliment));
   else if (res.cle === "ennui") L.push(pioche(r, ton.ennui));
   else if (res.cle === "cru") L.push(pioche(r, CRU_AMUSE[p.ton]));
+  else if (res.cle === "surnom") L.push(pioche(r, SURNOM[p.ton].ok));
+  else if (res.cle === "surnomTot") L.push(pioche(r, SURNOM[p.ton].tot));
   else if (res.cle === "choque") L.push(pioche(r, CRU_CHOQUE[p.ton]));
   else if (res.cle === "douceur") L.push(pioche(r, DOUCEUR[p.ton].ok));
   else if (res.cle === "douceurTot") L.push(pioche(r, DOUCEUR[p.ton].tot));
@@ -227,6 +238,7 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
   else if (themes.includes("taquin") || themes.includes("esquive")) L.push(pioche(r, R.taquin));
   else if (themes.includes("humour")) L.push(pioche(r, R.rire));
   else if (themes.includes("refus")) L.push(pioche(r, R.refus));
+  else if (themes.includes("salut") && !q) L.push(pioche(r, SALUT[p.ton]));
   else if (q && !ET_TOI.test(n)) L.push(pioche(r, R.curieux));
   else if (!themes.includes("question")) L.push(pioche(r, res.delta >= 6 ? ton.top : [...ton.ok, ...R.curieux]));
   // Elle donne aussi sa réponse à sa propre question : c'est une conversation, pas un interrogatoire
@@ -246,6 +258,7 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
       if (!r.qs.includes(qq.id)) r.qs.push(qq.id);
       L.push(deja + redire(p, r, ["q:" + qq.id], () => sienne(p, qq, r, [], "")));
     } else if (sujet) { L.push(redire(p, r, [sujet], () => p.infos[sujet] || avis(p, r, sujet))); parle(r, sujet); }
+    else if (ET_TOI.test(n) && miroir(n)) { const pm = miroir(n); L.push(redire(p, r, ["p:" + pm.id], () => pm.r(p, r, n))); }
     else if (ET_TOI.test(n)) L.push(redire(p, r, ["defaut"], () => p.infos.defaut));
     else {
       // Tu rebondis sur ce qu'elle vient de raconter
@@ -273,7 +286,7 @@ function compris(r, texte, themes) {
   const n = ` ${normaliser(texte)} `;
   if (themes.some((t) => t !== "question" && t !== "ennui")) return true;
   if (PETITES.some((x) => x.re.test(n)) || QUESTIONS.some((x) => Q_RE[x.id] && Q_RE[x.id].test(n))) return true;
-  return ET_TOI.test(n) && !!r.attente;
+  return ET_TOI.test(n) && (!!r.attente || !!miroir(n));
 }
 function ressentiIA(r) {
   return r.inter >= 80 ? "tu es sous le charme, tu as très envie de le/la revoir" : r.inter >= 55 ? "tu l'aimes bien, tu es attiré(e)" : r.inter >= 30 ? "tu es curieux(se), sans plus pour l'instant" : "tu n'es pas très emballé(e), tu réponds un peu froidement";
@@ -317,6 +330,8 @@ function lireIA(txt) {
   rep = rep.replace(/^[A-ZÉ][a-zéèëï]+\s*:\s*/, "").replace(/^["«\s]+|["»\s]+$/g, "")
     .replace(/(en tant qu'(IA|intelligence artificielle)|je suis une IA)/gi, "").trim();
   if (!rep || rep.length > 400) return null;
+  // L'IA répond en anglais : on ne garde pas
+  if ((rep.match(/(^|[^a-z'])(how|are|you|what|the|is|i'm|i am|my|your|and|do|have|it|that|this|with|for|nice|great|good|thanks|sure)(?=[^a-z']|$)/gi) || []).length >= 2) return null;
   // L'IA sort de son personnage (refus d'assistant, vouvoiement…) : on ne garde pas
   if (/(je ne peux pas (vous|t')?\s*aider|je ne peux pas (répondre|continuer)|en tant qu|assistant|intelligence artificielle|mod[eè]le de langage|\bvous\b|\bIA\b)/i.test(rep)) return null;
   return { lignes: rep.split(/\n+/).map((x) => x.trim()).filter(Boolean).slice(0, 2) };

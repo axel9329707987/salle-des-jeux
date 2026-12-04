@@ -19,7 +19,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((noms) => Promise.all(noms.filter((n) => n !== CACHE).map((n) => caches.delete(n))))
+      // On ne jette que NOS anciennes copies : les autres caches (ex. le modèle de l'IA de Match) restent
+      .then((noms) => Promise.all(noms.filter((n) => n.startsWith("salle-des-jeux-") && n !== CACHE).map((n) => caches.delete(n))))
       .then(() => self.clients.claim())
   );
 });

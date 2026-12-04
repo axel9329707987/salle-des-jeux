@@ -28,6 +28,8 @@ const IA = (() => {
     if (!m || etat.statut === "charge") return;
     if (!(await possible())) { etat.statut = "erreur"; etat.erreur = "Ton navigateur ne peut pas faire tourner l'IA (il faut Chrome ou Edge récent, sur ordinateur)."; return signal(); }
     etat.statut = "charge"; etat.modele = cle; etat.progres = 0; etat.texte = "Préparation…"; etat.erreur = ""; signal();
+    // Demander au navigateur de ne pas effacer le modèle quand il manque de place
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* rien */ }
     try {
       lib = lib || (await import(CDN));
       if (moteur) { try { await moteur.unload(); } catch (e) { /* rien */ } }

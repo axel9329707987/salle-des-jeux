@@ -140,7 +140,7 @@ async function boucleDuPoker() {
     const avant = PK.joueurs[0].tapis;
     await jouerUneMain();
     if (!PK.table) return;
-    Plateforme.signaler("vegas-manche"); // défis de la Salle des jeux
+    Plateforme.signaler("vegas-manche"); // défis de la BR
     Etat.compterManche(PK.joueurs[0].tapis - avant);
     sauverJetonsPoker();
     if (PK.joueurs[0].tapis <= 0) {

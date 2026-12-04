@@ -1,5 +1,5 @@
 // =====================================================================
-//  SKINS DE BOUM ISLAND — les objets achetés à la Salle des jeux, appliqués à TON perso
+//  SKINS DE BOUM ISLAND — les objets achetés à la BR, appliqués à TON perso
 //  (teinture de la tenue, voile du parachute, poêle). Les bots gardent leur look.
 //  Les dessins/couleurs viennent de plateforme/skins.js (les mêmes que dans la boutique).
 // =====================================================================

@@ -1,5 +1,5 @@
 // =====================================================================
-//  BOÎTES D'ARTISTES — on ouvre des boîtes (avec les jetons de la Salle) qui contiennent des
+//  BOÎTES D'ARTISTES — on ouvre des boîtes (avec les jetons de la BR) qui contiennent des
 //  cartes d'artistes du catalogue. La meilleure carte a droit à son entrée en scène façon FIFA :
 //  indices (genre, fans, note), puis l'artiste apparaît sur une mini-scène 3D et chante.
 // =====================================================================

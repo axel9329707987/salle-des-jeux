@@ -388,7 +388,7 @@ const Jeu = {
     if (moi.aJoue) {
       Plateforme.ajouterCredits(credits);
       Plateforme.enregistrerPartie(victoire);
-      // Défis de la Salle des jeux
+      // Défis de la BR
       if (moi.kills) Plateforme.signaler("boum-kill", moi.kills);
       if (place <= 10) Plateforme.signaler("boum-top10");
       if (place === 1) Plateforme.signaler("boum-top1");
@@ -400,7 +400,7 @@ const Jeu = {
       <div><b>${place}</b><span>Classement</span></div>
       <div><b>${moi.kills}</b><span>Éliminations</span></div>
       <div><b>${Math.floor(survie / 60)}:${String(Math.floor(survie % 60)).padStart(2, "0")}</b><span>Survie</span></div>`;
-    $("#fin-credits").textContent = moi.aJoue ? `+${jetons(credits)} pour la Salle des jeux${primes ? ` (dont ${primes} de prime)` : ""}` : "Pas de jetons : ramasse une arme, ouvre un coffre ou touche un ennemi.";
+    $("#fin-credits").textContent = moi.aJoue ? `+${jetons(credits)} pour la BR${primes ? ` (dont ${primes} de prime)` : ""}` : "Pas de jetons : ramasse une arme, ouvre un coffre ou touche un ennemi.";
     $("#ecran-fin").classList.remove("cache");
   },
 
@@ -559,10 +559,10 @@ document.querySelectorAll("#choix-costume button").forEach((b) => {
 });
 majCostume();
 
-// Les skins achetés à la Salle des jeux (boutique) : rappelés sous le choix du perso
+// Les skins achetés à la BR (boutique) : rappelés sous le choix du perso
 {
   const noms = ["boum-teinture", "boum-parachute", "boum-poele"].map((e) => Plateforme.equipe(e)).filter(Boolean);
-  $("#skins-salle").textContent = `Tes skins : ${noms.map((o) => o.nom).join(" · ")} — change-les dans l'inventaire de la Salle des jeux.`;
+  $("#skins-salle").textContent = `Tes skins : ${noms.map((o) => o.nom).join(" · ")} — change-les dans l'inventaire de la BR.`;
 }
 
 // Chargement des modèles 3D pendant que le joueur choisit son perso.

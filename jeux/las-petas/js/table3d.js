@@ -86,7 +86,7 @@ const Textures3D = (() => {
     return (cache[cle] = enTexture(c));
   }
 
-  // Le dos des cartes : celui équipé à la Salle des jeux (voir plateforme/skins.js)
+  // Le dos des cartes : celui équipé à la BR (voir plateforme/skins.js)
   function dosCarte() {
     if (cache.dos) return cache.dos;
     const c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -129,7 +129,7 @@ const Textures3D = (() => {
     const S = 2048, c = document.createElement("canvas"); c.width = c.height = S;
     const g = c.getContext("2d");
     const grad = g.createRadialGradient(S / 2, S * 0.45, 80, S / 2, S / 2, S * 0.7);
-    const [centre, bord] = Skins.couleursTapis(Plateforme.equipe("vegas-tapis")); // tapis équipé à la Salle des jeux
+    const [centre, bord] = Skins.couleursTapis(Plateforme.equipe("vegas-tapis")); // tapis équipé à la BR
     grad.addColorStop(0, centre); grad.addColorStop(1, bord);
     g.fillStyle = grad; g.fillRect(0, 0, S, S);
     const img = g.getImageData(0, 0, S, S); // grain du tissu

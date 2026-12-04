@@ -4,7 +4,7 @@
 //  La réputation ne se dépense pas et ne descend jamais.
 // =====================================================================
 
-// Les jeux de la Salle : identifiant = nom du dossier dans jeux/
+// Les jeux de la BR : identifiant = nom du dossier dans jeux/
 const JEUX_DU_CLUB = {
   "blind-test": "Blind Test",
   "boum-island": "Boum Island",

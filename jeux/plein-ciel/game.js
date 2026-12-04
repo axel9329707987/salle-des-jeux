@@ -382,7 +382,7 @@ const VOLS = {
   raie:    { nerf: 2.5, amorti: 0.84, nez: 5.5, penche: 0.46, flotte: 6 },
 };
 
-// Avion et traînée équipés dans la Salle des jeux (boutique / inventaire)
+// Avion et traînée équipés dans la BR (boutique / inventaire)
 const MON_AVION = Plateforme.equipe("avion");
 const MA_TRAINEE = Plateforme.equipe("trainee");
 const VOL = VOLS[MON_AVION.modele] || VOLS.helice;
@@ -1064,7 +1064,7 @@ window.addEventListener("resize", redimensionner);
 
 $("pilote").textContent = `· Pilote ${Plateforme.titre()} · ${MON_AVION.nom}`;
 $("equipement").innerHTML = `Ton avion : <strong>${MON_AVION.nom}</strong> · Traînée : <strong>${MA_TRAINEE.nom}</strong>
-  <br><small>Débloque-en d'autres dans la boutique de la Salle des jeux !</small>`;
+  <br><small>Débloque-en d'autres dans la boutique de la BR !</small>`;
 majCredits();
 redimensionner();
 nouvellePartie();

@@ -1,13 +1,13 @@
 // =====================================================================
 //  ÉTAT — l'argent du joueur, ses biens, ses succès, et la sauvegarde
 //  ⚠️ Ce sont des dollars DU JEU : ils n'ont aucun lien avec de l'argent réel,
-//     ni avec les jetons de la Salle des jeux (qui se gagnent avec les succès et en jouant, voir compterManche).
+//     ni avec les jetons de la BR (qui se gagnent avec les succès et en jouant, voir compterManche).
 // =====================================================================
 
 const CLE_LAS_PETAS = "las-petas-v1"; // (le jeu s'appelait Las Pétas avant : on garde la même sauvegarde)
 const ARGENT_DE_DEPART = 1000;
 
-// ----- Succès : chacun rapporte des jetons de la Salle des jeux (une seule fois) -----
+// ----- Succès : chacun rapporte des jetons de la BR (une seule fois) -----
 const SUCCES = [
   { id: "bj-naturel",   nom: "Casino Royale",              desc: "Faire un blackjack d'entrée (As + figure).", credits: 10 },
   { id: "bj-5cartes",   nom: "Rain Man",          desc: "Gagner une main de blackjack avec 5 cartes ou plus.", credits: 20 },
@@ -60,7 +60,7 @@ const Etat = {
     try { localStorage.setItem(CLE_LAS_PETAS, JSON.stringify(this.d)); } catch (e) { /* stockage bloqué */ }
   },
 
-  // Une « partie » pour la Salle des jeux = 10 mains ou tours. Gagnée si tu finis au-dessus de zéro.
+  // Une « partie » pour la BR = 10 mains ou tours. Gagnée si tu finis au-dessus de zéro.
   compterManche(bilan) {
     const s = this.charger().seance;
     s.manches++;
@@ -72,7 +72,7 @@ const Etat = {
       const gain = s.bilan > 0 ? JETONS_PARTIE.gagnee : JETONS_PARTIE.perdue;
       Plateforme.ajouterCredits(gain);
       Plateforme.enregistrerPartie(s.bilan > 0);
-      toast(`Série de ${MANCHES_PAR_PARTIE} coups ${s.bilan > 0 ? "gagnante" : "terminée"} : +${gain} jetons Salle des jeux`);
+      toast(`Série de ${MANCHES_PAR_PARTIE} coups ${s.bilan > 0 ? "gagnante" : "terminée"} : +${gain} jetons BR`);
     }
   },
 
@@ -119,7 +119,7 @@ function debloquer(id) {
   d.succes[id] = Date.now();
   Etat.sauver();
   Plateforme.ajouterCredits(s.credits);
-  toast(`🏆 Succès : ${s.nom} ! +${s.credits} jetons Salle des jeux`, "succes-toast");
+  toast(`🏆 Succès : ${s.nom} ! +${s.credits} jetons BR`, "succes-toast");
   Son.succes();
 }
 

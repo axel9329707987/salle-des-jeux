@@ -1,5 +1,5 @@
 // =====================================================================
-//  SERVICE WORKER — ce qui permet à la Salle des jeux de marcher comme une appli
+//  SERVICE WORKER — ce qui permet à la BR de marcher comme une appli
 //  Stratégie « réseau d'abord » : on prend toujours la dernière version en ligne,
 //  et on garde une copie. Sans internet, on sert la copie (les jeux déjà ouverts marchent).
 //  ⚠️ Si tu changes beaucoup de choses, augmente le numéro de CACHE pour repartir propre.

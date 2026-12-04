@@ -501,7 +501,7 @@ async function finMaree(joueurGagne) {
   const gain = GAINS_MAREE[S.maree];
   gagnerCredits(gain);
   journal(S.compte ? `💰 Marée remportée : +${gain} jetons !` : "Marée remportée !");
-  if (S.compte) Plateforme.signaler("maree"); // défis de la Salle des jeux
+  if (S.compte) Plateforme.signaler("maree"); // défis de la BR
 
   S.maree++;
   if (S.maree >= MAREES.length) {

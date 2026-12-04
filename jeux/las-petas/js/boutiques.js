@@ -156,7 +156,7 @@ function ouvrirChezToi() {
     ${maisons.length ? `<div class="vitrine">${maisons.map(carte).join("")}</div>` : `<div class="vide">Tu dors où ? Dans le hall du casino ?</div>`}
     <h3>🚗 Ton garage</h3>
     ${voitures.length ? `<div class="vitrine">${voitures.map(carte).join("")}</div>` : `<div class="vide">Garage vide. Même pas un vélo.</div>`}
-    <h3>🏆 Succès (jetons pour la Salle des jeux)</h3>
+    <h3>🏆 Succès (jetons pour la BR)</h3>
     <div class="succes-liste">${SUCCES.map((s) => `<div class="succes ${d.succes[s.id] ? "fait" : ""}">
       <div class="t">${d.succes[s.id] ? "✔" : "🔒"} ${s.nom}</div><div>${s.desc}</div><div class="c">+${s.credits} jetons</div></div>`).join("")}</div>
     <p class="astuce">Record de cash : ${dollars(d.stats.argentMax)} · Mains de blackjack jouées : ${d.stats.mains} · Verres payés : ${d.stats.verres}</p>

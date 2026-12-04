@@ -1,6 +1,6 @@
 // =====================================================================
 //  CODE DE SAUVEGARDE COMPLET (version 3) — chargé seulement par l'accueil
-//  Contient la sauvegarde de la Salle ET la progression de chaque jeu.
+//  Contient la sauvegarde de la BR ET la progression de chaque jeu.
 //  Les anciens codes (SDJ-…) marchent toujours : voir Plateforme.importerCode.
 // =====================================================================
 
@@ -49,7 +49,7 @@ const Sauvegarde = {
     const salle = contenu && contenu.v === 3 ? normaliserSauvegarde(contenu.salle) : null;
     if (!salle) return { ok: false, message: "Code d'une version inconnue." };
 
-    // On écrit d'abord les jeux, puis la Salle. Si la place manque, on remet tout comme avant.
+    // On écrit d'abord les jeux, puis la BR. Si la place manque, on remet tout comme avant.
     const avant = {};
     try {
       for (const cle of CLES_DES_JEUX) {

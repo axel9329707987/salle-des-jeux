@@ -155,7 +155,7 @@ async function mainSuivanteBJ() {
 
 // ----- Gérard joue, puis on paie -----
 async function finDeMainBJ() {
-  Plateforme.signaler("vegas-manche"); // défis de la Salle des jeux
+  Plateforme.signaler("vegas-manche"); // défis de la BR
   BJ.phase = "croupier";
   if (BJ.niveau) { majBJ(); message("Gérard retourne sa carte…"); await Tension.suspense(700); message(""); }
   BJ.cacheRetournee = true;
@@ -226,7 +226,7 @@ async function finDeMainBJ() {
       }
     }
     if ((resultat === "gagne" || resultat === "bj") && main.cartes.length >= 5) debloquer("bj-5cartes");
-    if (resultat === "gagne" || resultat === "bj") Plateforme.signaler("vegas-bj"); // défis de la Salle des jeux
+    if (resultat === "gagne" || resultat === "bj") Plateforme.signaler("vegas-bj"); // défis de la BR
     main.resultat = { bj: "BLACKJACK !", gagne: "GAGNÉ", egal: "ÉGALITÉ", perd: v > 21 ? "SAUTÉ" : "PERDU" }[resultat];
     payerBJ3D(main, BJ.mains.indexOf(main), resultat, gain);
   }

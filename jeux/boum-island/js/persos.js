@@ -137,7 +137,7 @@ class Combattant {
   construireFormes(cos) {
     const g = this.mesh;
     const peauCouleur = cos.peau !== undefined ? cos.peau : choisir(PEAUX);
-    const t = this.joueur ? SkinsBoum.teinte() : null; // teinture achetée à la Salle des jeux
+    const t = this.joueur ? SkinsBoum.teinte() : null; // teinture achetée à la BR
     const peau = Style3D.toon(peauCouleur);
     const haut = Style3D.toon(Skins.teindreCouleur(cos.haut, t)), bas = Style3D.toon(Skins.teindreCouleur(cos.bas, t)), chaussures = Style3D.toon(cos.chaussures);
     this.materiaux = [haut, peau];

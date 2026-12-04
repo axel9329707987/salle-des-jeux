@@ -988,7 +988,7 @@ function finSolo(n) {
   const bonusParfait = !sansFaute ? 0 : n >= 10 ? BONUS_SANS_FAUTE : BONUS_SANS_FAUTE / 2;
   const credits = partie.creditsQcm + partie.creditsArtiste + partie.creditsTitre + bonusParfait;
 
-  // Jetons, défis, statistiques de la Salle des jeux
+  // Jetons, défis, statistiques de la BR
   if (credits > 0) Plateforme.ajouterCredits(credits);
   if (partie.trouves) Plateforme.signaler("bt-trouve", partie.trouves);
   if (sansFaute && n >= 10) Plateforme.signaler("bt-sans-faute");

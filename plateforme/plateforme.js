@@ -8,14 +8,14 @@
 //   - la sauvegarde (dans le navigateur, avec localStorage)
 //
 //  Un jeu n'a besoin que de 3 fonctions :
-//    Plateforme.ajouterCredits(nombre)      (des « jetons » : la monnaie de la Salle)
+//    Plateforme.ajouterCredits(nombre)      (des « jetons » : la monnaie de la BR)
 //    Plateforme.enregistrerPartie(victoire)
 //    Plateforme.appliquerCosmetiques()
 //  Et, pour faire avancer des défis propres au jeu :
 //    Plateforme.signaler("nom-evenement", quantite)   (voir DEFIS_JOUR plus bas)
 // =====================================================================
 
-const NOM_PLATEFORME = "La Salle des Jeux";
+const NOM_PLATEFORME = "La BR";
 const CREDITS_DE_DEPART = 100;
 const CLE_SAUVEGARDE = "salle-des-jeux-v1";
 const CLE_SECOURS = "salle-des-jeux-secours"; // dernière copie saine
@@ -64,7 +64,7 @@ const JEU_DE_L_EMPLACEMENT = {
   "vegas-tapis":    "Lost Vegas",
 };
 
-// La monnaie de la Salle : les « jetons » (avant : « crédits » — la sauvegarde garde le nom `credits`)
+// La monnaie de la BR : les « jetons » (avant : « crédits » — la sauvegarde garde le nom `credits`)
 const MONNAIE = { un: "jeton", plusieurs: "jetons" };
 const jetons = (n) => `${n} ${Math.abs(n) > 1 ? MONNAIE.plusieurs : MONNAIE.un}`;
 
@@ -263,7 +263,7 @@ const COFFRES = [
 // ----- Événements saisonniers -----
 // debut / fin au format "MM-JJ" (fin incluse). Un événement peut passer le Nouvel An.
 const EVENEMENTS = {
-  noel: { nom: "Noël à la Salle des jeux", icone: "🎄", debut: "12-01", fin: "01-06", finTexte: "6 janvier" },
+  noel: { nom: "Noël à la BR", icone: "🎄", debut: "12-01", fin: "01-06", finTexte: "6 janvier" },
 };
 
 // ----- Cadeau quotidien -----
@@ -292,7 +292,7 @@ const DEFIS_JOUR = [
   { id: "bt-12",       texte: "Trouve 12 musiques au Blind Test",               ev: "bt-trouve",            but: 12, gain: 35, jeu: "blind-test" },
 ];
 const DEFIS_SEMAINE = [
-  { id: "s-4jeux",     texte: "Joue à 4 jeux différents de la Salle",           ev: "jeux",                    but: 4,   gain: 100 },
+  { id: "s-4jeux",     texte: "Joue à 4 jeux différents de la BR",           ev: "jeux",                    but: 4,   gain: 100 },
   { id: "s-gagner-8",  texte: "Gagne 8 parties",                                ev: "victoire",                but: 8,   gain: 120 },
   { id: "s-credits",   texte: "Gagne 500 jetons en jouant",                    ev: "credits",                 but: 500, gain: 120 },
   { id: "s-ciel-4",    texte: "Trouve 4 mots à Plein Ciel",                     ev: "victoire:plein-ciel",     but: 4,   gain: 120 },

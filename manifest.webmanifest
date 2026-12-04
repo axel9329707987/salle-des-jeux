@@ -1,6 +1,6 @@
 {
-  "name": "La Salle des Jeux",
-  "short_name": "Salle des Jeux",
+  "name": "La BR (BoringRoom)",
+  "short_name": "La BR",
   "description": "Blind Test, Boum Island, Lost Vegas, Plein Ciel, La Dernière Marée, L'Aquarium, Match : des jeux, des jetons, une boutique et des coffres.",
   "lang": "fr",
   "start_url": "./index.html",

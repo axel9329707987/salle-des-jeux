@@ -1,4 +1,4 @@
-# La Salle des Jeux
+# La BR (BoringRoom)
 
 Une petite plateforme de jeux : on gagne des crédits en jouant, puis on les dépense
 dans la boutique ou dans des coffres pour débloquer des objets cosmétiques.

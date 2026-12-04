@@ -1,5 +1,5 @@
 // =====================================================================
-//  AMBIANCE — les couleurs du jeu suivent la waveform équipée (Salle des jeux),
+//  AMBIANCE — les couleurs du jeu suivent la waveform équipée (la BR),
 //  et une fine ligne d'onde bouge doucement en bas de l'écran (plus fort avec la musique).
 //  Se charge après game.js.
 // =====================================================================

@@ -18,7 +18,7 @@
 <body>
   <!-- ===== Barre du haut (toujours visible) ===== -->
   <header id="hud">
-    <a href="../../index.html" class="lien-salle">← Salle des jeux</a>
+    <a href="../../index.html" class="lien-salle">← La BR</a>
     <div class="logo-petas" id="logo">LOST VEGAS</div>
     <div class="hud-droite">
       <div class="hud-bloc"><span class="hud-label">Cash</span><span id="hud-argent">0 $</span></div>
@@ -151,12 +151,12 @@
   <div id="toasts"></div>
   <div id="fenetre" class="cache"><div id="fenetre-contenu"></div></div>
 
-  <script src="../../plateforme/plateforme.js?v=6bed911b"></script>
-  <script src="../../plateforme/club.js?v=5cf31c88"></script>
+  <script src="../../plateforme/plateforme.js?v=f37bfc3f"></script>
+  <script src="../../plateforme/club.js?v=a6ffac93"></script>
   <script src="../../plateforme/skins.js?v=1507a60e"></script>
   <script src="js/outils.js?v=596cb2fe"></script>
   <script src="js/sons.js?v=57054009"></script>
-  <script src="js/etat.js?v=a4b190d5"></script>
+  <script src="js/etat.js?v=cfbea1ca"></script>
   <script src="js/cartes.js?v=5d4d81ef"></script>
   <script src="js/personnages.js?v=7373b89c"></script>
   <script src="js/tension.js?v=2d713320"></script>
@@ -164,16 +164,16 @@
   <script src="js/mise.js?v=500e7725"></script>
   <script src="../../plateforme/lib/three.min.js?v=8a5f7249"></script>
   <script src="js/persos3d.js?v=9fbb60f0"></script>
-  <script src="js/table3d.js?v=18e0f1da"></script>
-  <script src="js/blackjack.js?v=f1e1b87a"></script>
-  <script src="js/roulette.js?v=70604490"></script>
+  <script src="js/table3d.js?v=cd3349b9"></script>
+  <script src="js/blackjack.js?v=96e96868"></script>
+  <script src="js/roulette.js?v=bdbddcf4"></script>
   <script src="js/roulette3d.js?v=f5b31c31"></script>
-  <script src="js/poker.js?v=4c888596"></script>
-  <script src="js/boutiques.js?v=08276bbe"></script>
+  <script src="js/poker.js?v=c34c5025"></script>
+  <script src="js/boutiques.js?v=d84d366f"></script>
   <script src="js/bar.js?v=60e2870f"></script>
-  <script src="js/ville.js?v=7414cae1"></script>
+  <script src="js/ville.js?v=b13b3b04"></script>
   <script>
-    // Dos des cartes en 2D : le même dessin que le dos équipé à la Salle des jeux
+    // Dos des cartes en 2D : le même dessin que le dos équipé à la BR
     (() => {
       const c = document.createElement("canvas"); c.width = 256; c.height = 360;
       Skins.dessinerDosCarte(c.getContext("2d"), 256, 360, Plateforme.equipe("vegas-dos"));

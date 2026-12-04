@@ -517,12 +517,14 @@ async function repondreDate(texte, themes) {
   const d = S.date, r = rel(d.id), p = P(d.id);
   if (occupe || d.fini || !texte.trim()) return;
   occupe = true;
-  const tape = !themes;
+  const tape = !themes, g = d.geste;
+  d.geste = null;
   themes = themes || lire(texte);
   const res = juger(p, r, themes);
   appliquer(r, res, themes);
   d.log.push({ de: "moi", t: texte, f: res.flags });
-  const bulle = d.log[d.log.length - 1], reac = reaction(res, themes), avant = d.q;
+  // Juste après un geste, ce que tu dis parle du geste, pas de sa question d'avant
+  const bulle = d.log[d.log.length - 1], reac = reaction(res, themes), avant = g && tape ? null : d.q;
   d.q = null;
   d.visage = res.cle === "insulte" ? "fache" : res.flags ? "choc" : res.cle === "aime" ? "rire" : res.cle === "compliment" ? (r.inter >= 60 ? "amour" : "gene") : res.cle === "ennui" ? "triste" : res.cle === "cru" ? "rire" : res.cle === "choque" ? "choc" : humeur(r);
   rendre();
@@ -530,7 +532,8 @@ async function repondreDate(texte, themes) {
   if (reac) { bulle.r = reac; bulle.rt = Date.now(); rendre(); await pause(350); }
   // Une réponse libre au moment du date (la sauce brûle…) : elle réagit à la situation
   const libre = tape && avant === "moment" && !res.flags && res.cle === "ok" && !themes.includes("question") && MOMENTS[d.sortie].libre;
-  for (const l of libre ? [pioche(r, libre)] : repondre(p, r, res, themes, texte, avant)) { d.log.push({ de: "lui", t: l }); rendre(); await pause(600); }
+  const apres = g && tape && !res.flags && ["ok", "compliment", "douceur", "douceurTot"].includes(res.cle) && !themes.includes("question") && APRES_GESTE[g.ok ? (g.k === "regarder" ? "regard" : "tendre") : "refus"];
+  for (const l of apres ? [T(pioche(r, apres), p)] : libre ? [pioche(r, libre)] : repondre(p, r, res, themes, texte, avant)) { d.log.push({ de: "lui", t: l }); rendre(); await pause(600); }
   d.tour++;
   if (r.flags >= tolerance(p)) {
     d.visage = "fache";
@@ -563,6 +566,7 @@ async function geste(k) {
   if (k === "chez" && (r.dates + 1 < p.rythme || !r.bisou)) ok = false;
   d.log.push({ de: "sys", t: T(hasard(ok ? G.oui : G.non), p) });
   if (k !== "regarder" || ok) d.faits[k] = true;
+  d.geste = { k, ok }; // pour qu'elle réagisse au geste si tu lui parles juste après
   if (ok) {
     r.inter = borne(r.inter + { regarder: 4, main: 7, bisou: 10, chez: 0 }[k], 0, 100);
     d.visage = k === "regarder" ? "sourire" : "amour";

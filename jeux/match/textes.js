@@ -296,6 +296,12 @@ const CRU_CHOQUE = {
   drole: ["Euh. Gênance niveau 1000 😬", "Ok, on va faire comme si j'avais rien lu."],
   chic: ["Je te demande pardon ?", "Je préfère faire comme si je n'avais rien lu.", "Ce n'est pas le genre de conversation que j'apprécie."],
 };
+// Ce qu'elle dit juste après un geste, quand tu lui parles
+const APRES_GESTE = {
+  regard: ["Quoi ? 😊 Tu me regardes bizarrement.", "Arrête, tu vas me faire rougir 🙈", "Hmm. Tu as de beaux yeux, toi aussi."],
+  tendre: ["Pas du tout fâché[|e], non 😊", "Chut… profite 😊", "Tu vois, je ne mords pas 😏", "J'avoue, j'en avais envie aussi.", "On recommence quand tu veux 😏"],
+  refus: ["C'est rien. On continue tranquillement ?", "T'inquiète. Je préfère juste prendre mon temps.", "Pas de souci. Parle-moi encore un peu."],
+};
 // Quand elle doit y aller alors que vous vous voyez ce soir
 const FIN_SOIR = ["Bon, je file me préparer. À tout à l'heure 😊", "Je vais me préparer ! À ce soir 😘", "Allez, je te laisse. À tout à l'heure 😄", "À ce soir. Sois à l'heure."];
 const ESQUIVE = {

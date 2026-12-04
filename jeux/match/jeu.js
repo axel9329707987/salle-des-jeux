@@ -202,7 +202,7 @@ function pioche(r, liste) {
 function repondre(p, r, res, themes, texte = "", avant = null) {
   const ton = TONS[p.ton], R = REAGIT[p.ton], L = [], n = ` ${normaliser(texte)} `;
   // Si tu changes de sujet avec ta propre question, elle laisse tomber la sienne
-  const q = avant && !(themes.includes("question") && !ET_TOI.test(n) && !themes.includes("esquive")) && QUESTIONS.find((x) => x.id === avant);
+  const q = avant && !(themes.includes("question") && !ET_TOI.test(n) && !themes.includes("esquive")) && [...QUESTIONS, ...QUESTIONS_DATE].find((x) => x.id === avant);
   if (res.cle === "insulte") L.push(pioche(r, DETESTE.insulte));
   else if (res.cle === "flag") L.push(pioche(r, DETESTE[res.th] || DETESTE.lourd));
   else if (res.cle === "aime") L.push(pioche(r, AIME[res.th] || ton.top));
@@ -216,7 +216,7 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
   else if (themes.includes("taquin") || themes.includes("esquive")) L.push(pioche(r, R.taquin));
   else if (themes.includes("humour")) L.push(pioche(r, R.rire));
   else if (themes.includes("refus")) L.push(pioche(r, R.refus));
-  else if (q) L.push(pioche(r, R.curieux));
+  else if (q && !ET_TOI.test(n)) L.push(pioche(r, R.curieux));
   else if (!themes.includes("question")) L.push(pioche(r, res.delta >= 6 ? ton.top : [...ton.ok, ...R.curieux]));
   // Elle donne aussi sa réponse à sa propre question : c'est une conversation, pas un interrogatoire
   if (q && !res.flags && !themes.includes("refus")) { L.push(sienne(p, q, r, themes, texte)); r.dits.push("q:" + q.id); if (q.id === "ex") r.dits.push("p:celib"); }
@@ -501,13 +501,13 @@ async function repondreDate(texte, themes) {
   const res = juger(p, r, themes);
   appliquer(r, res, themes);
   d.log.push({ de: "moi", t: texte, f: res.flags });
-  const bulle = d.log[d.log.length - 1], reac = reaction(res, themes);
+  const bulle = d.log[d.log.length - 1], reac = reaction(res, themes), avant = d.q;
   d.q = null;
   d.visage = res.cle === "insulte" ? "fache" : res.flags ? "choc" : res.cle === "aime" ? "rire" : res.cle === "compliment" ? (r.inter >= 60 ? "amour" : "gene") : res.cle === "ennui" ? "triste" : humeur(r);
   rendre();
   await pause(900);
   if (reac) { bulle.r = reac; bulle.rt = Date.now(); rendre(); await pause(350); }
-  for (const l of repondre(p, r, res, themes, texte)) { d.log.push({ de: "lui", t: l }); rendre(); await pause(600); }
+  for (const l of repondre(p, r, res, themes, texte, avant)) { d.log.push({ de: "lui", t: l }); rendre(); await pause(600); }
   d.tour++;
   if (r.flags >= tolerance(p)) {
     d.visage = "fache";

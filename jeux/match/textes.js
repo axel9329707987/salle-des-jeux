@@ -297,7 +297,7 @@ const REAGIT = {
   },
 };
 // Ce dont parle chaque question, pour qu'elle réponde avec ses propres mots
-const THEME_Q = { plat: "bouffe", voyage: "voyage", animal: "animaux", musique: "musique", boulot: "travail", soiree: "fete", film: "cinema", sport: "sport" };
+const THEME_Q = { plat: "bouffe", voyage: "voyage", animal: "animaux", musique: "musique", boulot: "travail", soiree: "fete", film: "cinema", sport: "sport", d7: "bouffe", d9: "famille", d12: "musique" };
 const PAREIL = ["Pareil ! On est faits pour s'entendre 😄", "Comme moi ! Bon point pour toi.", "Pareil, je te jure.", "Moi aussi ! Ça commence bien."];
 const MOI = ["Moi ? ", "Moi : ", "Perso : "];
 const ANECDOTE = ["Truc au hasard sur moi :", "Tiens, un truc sur moi :", "Je te raconte un truc ?", "Tu sais quoi ?"];

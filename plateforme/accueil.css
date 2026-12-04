@@ -272,7 +272,7 @@ a.jeu-carte:hover::after { opacity: 1; }
 /* La scène animée : sombre et quasi monochrome au repos (micro-touche signature), tout s'allume au survol */
 .art { position: relative; height: 170px; overflow: hidden; flex: none; border-bottom: 1px solid var(--trait); }
 .art, .art::before, .art * { transition: filter 0.45s; }
-.art-boum::before, .art-vegas::before, .art-ciel::before, .art-maree::before, .art-aquarium::before {
+.art-boum::before, .art-vegas::before, .art-ciel::before, .art-maree::before, .art-aquarium::before, .art-match::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
 }
 a.jeu-carte:not(:hover) .art-boum::before,
@@ -280,6 +280,9 @@ a.jeu-carte:not(:hover) .art-vegas::before,
 a.jeu-carte:not(:hover) .art-ciel::before,
 a.jeu-carte:not(:hover) .art-maree::before,
 a.jeu-carte:not(:hover) .art-aquarium::before,
+a.jeu-carte:not(:hover) .art-match::before,
+a.jeu-carte:not(:hover) .art-match .tel,
+a.jeu-carte:not(:hover) .art-match .drapeau,
 a.jeu-carte:not(:hover) .art-aquarium svg,
 a.jeu-carte:not(:hover) .art-aquarium .bulle,
 a.jeu-carte:not(:hover) .art-boum .ile,
@@ -436,6 +439,19 @@ a.jeu-carte:not(:hover) .art-ciel .trainee {
 .art-aquarium .poisson.lent { animation-duration: 7s; animation-direction: alternate-reverse; }
 @keyframes poissonArt { from { transform: translate(-10px, 4px); } to { transform: translate(22px, -6px); } }
 .art-aquarium .bulle { position: absolute; bottom: -20px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(200, 245, 255, 0.7); animation: bulleArt 4s linear infinite; }
+
+/* Match : un téléphone, des bulles et un drapeau rouge */
+.art-match::before { background: radial-gradient(circle at 30% 25%, #ff7ab0, #8a1e5c 55%, #2a0a26); }
+.art-match .tel { position: absolute; left: 50%; top: 18px; bottom: -20px; width: 112px; transform: translateX(-50%) rotate(-6deg); border-radius: 18px; background: #1d0a20; border: 4px solid #ffd1e8; padding: 22px 10px; display: flex; flex-direction: column; gap: 8px; }
+.art-match .bulle-m { display: block; height: 16px; border-radius: 9px; background: rgba(255, 255, 255, .22); width: 70%; animation: bulleMatch 3s ease-in-out infinite; }
+.art-match .bulle-m.b2 { align-self: flex-end; width: 60%; background: #ff4f8b; animation-delay: -1s; }
+.art-match .bulle-m.b3 { width: 50%; animation-delay: -2s; }
+@keyframes bulleMatch { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+.art-match .coeur { position: absolute; color: #ff4f8b; font-style: normal; font-size: 22px; animation: coeurMatch 2.4s ease-in-out infinite; }
+.art-match .c1 { left: -34px; top: 30px; } .art-match .c2 { right: -30px; top: 70px; font-size: 16px; animation-delay: -1.2s; }
+@keyframes coeurMatch { 50% { transform: translateY(-10px) scale(1.15); } }
+.art-match .drapeau { position: absolute; right: 18%; top: 24px; font-size: 34px; transform: rotate(10deg); animation: drapeauMatch 1.8s ease-in-out infinite; }
+@keyframes drapeauMatch { 50% { transform: rotate(-4deg); } }
 
 /* La Dernière Marée : sous l'eau */
 .art-maree::before { background: linear-gradient(#0e5a6e, #062530 70%, #02080d); }

@@ -51,6 +51,12 @@ jeux/
     labo.js                 ← le laboratoire (choisir deux parents)
     rendu.js                ← tout le dessin (à remplacer si on passe en 3D)
     son.js, game.js         ← les sons, puis l'écran (gestes, fiche, carnet)
+  match/                    ← le 7e : un faux Tinder (swipe, messages, dates, red flags)
+    index.html, style.css
+    personnes.js            ← les seize profils : goûts, red flags, tolérance, rythme, sorties
+    textes.js               ← les mots compris, les réponses, les questions, les gestes ; à enrichir
+    visage.js               ← les visages et les lieux, dessinés en SVG
+    jeu.js                  ← le moteur : swipe, messages, dates, jours ; réglages tout en haut
   boum-island/              ← le 4e jeu : battle royale 3D (Three.js), toi contre 19 bots
     index.html, style.css, js/…
     js/evenements.js        ← largages, tempête et prime ; réglages tout en haut

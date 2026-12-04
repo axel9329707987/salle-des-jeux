@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Match</title>
+  <meta property="og:title" content="Match">
+  <meta property="og:description" content="Un faux Tinder, des vrais red flags : swipe, écris, propose un date… et n'insiste jamais.">
+  <link rel="stylesheet" href="style.css?v=6f92b1b9">
+  <!-- Appli installable (voir plateforme/pwa.js) -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#2a0f2e">
+  <link rel="icon" type="image/png" href="../../plateforme/icones/favicon-64.png">
+  <link rel="apple-touch-icon" href="../../plateforme/icones/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="../../plateforme/pwa.js?v=920670b7"></script>
+</head>
+<body>
+  <div id="app">
+    <header id="barre">
+      <a href="../../index.html">← Salle</a>
+      <b class="logo">Match<span>♥</span></b>
+      <span id="barre-jour"></span>
+    </header>
+    <main id="ecran"></main>
+    <nav id="onglets" class="cache" aria-label="Menu"></nav>
+    <div id="couche" class="cache"></div>
+    <p id="toast" role="status"></p>
+  </div>
+
+  <script src="../../plateforme/plateforme.js?v=6bed911b"></script>
+  <script src="../../plateforme/club.js?v=5cf31c88"></script>
+  <script src="personnes.js?v=6dea9938"></script>
+  <script src="textes.js?v=e2a0ef28"></script>
+  <script src="visage.js?v=35a64bbf"></script>
+  <script src="jeu.js?v=2fd32f0c"></script>
+</body>
+</html>

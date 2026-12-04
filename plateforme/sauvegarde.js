@@ -13,6 +13,8 @@ const CLES_DES_JEUX = [
   "plein-ciel-ascension-record",
   "plein-ciel-vol-du-jour",
   "aquarium-v1",                   // L'Aquarium : créatures, espèces, plantes
+  "match-v1",                      // Match : la partie en cours
+  "match-records",
   "boum-costume",
   "boum-difficulte",
 ];

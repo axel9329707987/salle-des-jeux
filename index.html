@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap">
   <link rel="stylesheet" href="plateforme/cosmetiques.css?v=c620931d">
-  <link rel="stylesheet" href="plateforme/accueil.css?v=acb308a7">
+  <link rel="stylesheet" href="plateforme/accueil.css?v=fbb0e003">
   <!-- Appli installable (voir plateforme/pwa.js) -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#070709">
@@ -235,12 +235,26 @@
           <span class="jouer">Ouvrir<svg class="ic"><use href="#i-fleche"/></svg></span>
         </a>
 
+        <a class="jeu-carte" href="jeux/match/index.html" style="--c:#FF4F8B">
+          <div class="art art-match" aria-hidden="true">
+            <div class="tel"><i class="coeur c1">♥</i><i class="coeur c2">♥</i><b class="bulle-m b1"></b><b class="bulle-m b2"></b><b class="bulle-m b3"></b></div>
+            <span class="drapeau">🚩</span>
+          </div>
+          <div class="carte-texte">
+            <div class="tags"><span>Drague</span><span>Histoire</span><span>Nouveau</span></div>
+            <h3>Match</h3>
+            <p>Un faux Tinder, des vrais red flags. Swipe, écris, propose un date… et n'insiste jamais.</p>
+            <p class="gains"><svg class="jeton-mini"><use href="#i-jeton"/></svg><b>5</b> par date · <b>20</b> par nuit</p>
+          </div>
+          <span class="jouer">Jouer<svg class="ic"><use href="#i-fleche"/></svg></span>
+        </a>
+
         <!-- Terminal de suggestion -->
         <div class="jeu-carte terminal">
           <div class="terminal-barre"><i></i><i></i><i></i><span>arriere-salle — prochain_jeu.sh</span></div>
           <div class="terminal-corps">
             <p><span class="invite">$</span> salle --prochain-jeu</p>
-            <p class="sortie">› table n°7 : en préparation…</p>
+            <p class="sortie">› table n°8 : en préparation…</p>
             <p class="sortie">› statut : <b>réservée</b></p>
             <p><span class="invite">$</span> idee --proposer<span class="curseur"></span></p>
             <p class="sortie discret">Une idée de jeu ? Dis-la : la prochaine table, c'est peut-être la tienne.</p>
@@ -330,7 +344,7 @@
 
   <script src="plateforme/plateforme.js?v=6bed911b"></script>
   <script src="plateforme/club.js?v=5cf31c88"></script>
-  <script src="plateforme/sauvegarde.js?v=3cb1e010"></script>
+  <script src="plateforme/sauvegarde.js?v=e457af2e"></script>
   <script src="plateforme/skins.js?v=1507a60e"></script>
   <script src="plateforme/avions.js?v=34af439b"></script>
   <script src="plateforme/accueil-club.js?v=4699cb4c"></script>

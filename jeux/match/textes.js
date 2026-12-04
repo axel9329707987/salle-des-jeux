@@ -356,3 +356,12 @@ const HUMEUR_JOUR = {
   conquise: ["Je repense encore à hier soir 😊", "Hier c'était vraiment bien. Je voulais te le dire."],
   froide: ["Hier c'était… sympa.", "Bon. Hier, c'était pas fou, hein."],
 };
+
+// ----- La drague douce (« pour toi », « tu me manques »…) -----
+// ok : elle t'apprécie déjà · tot : c'est un peu tôt
+const DOUCEUR = {
+  doux: { ok: ["Oh… c'est trop mignon 🙈", "Arrête, tu vas me faire fondre 🥹", "Tu sais parler, toi 😊"], tot: ["Oh… euh, c'est gentil 😳", "Doucement, on se connaît à peine 🙈"] },
+  cash: { ok: ["Ah ouais ? Prouve-le 😏", "Ok, celle-là elle marche. Un peu.", "Tu sais que je vais te prendre au mot ?"], tot: ["Wow, tu t'emballes vite toi 😂", "Calme-toi, on s'est même pas vu{te}s."] },
+  drole: { ok: ["Oh là là, je rougis derrière mon écran 😳", "Note pour plus tard : {il|elle} est trop mignon{|ne} 📝", "Ok là t'as gagné un point bonus 💘"], tot: ["Hop hop hop, on ralentit 😂", "C'est mignon mais on en est au premier rencard virtuel 😂"] },
+  chic: { ok: ["Voilà qui est délicat. J'apprécie.", "Tu sais trouver les mots. C'est rare.", "Hm. Tu me plais un peu plus, là."], tot: ["C'est flatteur. Un peu rapide, peut-être.", "Tu vas vite en besogne."] },
+};

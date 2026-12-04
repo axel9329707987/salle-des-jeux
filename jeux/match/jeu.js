@@ -44,9 +44,12 @@ function lire(texte) {
   const neg = n.match(/(j aime pas|j aime vraiment pas|j aime pas trop|je deteste|je supporte pas|pas fan d|j ai horreur d|ca me saoule|je kiffe pas|j adore pas|pas trop mon truc) ?(du |de la |des |de l |d |le |la |les |l |de )?(\S+( \S+)?)/);
   if (neg) for (const k in RE) if (SUJETS.includes(k) && RE[k].test(" " + neg[3] + " ")) { t.delete(k); t.add("neg_" + k); }
   if (n.trim().length > 5 && /^ ?(aucun|aucune|rien|ni l un|ni l une|ni |pas vraiment|pas trop|jamais|personne)( |$)/.test(n)) t.add("refus");
+  if (/(pour toi|avec toi|j ai hate de te (voir|revoir|parler)|tu me manques|je pense (beaucoup |souvent )?a toi|t es (vraiment |trop )?(different|speciale?)|je ferais (n importe quoi|tout)|grace a toi|j (adore|aime bien|aime trop) (te parler|parler avec toi|nos (conv|discussions))|ca me fait (trop |vraiment )?plaisir de te parler|pour tes beaux yeux|tu illumines|tu me fais sourire|tu me rends (fou|folle|dingue)|t es (la|le) (seule?|plus belle|plus beau))/.test(n)) t.add("douceur");
   if (/(😏|😉|😘|😜|tu me donnes des raisons|tu verras|qui sait|a toi de (voir|deviner)|devine|tu aimerais bien|ca depend de toi|si tu es sage)/.test(n)) t.add("taquin");
   if (t.has("controle") && /\?/.test(texte) && /(t es|tu es|es tu|tu serais) (un peu )?jalou/.test(n) && !/(tu parles a qui|t etais ou|je veux savoir)/.test(n)) t.delete("controle");
-  if (/\?/.test(texte) || /^ ?(et toi|tu |t |est ce|qu|comment|pourquoi|ou |quel|c est quoi)/.test(n)) t.add("question");
+  // « tu me manques », « t'es belle » : une phrase qui commence par « tu » n'est pas forcément une question
+  const affirme = ["douceur", "compliment", "insulte", "lourd", "taquin", "humour"].some((x) => t.has(x));
+  if (/\?/.test(texte) || /^ ?(et toi|est ce|comment|pourquoi|quel|c est quoi)/.test(n) || (!affirme && /^ ?(tu |t |qu|ou )/.test(n))) t.add("question");
   if (!t.size && /^ ?(ok|oui|non|ouais|ouai|bof|cool|ah|dac|d accord|k|mh|hm|ouep|grave|trop|ah bon)\W* ?$/.test(n)) t.add("ennui");
   if (n.trim().length <= 3 && !t.has("humour")) t.add("ennui");
   return [...t];
@@ -71,6 +74,11 @@ function juger(p, r, themes) {
     else if (t === "humour") delta += p.ton === "drole" ? 7 : 3;
     else if (t === "ex" || t === "vantard") delta -= 5;
     else if (t === "refus") delta += 1;
+    else if (t === "douceur") {
+      const pret = r.inter >= 50 || r.dates >= 1;
+      delta += pret ? 10 : r.inter >= 30 ? 3 : -2;
+      if (cle === "ok" || cle === "compliment") { cle = pret ? "douceur" : "douceurTot"; th = t; }
+    }
     else if (t.startsWith("neg_")) {
       const x = t.slice(4);
       if (p.aime.includes(x)) { delta -= 3; if (cle === "ok") { cle = "negAime"; th = x; } }
@@ -164,6 +172,22 @@ function rappel(r) {
   const v = f[k].v, dx = (/^[aeiouyéèêâîôh]/i.test(v) ? "d'" : "de ") + v;
   return pioche(r, RAPPELS[k]).replace(/\{dx\}/g, dx).replace(/\{x\}/g, v);
 }
+// Sa réaction sur ta bulle, comme sur les vraies applis
+function reaction(res, themes) {
+  if (res.flags) return "";
+  if (res.cle === "douceur") return "❤️";
+  if (res.cle === "douceurTot") return "😳";
+  if (res.cle === "aime") return res.delta >= 10 ? "❤️" : "👍";
+  if (res.cle === "compliment") return res.delta >= 8 ? "😍" : "😳";
+  if (res.cle === "negDeteste") return "🙌";
+  if (res.cle === "negAime") return "😕";
+  if (res.cle === "ennui") return "🙄";
+  if (themes.includes("humour")) return "😂";
+  if (themes.includes("taquin")) return "😏";
+  if (res.delta >= 8) return "❤️";
+  if (res.delta < 0) return "🙄";
+  return "";
+}
 // Tirer une phrase sans répéter les dernières
 function pioche(r, liste) {
   r.recents = r.recents || [];
@@ -180,6 +204,8 @@ function repondre(p, r, res, themes, texte = "", avant = null) {
   else if (res.cle === "aime") L.push(pioche(r, AIME[res.th] || ton.top));
   else if (res.cle === "compliment") L.push(pioche(r, ton.compliment));
   else if (res.cle === "ennui") L.push(pioche(r, ton.ennui));
+  else if (res.cle === "douceur") L.push(pioche(r, DOUCEUR[p.ton].ok));
+  else if (res.cle === "douceurTot") L.push(pioche(r, DOUCEUR[p.ton].tot));
   else if (res.cle === "negAime") L.push(pioche(r, NEG_AIME).replace("{S}", NOMS_THEMES[res.th]));
   else if (res.cle === "negDeteste") L.push(pioche(r, NEG_DETESTE).replace("{S}", majuscule(NOMS_THEMES[res.th])));
   else if (themes.includes("taquin")) L.push(pioche(r, R.taquin));
@@ -291,9 +317,11 @@ async function envoyer(id, texte, themes) {
   const avant = r.attente;
   r.n++; r.jourMsg++; r.attente = null;
   dire(id, "moi", texte, res.flags);
+  const bulle = r.msgs[r.msgs.length - 1], reac = reaction(res, themes);
   rendre();
   await pause(600);
   ecrit(true); await pause(700 + Math.random() * 700); ecrit(false);
+  if (reac) { bulle.r = reac; bulle.rt = Date.now(); rendre(); await pause(350); }
   const lignes = repondre(p, r, res, themes, texte, avant);
   if (nouveaux.includes("prenom") && !res.flags) lignes.unshift(T("Enchanté[|e], " + r.faits.prenom.v + " 😊", p));
   if (premier && HUMEUR_JOUR[h] && !res.flags) lignes.unshift(T(pioche(r, HUMEUR_JOUR[h]), p));
@@ -370,10 +398,12 @@ async function repondreDate(texte, themes) {
   const res = juger(p, r, themes);
   appliquer(r, res, themes);
   d.log.push({ de: "moi", t: texte, f: res.flags });
+  const bulle = d.log[d.log.length - 1], reac = reaction(res, themes);
   d.q = null;
   d.visage = res.cle === "insulte" ? "fache" : res.flags ? "choc" : res.cle === "aime" ? "rire" : res.cle === "compliment" ? (r.inter >= 60 ? "amour" : "gene") : res.cle === "ennui" ? "triste" : humeur(r);
   rendre();
   await pause(900);
+  if (reac) { bulle.r = reac; bulle.rt = Date.now(); rendre(); await pause(350); }
   for (const l of repondre(p, r, res, themes, texte)) { d.log.push({ de: "lui", t: l }); rendre(); await pause(600); }
   d.tour++;
   if (r.flags >= tolerance(p)) {
@@ -585,7 +615,7 @@ function ecranConv() {
     <button class="proposer" data-a="sorties" ${S.ceSoir ? "disabled" : ""}>${S.ceSoir ? `Ce soir, tu vois déjà ${P(S.ceSoir.id).nom}` : "📅 Proposer un date"}</button>`;
   const grille = vue.sorties ? `<div class="sorties"><p>Ce soir, on fait quoi ?</p>${SORTIES.map((s) => `<button data-a="sortie" data-s="${s.id}"><span>${s.emoji}</span>${s.nom}</button>`).join("")}<button class="annuler" data-a="sorties">Annuler</button></div>` : "";
   return `<div class="conv"><header class="haut-conv"><button data-a="aller" data-e="liste" aria-label="Retour">‹</button><button class="qui" data-a="profil" data-id="${id}">${avatar(p, humeur(r))}<b>${p.nom}</b></button>${flags}<em>${emoji(r)}</em></header>
-    <div class="fil">${r.msgs.map((m) => `<p class="bulle ${m.de}">${echapper(m.t)}${m.f ? ` <span class="flag">${"🚩".repeat(m.f)}</span>` : ""}</p>`).join("")}<p class="bulle lui ecrit cache"><i></i><i></i><i></i></p></div>
+    <div class="fil">${r.msgs.map((m) => `<p class="bulle ${m.de}">${echapper(m.t)}${m.f ? ` <span class="flag">${"🚩".repeat(m.f)}</span>` : ""}${m.r ? `<span class="reac${m.rt && Date.now() - m.rt < 600 ? " pop" : ""}">${m.r}</span>` : ""}</p>`).join("")}<p class="bulle lui ecrit cache"><i></i><i></i><i></i></p></div>
     <div class="bas">${bas}</div>${grille}</div>`;
 }
 function ecranProfil() {
@@ -609,7 +639,7 @@ function ecranDate() {
     bas = `<p class="rappel">« ${echapper(T(q.q, p))} »</p><div class="suggestions">${q.r.map(([t], i) => `<button data-a="rep" data-i="${i}">${echapper(T(t, p))}</button>`).join("")}</div><form class="saisie" data-a="date-form"><input id="message" autocomplete="off" maxlength="160" placeholder="Ou réponds avec tes mots…"><button aria-label="Envoyer">➤</button></form>`;
   } else bas = `<p class="info">…</p>`;
   return `<div class="date"><div class="scene">${Visage.decor(d.sortie)}<div class="perso">${Visage.svg(p.visage, d.visage, "grand")}</div><p class="lieu">${so.emoji} ${so.nom} · ${p.nom} ${r.flags ? "🚩".repeat(r.flags) : ""} <em>${emoji(r)}</em></p></div>
-    <div class="fil">${d.log.map((m) => `<p class="bulle ${m.de} ${m.alerte ? "alerte" : ""}">${echapper(m.t)}${m.f ? ` <span class="flag">${"🚩".repeat(m.f)}</span>` : ""}</p>`).join("")}</div>
+    <div class="fil">${d.log.map((m) => `<p class="bulle ${m.de} ${m.alerte ? "alerte" : ""}">${echapper(m.t)}${m.f ? ` <span class="flag">${"🚩".repeat(m.f)}</span>` : ""}${m.r ? `<span class="reac${m.rt && Date.now() - m.rt < 600 ? " pop" : ""}">${m.r}</span>` : ""}</p>`).join("")}</div>
     <div class="gestes">${gestes}</div><div class="bas">${bas}</div></div>`;
 }
 function ecranNuit() {

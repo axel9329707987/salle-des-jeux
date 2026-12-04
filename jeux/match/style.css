@@ -105,7 +105,7 @@ button.principal { background: linear-gradient(90deg, #ff4f8b, #ff8a5c); color: 
 .bulle.neuf { animation: bulle .25s ease-out; }
 @keyframes bulle { from { opacity: 0; transform: translateY(6px); } }
 .bulle.lui { align-self: flex-start; background: rgba(255, 255, 255, .12); border-bottom-left-radius: 6px; }
-.bulle.moi { align-self: flex-end; background: linear-gradient(135deg, #ff4f8b, #e8407a); border-bottom-right-radius: 6px; }
+.bulle.moi { position: relative; align-self: flex-end; background: linear-gradient(135deg, #ff4f8b, #e8407a); border-bottom-right-radius: 6px; }
 .bulle.sys { align-self: center; max-width: 92%; background: none; font-size: .85rem; font-style: italic; opacity: .75; text-align: center; }
 .bulle.moi-geste { align-self: flex-end; background: none; border: 1px dashed rgba(255, 140, 190, .6); font-style: italic; font-size: .88rem; }
 .bulle.alerte { opacity: 1; color: #ffb3c4; font-weight: 600; }
@@ -169,3 +169,10 @@ button.principal { background: linear-gradient(90deg, #ff4f8b, #ff8a5c); color: 
 #toast { position: absolute; left: 50%; top: 60px; z-index: 20; margin: 0; padding: 8px 16px; border-radius: 16px; background: rgba(0, 0, 0, .75); transform: translate(-50%, -10px); opacity: 0; transition: .3s; pointer-events: none; white-space: nowrap; }
 #toast.visible { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .nuit p, .nuit button { opacity: 1; } }
+
+/* Sa réaction sur ta bulle */
+.bulle .reac { position: absolute; left: -8px; bottom: -10px; min-width: 28px; height: 28px; padding: 0 4px; display: grid; place-items: center; border-radius: 14px; background: #3a1d40; border: 2px solid #1d0b21; font-size: 1rem; font-style: normal; line-height: 1; }
+.bulle .reac.pop { animation: reac .35s cubic-bezier(.3, 1.6, .5, 1); }
+.bulle.moi:has(.reac) { margin-bottom: 8px; }
+@keyframes reac { from { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .bulle .reac.pop { animation: none; } }

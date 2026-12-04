@@ -743,6 +743,13 @@ function ecranListe() {
   if (!l.length) return `<div class="vide"><p>Aucun match pour l'instant.</p><button data-a="aller" data-e="swipe">Swiper</button></div>`;
   return `<h2 class="titre">Messages</h2><div class="liste">${l.map(([id, r]) => { const p = P(id), m = r.msgs[r.msgs.length - 1]; return `<button class="ligne ${r.bloque ? "bloque" : ""}" data-a="conv" data-id="${id}">${avatar(p, humeur(r))}<span><b>${p.nom} ${r.nuit ? "♥" : ""}</b><small>${m ? echapper((m.de === "moi" ? "Toi : " : "") + m.t) : "Dis-lui bonjour 👋"}</small></span>${r.nonLu ? `<i>${r.nonLu}</i>` : `<em>${emoji(r)}</em>`}</button>`; }).join("")}</div>`;
 }
+// Les réponses toutes faites affichées : tirées une fois, gardées jusqu'au message suivant
+// (sinon le bouton cliqué ne correspond plus à ce qui part)
+function chips(id) {
+  const r = rel(id), cle = `${id}|${r.n}|${r.jourMsg}|${S.jour}|${r.attente}`;
+  if (chips.cle !== cle) { chips.cle = cle; chips.l = suggestions(id); }
+  return chips.l;
+}
 function suggestions(id) {
   const r = rel(id), p = P(id);
   if (r.attente) return question(r.attente).r.map(([t, th]) => ({ t: T(t, p), th }));
@@ -757,7 +764,7 @@ function ecranConv() {
   let bas;
   if (r.bloque) bas = `<p class="info">${T("Tu ne peux plus écrire à {nom}.", p)}</p>`;
   else if (r.jourMsg >= REGLES.messagesParJour) bas = `<p class="info">${T(S.ceSoir && S.ceSoir.id === id ? "{nom} se prépare pour ce soir." : "{nom} est hors ligne. Reviens demain.", p)}</p>${S.ceSoir ? "" : `<button class="proposer" data-a="sorties">📅 Proposer un date</button>`}`;
-  else bas = `<div class="suggestions">${suggestions(id).map((s, i) => `<button data-a="chip" data-i="${i}">${echapper(s.t)}</button>`).join("")}</div>
+  else bas = `<div class="suggestions">${chips(id).map((s, i) => `<button data-a="chip" data-i="${i}">${echapper(s.t)}</button>`).join("")}</div>
     <form class="saisie" data-a="ecrire-form"><input id="message" autocomplete="off" maxlength="160" placeholder="Écris ton message…"><button aria-label="Envoyer">➤</button></form>
     <button class="proposer" data-a="sorties" ${S.ceSoir ? "disabled" : ""}>${S.ceSoir ? `Ce soir, tu vois déjà ${P(S.ceSoir.id).nom}` : "📅 Proposer un date"}</button>`;
   const grille = vue.sorties ? `<div class="sorties"><p>Ce soir, on fait quoi ?</p>${SORTIES.map((s) => `<button data-a="sortie" data-s="${s.id}"><span>${s.emoji}</span>${s.nom}</button>`).join("")}<button class="annuler" data-a="sorties">Annuler</button></div>` : "";
@@ -839,7 +846,7 @@ document.addEventListener("click", (e) => {
   else if (a === "ecrire") { $("couche").classList.add("cache"); vue = { ecran: "conv", id }; rendre(); }
   else if (a === "conv") { vue = { ecran: "conv", id }; rendre(); }
   else if (a === "profil") { vue = { ecran: "profil", id }; rendre(); }
-  else if (a === "chip") { const s = suggestions(vue.id)[b.dataset.i]; if (s) envoyer(vue.id, s.t, s.th); }
+  else if (a === "chip") { const s = chips(vue.id)[b.dataset.i]; if (s) envoyer(vue.id, s.t, s.th); }
   else if (a === "sorties") { vue.sorties = !vue.sorties; rendre(); }
   else if (a === "sortie") proposer(vue.id, b.dataset.s);
   else if (a === "date") commencerDate();
